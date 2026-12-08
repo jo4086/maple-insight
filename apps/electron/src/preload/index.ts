@@ -41,10 +41,12 @@ import type {
   SkillSummary
 } from '../shared/skill-data'
 import type {
+  ExtractAllSkillImagesRequest,
   ExtractSkillImagesRequest,
   ExtractSkillImagesResult,
   ListSkillImagesRequest,
-  SkillImageData
+  SkillImageData,
+  SkillImageExtractionProgress
 } from '../shared/skill-images'
 
 const api = {
@@ -90,6 +92,20 @@ const api = {
     ipcRenderer.invoke('skill-images:list', request),
   extractSkillImages: (request: ExtractSkillImagesRequest): Promise<ExtractSkillImagesResult> =>
     ipcRenderer.invoke('skill-images:extract', request),
+  extractAllSkillImages: (
+    request: ExtractAllSkillImagesRequest
+  ): Promise<ExtractSkillImagesResult> => ipcRenderer.invoke('skill-images:extract-all', request),
+  onSkillImageExtractionProgress: (
+    listener: (progress: SkillImageExtractionProgress) => void
+  ): (() => void) => {
+    const handler = (
+      _event: Electron.IpcRendererEvent,
+      progress: SkillImageExtractionProgress
+    ): void => listener(progress)
+
+    ipcRenderer.on('skill-images:extract:progress', handler)
+    return () => ipcRenderer.removeListener('skill-images:extract:progress', handler)
+  },
   previewJobDraftRecovery: (version: string): Promise<JobDraftRecoveryPreview> =>
     ipcRenderer.invoke('job-data:draft-recovery:preview', version),
   copySelectedJobDraftRecovery: (

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { listSkillImageData } from './skill-images'
+import { applyExtractorLine, listSkillImageData } from './skill-images'
 
 vi.mock('@electron-toolkit/utils', () => ({ is: { dev: true } }))
 vi.mock('electron', () => ({ app: { getAppPath: () => '' } }))
@@ -33,4 +33,39 @@ it('reads icons only from the requested data version', async () => {
 
   expect(current[0].icon).toMatch(/^data:image\/png;base64,/)
   expect(other[0].icon).toBeNull()
+})
+
+it('tracks full extraction progress from extractor output lines', () => {
+  let progress = {
+    phase: 'loading' as const,
+    processedJobs: 0,
+    totalJobs: 0,
+    currentJobId: null,
+    created: 0,
+    reused: 0,
+    missing: 0,
+    failed: 0
+  } as Parameters<typeof applyExtractorLine>[0]
+
+  for (const line of [
+    'PACKS loaded=11 dir=D:\\Game\\Maple\\Data\\Packs',
+    'TOTAL jobs=3',
+    'JOB jobID=000 skills=84 created=252 reused=0 missing=0 failed=0',
+    'MISSING 100/1001005/iconDisabled',
+    'JOB jobID=100 skills=7 created=20 reused=0 missing=1 failed=0',
+    'MISSING_JOB jobID=110: no skill IMG'
+  ]) {
+    progress = applyExtractorLine(progress, line) ?? progress
+  }
+
+  expect(progress).toEqual({
+    phase: 'extracting',
+    processedJobs: 3,
+    totalJobs: 3,
+    currentJobId: '110',
+    created: 272,
+    reused: 0,
+    missing: 1,
+    failed: 0
+  })
 })

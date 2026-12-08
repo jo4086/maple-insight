@@ -7,14 +7,19 @@ import { chromium } from 'playwright'
 
 const appDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const outputDirectory = path.resolve(appDirectory, '../../screenshots/playwright/electron')
-const url = 'http://localhost:5173'
+// 다른 개발 서버가 5173을 쓰고 있으면 VERIFY_RENDERER_PORT로 바꿔 실행한다.
+const port = Number(process.env.VERIFY_RENDERER_PORT ?? 5173)
+const url = `http://localhost:${port}`
 
 function startRenderer() {
   const script = `
     import { resolveConfig } from 'electron-vite'
     import { createServer } from 'vite'
     const loaded = await resolveConfig({}, 'serve', 'development')
-    const server = await createServer(loaded.config.renderer)
+    const server = await createServer({
+      ...loaded.config.renderer,
+      server: { ...loaded.config.renderer.server, port: ${port}, strictPort: true }
+    })
     await server.listen()
   `
   const child = spawn('node', ['--input-type=module', '--eval', script], {
@@ -122,6 +127,8 @@ async function installMock(context) {
       }))
     ]
     const noop = () => () => {}
+    let extractionProgressListener = null
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
     window.api = {
       listRegisteredDataVersions: async () => [
         {
@@ -167,6 +174,28 @@ async function installMock(context) {
         imagesExtracted = true
         return { jobs: 5, created: 12, reused: 3, missing: 0, failed: 0, missingJobs: 0 }
       },
+      extractAllSkillImages: async ({ version }) => {
+        const base = { version, currentJobId: null, created: 0, reused: 0, missing: 0, failed: 0 }
+        extractionProgressListener?.({ ...base, phase: 'loading', processedJobs: 0, totalJobs: 0 })
+        await wait(300)
+        extractionProgressListener?.({
+          ...base,
+          phase: 'extracting',
+          processedJobs: 1,
+          totalJobs: 2,
+          currentJobId: '000',
+          created: 252
+        })
+        await wait(1500)
+        imagesExtracted = true
+        return { jobs: 2, created: 273, reused: 0, missing: 0, failed: 0, missingJobs: 0 }
+      },
+      onSkillImageExtractionProgress: (listener) => {
+        extractionProgressListener = listener
+        return () => {
+          extractionProgressListener = null
+        }
+      },
       openRawDataDiff: async () => null,
       onDataDirectoryConversionProgress: noop,
       onDataValidationProgress: noop,
@@ -192,8 +221,20 @@ async function main() {
     await page.locator('tbody tr').first().locator('img').waitFor()
     if ((await page.locator('aside[aria-label="스킬 상세"] img').count()) !== 3)
       throw new Error('Selected skill did not show all three icon variants')
-    await page.getByRole('button', { name: '이미지 추출 및 등록' }).click()
+    await page.getByRole('button', { name: '선택 직업 이미지 추출' }).click()
     await page.getByText('5개 전직 처리 · 새 이미지 12개').waitFor()
+
+    await page.getByRole('button', { name: '전체 이미지 추출' }).click()
+    await page.getByText('EXTRACTING · 1/2').waitFor()
+    if ((await page.getByRole('progressbar').getAttribute('aria-valuenow')) !== '50')
+      throw new Error('Full extraction progress did not reach 50%')
+    if (!(await page.getByRole('button', { name: '선택 직업 이미지 추출' }).isDisabled()))
+      throw new Error('Selected-job extraction stayed enabled during full extraction')
+    await mkdir(outputDirectory, { recursive: true })
+    await page.screenshot({ path: path.join(outputDirectory, 'skill-extract-all-progress.png') })
+    await page.getByText('전체 2개 IMG 처리 · 새 이미지 273개').waitFor()
+    if (await page.getByRole('progressbar').isVisible())
+      throw new Error('Progress bar remained after full extraction')
     await page.locator('tbody tr').nth(1).locator('img').waitFor()
     if ((await page.getByRole('row').count()) !== 11) throw new Error('Skill rows did not load')
     const headers = await page.getByRole('columnheader').allTextContents()

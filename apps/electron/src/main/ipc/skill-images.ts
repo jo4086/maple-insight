@@ -1,4 +1,5 @@
 import type {
+  ExtractAllSkillImagesRequest,
   ExtractSkillImagesRequest,
   ExtractSkillImagesResult,
   ListSkillImagesRequest,
@@ -6,12 +7,18 @@ import type {
   SkillImageIdentity
 } from '../../shared/skill-images'
 import { listJobData } from '../services/jobs/job-data'
-import { extractSkillImages, listSkillImageData } from '../services/skills/skill-images'
+import {
+  extractAllSkillImages,
+  extractSkillImages,
+  listSkillImageData
+} from '../services/skills/skill-images'
 
 import type { MainIpcContext } from './register'
 
 const listChannel = 'skill-images:list'
 const extractChannel = 'skill-images:extract'
+const extractAllChannel = 'skill-images:extract-all'
+export const SKILL_IMAGE_EXTRACTION_PROGRESS_CHANNEL = 'skill-images:extract:progress'
 const versionPattern = /^\d+\.\d+\.\d+$/
 const jobIdPattern = /^\d{1,5}$/
 const skillIdPattern = /^\d{1,10}$/
@@ -38,6 +45,16 @@ function isExtractRequest(value: unknown): value is ExtractSkillImagesRequest {
     versionPattern.test(request.version) &&
     typeof request.representativeJobId === 'string' &&
     jobIdPattern.test(request.representativeJobId)
+  )
+}
+
+function isExtractAllRequest(value: unknown): value is ExtractAllSkillImagesRequest {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const request = value as Record<string, unknown>
+  return (
+    Object.keys(request).length === 1 &&
+    typeof request.version === 'string' &&
+    versionPattern.test(request.version)
   )
 }
 
@@ -87,5 +104,22 @@ export function registerSkillImageHandlers(context: MainIpcContext): string[] {
     }
   )
 
-  return [listChannel, extractChannel]
+  context.ipcMain.handle(
+    extractAllChannel,
+    async (event, value: unknown): Promise<ExtractSkillImagesResult> => {
+      if (!isExtractAllRequest(value)) throw new Error('Invalid skill image extraction request')
+      if (extractionActive) throw new Error('이미 다른 스킬 이미지 추출 작업이 진행 중입니다.')
+      extractionActive = true
+      try {
+        return await extractAllSkillImages(value.version, (progress) => {
+          if (!event.sender.isDestroyed())
+            event.sender.send(SKILL_IMAGE_EXTRACTION_PROGRESS_CHANNEL, progress)
+        })
+      } finally {
+        extractionActive = false
+      }
+    }
+  )
+
+  return [listChannel, extractChannel, extractAllChannel]
 }
