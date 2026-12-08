@@ -1,0 +1,70 @@
+@layer components {
+  /* 텍스트 */
+  .eyebrow {
+    @apply text-caption font-bold tracking-eyebrow text-app-accent uppercase;
+  }
+
+  .section-title {
+    @apply text-section-title font-bold text-app-text;
+  }
+
+  .muted-text {
+    @apply text-body text-app-muted;
+  }
+
+  /* 패널 */
+  .panel {
+    @apply flex min-w-0 flex-col rounded-xl border border-app-border bg-app-surface;
+  }
+
+  .panel-header {
+    @apply flex items-center justify-between gap-3 border-b border-app-border px-4 py-3;
+  }
+
+  .panel-body {
+    @apply min-h-0 flex-1 p-4;
+  }
+
+  .glass-panel {
+    @apply rounded-xl border border-white/10 bg-app-surface/80 backdrop-blur-md;
+  }
+
+  /* 목록 행 */
+  .stat-row {
+    @apply flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-body odd:bg-app-surface-2/60;
+  }
+
+  .stat-label {
+    @apply truncate text-app-muted;
+  }
+
+  .stat-value {
+    @apply shrink-0 font-mono font-medium text-app-text tabular-nums;
+  }
+
+  /* 칩·버튼 */
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-app-border bg-app-surface-2 px-2.5 py-0.5 text-caption text-app-muted;
+  }
+
+  .action-primary {
+    @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-app-accent px-4 text-body font-bold text-app-accent-contrast transition-colors hover:bg-app-accent-hover disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .action-secondary {
+    @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-app-border-strong bg-app-surface-2 px-4 text-body font-medium text-app-text transition-colors hover:bg-app-surface-hover disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .icon-button {
+    @apply inline-flex size-10 items-center justify-center rounded-lg border border-transparent text-app-muted transition-colors hover:border-app-border hover:bg-app-surface-hover hover:text-app-text disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .icon-button-active {
+    @apply border-app-accent-border bg-app-accent-bg text-app-accent hover:bg-app-accent-bg hover:text-app-accent;
+  }
+
+  /* 입력 */
+  .text-input {
+    @apply min-w-0 flex-1 bg-transparent text-body text-app-text outline-none placeholder:text-app-subtle;
+  }
+}

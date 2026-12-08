@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent } from 'react';
 import { FiFile, FiUploadCloud } from 'react-icons/fi';
 
-import { LinkButton } from '@/components';
+import { LinkButton } from '@/shared/ui/LinkButton';
 
 const requiredSkillFiles = ['job.csv', 'skill.csv', 'skill_common.csv', 'skill_level.csv', 'skill_h.csv'];
 

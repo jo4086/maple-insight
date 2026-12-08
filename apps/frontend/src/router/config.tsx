@@ -1,33 +1,35 @@
 import type { RouteObject } from 'react-router-dom';
 
-import { Layout, EmptyLayout } from '@/layout';
-import { CharacterLayout } from '@/layout/CharacterLayout';
-import { LoginPage, NotFoundPage, Home } from '@/pages';
+import { AdminLayout } from '@/layouts/AdminLayout';
+import { RootLayout } from '@/layouts/RootLayout';
 import { AdminHome, AdminImportDetail, AdminImportNew, AdminImports } from '@/pages/admin';
-import { CharacterMainPage } from '@/pages/CharacterPage';
+import { CharacterPage } from '@/pages/character/CharacterPage';
+import { HomePage } from '@/pages/home/HomePage';
+import { LoginPage } from '@/pages/login/LoginPage';
+import { NotFoundPage } from '@/pages/not-found/NotFoundPage';
 
 const isAdminEnabled = import.meta.env.VITE_ENABLE_ADMIN === 'true';
 
-const routes: RouteObject[] = [
+const adminRoutes: RouteObject[] = [
   {
-    element: <Layout />,
+    element: <AdminLayout />,
     children: [
-      { element: <Home />, path: '/' },
-      { element: <CharacterLayout />, children: [{ element: <CharacterMainPage />, path: '/character' }] },
-      ...(isAdminEnabled
-        ? [
-            { element: <AdminHome />, path: '/admin' },
-            { element: <AdminImports />, path: '/admin/imports' },
-            { element: <AdminImportNew />, path: '/admin/imports/new' },
-            { element: <AdminImportDetail />, path: '/admin/imports/:importId' },
-          ]
-        : []),
+      { element: <AdminHome />, path: '/admin' },
+      { element: <AdminImports />, path: '/admin/imports' },
+      { element: <AdminImportNew />, path: '/admin/imports/new' },
+      { element: <AdminImportDetail />, path: '/admin/imports/:importId' },
     ],
   },
+];
+
+const routes: RouteObject[] = [
   {
-    element: <EmptyLayout />,
+    element: <RootLayout />,
     children: [
+      { element: <HomePage />, path: '/' },
+      { element: <CharacterPage />, path: '/character' },
       { element: <LoginPage />, path: '/login' },
+      ...(isAdminEnabled ? adminRoutes : []),
       { element: <NotFoundPage />, path: '*' },
     ],
   },

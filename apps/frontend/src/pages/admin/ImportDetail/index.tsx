@@ -1,7 +1,7 @@
-import { useParams } from 'react-router-dom';
 import { FiCheckCircle, FiDatabase, FiFileText, FiRefreshCw } from 'react-icons/fi';
+import { useParams } from 'react-router-dom';
 
-import { LinkButton } from '@/components';
+import { LinkButton } from '@/shared/ui/LinkButton';
 
 const files = ['job.csv', 'skill.csv', 'skill_common.csv', 'skill_level.csv', 'skill_h.csv'];
 

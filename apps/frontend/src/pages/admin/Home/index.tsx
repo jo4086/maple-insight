@@ -1,6 +1,6 @@
 import { FiAlertCircle, FiCheckCircle, FiClock, FiDatabase, FiFileText, FiUploadCloud } from 'react-icons/fi';
 
-import { LinkButton } from '@/components';
+import { LinkButton } from '@/shared/ui/LinkButton';
 
 const summaryCards = [
   { label: '업로드 완료', value: '3', description: '원본 CSV 저장 완료', icon: FiUploadCloud },

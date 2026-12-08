@@ -1,6 +1,6 @@
 import { FiExternalLink, FiPlus } from 'react-icons/fi';
 
-import { LinkButton } from '@/components';
+import { LinkButton } from '@/shared/ui/LinkButton';
 
 const imports = [
   {

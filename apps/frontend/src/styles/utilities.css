@@ -1,0 +1,16 @@
+@utility pixelated {
+  image-rendering: pixelated;
+}
+
+@utility no-drag {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
