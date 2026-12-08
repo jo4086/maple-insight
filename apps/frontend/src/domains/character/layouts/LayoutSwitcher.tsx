@@ -7,7 +7,7 @@ type LayoutSwitcherProps = {
   onChange: (value: LayoutVariant) => void;
 };
 
-/** 테스트용으로 세 레이아웃을 바로 바꿔 볼 수 있는 전환 버튼입니다. */
+/** 테스트용으로 레이아웃을 바로 바꿔 볼 수 있는 전환 버튼입니다. */
 export const LayoutSwitcher = ({ value, onChange }: LayoutSwitcherProps) => {
   return (
     <div className="flex shrink-0 rounded-lg border border-app-border bg-app-input p-0.5" role="radiogroup" aria-label="화면 배치">

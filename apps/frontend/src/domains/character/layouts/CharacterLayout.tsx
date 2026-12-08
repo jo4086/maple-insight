@@ -1,10 +1,12 @@
 import { DashboardLayout } from './DashboardLayout';
 import { HudLayout } from './HudLayout';
+import { HybridLayout } from './HybridLayout';
 import type { LayoutVariant } from './layoutVariants';
 import type { CharacterLayoutProps } from './types';
 import { WorkspaceLayout } from './WorkspaceLayout';
 
 const LAYOUT_COMPONENTS = {
+  hybrid: HybridLayout,
   dashboard: DashboardLayout,
   hud: HudLayout,
   workspace: WorkspaceLayout,

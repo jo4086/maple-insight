@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { EquipmentSelection } from '../hooks/useEquipmentSelection';
 import type { CharacterResponse } from '../model/types';
 
-/** 세 레이아웃이 공통으로 받는 값입니다. */
+/** 모든 레이아웃이 공통으로 받는 값입니다. */
 export interface CharacterLayoutProps {
   data: CharacterResponse;
   selection: EquipmentSelection;
