@@ -14,6 +14,17 @@ import { SkillTable } from './SkillTable'
 
 const pageSize = 10
 
+/**
+ * 화면을 옮겼다 돌아와도 바로 보이도록 마지막 조회 결과를 기억한다.
+ * 다시 들어오면 기억한 값을 먼저 보여 주고 최신 값을 다시 받아 바꾼다. 읽기 전용 화면이라 잠깐의 이전 값은 문제없다.
+ */
+const jobDataCache = new Map<string, JobDataSnapshot>()
+const skillDataCache = new Map<string, SkillSummary[]>()
+
+function skillCacheKey(version: string, jobIds: readonly string[]): string {
+  return `${version}|${[...jobIds].sort().join(',')}`
+}
+
 export function SkillListView({ version }: { version: string }): React.JSX.Element {
   const [params, setParams] = useSearchParams()
   const [jobs, setJobs] = useState<JobDataSnapshot | null>(null)
@@ -78,10 +89,11 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
 
   useEffect(() => {
     let active = true
-    setJobs(null)
+    setJobs(jobDataCache.get(version) ?? null)
     setJobError('')
     void window.api.listJobData(version).then(
       (result) => {
+        jobDataCache.set(version, result)
         if (active) setJobs(result)
       },
       (error: unknown) => {
@@ -95,17 +107,20 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
 
   useEffect(() => {
     let active = true
-    setSkills([])
+    const jobIds = selectedGroup
+      ? [...new Set(selectedGroup.advancements.map(({ jobId }) => jobId))]
+      : []
+    const cacheKey = skillCacheKey(version, jobIds)
+    const cachedSkills = skillDataCache.get(cacheKey)
+    setSkills(cachedSkills ?? [])
     setSkillError('')
-    setLoadingSkills(Boolean(selectedGroup))
+    setLoadingSkills(Boolean(selectedGroup) && !cachedSkills)
     if (selectedGroup) {
       void window.api
-        .listSkillData({
-          version,
-          jobIds: [...new Set(selectedGroup.advancements.map(({ jobId }) => jobId))]
-        })
+        .listSkillData({ version, jobIds })
         .then(
           (result) => {
+            skillDataCache.set(cacheKey, result)
             if (active) setSkills(result)
           },
           (error: unknown) => {

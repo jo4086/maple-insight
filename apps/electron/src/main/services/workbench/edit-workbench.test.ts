@@ -911,6 +911,40 @@ describe('edit workbench', () => {
     expect(saved.recoveryCopy).toEqual(expectedProvenance)
   })
 
+  it('reuses the verified workspace snapshot until a workspace file changes', async () => {
+    const root = await createRoot()
+    await openOrCreateEditWorkbench(options(root))
+    const workspacePath = join(root, '.workspaces', environment, version, 'workspace.json')
+    const workspaceBytes = await readFile(workspacePath)
+    const probe = await open(join(root, 'reuse-read-probe'), 'w')
+    const prototype = Object.getPrototypeOf(probe) as {
+      readFile: (...args: unknown[]) => Promise<Buffer | string>
+    }
+    await probe.close()
+    const originalReadFile = prototype.readFile
+    let workspaceReads = 0
+    const readSpy = vi.spyOn(prototype, 'readFile').mockImplementation(async function (
+      this: unknown,
+      ...args: unknown[]
+    ) {
+      const result = await originalReadFile.apply(this, args)
+      if (Buffer.isBuffer(result) && result.equals(workspaceBytes)) workspaceReads += 1
+      return result
+    })
+
+    try {
+      const reopened = await openOrCreateEditWorkbench(options(root))
+      expect(reopened.reused).toBe(true)
+      expect(workspaceReads).toBe(0)
+
+      await updateWorkspaceJobs(root, [{ id: 200, name: 'Warrior' }])
+      const changed = await openOrCreateEditWorkbench(options(root))
+      expect(changed.reused).toBe(false)
+    } finally {
+      readSpy.mockRestore()
+    }
+  })
+
   it('rejects when the validation workspace changes before recovered publish', async () => {
     const root = await createRoot()
     const workbench = await openOrCreateEditWorkbench(options(root))
