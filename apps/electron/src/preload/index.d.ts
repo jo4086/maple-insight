@@ -43,6 +43,7 @@ type MapleAdminApi = {
   extractAllSkillImages: (
     request: ExtractAllSkillImagesRequest
   ) => Promise<ExtractSkillImagesResult>
+  getInstalledClientVersion: () => Promise<InstalledClientVersion>
   onSkillImageExtractionProgress: (
     listener: (progress: SkillImageExtractionProgress) => void
   ) => () => void
@@ -112,6 +113,7 @@ import type {
   ExtractAllSkillImagesRequest,
   ExtractSkillImagesRequest,
   ExtractSkillImagesResult,
+  InstalledClientVersion,
   ListSkillImagesRequest,
   SkillImageData,
   SkillImageExtractionProgress

@@ -190,6 +190,12 @@ async function installMock(context) {
         imagesExtracted = true
         return { jobs: 2, created: 273, reused: 0, missing: 0, failed: 0, missingJobs: 0 }
       },
+      getInstalledClientVersion: async () => ({
+        status: 'detected',
+        server: 'live',
+        version: '1.2.421',
+        loggedAt: '2026-11-24T12:31:00.000Z'
+      }),
       onSkillImageExtractionProgress: (listener) => {
         extractionProgressListener = listener
         return () => {
@@ -214,6 +220,11 @@ async function main() {
     const context = await browser.newContext({ viewport: { width: 1480, height: 920 } })
     await installMock(context)
     const page = await context.newPage()
+    const dialogs = []
+    page.on('dialog', (dialog) => {
+      dialogs.push(dialog.message())
+      void dialog.accept()
+    })
     await page.goto(url)
     await page.getByRole('button', { name: '스킬 데이터' }).click()
     await page.getByRole('button', { name: '스킬 목록', exact: true }).click()
@@ -221,6 +232,7 @@ async function main() {
     await page.locator('tbody tr').first().locator('img').waitFor()
     if ((await page.locator('aside[aria-label="스킬 상세"] img').count()) !== 3)
       throw new Error('Selected skill did not show all three icon variants')
+    await page.getByRole('alert').getByText('설치된 클라이언트는 1.2.421입니다').waitFor()
     await page.getByRole('button', { name: '선택 직업 이미지 추출' }).click()
     await page.getByText('5개 전직 처리 · 새 이미지 12개').waitFor()
 
@@ -233,6 +245,8 @@ async function main() {
     await mkdir(outputDirectory, { recursive: true })
     await page.screenshot({ path: path.join(outputDirectory, 'skill-extract-all-progress.png') })
     await page.getByText('전체 2개 IMG 처리 · 새 이미지 273개').waitFor()
+    if (dialogs.length !== 2 || !dialogs.every((message) => message.includes('1.2.421')))
+      throw new Error(`Client version mismatch was not confirmed: ${JSON.stringify(dialogs)}`)
     if (await page.getByRole('progressbar').isVisible())
       throw new Error('Progress bar remained after full extraction')
     await page.locator('tbody tr').nth(1).locator('img').waitFor()
@@ -258,7 +272,11 @@ async function main() {
 
     await page.locator('tbody tr').nth(1).focus()
     await page.keyboard.press('Enter')
-    await page.locator('aside[aria-label="스킬 상세"] strong').first().getByText('브랜디쉬').waitFor()
+    await page
+      .locator('aside[aria-label="스킬 상세"] strong')
+      .first()
+      .getByText('브랜디쉬')
+      .waitFor()
 
     await page.getByRole('button', { name: '0차', exact: true }).click()
     await page.getByText('0차 · 초보자', { exact: true }).first().waitFor()
@@ -288,7 +306,11 @@ async function main() {
     await page.getByRole('button', { name: '2차', exact: true }).click()
     await page.waitForFunction(() => document.querySelectorAll('tr').length === 2)
     if ((await page.getByRole('row').count()) !== 2) throw new Error('Stage filter did not apply')
-    await page.getByRole('row', { name: /브랜디쉬/ }).locator('td').nth(1).click()
+    await page
+      .getByRole('row', { name: /브랜디쉬/ })
+      .locator('td')
+      .nth(1)
+      .click()
     await page.getByText('1/20 스킬 정보').waitFor()
     await page.getByRole('button', { name: '레벨 올리기' }).click()
     await page.getByText('2/20 스킬 정보').waitFor()
@@ -300,10 +322,12 @@ async function main() {
     await page.getByText('21/20 스킬 정보').waitFor()
     await page.getByRole('button', { name: '하이퍼', exact: true }).click()
     await page.locator('tbody').getByText('하이퍼 테스트 스킬', { exact: true }).waitFor()
-    if ((await page.locator('tbody tr').count()) !== 1) throw new Error('Hyper filter included a normal skill')
+    if ((await page.locator('tbody tr').count()) !== 1)
+      throw new Error('Hyper filter included a normal skill')
     await page.getByRole('button', { name: '4차', exact: true }).click()
     await page.locator('tbody').getByText('메이플 용사', { exact: true }).waitFor()
-    if ((await page.locator('tbody tr').count()) !== 1) throw new Error('Normal fourth-job filter included a hyper skill')
+    if ((await page.locator('tbody tr').count()) !== 1)
+      throw new Error('Normal fourth-job filter included a hyper skill')
     await page.getByRole('button', { name: '마스터하기' }).click()
     await page.getByText('30/30 스킬 정보').waitFor()
     await page.getByRole('button', { name: '레벨 올리기' }).click()

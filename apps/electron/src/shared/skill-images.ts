@@ -44,3 +44,16 @@ export type SkillImageExtractionProgress = {
   missing: number
   failed: number
 }
+
+/** 설치된 클라이언트의 Patcher.log에서 읽은 버전. 이미지 추출이 읽는 클라이언트와 같은 위치를 본다. */
+export type InstalledClientVersion =
+  | {
+      status: 'detected'
+      /** live: 본섭(`/Patch/`), test: 테스트 서버(`/PatchT/`) */
+      server: 'live' | 'test'
+      /** 예: Patch/00421/ → 1.2.421, PatchT/01192/ → 1.2.192 */
+      version: string
+      /** Patcher.log 마지막 수정 시각(ISO). 패처가 마지막으로 실행된 시점이다. */
+      loggedAt: string
+    }
+  | { status: 'unknown'; reason: string }

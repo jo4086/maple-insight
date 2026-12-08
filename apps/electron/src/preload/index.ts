@@ -44,6 +44,7 @@ import type {
   ExtractAllSkillImagesRequest,
   ExtractSkillImagesRequest,
   ExtractSkillImagesResult,
+  InstalledClientVersion,
   ListSkillImagesRequest,
   SkillImageData,
   SkillImageExtractionProgress
@@ -95,6 +96,8 @@ const api = {
   extractAllSkillImages: (
     request: ExtractAllSkillImagesRequest
   ): Promise<ExtractSkillImagesResult> => ipcRenderer.invoke('skill-images:extract-all', request),
+  getInstalledClientVersion: (): Promise<InstalledClientVersion> =>
+    ipcRenderer.invoke('skill-images:client-version'),
   onSkillImageExtractionProgress: (
     listener: (progress: SkillImageExtractionProgress) => void
   ): (() => void) => {

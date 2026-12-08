@@ -1,10 +1,14 @@
-import { Download, Layers, Search } from 'lucide-react'
+import { AlertTriangle, Download, Layers, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import type { JobDataSnapshot, JobGroup } from '../../../../shared/job-data'
 import type { SkillSummary } from '../../../../shared/skill-data'
-import type { SkillImageData, SkillImageExtractionProgress } from '../../../../shared/skill-images'
+import type {
+  InstalledClientVersion,
+  SkillImageData,
+  SkillImageExtractionProgress
+} from '../../../../shared/skill-images'
 import { getErrorMessage } from '../../shared/lib/error-message'
 
 import { stageLabel, stages } from './skill-stage'
@@ -45,6 +49,10 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   const [allProgress, setAllProgress] = useState<SkillImageExtractionProgress | null>(null)
   const [allNotice, setAllNotice] = useState<{ message: string; error: boolean } | null>(null)
   const isExtracting = Boolean(extractingJobId) || extractingAll
+  const [clientVersion, setClientVersion] = useState<InstalledClientVersion | null>(null)
+  const clientVersionMismatch =
+    clientVersion?.status === 'detected' && Boolean(version) && clientVersion.version !== version
+  const clientLabel = clientVersion?.status === 'detected' ? clientVersionLabel(clientVersion) : ''
   const [skillSearch, setSkillSearch] = useState('')
   const [selectedSkillId, setSelectedSkillId] = useState('')
   const [page, setPage] = useState(1)
@@ -165,8 +173,31 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     }
   }, [visibleSkills, imageRevision, version])
 
+  useEffect(() => {
+    let active = true
+    void window.api.getInstalledClientVersion().then(
+      (result) => {
+        if (active) setClientVersion(result)
+      },
+      (error: unknown) => {
+        if (active) setClientVersion({ status: 'unknown', reason: getErrorMessage(error) })
+      }
+    )
+    return () => {
+      active = false
+    }
+  }, [])
+
+  /** 추출은 설치된 클라이언트를 읽어 선택 버전 폴더에 저장하므로, 버전이 다르면 섞이기 전에 확인한다. */
+  const confirmClientVersion = (): boolean =>
+    !clientVersionMismatch ||
+    window.confirm(
+      `설치된 클라이언트는 ${clientLabel}인데 선택한 버전은 ${version}입니다.\n` +
+        `계속하면 ${clientLabel} 이미지가 ${version} 폴더에 저장됩니다. 계속할까요?`
+    )
+
   const extractAll = async (): Promise<void> => {
-    if (!version || isExtracting) return
+    if (!version || isExtracting || !confirmClientVersion()) return
     setExtractingAll(true)
     setAllNotice(null)
     setAllProgress(null)
@@ -190,7 +221,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   }
 
   const extractSelectedGroup = async (): Promise<void> => {
-    if (!selectedGroup || isExtracting) return
+    if (!selectedGroup || isExtracting || !confirmClientVersion()) return
     const jobId = selectedGroup.representativeJobId
     setExtractingJobId(jobId)
     setExtractNotice(null)
@@ -255,6 +286,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
             </button>
           </div>
         </div>
+        <ClientVersionStatus clientVersion={clientVersion} mismatch={clientVersionMismatch} />
         {extractingAll && <SkillExtractionProgress progress={allProgress} />}
         {allNotice && !extractingAll && (
           <p
@@ -363,6 +395,50 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
         version={version}
       />
     </div>
+  )
+}
+
+function clientVersionLabel(
+  clientVersion: Extract<InstalledClientVersion, { status: 'detected' }>
+): string {
+  return clientVersion.server === 'test'
+    ? `테스트 서버 ${clientVersion.version}`
+    : clientVersion.version
+}
+
+function ClientVersionStatus({
+  clientVersion,
+  mismatch
+}: {
+  clientVersion: InstalledClientVersion | null
+  mismatch: boolean
+}): React.JSX.Element | null {
+  if (!clientVersion) return null
+  if (clientVersion.status === 'unknown')
+    return (
+      <p className="mt-3 text-small text-app-muted" role="status">
+        설치된 클라이언트 버전을 확인하지 못했습니다: {clientVersion.reason}
+      </p>
+    )
+  const loggedAt = new Date(clientVersion.loggedAt).toLocaleString('ko-KR')
+  if (!mismatch)
+    return (
+      <p className="mt-3 text-small text-app-muted" role="status">
+        설치된 클라이언트 {clientVersionLabel(clientVersion)} · 패처 기록 {loggedAt}
+      </p>
+    )
+  return (
+    <p
+      className="mt-3 flex items-start gap-2 rounded-lg border border-app-warning-border bg-app-warning-bg px-3 py-2 text-small text-app-warning"
+      role="alert"
+    >
+      <AlertTriangle aria-hidden="true" className="mt-0.5 shrink-0" size={15} />
+      <span>
+        설치된 클라이언트는 {clientVersionLabel(clientVersion)}입니다(패처 기록 {loggedAt}). 이미지
+        추출은 설치된 클라이언트를 읽으므로, 선택한 버전과 다르면 다른 버전 이미지가 이 버전 폴더에
+        섞입니다.
+      </span>
+    </p>
   )
 }
 
