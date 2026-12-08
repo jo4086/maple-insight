@@ -28,7 +28,6 @@ const routes: RouteObject[] = [
       { path: 'class/edit/:jobId', element: <JobEditPage /> },
       { path: 'skill', element: <SkillListPage /> },
       { path: 'skill/editor', element: null },
-      { path: 'skill/image', element: null },
       { path: 'operations', element: <OperationsPage /> },
       { path: '*', element: <DashboardPage /> }
     ]

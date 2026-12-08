@@ -8,7 +8,6 @@ export type View =
   | 'class-editor'
   | 'skill-list'
   | 'skill-editor'
-  | 'skill-image'
   | 'operations'
 
 export type NavigationItem =
@@ -40,8 +39,7 @@ export const navigation: NavigationItem[] = [
     icon: '06',
     children: [
       { id: 'skill-list', label: '스킬 목록' },
-      { id: 'skill-editor', label: '스킬 에디터' },
-      { id: 'skill-image', label: '스킬 이미지' }
+      { id: 'skill-editor', label: '스킬 에디터' }
     ]
   },
   { id: 'operations', label: 'DB · 타입 작업', icon: '07' }
