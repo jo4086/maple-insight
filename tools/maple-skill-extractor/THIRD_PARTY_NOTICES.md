@@ -1,6 +1,6 @@
 # Third-party notices
 
-`lib/WzComparerR2.WzLib.dll` and `lib/WzComparerR2.Common.dll` were copied from the `net8.0-windows/lib` directory of the WzComparerR2 seotbeo distribution `WCR2_seotbeo_m26041600`.
+`lib/WzComparerR2.WzLib.dll` and `lib/WzComparerR2.Common.dll` were copied from the `net8.0-windows/lib` directory of the WzComparerR2 seotbeo distribution `WCR2_seotbeo_m26111600`.
 
 Source project: https://github.com/seotbeo/WzComparerR2
 

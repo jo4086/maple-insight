@@ -37,6 +37,7 @@ try
 {
     if (structure.IsKMST1125WzFormat(wzPath)) structure.LoadKMST1125DataWz(wzPath);
     else structure.Load(wzPath, Path.GetFileName(wzPath).Equals("Base.wz", StringComparison.OrdinalIgnoreCase));
+    LoadMsPacks(structure, wzPath);
 
     var created = 0;
     var reused = 0;
@@ -53,7 +54,7 @@ try
             continue;
         }
 
-        var result = ExtractJob(imageNode, jobId, outputRoot);
+        var result = ExtractJob(structure.WzNode, imageNode, jobId, outputRoot);
         created += result.Created;
         reused += result.Reused;
         missing += result.Missing;
@@ -74,7 +75,7 @@ finally
 }
 
 static (int Skills, int Created, int Reused, int Missing, int Failed) ExtractJob(
-    Wz_Node imageNode, string jobId, string outputRoot)
+    Wz_Node root, Wz_Node imageNode, string jobId, string outputRoot)
 {
     var image = imageNode.GetValue<Wz_Image>();
     if (image is null)
@@ -114,7 +115,7 @@ static (int Skills, int Created, int Reused, int Missing, int Failed) ExtractJob
                 continue;
             }
 
-            var icon = ResolveUol(skill.Nodes[iconName]);
+            var icon = ResolveLink(root, image.Node, skill.Nodes[iconName]);
             var png = icon?.GetValue<Wz_Png>();
             if (png is null)
             {
@@ -141,28 +142,58 @@ static (int Skills, int Created, int Reused, int Missing, int Failed) ExtractJob
     return (skills, created, reused, missing, failed);
 }
 
+// 직업 스킬 IMG는 Data/Packs/Skill_*.ms 팩에 있고, 실제 아이콘은 Data/Skill/_Canvas WZ에 있다.
+// LoadKMST1125DataWz는 .wz 폴더만 읽으므로 Data/Packs의 .ms 팩을 따로 불러와 같은 트리에 합친다.
+// 다른 카테고리도 팩으로 옮겨질 수 있어 스킬 팩만이 아니라 모든 .ms를 불러온다.
+static void LoadMsPacks(Wz_Structure structure, string wzPath)
+{
+    var dataRoot = Path.GetDirectoryName(Path.GetDirectoryName(wzPath));
+    var packsDir = dataRoot is null ? null : Path.Combine(dataRoot, "Packs");
+    if (packsDir is null || !Directory.Exists(packsDir)) return;
+
+    var packs = Directory.GetFiles(packsDir, "*.ms").OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToArray();
+    foreach (var pack in packs) structure.LoadMsFile(pack);
+    Console.WriteLine($"PACKS loaded={packs.Length} dir={packsDir}");
+}
+
+// 직업 스킬 IMG는 Skill 바로 아래에만 있다. 트리 전체를 찾으면 Skill/MobSkill/100.img 같은
+// 같은 이름의 몬스터 스킬 IMG를 고를 수 있어 Skill 노드의 자식만 본다.
+// Skill.wz를 직접 열면 루트가 Skill 폴더이므로 루트의 자식을 본다.
 static Wz_Node? FindJobImage(Wz_Node root, string jobId)
 {
-    var pending = new Stack<Wz_Node>();
-    pending.Push(root);
-    while (pending.Count > 0)
+    var skillRoot = root.Nodes["Skill"] ?? root;
+    foreach (var child in skillRoot.Nodes)
     {
-        var current = pending.Pop();
-        if (current.Text.EndsWith(".img", StringComparison.OrdinalIgnoreCase) &&
-            current.Text[..^4].TrimStart('0') == jobId.TrimStart('0') &&
-            current.GetValue<Wz_Image>() is not null)
-            return current;
-        foreach (var child in current.Nodes) pending.Push(child);
+        if (child.Text.EndsWith(".img", StringComparison.OrdinalIgnoreCase) &&
+            child.Text[..^4].TrimStart('0') == jobId.TrimStart('0') &&
+            child.GetValue<Wz_Image>() is not null)
+            return child;
     }
     return null;
 }
 
-static Wz_Node? ResolveUol(Wz_Node? node)
+// 아이콘 노드는 UOL이거나, _outlink(루트 기준 경로)·_inlink(IMG 기준 경로)로 실제 Canvas를 가리킬 수 있다.
+// .ms 팩의 스킬 IMG는 1×1 자리 표시 PNG에 _outlink = "Skill/_Canvas/<job>.img/..."를 달아 둔다.
+static Wz_Node? ResolveLink(Wz_Node root, Wz_Node imageRoot, Wz_Node? node)
 {
     for (var depth = 0; node is not null && depth < 16; depth++)
     {
-        if (node.Value is not Wz_Uol uol) return node;
-        node = uol.HandleUol(node);
+        if (node.Value is Wz_Uol uol)
+        {
+            node = uol.HandleUol(node);
+            continue;
+        }
+        if (node.Nodes["_outlink"]?.Value is string outlink)
+        {
+            node = root.FindNodeByPath(outlink.Replace('/', '\\'), true);
+            continue;
+        }
+        if (node.Nodes["_inlink"]?.Value is string inlink)
+        {
+            node = imageRoot.FindNodeByPath(inlink.Replace('/', '\\'), true);
+            continue;
+        }
+        return node;
     }
     return null;
 }

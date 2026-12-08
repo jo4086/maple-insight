@@ -74,12 +74,26 @@ WSL에서 Windows `dotnet.exe`를 호출할 때 출력 위치가 WSL 파일 시�
 
 기존 버전 미지정 출력은 사용자가 `1.2.419` 추출 결과로 확인했으며, 전직 폴더 23개와 PNG 986개를 `output/skills/1.2.419/`로 이전했습니다.
 
+## 데이터 형식
+
+현재 KMS 클라이언트는 스킬 데이터를 다음과 같이 나눠 저장합니다.
+
+| 위치 | 내용 |
+| --- | --- |
+| `Data/Packs/Skill_*.ms` | 직업 스킬 IMG(`Skill/{jobID}.img`). 아이콘은 1×1 자리 표시 PNG와 `_outlink`만 가진다. |
+| `Data/Skill/_Canvas/*.wz` | 실제 아이콘 Canvas(`Skill/_Canvas/{jobID}.img/...`). |
+| `Data/Skill/Skill.wz` | 사실상 빈 목차. `Dragon`, `MobSkill` 하위 폴더만 연결한다. |
+
+`LoadKMST1125DataWz`는 `.wz` 폴더만 읽으므로 추출기는 `Data/Packs/*.ms`를 `LoadMsFile`로 추가로 불러옵니다. 2026-11-19 본섭 패치 이후의 `_Canvas` WZ는 기존 `PKG1` 헤더가 아닌 새 형식이라 WzLib `m26111600` 이상이 필요합니다. `m26041600`에서는 `_Canvas`가 트리에 붙지 않습니다.
+
+이전 추출기는 `.ms`를 읽지 않고 트리 전체에서 `{jobID}.img` 이름만 찾았기 때문에 실제로는 `Skill/_Canvas/{jobID}.img`의 Canvas를 읽었습니다. 그래서 `_Canvas`에 아이콘이 없는 스킬(`1120017`, `1121055` 등)은 `MISSING`이 되었습니다. 11-19 패치에서 `_Canvas` 헤더가 바뀐 뒤에는 구 WzLib가 `_Canvas`를 불러오지 못해 `MISSING_JOB`으로 실패했습니다. 테스트 서버 `MapleT`(구 `PKG1` 헤더)에서는 이전 추출기가 지금도 `100,112`를 `created=87`, `missing=6`으로 추출합니다(2026-12-08 확인).
+
 ## 추출 규칙
 
-1. `Base.wz`를 로드하고 Skill 영역을 탐색합니다.
-2. 각 스킬 ID의 아이콘 노드를 확인합니다.
-3. `icon`, `iconMouseOver`, `iconDisabled`를 PNG로 저장합니다.
-4. UOL 참조가 존재하면 실제 대상 노드를 찾아 처리합니다.
+1. `Base.wz`를 로드하고 `Data/Packs`의 `.ms` 팩을 같은 트리에 합칩니다.
+2. 전직 IMG는 `Skill` 바로 아래의 `{jobID}.img`에서만 찾습니다. `Skill/MobSkill/100.img` 같은 같은 이름의 몬스터 스킬 IMG는 고르지 않습니다.
+3. 각 스킬 ID의 `icon`, `iconMouseOver`, `iconDisabled`를 PNG로 저장합니다.
+4. UOL, `_outlink`(루트 기준 경로), `_inlink`(IMG 기준 경로) 참조를 따라 실제 Canvas를 찾습니다.
 5. 누락된 아이콘은 건너뛰고 로그에 기록합니다.
 6. 중복 스킬 ID 및 파일 덮어쓰기를 방지합니다.
 
@@ -111,6 +125,8 @@ skills/
 2026-11-14 검증: `Base.wz`에서 `112`의 스킬 24개를 확인했고, 22개 스킬에 대해 PNG 66개를 생성했습니다. `1120017`, `1121055`는 원본 노드에서 아이콘 3종을 찾지 못해 `MISSING`으로 보고했습니다. 같은 명령을 다시 실행하면 `created=0`, `reused=66`, `missing=6`, `failed=0`입니다.
 
 같은 출력 디렉터리에서 히어로 연결 ID `000,100,110,111,112,114`를 실행해 `created=276`, `reused=66`, `missing=42`, `failed=0`을 확인했습니다. 이어 팔라딘 연결 ID `000,100,120,121,122,124`를 실행해 공통 ID `000,100`의 195개 PNG를 재사용하고 다른 ID에서 142개를 생성했습니다. 공통 PNG의 실행 전후 해시는 같았습니다. `100`의 PNG 한 개를 임시로 비운 후 재실행에서는 `created=1`, `reused=17`이었고 복구된 PNG는 원본과 바이트 단위로 일치했습니다. 총 10개 전직 ID 폴더에 PNG 484개가 있습니다. [Electron `REQ003`](../../apps/electron/docs/REQUIREMENTS/REQ003.md)에서 현재 스킬 목록의 이미지 연결 및 직업별 버튼 실행을 부분 검증했습니다. 전체 직업 자동 생성과 Windows 설치본 연동은 아직 구현되지 않았습니다.
+
+2026-12-08 검증 (WzLib `m26111600`, `.ms` 팩과 `_outlink` 처리 추가 후): 본섭 `Data/Base/Base.wz`에서 히어로 연결 ID `000,100,110,111,112,114`를 빈 출력 디렉터리로 실행해 `created=441`, `missing=0`, `failed=0`, `missingJobs=0`을 확인했습니다. PNG 441개 중 440개가 32×32, 1개가 32×33이며 `112/1120003/icon.png`는 `1.2.419` 결과와 바이트 단위로 같습니다. 이전에 `MISSING`이던 `1120017`, `1121055`도 `_outlink`를 따라 추출됩니다. 같은 명령의 `100` 재실행은 `reused=21`입니다. 테스트 서버 `MapleT/Data/Base/Base.wz`(구 `PKG1` `_Canvas`)에서도 `100,112`를 `created=93`, `missing=0`으로 추출했습니다. Electron 버튼을 통한 재검증은 아직 하지 않았습니다.
 
 ## 주의사항
 

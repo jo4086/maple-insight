@@ -14,6 +14,7 @@ Maple Insight는 직업 및 전직 ID를 관리하고 있으나, 스킬 이미�
 - ILSpy 분석 자료 5개 확보 (`references/`)
 - README 및 Git 제외 규칙 구성
 - Windows .NET 8 빌드 및 `Base.wz`의 히어로·팔라딘 전직 묶음 실행 검증 완료 (10개 전직 ID 폴더, PNG 484개, 공통 ID 재사용·부분 누락 복구 확인)
+- 2026-11-19 본섭 패치의 새 스킬 데이터 형식(`Data/Packs/Skill_*.ms` + 새 헤더 `_Canvas`) 대응: WzLib `m26111600` 교체, `.ms` 팩 로드, `_outlink`·`_inlink` 처리 (CLI 검증 완료, Electron 재검증 대기)
 
 ## 목표
 
