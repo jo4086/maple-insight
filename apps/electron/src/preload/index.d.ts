@@ -40,6 +40,12 @@ type MapleAdminApi = {
   listSkillLevels: (request: ListSkillLevelsRequest) => Promise<SkillLevel[]>
   listSkillImages: (request: ListSkillImagesRequest) => Promise<SkillImageData[]>
   extractSkillImages: (request: ExtractSkillImagesRequest) => Promise<ExtractSkillImagesResult>
+  extractAllSkillImages: (
+    request: ExtractAllSkillImagesRequest
+  ) => Promise<ExtractSkillImagesResult>
+  onSkillImageExtractionProgress: (
+    listener: (progress: SkillImageExtractionProgress) => void
+  ) => () => void
   previewJobDraftRecovery: (version: string) => Promise<JobDraftRecoveryPreview>
   copySelectedJobDraftRecovery: (
     request: CopySelectedJobDraftRecoveryRequest
@@ -103,10 +109,12 @@ import type {
   SkillSummary
 } from '../shared/skill-data'
 import type {
+  ExtractAllSkillImagesRequest,
   ExtractSkillImagesRequest,
   ExtractSkillImagesResult,
   ListSkillImagesRequest,
-  SkillImageData
+  SkillImageData,
+  SkillImageExtractionProgress
 } from '../shared/skill-images'
 import type {
   CopyDataVersionRequest,

@@ -9,6 +9,7 @@ import { app } from 'electron'
 import type {
   ExtractSkillImagesResult,
   SkillImageData,
+  SkillImageExtractionProgress,
   SkillImageIdentity
 } from '../../../shared/skill-images'
 
@@ -17,6 +18,12 @@ const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
 const iconNames = ['icon', 'iconMouseOver', 'iconDisabled'] as const
 const summaryPattern =
   /SUMMARY jobs=(\d+) created=(\d+) reused=(\d+) missing=(\d+) failed=(\d+) missingJobs=(\d+)/
+const totalPattern = /^TOTAL jobs=(\d+)/
+const jobPattern =
+  /^JOB jobID=(\d+) skills=\d+ created=(\d+) reused=(\d+) missing=(\d+) failed=(\d+)/
+const missingJobPattern = /^MISSING_JOB jobID=(\d+)/
+/** 오류 메시지에 쓸 출력 끝부분만 남긴다. 전체 추출은 출력이 길어 전부 보관하지 않는다. */
+const outputTailLimit = 64_000
 
 function repositoryRoot(): string {
   return resolve(app.getAppPath(), '../..')
@@ -95,7 +102,11 @@ export async function listSkillImageData(
   )
 }
 
-function runProcess(command: string, args: string[]): Promise<string> {
+function runProcess(
+  command: string,
+  args: string[],
+  onLine?: (line: string) => void
+): Promise<string> {
   return new Promise((resolveOutput, reject) => {
     const child = spawn(command, args, {
       shell: false,
@@ -103,17 +114,20 @@ function runProcess(command: string, args: string[]): Promise<string> {
       stdio: ['ignore', 'pipe', 'pipe']
     })
     let output = ''
-    const append = (chunk: Buffer): void => {
-      output += chunk.toString('utf8')
-      if (output.length > 512_000) {
-        child.kill()
-        reject(new Error('스킬 추출기 출력이 허용 크기를 초과했습니다.'))
-      }
+    const pending = { stdout: '', stderr: '' }
+    const append = (stream: keyof typeof pending, chunk: Buffer): void => {
+      const text = chunk.toString('utf8')
+      output = (output + text).slice(-outputTailLimit)
+      if (!onLine) return
+      const lines = (pending[stream] + text).split(/\r?\n/)
+      pending[stream] = lines.pop() ?? ''
+      for (const line of lines) if (line) onLine(line)
     }
-    child.stdout.on('data', append)
-    child.stderr.on('data', append)
+    child.stdout.on('data', (chunk: Buffer) => append('stdout', chunk))
+    child.stderr.on('data', (chunk: Buffer) => append('stderr', chunk))
     child.on('error', reject)
     child.on('close', (code) => {
+      if (onLine) for (const line of Object.values(pending)) if (line) onLine(line)
       if (code === 0) resolveOutput(output)
       else
         reject(
@@ -125,9 +139,43 @@ function runProcess(command: string, args: string[]): Promise<string> {
   })
 }
 
-export async function extractSkillImages(
+type ProgressCounts = Omit<SkillImageExtractionProgress, 'version'>
+
+/** 추출기 출력 한 줄을 읽어 진행 상황을 갱신한다. 진행에 영향이 없는 줄이면 null을 돌려준다. */
+export function applyExtractorLine(current: ProgressCounts, line: string): ProgressCounts | null {
+  const total = line.match(totalPattern)
+  if (total) return { ...current, phase: 'extracting', totalJobs: Number(total[1]) }
+  const job = line.match(jobPattern)
+  if (job) {
+    const [, jobId, created, reused, missing, failed] = job
+    return {
+      ...current,
+      phase: 'extracting',
+      processedJobs: current.processedJobs + 1,
+      currentJobId: jobId,
+      created: current.created + Number(created),
+      reused: current.reused + Number(reused),
+      missing: current.missing + Number(missing),
+      failed: current.failed + Number(failed)
+    }
+  }
+  const missingJob = line.match(missingJobPattern)
+  if (missingJob)
+    return {
+      ...current,
+      phase: 'extracting',
+      processedJobs: current.processedJobs + 1,
+      currentJobId: missingJob[1]
+    }
+  return null
+}
+
+type ExtractorSelection = { kind: 'jobs'; jobIds: string[] } | { kind: 'all' }
+
+async function runExtractor(
   version: string,
-  jobIds: string[]
+  selection: ExtractorSelection,
+  onProgress?: (progress: SkillImageExtractionProgress) => void
 ): Promise<ExtractSkillImagesResult> {
   const wzPath = resolveWzPath()
   const extractorPath = resolveExtractorPath()
@@ -139,22 +187,58 @@ export async function extractSkillImages(
     pathForWindows(extractorPath),
     pathForWindows(outputRoot)
   ])
-  const orderedJobIds = [...new Set(jobIds.map(normalizeSkillJobId))].sort(
-    (left, right) => Number(left) - Number(right)
-  )
+  const selectorArgs =
+    selection.kind === 'all'
+      ? ['--all']
+      : [
+          '--job-ids',
+          [...new Set(selection.jobIds.map(normalizeSkillJobId))]
+            .sort((left, right) => Number(left) - Number(right))
+            .join(',')
+        ]
   const command =
     process.env.MAPLE_DOTNET_EXE || (process.platform === 'win32' ? 'dotnet' : 'dotnet.exe')
-  const output = await runProcess(command, [
-    windowsExtractorPath,
-    '--wz',
-    windowsWzPath,
-    '--output',
-    windowsOutputRoot,
-    '--job-ids',
-    orderedJobIds.join(',')
-  ])
+
+  let progress: ProgressCounts = {
+    phase: 'loading',
+    processedJobs: 0,
+    totalJobs: selection.kind === 'jobs' ? selection.jobIds.length : 0,
+    currentJobId: null,
+    created: 0,
+    reused: 0,
+    missing: 0,
+    failed: 0
+  }
+  onProgress?.({ version, ...progress })
+  const output = await runProcess(
+    command,
+    [windowsExtractorPath, '--wz', windowsWzPath, '--output', windowsOutputRoot, ...selectorArgs],
+    onProgress
+      ? (line): void => {
+          const next = applyExtractorLine(progress, line)
+          if (!next) return
+          progress = next
+          onProgress({ version, ...progress })
+        }
+      : undefined
+  )
   const match = output.match(summaryPattern)
-  if (!match) throw new Error('스킬 추출기 결과 요약을 읽을 수 없습니다.')
+  if (!match) throw new Error('스킬 이미지 추출기 결과 요약을 읽을 수 없습니다.')
   const [, jobs, created, reused, missing, failed, missingJobs] = match.map(Number)
   return { jobs, created, reused, missing, failed, missingJobs }
+}
+
+export async function extractSkillImages(
+  version: string,
+  jobIds: string[]
+): Promise<ExtractSkillImagesResult> {
+  return runExtractor(version, { kind: 'jobs', jobIds })
+}
+
+/** WZ에 있는 모든 스킬 IMG(0차 공용, 아이템·이벤트 스킬 포함)의 아이콘을 추출한다. */
+export async function extractAllSkillImages(
+  version: string,
+  onProgress: (progress: SkillImageExtractionProgress) => void
+): Promise<ExtractSkillImagesResult> {
+  return runExtractor(version, { kind: 'all' }, onProgress)
 }

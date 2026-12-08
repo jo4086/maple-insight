@@ -2,11 +2,13 @@ using System.Drawing.Imaging;
 using System.Text.RegularExpressions;
 using WzComparerR2.WzLib;
 
-if (args.Length != 6 || args[0] != "--wz" || args[2] != "--output" ||
-    (args[4] != "--job-id" && args[4] != "--job-ids"))
+var extractAll = args.Length == 5 && args[4] == "--all";
+if ((args.Length != 6 && !extractAll) || args[0] != "--wz" || args[2] != "--output" ||
+    (!extractAll && args[4] != "--job-id" && args[4] != "--job-ids"))
 {
     Console.Error.WriteLine("Usage: maple-skill-extractor --wz <Base.wz|Skill.wz> --output <skills directory> --job-id <jobID>");
     Console.Error.WriteLine("   or: maple-skill-extractor --wz <Base.wz|Skill.wz> --output <skills directory> --job-ids <jobID,jobID,...>");
+    Console.Error.WriteLine("   or: maple-skill-extractor --wz <Base.wz|Skill.wz> --output <skills directory> --all");
     return 2;
 }
 
@@ -18,19 +20,16 @@ if (!File.Exists(wzPath))
     return 2;
 }
 
-var rawJobIds = args[5].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-if (rawJobIds.Length == 0 || (args[4] == "--job-id" && rawJobIds.Length != 1) ||
-    rawJobIds.Any(id => !Regex.IsMatch(id, @"^\d{1,5}$")))
+var rawJobIds = extractAll
+    ? Array.Empty<string>()
+    : args[5].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+if (!extractAll && (rawJobIds.Length == 0 || (args[4] == "--job-id" && rawJobIds.Length != 1) ||
+    rawJobIds.Any(id => !Regex.IsMatch(id, @"^\d{1,5}$"))))
 {
     Console.Error.WriteLine("jobIDs must be numeric strings of 1–5 digits.");
     return 2;
 }
 
-var jobIds = rawJobIds
-    .Select(id => id.TrimStart('0').PadLeft(3, '0'))
-    .Distinct(StringComparer.Ordinal)
-    .OrderBy(id => int.Parse(id))
-    .ToArray();
 var structure = new Wz_Structure();
 
 try
@@ -38,6 +37,20 @@ try
     if (structure.IsKMST1125WzFormat(wzPath)) structure.LoadKMST1125DataWz(wzPath);
     else structure.Load(wzPath, Path.GetFileName(wzPath).Equals("Base.wz", StringComparison.OrdinalIgnoreCase));
     LoadMsPacks(structure, wzPath);
+
+    // --all이면 Skill 바로 아래의 숫자 이름 IMG 전부를 대상으로 한다. 0차 공용 풀(000.img)과
+    // 아이템·이벤트 스킬 IMG(8000.img 등)도 포함된다.
+    var jobIds = (extractAll ? ListJobImageIds(structure.WzNode) : rawJobIds)
+        .Select(id => id.TrimStart('0').PadLeft(3, '0'))
+        .Distinct(StringComparer.Ordinal)
+        .OrderBy(id => long.Parse(id))
+        .ToArray();
+    if (jobIds.Length == 0)
+    {
+        Console.Error.WriteLine("No skill IMG found.");
+        return 1;
+    }
+    Console.WriteLine($"TOTAL jobs={jobIds.Length}");
 
     var created = 0;
     var reused = 0;
@@ -159,6 +172,17 @@ static void LoadMsPacks(Wz_Structure structure, string wzPath)
 // 직업 스킬 IMG는 Skill 바로 아래에만 있다. 트리 전체를 찾으면 Skill/MobSkill/100.img 같은
 // 같은 이름의 몬스터 스킬 IMG를 고를 수 있어 Skill 노드의 자식만 본다.
 // Skill.wz를 직접 열면 루트가 Skill 폴더이므로 루트의 자식을 본다.
+static IEnumerable<string> ListJobImageIds(Wz_Node root)
+{
+    var skillRoot = root.Nodes["Skill"] ?? root;
+    foreach (var child in skillRoot.Nodes)
+    {
+        if (!child.Text.EndsWith(".img", StringComparison.OrdinalIgnoreCase)) continue;
+        var id = child.Text[..^4];
+        if (Regex.IsMatch(id, @"^\d{1,9}$")) yield return id;
+    }
+}
+
 static Wz_Node? FindJobImage(Wz_Node root, string jobId)
 {
     var skillRoot = root.Nodes["Skill"] ?? root;

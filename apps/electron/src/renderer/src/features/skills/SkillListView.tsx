@@ -1,10 +1,10 @@
-import { Download, Search } from 'lucide-react'
+import { Download, Layers, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import type { JobDataSnapshot, JobGroup } from '../../../../shared/job-data'
 import type { SkillSummary } from '../../../../shared/skill-data'
-import type { SkillImageData } from '../../../../shared/skill-images'
+import type { SkillImageData, SkillImageExtractionProgress } from '../../../../shared/skill-images'
 import { getErrorMessage } from '../../shared/lib/error-message'
 
 import { stageLabel, stages } from './skill-stage'
@@ -30,6 +30,10 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     message: string
     error: boolean
   } | null>(null)
+  const [extractingAll, setExtractingAll] = useState(false)
+  const [allProgress, setAllProgress] = useState<SkillImageExtractionProgress | null>(null)
+  const [allNotice, setAllNotice] = useState<{ message: string; error: boolean } | null>(null)
+  const isExtracting = Boolean(extractingJobId) || extractingAll
   const [skillSearch, setSkillSearch] = useState('')
   const [selectedSkillId, setSelectedSkillId] = useState('')
   const [page, setPage] = useState(1)
@@ -146,8 +150,32 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     }
   }, [visibleSkills, imageRevision, version])
 
+  const extractAll = async (): Promise<void> => {
+    if (!version || isExtracting) return
+    setExtractingAll(true)
+    setAllNotice(null)
+    setAllProgress(null)
+    const unsubscribe = window.api.onSkillImageExtractionProgress((progress) => {
+      if (progress.version === version) setAllProgress(progress)
+    })
+    try {
+      const result = await window.api.extractAllSkillImages({ version })
+      setAllNotice({
+        message: `전체 ${result.jobs}개 IMG 처리 · 새 이미지 ${result.created}개 · 기존 이미지 ${result.reused}개 재사용 · 원본 누락 ${result.missing}개 · 실패 ${result.failed}개`,
+        error: result.failed > 0
+      })
+      setImageRevision((current) => current + 1)
+    } catch (error) {
+      setAllNotice({ message: getErrorMessage(error), error: true })
+    } finally {
+      unsubscribe()
+      setExtractingAll(false)
+      setAllProgress(null)
+    }
+  }
+
   const extractSelectedGroup = async (): Promise<void> => {
-    if (!selectedGroup || extractingJobId) return
+    if (!selectedGroup || isExtracting) return
     const jobId = selectedGroup.representativeJobId
     setExtractingJobId(jobId)
     setExtractNotice(null)
@@ -191,16 +219,36 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
             </strong>
             <span className="text-caption text-app-muted">{version || '버전 미선택'}</span>
           </div>
-          <button
-            className="action-primary inline-flex items-center gap-2"
-            disabled={!selectedGroup || Boolean(extractingJobId)}
-            type="button"
-            onClick={() => void extractSelectedGroup()}
-          >
-            <Download aria-hidden="true" size={15} />
-            {extractingJobId ? '이미지 추출 중…' : '이미지 추출 및 등록'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              className="action-secondary inline-flex items-center gap-2"
+              disabled={!version || isExtracting}
+              type="button"
+              onClick={() => void extractAll()}
+            >
+              <Layers aria-hidden="true" size={15} />
+              {extractingAll ? '전체 추출 중…' : '전체 이미지 추출'}
+            </button>
+            <button
+              className="action-primary inline-flex items-center gap-2"
+              disabled={!selectedGroup || isExtracting}
+              type="button"
+              onClick={() => void extractSelectedGroup()}
+            >
+              <Download aria-hidden="true" size={15} />
+              {extractingJobId ? '이미지 추출 중…' : '선택 직업 이미지 추출'}
+            </button>
+          </div>
         </div>
+        {extractingAll && <SkillExtractionProgress progress={allProgress} />}
+        {allNotice && !extractingAll && (
+          <p
+            className={`mt-3 text-small ${allNotice.error ? 'text-app-danger' : 'text-app-muted'}`}
+            role="status"
+          >
+            {allNotice.message}
+          </p>
+        )}
         {extractNotice && extractNotice.jobId === selectedGroup?.representativeJobId && (
           <p
             className={`mt-3 text-small ${extractNotice.error ? 'text-app-danger' : 'text-app-muted'}`}
@@ -300,5 +348,50 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
         version={version}
       />
     </div>
+  )
+}
+
+function SkillExtractionProgress({
+  progress
+}: {
+  progress: SkillImageExtractionProgress | null
+}): React.JSX.Element {
+  const loading = !progress || progress.phase === 'loading' || progress.totalJobs === 0
+  const percent = loading ? 0 : Math.min(100, (progress.processedJobs / progress.totalJobs) * 100)
+
+  return (
+    <section
+      aria-label="전체 이미지 추출 진행"
+      className="mt-3 rounded-[9px] border border-app-info-border bg-app-info-bg p-4"
+    >
+      <div className="flex items-center justify-between gap-4">
+        <span className="page-eyebrow">
+          {loading
+            ? '원본 WZ·팩 불러오는 중'
+            : `EXTRACTING · ${progress.processedJobs}/${progress.totalJobs}`}
+        </span>
+        <strong className="text-body text-app-info">
+          {loading ? '…' : `${percent.toFixed(1)}%`}
+        </strong>
+      </div>
+      <div
+        aria-valuemax={100}
+        aria-valuemin={0}
+        aria-valuenow={Math.round(percent)}
+        className="mt-3 h-2 overflow-hidden rounded-full bg-app-border"
+        role="progressbar"
+      >
+        <div
+          className={`h-full rounded-full bg-app-info transition-[width] ${loading ? 'w-1/4 animate-pulse' : ''}`}
+          style={loading ? undefined : { width: `${percent}%` }}
+        />
+      </div>
+      {progress && !loading && (
+        <p className="section-description mt-2">
+          현재 {progress.currentJobId ?? '-'} · 새 이미지 {progress.created}개 · 재사용{' '}
+          {progress.reused}개 · 누락 {progress.missing}개 · 실패 {progress.failed}개
+        </p>
+      )}
+    </section>
   )
 }

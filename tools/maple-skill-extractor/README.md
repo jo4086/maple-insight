@@ -68,6 +68,7 @@ dotnet.exe build
 ```powershell
 dotnet run -- --wz D:\Game\Maple\Data\Base\Base.wz --output D:\skill-images\skills\1.2.419 --job-id 112
 dotnet run -- --wz D:\Game\Maple\Data\Base\Base.wz --output D:\skill-images\skills\1.2.419 --job-ids 000,100,110,111,112,114
+dotnet run -- --wz D:\Game\Maple\Data\Base\Base.wz --output D:\skill-images\skills\1.2.421 --all
 ```
 
 WSL에서 Windows `dotnet.exe`를 호출할 때 출력 위치가 WSL 파일 시스템이라면 `--output`에 Windows UNC 경로를 전달합니다. `--output`은 데이터 버전 디렉터리까지 지정합니다. Electron은 선택한 데이터 버전을 경로에 붙여 전달하고, CLI를 직접 실행할 때는 호출자가 올바른 버전 디렉터리를 선택해야 합니다. CLI는 전달받은 전직 ID를 숫자 오름차순으로 한 번씩 처리합니다. 직업 관계는 CLI에 포함하지 않으며 호출자가 연결된 전직 ID 목록을 전달합니다. 이미 존재하는 PNG는 같은 출력 디렉터리에서만 재사용하고 누락된 파일만 다시 생성합니다.
@@ -127,6 +128,8 @@ skills/
 같은 출력 디렉터리에서 히어로 연결 ID `000,100,110,111,112,114`를 실행해 `created=276`, `reused=66`, `missing=42`, `failed=0`을 확인했습니다. 이어 팔라딘 연결 ID `000,100,120,121,122,124`를 실행해 공통 ID `000,100`의 195개 PNG를 재사용하고 다른 ID에서 142개를 생성했습니다. 공통 PNG의 실행 전후 해시는 같았습니다. `100`의 PNG 한 개를 임시로 비운 후 재실행에서는 `created=1`, `reused=17`이었고 복구된 PNG는 원본과 바이트 단위로 일치했습니다. 총 10개 전직 ID 폴더에 PNG 484개가 있습니다. [Electron `REQ003`](../../apps/electron/docs/REQUIREMENTS/REQ003.md)에서 현재 스킬 목록의 이미지 연결 및 직업별 버튼 실행을 부분 검증했습니다. 전체 직업 자동 생성과 Windows 설치본 연동은 아직 구현되지 않았습니다.
 
 2026-12-08 검증 (WzLib `m26111600`, `.ms` 팩과 `_outlink` 처리 추가 후): 본섭 `Data/Base/Base.wz`에서 히어로 연결 ID `000,100,110,111,112,114`를 빈 출력 디렉터리로 실행해 `created=441`, `missing=0`, `failed=0`, `missingJobs=0`을 확인했습니다. PNG 441개 중 440개가 32×32, 1개가 32×33이며 `112/1120003/icon.png`는 `1.2.419` 결과와 바이트 단위로 같습니다. 이전에 `MISSING`이던 `1120017`, `1121055`도 `_outlink`를 따라 추출됩니다. 같은 명령의 `100` 재실행은 `reused=21`입니다. 테스트 서버 `MapleT/Data/Base/Base.wz`(구 `PKG1` `_Canvas`)에서도 `100,112`를 `created=93`, `missing=0`으로 추출했습니다. Electron 버튼을 통한 재검증은 아직 하지 않았습니다.
+
+`--all`은 `Skill` 바로 아래의 숫자 이름 IMG 전부(0차 공용 풀 `000.img`, 아이템·이벤트 스킬 `8000xx.img` 포함)를 추출합니다. 시작할 때 `TOTAL jobs=N`을, IMG마다 `JOB ...` 줄을 출력하며 Electron은 이 줄로 진행률을 계산합니다. 2026-12-08 본섭 데이터에서 빈 출력 디렉터리로 실행해 IMG 341개, PNG 33,477개(176MB), `missing=678`, `failed=0`, `missingJobs=0`을 확인했습니다(약 5분 40초). 그중 447개는 원본 자체가 1×1 자리 표시 PNG이며 대부분 `7200`과 `8000xx`입니다.
 
 ## 주의사항
 
