@@ -1,4 +1,5 @@
-import { resolve } from 'path';
+import { copyFileSync, readdirSync } from 'fs';
+import { join, resolve } from 'path';
 
 import alias from 'esbuild-plugin-alias';
 import { defineConfig } from 'tsup';
@@ -30,6 +31,14 @@ export default defineConfig({
   outDir: 'dist',
   clean: true,
   skipNodeModulesBundle: true,
+  // 생성 클라이언트가 dist에 번들되므로 Prisma는 dist에서 엔진을 찾는다.
+  // 엔진을 복사하지 않으면 생성 시점의 절대경로가 있는 PC(WSL)에서만 동작한다.
+  onSuccess: async () => {
+    const generated = resolve(__dirname, 'src/generated/prisma');
+    for (const name of readdirSync(generated)) {
+      if (name.endsWith('.node')) copyFileSync(join(generated, name), resolve(__dirname, 'dist', name));
+    }
+  },
   esbuildPlugins: [
     alias({
       '@': resolve(__dirname, 'src'),
