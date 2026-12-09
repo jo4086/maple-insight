@@ -1,82 +1,19 @@
-import { Search } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
 
-import type {
-  JobDataSnapshot,
-  JobDraftRecoveryPreview,
-  JobSummary
-} from '../../../../shared/job-data'
+import type { JobDataSnapshot, JobDraftRecoveryPreview } from '../../../../shared/job-data'
 import { useWorkspace } from '../../app/WorkspaceContext'
 import { getErrorMessage } from '../../shared/lib/error-message'
 
+import { JobEditorLists } from './editor-index/JobEditorLists'
+
 type JobApi = typeof window.api & {
   listJobData: (version: string) => Promise<JobDataSnapshot>
-}
-
-type EditorEntry = JobSummary & {
-  classKey?: string
-  englishName?: string
-  revision?: number
 }
 
 type RecoveryCopyStatus =
   | { state: 'pending' }
   | { state: 'success'; changeSetId: string; recordId: string; revision: number }
   | { state: 'error'; message: string }
-
-function editorEntries(snapshot: JobDataSnapshot): {
-  representatives: EditorEntry[]
-  fallback: EditorEntry[]
-} {
-  const representativeIds = new Set(
-    snapshot.jobGroups.map(({ representativeJobId }) => representativeJobId)
-  )
-  const groupedIds = new Set(
-    snapshot.jobGroups.flatMap(({ advancements }) => advancements.map(({ jobId }) => jobId))
-  )
-  const representatives = snapshot.jobGroups.map((group) => {
-    const draft = snapshot.drafts.find(({ jobId }) => jobId === group.representativeJobId)
-    return {
-      jobId: group.representativeJobId,
-      jobName: group.representativeName,
-      classKey: group.classKey,
-      englishName: draft?.englishName,
-      revision: draft?.revision
-    }
-  })
-  const fallback = new Map<string, EditorEntry>()
-
-  for (const job of snapshot.jobs) {
-    if (!representativeIds.has(job.jobId) && !groupedIds.has(job.jobId)) {
-      fallback.set(job.jobId, job)
-    }
-  }
-  for (const draft of snapshot.drafts) {
-    if (!representativeIds.has(draft.jobId)) {
-      fallback.set(draft.jobId, {
-        jobId: draft.jobId,
-        jobName: snapshot.jobs.find(({ jobId }) => jobId === draft.jobId)?.jobName ?? draft.jobName,
-        englishName: draft.englishName,
-        revision: draft.revision
-      })
-    }
-  }
-
-  return {
-    representatives,
-    fallback: [...fallback.values()].sort((left, right) => left.jobId.localeCompare(right.jobId))
-  }
-}
-
-function matchesQuery(entry: EditorEntry, query: string): boolean {
-  return (
-    !query ||
-    entry.jobId.toLocaleLowerCase().includes(query) ||
-    entry.jobName.toLocaleLowerCase().includes(query) ||
-    entry.classKey?.toLocaleLowerCase().includes(query) === true
-  )
-}
 
 function recoveryCopyErrorMessage(error: unknown): string {
   const message = getErrorMessage(error)
@@ -156,36 +93,9 @@ function RecoveryCopyFeedback({
   return null
 }
 
-function JobButton({ job, disabled }: { job: EditorEntry; disabled: boolean }): React.JSX.Element {
-  const navigate = useNavigate()
-  return (
-    <button
-      className="flex w-full items-center justify-between gap-4 rounded-lg border border-app-border bg-app-surface px-4 py-3 text-left hover:border-app-accent hover:bg-app-surface-hover disabled:cursor-not-allowed disabled:opacity-50"
-      disabled={disabled}
-      title={disabled ? '현재 버전의 편집 작업본을 사용할 수 없습니다' : undefined}
-      type="button"
-      onClick={() => navigate(`/class/edit/${encodeURIComponent(job.jobId)}`)}
-    >
-      <span className="grid gap-1">
-        <strong className="text-body text-app-text">{job.jobName}</strong>
-        {job.classKey && <span className="text-caption text-app-muted">{job.classKey}</span>}
-      </span>
-      <span className="grid justify-items-end gap-1 font-mono text-small text-app-muted">
-        <span>{job.jobId}</span>
-        {job.englishName && (
-          <span className="font-sans text-caption">
-            {job.englishName} · revision {job.revision}
-          </span>
-        )}
-      </span>
-    </button>
-  )
-}
-
 export function JobEditorIndex(): React.JSX.Element {
   const { version } = useWorkspace()
   const [snapshot, setSnapshot] = useState<JobDataSnapshot | null>(null)
-  const [query, setQuery] = useState('')
   const [error, setError] = useState('')
   const [recoveryOpen, setRecoveryOpen] = useState(false)
   const [recoveryStatus, setRecoveryStatus] = useState<'idle' | 'loading' | 'success' | 'error'>(
@@ -214,6 +124,7 @@ export function JobEditorIndex(): React.JSX.Element {
     setRecoveryPreview(null)
     setRecoveryError('')
     setRecoveryCopyStatuses({})
+    if (!version.currentVersion) return
     void (window.api as JobApi)
       .listJobData(version.currentVersion)
       .then((next) => {
@@ -254,13 +165,13 @@ export function JobEditorIndex(): React.JSX.Element {
   }
 
   const copySelectedRecovery = (jobId: string, recoveryId: string, sourceSha256: string): void => {
-    if (pendingRecoveryCopies.current.has(jobId)) return
+    const requestedVersion = version.currentVersion
+    if (!requestedVersion || pendingRecoveryCopies.current.has(jobId)) return
     const confirmed = window.confirm(
       '이 직업의 메타데이터만 Phase 4 편집 작업본의 불변 revision 1로 복사합니다. 제외된 jobName, newWeaponTypes, advancementJobIds는 원본에 남고 적용되지 않습니다. 에디터는 복사 후 편집 작업본만 읽고 저장하며 DB publish는 실행하지 않습니다. 계속할까요?'
     )
     if (!confirmed || pendingRecoveryCopies.current.has(jobId)) return
 
-    const requestedVersion = version.currentVersion
     const generation = recoveryCopyGeneration.current
     pendingRecoveryCopies.current.add(jobId)
     setRecoveryCopyStatuses((statuses) => ({
@@ -311,18 +222,6 @@ export function JobEditorIndex(): React.JSX.Element {
       })
   }
 
-  const entries = useMemo(() => {
-    if (!snapshot) return { representatives: [], fallback: [] }
-    const normalizedQuery = query.trim().toLocaleLowerCase()
-    const grouped = editorEntries(snapshot)
-    return {
-      representatives: grouped.representatives.filter((entry) =>
-        matchesQuery(entry, normalizedQuery)
-      ),
-      fallback: grouped.fallback.filter((entry) => matchesQuery(entry, normalizedQuery))
-    }
-  }, [query, snapshot])
-  const entryCount = entries.representatives.length + entries.fallback.length
   const recoveryCopyPending = Object.values(recoveryCopyStatuses).some(
     ({ state }) => state === 'pending'
   )
@@ -568,70 +467,7 @@ export function JobEditorIndex(): React.JSX.Element {
           </details>
         </section>
 
-        <label className="relative mb-5 block max-w-[560px]">
-          <span className="sr-only">직업 검색</span>
-          <Search
-            aria-hidden="true"
-            className="absolute top-1/2 left-3 -translate-y-1/2 text-app-muted"
-            size={16}
-          />
-          <input
-            className="h-10 w-full rounded-lg border border-app-border-strong bg-app-input pr-3 pl-10 text-body text-app-text outline-none focus:border-app-accent"
-            placeholder="대표 직업 ID 또는 이름 검색"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </label>
-
-        {error ? (
-          <div
-            className="rounded-lg border border-app-danger-border bg-app-danger-bg p-4 text-body text-app-danger"
-            role="alert"
-          >
-            {error} 다시 진입하거나 현재 버전을 확인하세요.
-          </div>
-        ) : !snapshot ? (
-          <p className="text-body text-app-muted">직업 목록을 불러오는 중입니다.</p>
-        ) : entryCount === 0 ? (
-          <div className="rounded-lg border border-app-border bg-app-surface p-8 text-center text-body text-app-muted">
-            {query ? '검색 결과가 없습니다.' : '편집할 직업이 없습니다.'}
-          </div>
-        ) : (
-          <div className="grid gap-7">
-            {entries.representatives.length > 0 && (
-              <section aria-labelledby="representative-jobs-heading">
-                <h2 className="section-title" id="representative-jobs-heading">
-                  {version.currentVersion} 최종 전직 대표
-                </h2>
-                <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 max-[700px]:grid-cols-1">
-                  {entries.representatives.map((job) => (
-                    <li key={job.classKey ?? job.jobId}>
-                      <JobButton job={job} disabled={!snapshot.editorAvailable} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-            {entries.fallback.length > 0 && (
-              <section aria-labelledby="fallback-jobs-heading">
-                <h2 className="section-title" id="fallback-jobs-heading">
-                  미분류 · 기존 작업본
-                </h2>
-                <p className="mb-3 text-small text-app-muted">
-                  전직 그룹이 없거나 기존 ID로 저장된 작업본입니다. 수동 검토를 위해 접근을
-                  유지합니다.
-                </p>
-                <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 max-[700px]:grid-cols-1">
-                  {entries.fallback.map((job) => (
-                    <li key={job.jobId}>
-                      <JobButton job={job} disabled={!snapshot.editorAvailable} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
-        )}
+        <JobEditorLists error={error} snapshot={snapshot} version={version.currentVersion} />
       </div>
     </div>
   )

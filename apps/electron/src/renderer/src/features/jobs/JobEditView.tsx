@@ -302,6 +302,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
     setStaleConflict(false)
     setMessage('')
     setError('')
+    if (!version) return
     void jobApi()
       .listJobData(version)
       .then((next) => {
@@ -448,7 +449,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
   }
 
   const refreshLatest = async (retry: boolean): Promise<void> => {
-    if (!draft) return
+    if (!version || !draft) return
     if (!retry && !window.confirm('현재 입력을 버리고 최신 작업본을 불러올까요?')) return
     const generation = editorGeneration
     const identity = editorIdentity

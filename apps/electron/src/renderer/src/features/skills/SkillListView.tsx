@@ -99,6 +99,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     let active = true
     setJobs(jobDataCache.get(version) ?? null)
     setJobError('')
+    if (!version) return
     void window.api.listJobData(version).then(
       (result) => {
         jobDataCache.set(version, result)

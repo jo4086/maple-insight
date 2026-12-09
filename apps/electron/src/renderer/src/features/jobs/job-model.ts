@@ -10,6 +10,17 @@ import {
 } from '../../../../shared/job-data'
 import type { RawDataComparison, RawDataRecord } from '../../../../shared/raw-data-diff'
 
+export const classGroups = ['전사', '마법사', '궁수', '도적', '해적']
+export const affiliations = [
+  '모험가',
+  '시그너스 기사단',
+  '영웅',
+  '레지스탕스',
+  '노바',
+  '레프',
+  '아니마'
+]
+
 export type JobFilters = {
   classGroups: string[]
   affiliations: string[]
