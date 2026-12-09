@@ -79,11 +79,11 @@ WSL에서 Windows `dotnet.exe`를 호출할 때 출력 위치가 WSL 파일 시�
 
 현재 KMS 클라이언트는 스킬 데이터를 다음과 같이 나눠 저장합니다.
 
-| 위치 | 내용 |
-| --- | --- |
-| `Data/Packs/Skill_*.ms` | 직업 스킬 IMG(`Skill/{jobID}.img`). 아이콘은 1×1 자리 표시 PNG와 `_outlink`만 가진다. |
-| `Data/Skill/_Canvas/*.wz` | 실제 아이콘 Canvas(`Skill/_Canvas/{jobID}.img/...`). |
-| `Data/Skill/Skill.wz` | 사실상 빈 목차. `Dragon`, `MobSkill` 하위 폴더만 연결한다. |
+| 위치                      | 내용                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| `Data/Packs/Skill_*.ms`   | 직업 스킬 IMG(`Skill/{jobID}.img`). 아이콘은 1×1 자리 표시 PNG와 `_outlink`만 가진다. |
+| `Data/Skill/_Canvas/*.wz` | 실제 아이콘 Canvas(`Skill/_Canvas/{jobID}.img/...`).                                  |
+| `Data/Skill/Skill.wz`     | 사실상 빈 목차. `Dragon`, `MobSkill` 하위 폴더만 연결한다.                            |
 
 `LoadKMST1125DataWz`는 `.wz` 폴더만 읽으므로 추출기는 `Data/Packs/*.ms`를 `LoadMsFile`로 추가로 불러옵니다. 2026-11-19 본섭 패치 이후의 `_Canvas` WZ는 기존 `PKG1` 헤더가 아닌 새 형식이라 WzLib `m26111600` 이상이 필요합니다. `m26041600`에서는 `_Canvas`가 트리에 붙지 않습니다.
 
@@ -109,6 +109,16 @@ skills/
             ├── iconMouseOver.png
             └── iconDisabled.png
 ```
+
+### 직업·스킬 CSV 내보내기
+
+```text
+maple-skill-extractor export-skill-tables --wz <Base.wz> --output <directory>
+```
+
+위컴알 GUI의 스킬 내보내기(`DBConnection.GenerateSkillTable`)를 옮긴 `SkillTableExporter.cs`가 `ms_job`, `ms_skill`, `ms_skillLevel`, `ms_skillCommon`, `ms_skillPVPCommon`, `ms_skillH` 6개 CSV(UTF-8 BOM, CRLF)를 만듭니다. `Data/Packs`의 `.ms`·`.mn`을 함께 불러오고 Skill IMG를 IMG ID 순으로 정렬합니다. 진행 줄은 `TABLES_TOTAL`, `TABLES_JOB`, `TABLE`, `TABLES_SUMMARY`입니다. Electron 업로드 화면의 `설치된 클라이언트에서 추출` 버튼이 이 명령을 실행합니다.
+
+2026-12-09 검증: 본섭 1.2.421 클라이언트에서 직업 341, 스킬 11,385, 레벨 174,364행을 약 21초에 만들었고, 같은 클라이언트에서 GUI 원본 `DBConnection`을 실행한 결과와 6개 파일이 바이트 단위로 같았습니다. 테스트 서버(MapleT, 구 `_Canvas` 형식)에서도 직업 326, 스킬 10,480행을 만들었습니다.
 
 ## 구현 상태
 
