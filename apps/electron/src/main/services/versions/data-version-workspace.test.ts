@@ -53,6 +53,9 @@ describe('data version workspace', () => {
     expect(JSON.parse(await readFile(join(prepared.jsonDirectory, 'ms_job.json'), 'utf8'))).toEqual(
       [{ jobID: '000', jobName: '초보자' }]
     )
+    expect(await readFile(join(prepared.jsonDirectory, 'ms_job.json'), 'utf8')).toBe(
+      '[\n  {\n    "jobID": "000",\n    "jobName": "초보자"\n  }\n]\n'
+    )
     expect(JSON.parse(await readFile(prepared.manifestPath, 'utf8'))).toMatchObject({
       version: '1.2.419',
       environment: 'production',
