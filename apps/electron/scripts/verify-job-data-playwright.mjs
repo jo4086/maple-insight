@@ -1668,8 +1668,8 @@ async function verifyEditorPicker(page) {
   await representatives.getByRole('button', { name: '배틀메이지 3212', exact: true }).click()
   await page.getByRole('heading', { name: '배틀메이지', level: 1 }).waitFor()
   for (const [label, maximumWidth] of [
-    ['직업군', 200],
-    ['소속', 240]
+    ['직업군', 320],
+    ['소속', 320]
   ]) {
     const select = page.getByLabel(label)
     const selectBox = await select.boundingBox()
@@ -2305,7 +2305,7 @@ async function verifyRelatedRoutes(page) {
       const classGroupArrowBox = await classGroupSelect.locator('..').locator('svg').boundingBox()
       assert(
         classGroupBox &&
-          classGroupBox.width <= 200 &&
+          classGroupBox.width <= 320 &&
           (await page.getByRole('group', { name: '주스탯' }).boundingBox()).width <=
             (await page.locator('main').boundingBox()).width,
         `Editor stat picker expanded beyond its container at ${size.width}px.`

@@ -67,7 +67,7 @@ function SelectControl({
     <span className={`group relative block ${className}`}>
       <select
         aria-label={label}
-        className="h-8 w-full appearance-none rounded-md border border-app-border-strong bg-app-input pr-9 pl-3 text-body"
+        className="h-8 w-full appearance-none rounded-sm border border-app-border bg-app-input pr-9 pl-3 text-body"
         value={value}
         onChange={(event) => onChange(event.target.value)}
       >
@@ -132,7 +132,7 @@ function WeaponPicker({
       <div className="mb-3 flex flex-wrap items-start gap-2">
         {selected.map((key) => (
           <span
-            className="flex h-9 items-center gap-1 rounded-full bg-app-accent-bg px-3 text-small text-app-accent"
+            className="flex h-9 items-center gap-1 rounded-sm bg-app-accent-bg px-3 text-small text-app-accent"
             key={key}
           >
             {weaponOptionLabel(
@@ -157,7 +157,7 @@ function WeaponPicker({
           </span>
         ))}
         {chooserOpen ? (
-          <div className="relative w-72 max-w-full">
+          <div className="relative w-80 max-w-full">
             <label className="sr-only" htmlFor={`${listboxId}-input`}>
               {label} 추가
             </label>
@@ -167,7 +167,7 @@ function WeaponPicker({
               aria-autocomplete="list"
               aria-controls={listboxId}
               aria-expanded="true"
-              className="h-9 w-full rounded-md border border-app-accent bg-app-input pr-9 pl-3 text-body outline-none"
+              className="h-9 w-full rounded-sm border border-app-accent bg-app-input pr-9 pl-3 text-body outline-none"
               id={`${listboxId}-input`}
               placeholder="무기 검색"
               role="combobox"
@@ -198,7 +198,7 @@ function WeaponPicker({
               size={15}
             />
             <div
-              className="absolute z-20 mt-1 max-h-44 w-full overflow-y-auto rounded-md border border-app-border bg-app-input p-1 shadow-lg"
+              className="absolute z-20 mt-1 max-h-44 w-full overflow-y-auto rounded-sm border border-app-border bg-app-input p-1 shadow-lg"
               id={listboxId}
               role="listbox"
             >
@@ -227,7 +227,7 @@ function WeaponPicker({
         ) : (
           <button
             ref={addButtonRef}
-            className="flex h-9 items-center gap-1.5 rounded-md border border-app-border-strong bg-app-input px-3 text-small font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-9 items-center gap-1.5 rounded-sm border border-app-border bg-app-input px-3 text-small font-semibold disabled:cursor-not-allowed disabled:opacity-50"
             disabled={disabled}
             type="button"
             onClick={() => {
@@ -547,7 +547,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
 
       {error && (
         <div
-          className="mb-4 rounded-lg border border-app-danger-border bg-app-danger-bg p-3 text-small text-app-danger"
+          className="mb-4 rounded-sm border border-app-danger-border bg-app-danger-bg p-3 text-small text-app-danger"
           role="alert"
         >
           {error}
@@ -555,7 +555,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
       )}
       {staleConflict && (
         <div
-          className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning"
+          className="mb-4 flex flex-wrap items-center gap-2 rounded-sm border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning"
           role="status"
         >
           <span>현재 입력을 유지했습니다.</span>
@@ -579,7 +579,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
       )}
       {message && (
         <div
-          className="mb-4 rounded-lg border border-app-accent-border bg-app-accent-bg p-3 text-small text-app-accent"
+          className="mb-4 rounded-sm border border-app-accent-border bg-app-accent-bg p-3 text-small text-app-accent"
           role="status"
         >
           {message}
@@ -592,7 +592,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
           className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
         >
           <input
-            className="h-8 w-full max-w-[160px] rounded-md border border-app-border-strong bg-app-input px-3 font-mono text-body"
+            className="h-8 w-full max-w-[320px] rounded-sm border border-app-border bg-app-input px-3 font-mono text-body"
             readOnly
             value={draft.jobId}
           />
@@ -602,7 +602,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
           className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
         >
           <input
-            className="h-8 w-full max-w-[320px] rounded-md border border-app-border-strong bg-app-surface px-3 text-body text-app-muted"
+            className="h-8 w-full max-w-[320px] rounded-sm border border-app-border bg-app-surface px-3 text-body text-app-muted"
             readOnly
             value={representativeGroups[0]?.representativeName ?? draft.jobName}
           />
@@ -612,7 +612,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
           className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
         >
           <input
-            className="h-8 w-full max-w-[320px] min-w-0 rounded-md border border-app-border-strong bg-app-surface px-3 text-body text-app-muted"
+            className="h-8 w-full max-w-[320px] min-w-0 rounded-sm border border-app-border bg-app-surface px-3 text-body text-app-muted"
             readOnly
             title="DB 원본 직업명은 편집 대상에서 제외됩니다"
             value={draft.jobName}
@@ -623,7 +623,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
           className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
         >
           <input
-            className="h-8 w-full max-w-[320px] min-w-0 rounded-md border border-app-border-strong bg-app-input px-3 text-body"
+            className="h-8 w-full max-w-[320px] min-w-0 rounded-sm border border-app-border bg-app-input px-3 text-body"
             value={draft.englishName}
             onChange={(event) => update('englishName', event.target.value)}
           />
@@ -636,7 +636,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
             label="직업군"
             value={draft.classGroup}
             options={classGroups}
-            className="w-full max-w-[200px]"
+            className="w-full max-w-[320px]"
             onChange={(value) => update('classGroup', value)}
           />
         </LabeledField>
@@ -648,7 +648,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
             label="소속"
             value={draft.affiliation}
             options={affiliations}
-            className="w-full max-w-[240px]"
+            className="w-full max-w-[320px]"
             onChange={(value) => update('affiliation', value)}
           />
         </LabeledField>
@@ -672,7 +672,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
 
       <section className="mt-6 border-t border-app-border pt-5">
         <h2 className="section-title">전직 ID 연결</h2>
-        <p className="mb-4 rounded-md border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning">
+        <p className="mb-4 border-l-2 border-app-warning-border py-1 pl-3 text-small text-app-warning">
           전직 연결은 현재 metadata 편집 대상에서 제외됩니다. DB 전직 트리를 읽기 전용으로
           표시합니다.
         </p>
@@ -697,7 +697,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
       </section>
 
       <div className="mt-6 grid gap-4">
-        <p className="rounded-md border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning">
+        <p className="border-l-2 border-app-warning-border py-1 pl-3 text-small text-app-warning">
           새 무기 후보 등록은 현재 metadata 편집 대상에서 제외됩니다. 기존 전역 무기 유형만 선택할
           수 있습니다.
         </p>
