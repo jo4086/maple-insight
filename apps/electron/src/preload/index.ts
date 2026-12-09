@@ -51,6 +51,7 @@ import type {
   SkillImageData,
   SkillImageExtractionProgress
 } from '../shared/skill-images'
+import type { Wcr2Status, Wcr2UpdateProgress, Wcr2UpdateResult } from '../shared/wcr2'
 
 const api = {
   openDataFile: () => ipcRenderer.invoke('data-file:open'),
@@ -110,6 +111,15 @@ const api = {
   extractAllSkillImages: (
     request: ExtractAllSkillImagesRequest
   ): Promise<ExtractSkillImagesResult> => ipcRenderer.invoke('skill-images:extract-all', request),
+  getWcr2Status: (force?: boolean): Promise<Wcr2Status> =>
+    ipcRenderer.invoke('wcr2:status', force === true),
+  updateWcr2: (): Promise<Wcr2UpdateResult> => ipcRenderer.invoke('wcr2:update'),
+  onWcr2UpdateProgress: (listener: (progress: Wcr2UpdateProgress) => void): (() => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, progress: Wcr2UpdateProgress): void =>
+      listener(progress)
+    ipcRenderer.on('wcr2:update:progress', handler)
+    return () => ipcRenderer.removeListener('wcr2:update:progress', handler)
+  },
   getInstalledClientVersion: (): Promise<InstalledClientVersion> =>
     ipcRenderer.invoke('skill-images:client-version'),
   onSkillImageExtractionProgress: (

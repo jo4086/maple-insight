@@ -5,7 +5,9 @@ import { useValidation } from '../features/operations/useValidation'
 import { useScreenshot } from '../features/screenshot/useScreenshot'
 import { useDataImport } from '../features/upload/useDataImport'
 import { useVersionSelection } from '../features/version/model'
+import { useClientVersionNotice } from '../features/version/useClientVersionNotice'
 import { createVersionActions } from '../features/version/version-actions'
+import { useWcr2 } from '../features/wcr2/useWcr2'
 import { AppRoutes } from '../routes/AppRoutes'
 
 import { useTheme } from './useTheme'
@@ -21,6 +23,8 @@ export function AppWorkspace(): React.JSX.Element {
   const notifications = useNotifications()
   const screenshot = useScreenshot(notifications.push, notifications.close)
   const appearance = useTheme()
+  const wcr2 = useWcr2(notifications.push)
+  useClientVersionNotice(version, dataImport.clientVersion, notifications.push)
 
   return (
     <WorkspaceContext.Provider
@@ -32,6 +36,7 @@ export function AppWorkspace(): React.JSX.Element {
         notifications,
         screenshot,
         appearance,
+        wcr2,
         navigationGuard,
         setNavigationGuard,
         error,

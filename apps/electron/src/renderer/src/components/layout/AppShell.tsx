@@ -46,7 +46,8 @@ function NotificationCenter({
   onToggle,
   onClose,
   onDismiss,
-  onClear
+  onClear,
+  onNavigate
 }: {
   notifications: WorkspaceNotification[]
   unreadCount: number
@@ -55,6 +56,7 @@ function NotificationCenter({
   onClose: () => void
   onDismiss: (id: string) => void
   onClear: () => void
+  onNavigate: (view: View) => void
 }): React.JSX.Element {
   const rootRef = useRef<HTMLDivElement>(null)
   const bellRef = useRef<HTMLButtonElement>(null)
@@ -135,6 +137,22 @@ function NotificationCenter({
                     <p className="mt-1 mb-0 break-all text-[10px] leading-4 text-app-muted">
                       {notification.message}
                     </p>
+                    {notification.action && (
+                      <button
+                        className="mt-2 rounded-md border border-app-accent-border bg-app-accent-bg px-2 py-1 text-[10px] font-semibold text-app-accent hover:brightness-105"
+                        type="button"
+                        onClick={() => {
+                          onClose()
+                          const action = notification.action
+                          if (!action) return
+                          if ('view' in action) onNavigate(action.view)
+                          else action.run()
+                          onDismiss(notification.id)
+                        }}
+                      >
+                        {notification.action.label}
+                      </button>
+                    )}
                     <time className="mt-1 block text-[9px] text-app-subtle">
                       {new Date(notification.createdAt).toLocaleString('ko-KR')}
                     </time>
@@ -373,6 +391,7 @@ export function AppShell({
               onClose={onCloseNotifications}
               onDismiss={onDismissNotification}
               onClear={onClearNotifications}
+              onNavigate={onNavigate}
             />
             <button
               className="h-8 rounded-lg border border-app-border-strong bg-app-input px-3 text-[10px] font-semibold text-app-muted hover:border-app-accent hover:text-app-accent disabled:cursor-wait disabled:opacity-60"

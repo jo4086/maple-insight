@@ -10,6 +10,7 @@ import { registerScreenshotHandlers } from './screenshot'
 import { registerSkillDataHandlers } from './skill-data'
 import { registerSkillImageHandlers } from './skill-images'
 import { registerValidationHandlers } from './validation'
+import { registerWcr2Handlers } from './wcr2'
 
 export interface MainIpcContext extends MainProcessRuntime {
   ipcMain: IpcMain
@@ -24,7 +25,8 @@ export function registerIpcHandlers(context: MainIpcContext): () => void {
     ...registerDataVersionHandlers(context),
     ...registerValidationHandlers(context),
     ...registerDataImportHandlers(context),
-    ...registerScreenshotHandlers(context)
+    ...registerScreenshotHandlers(context),
+    ...registerWcr2Handlers(context)
   ]
 
   return () => {

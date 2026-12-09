@@ -9,7 +9,8 @@ import {
   dotnetCommand,
   pathForWindows,
   resolveExtractorPaths,
-  runProcess
+  runProcess,
+  withExtractorLock
 } from '../skills/extractor-runtime'
 
 /** 위컴알 "스킬 내보내기"와 같은 6개 CSV. 업로드 화면의 버전 폴더 형식과 같다. */
@@ -55,6 +56,13 @@ export type ClientSkillTableExportResult = {
 }
 
 export async function exportClientSkillTables(
+  version: string,
+  onProgress?: (progress: ClientSkillTableExportProgress) => void
+): Promise<ClientSkillTableExportResult> {
+  return withExtractorLock('클라이언트 데이터 추출', () => runTableExport(version, onProgress))
+}
+
+async function runTableExport(
   version: string,
   onProgress?: (progress: ClientSkillTableExportProgress) => void
 ): Promise<ClientSkillTableExportResult> {

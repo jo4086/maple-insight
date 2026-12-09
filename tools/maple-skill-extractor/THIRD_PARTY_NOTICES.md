@@ -1,6 +1,6 @@
 # Third-party notices
 
-`lib/WzComparerR2.WzLib.dll` and `lib/WzComparerR2.Common.dll` were copied from the `net8.0-windows/lib` directory of the WzComparerR2 seotbeo distribution `WCR2_seotbeo_m26111600`.
+`lib/<tag>/WzComparerR2.WzLib.dll` and `lib/<tag>/WzComparerR2.Common.dll` were copied from the `net8.0-windows/Lib` directory of the WzComparerR2 seotbeo distribution `WCR2_seotbeo_<tag>` (currently `m26111600`). `lib/ACTIVE` names the version the extractor builds against; older version folders are kept.
 
 Source project: https://github.com/seotbeo/WzComparerR2
 

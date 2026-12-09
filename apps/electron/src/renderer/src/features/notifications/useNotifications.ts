@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react'
 
+import type { View } from '../navigation/model'
+
 export type NotificationKind = 'success' | 'error' | 'warning' | 'info'
 
 export type WorkspaceNotification = {
@@ -9,13 +11,19 @@ export type WorkspaceNotification = {
   message: string
   createdAt: string
   read: boolean
+  /** 알림에서 바로 이동할 화면 */
+  action?: NotificationAction
 }
+
+/** 알림의 버튼. 화면으로 이동하거나(view) 바로 동작을 실행한다(run). */
+export type NotificationAction = { label: string; view: View } | { label: string; run: () => void }
 
 export type PushNotification = {
   kind: NotificationKind
   title: string
   message: string
   createdAt?: string
+  action?: NotificationAction
 }
 
 const MAX_NOTIFICATIONS = 50

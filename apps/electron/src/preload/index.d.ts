@@ -48,6 +48,9 @@ type MapleAdminApi = {
     request: ExtractAllSkillImagesRequest
   ) => Promise<ExtractSkillImagesResult>
   getInstalledClientVersion: () => Promise<InstalledClientVersion>
+  getWcr2Status: (force?: boolean) => Promise<Wcr2Status>
+  updateWcr2: () => Promise<Wcr2UpdateResult>
+  onWcr2UpdateProgress: (listener: (progress: Wcr2UpdateProgress) => void) => () => void
   onSkillImageExtractionProgress: (
     listener: (progress: SkillImageExtractionProgress) => void
   ) => () => void
@@ -107,6 +110,7 @@ import type {
   JobDraftRecoveryPreview,
   SaveJobDraftRequest
 } from '../shared/job-data'
+import type { Wcr2Status, Wcr2UpdateProgress, Wcr2UpdateResult } from '../shared/wcr2'
 import type { ScreenshotCaptureEvent, ScreenshotCaptureResult } from '../shared/screenshot'
 import type {
   ListSkillDataRequest,

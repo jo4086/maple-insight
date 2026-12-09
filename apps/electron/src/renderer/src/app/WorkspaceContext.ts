@@ -6,6 +6,7 @@ import type { useScreenshot } from '../features/screenshot/useScreenshot'
 import type { useDataImport } from '../features/upload/useDataImport'
 import type { VersionContextValue } from '../features/version/model'
 import type { createVersionActions } from '../features/version/version-actions'
+import type { useWcr2 } from '../features/wcr2/useWcr2'
 
 import type { useTheme } from './useTheme'
 
@@ -17,6 +18,7 @@ export type WorkspaceContextValue = {
   notifications: ReturnType<typeof useNotifications>
   screenshot: ReturnType<typeof useScreenshot>
   appearance: ReturnType<typeof useTheme>
+  wcr2: ReturnType<typeof useWcr2>
   navigationGuard: string
   setNavigationGuard: (message: string) => void
   error: string
