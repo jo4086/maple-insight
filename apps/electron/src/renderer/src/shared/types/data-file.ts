@@ -7,6 +7,7 @@ export type DataFileInfo = {
 }
 
 export type {
+  ClientSkillTableExportProgress,
   DataDirectoryConversionProgress,
   DataDirectoryConversionResult,
   DataDirectoryInfo,

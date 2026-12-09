@@ -1,5 +1,5 @@
-import { ChevronDown } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { CalendarDays, ChevronDown } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   getReleaseDateDayCount,
@@ -20,6 +20,7 @@ export function ReleaseDateSelect({
   onChange: (value: string) => void
 }): React.JSX.Element {
   const [parts, setParts] = useState<ReleaseDateParts>(() => parseReleaseDate(value))
+  const pickerRef = useRef<HTMLInputElement>(null)
   const currentYear = new Date().getFullYear()
   const years = useMemo(
     () => Array.from({ length: currentYear - 2001 }, (_, index) => currentYear + 1 - index),
@@ -51,7 +52,29 @@ export function ReleaseDateSelect({
 
   return (
     <div className="grid gap-2">
-      <div className="grid grid-cols-[1.25fr_1fr_1fr_auto] gap-2">
+      <div className="grid grid-cols-[auto_1.25fr_1fr_1fr_auto] gap-2">
+        {/* 달력 버튼은 숨긴 date 입력의 브라우저 달력을 연다. 선택 값은 아래 select와 같은 YYYY-MM-DD다. */}
+        <span className="relative">
+          <button
+            aria-label="달력에서 날짜 선택"
+            className="grid h-10 w-10 place-items-center rounded-lg border border-app-border-strong bg-app-input text-app-muted hover:border-app-accent hover:text-app-text disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={disabled}
+            title="달력에서 날짜 선택"
+            type="button"
+            onClick={() => pickerRef.current?.showPicker()}
+          >
+            <CalendarDays size={17} strokeWidth={1.75} />
+          </button>
+          <input
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-0 left-0 h-0 w-0 opacity-0"
+            ref={pickerRef}
+            tabIndex={-1}
+            type="date"
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        </span>
         {options.map(({ part, label, values, suffix }) => (
           <span className="group relative" key={part}>
             <select
@@ -86,7 +109,7 @@ export function ReleaseDateSelect({
         </button>
       </div>
       <span className="text-caption text-app-muted">
-        목록을 스크롤하거나 포커스 후 방향키와 숫자 키로 선택할 수 있습니다.
+        달력 버튼으로 고르거나, 목록에 포커스한 뒤 방향키와 숫자 키로 선택할 수 있습니다.
       </span>
     </div>
   )

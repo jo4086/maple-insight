@@ -1,12 +1,7 @@
 export type DataFileFormat = 'csv' | 'json'
 
 export type JsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | JsonValue[]
-  | { [key: string]: JsonValue }
+  string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue }
 
 export type DataRecord = Record<string, JsonValue>
 
@@ -142,3 +137,13 @@ export type DataDirectoryConversionResult =
       sessionId: string
       issues: DataConversionIssue[]
     }
+
+/** 설치된 클라이언트에서 직업·스킬 CSV 6개를 추출하는 진행 상황 */
+export type ClientSkillTableExportProgress = {
+  version: string
+  /** loading: WZ·팩·문자열 불러오기, exporting: 직업 IMG 순회, writing: CSV 저장 */
+  phase: 'loading' | 'exporting' | 'writing'
+  processedJobs: number
+  totalJobs: number
+  currentJobId: string | null
+}

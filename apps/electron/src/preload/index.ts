@@ -1,8 +1,10 @@
 import { contextBridge, ipcRenderer } from 'electron'
 
 import type {
+  ClientSkillTableExportProgress,
   DataDirectoryConversionProgress,
   DataDirectoryConversionRequest,
+  DataDirectoryInfo,
   DataFileConversionProgress,
   DataFileConversionRequest
 } from '../shared/data-import'
@@ -53,6 +55,18 @@ import type {
 const api = {
   openDataFile: () => ipcRenderer.invoke('data-file:open'),
   openDataDirectory: () => ipcRenderer.invoke('data-directory:open'),
+  exportClientSkillTables: (): Promise<DataDirectoryInfo> =>
+    ipcRenderer.invoke('client-skill-tables:export'),
+  onClientSkillTableExportProgress: (
+    listener: (progress: ClientSkillTableExportProgress) => void
+  ): (() => void) => {
+    const handler = (
+      _event: Electron.IpcRendererEvent,
+      progress: ClientSkillTableExportProgress
+    ): void => listener(progress)
+    ipcRenderer.on('client-skill-tables:export:progress', handler)
+    return () => ipcRenderer.removeListener('client-skill-tables:export:progress', handler)
+  },
   classifyDataFile: (filePath: string) => ipcRenderer.invoke('data-file:classify', filePath),
   convertDataFile: (request: DataFileConversionRequest) =>
     ipcRenderer.invoke('data-file:convert', request),

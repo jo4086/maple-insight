@@ -128,7 +128,7 @@ export function registerSkillImageHandlers(context: MainIpcContext): string[] {
   context.ipcMain.handle(clientVersionChannel, async (): Promise<InstalledClientVersion> => {
     let wzPath: string
     try {
-      wzPath = resolveWzPath()
+      wzPath = await resolveWzPath()
     } catch (error) {
       return { status: 'unknown', reason: (error as Error).message }
     }

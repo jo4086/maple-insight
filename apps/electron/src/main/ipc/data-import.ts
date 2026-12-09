@@ -4,6 +4,7 @@ import { basename, dirname, extname } from 'node:path'
 import { app, dialog } from 'electron'
 
 import type {
+  ClientSkillTableExportProgress,
   DataDirectoryConversionProgress,
   DataDirectoryConversionRequest,
   DataDirectoryConversionResult,
@@ -12,12 +13,15 @@ import type {
   DataFileConversionRequest,
   DataFileConversionResult
 } from '../../shared/data-import'
+import { exportClientSkillTables } from '../services/import/client-skill-tables'
 import { convertDataFile, DataFileConversionError } from '../services/import/data-conversion'
 import {
   convertDataDirectory,
   inspectDataDirectory
 } from '../services/import/data-directory-conversion'
 import { classifyDataFile, type DataFileClassification } from '../services/import/typesafe'
+import { detectInstalledClientVersion } from '../services/skills/client-version'
+import { resolveWzPath } from '../services/skills/extractor-runtime'
 import {
   commitDataVersionWorkspace,
   discardDataVersionWorkspace,
@@ -39,6 +43,8 @@ const CANCEL_DATA_FILE_CONVERSION_CHANNEL = 'data-file:convert:cancel'
 const DATA_FILE_CONVERSION_PROGRESS_CHANNEL = 'data-file:convert:progress'
 const CONVERT_DATA_DIRECTORY_CHANNEL = 'data-directory:convert'
 const DATA_DIRECTORY_CONVERSION_PROGRESS_CHANNEL = 'data-directory:convert:progress'
+const EXPORT_CLIENT_SKILL_TABLES_CHANNEL = 'client-skill-tables:export'
+export const CLIENT_SKILL_TABLE_EXPORT_PROGRESS_CHANNEL = 'client-skill-tables:export:progress'
 const DATA_FILE_PREVIEW_BYTES = 16 * 1024
 
 type DataFileInfo = {
@@ -340,7 +346,41 @@ export function registerDataImportHandlers(context: MainIpcContext): string[] {
     return true
   })
 
+  let clientExportActive = false
+
+  /**
+   * 설치된 클라이언트에서 직업·스킬 CSV 6개를 추출해 버전 이름 폴더에 두고, 그 폴더를 선택한 것으로 등록한다.
+   * 이후 변환·버전 등록은 폴더를 직접 고른 경우와 같은 `data-directory:convert` 흐름을 탄다.
+   */
+  ipcMain.handle(EXPORT_CLIENT_SKILL_TABLES_CHANNEL, async (event): Promise<DataDirectoryInfo> => {
+    if (clientExportActive) throw new Error('이미 클라이언트 데이터를 추출하고 있습니다.')
+    if (activeConversions.size > 0)
+      throw new Error('변환이 진행 중일 때는 클라이언트에서 추출할 수 없습니다.')
+    clientExportActive = true
+    try {
+      const client = await detectInstalledClientVersion(await resolveWzPath())
+      if (client.status !== 'detected')
+        throw new Error(`설치된 클라이언트 버전을 확인할 수 없습니다: ${client.reason}`)
+      const { resolveGameDataVersion } = await import('@maple/db/game-data-version')
+      const version = resolveGameDataVersion(client.version)
+      const result = await exportClientSkillTables(
+        client.version,
+        (progress: ClientSkillTableExportProgress) => {
+          if (!event.sender.isDestroyed())
+            event.sender.send(CLIENT_SKILL_TABLE_EXPORT_PROGRESS_CHANNEL, progress)
+        }
+      )
+      const directory = await inspectDataDirectory(result.directory)
+      selectedDataDirectoryPaths.clear()
+      selectedDataDirectoryPaths.add(result.directory)
+      return { ...directory, detectedVersion: version.version, environment: version.environment }
+    } finally {
+      clientExportActive = false
+    }
+  })
+
   return [
+    EXPORT_CLIENT_SKILL_TABLES_CHANNEL,
     OPEN_DATA_FILE_CHANNEL,
     OPEN_DATA_DIRECTORY_CHANNEL,
     CLASSIFY_DATA_FILE_CHANNEL,
