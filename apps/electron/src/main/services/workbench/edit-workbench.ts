@@ -424,11 +424,79 @@ async function assertValidationUpdateMarkerAbsent(path: string): Promise<void> {
   }
 }
 
+type VerifiedWorkspaceSnapshot = {
+  /** 검증에 사용한 파일 경로. 같은 경로의 메타데이터가 그대로면 같은 내용으로 본다. */
+  paths: string[]
+  fingerprint: string
+  snapshot: WorkspaceSnapshot
+}
+
+/**
+ * 검증 작업공간은 수십 MB JSON이라 매번 읽고 파싱·해시하면 직업 데이터 요청마다 1초 가까이 걸린다.
+ * 마지막으로 전체 검증을 통과한 파일들의 lstat 메타데이터(inode, 크기, 수정·변경 시각)를 기억해 두고,
+ * 하나도 바뀌지 않았으면 이전 검증 결과를 재사용한다. 하나라도 바뀌면 전체 검증을 다시 한다.
+ */
+const verifiedWorkspaceSnapshots = new Map<string, VerifiedWorkspaceSnapshot>()
+
+async function workspaceFingerprint(paths: readonly string[]): Promise<string | null> {
+  const parts: string[] = []
+  for (const path of paths) {
+    let stats
+    try {
+      stats = await lstat(path, { bigint: true })
+    } catch {
+      return null
+    }
+    if (!stats.isFile()) return null
+    parts.push(`${stats.ino}:${stats.size}:${stats.mtimeNs}:${stats.ctimeNs}`)
+  }
+  return parts.join('|')
+}
+
+/**
+ * reuse: 조회 경로용. 마지막 전체 검증 이후 파일 메타데이터가 그대로면 검증 결과를 재사용한다.
+ * verify: 저장·공개처럼 데이터를 바꾸는 경로용. 항상 전체를 읽고 해시한다.
+ */
+type WorkspaceSnapshotMode = 'reuse' | 'verify'
+
 async function readWorkspaceSnapshot(
   dataRoot: string,
   workspaceDirectory: string,
-  options: OpenOrCreateEditWorkbenchOptions
+  options: OpenOrCreateEditWorkbenchOptions,
+  mode: WorkspaceSnapshotMode = 'verify'
 ): Promise<WorkspaceSnapshot> {
+  const cacheKey = [
+    resolve(dataRoot),
+    workspaceDirectory,
+    options.environment,
+    options.version
+  ].join('\0')
+  const cached = mode === 'reuse' ? verifiedWorkspaceSnapshots.get(cacheKey) : undefined
+  if (cached) {
+    await assertDirectory(dataRoot, workspaceDirectory)
+    const workspaceManifestPath = join(workspaceDirectory, 'workspace.json')
+    await assertValidationUpdateMarkerAbsent(`${workspaceManifestPath}.validation-update`)
+    await assertNoSymlinks(dataRoot, workspaceManifestPath, false)
+    if ((await workspaceFingerprint(cached.paths)) === cached.fingerprint) return cached.snapshot
+    verifiedWorkspaceSnapshots.delete(cacheKey)
+  }
+
+  const verified = await verifyWorkspaceSnapshot(dataRoot, workspaceDirectory, options)
+  const fingerprint = await workspaceFingerprint(verified.paths)
+  if (fingerprint !== null)
+    verifiedWorkspaceSnapshots.set(cacheKey, {
+      paths: verified.paths,
+      fingerprint,
+      snapshot: verified.snapshot
+    })
+  return verified.snapshot
+}
+
+async function verifyWorkspaceSnapshot(
+  dataRoot: string,
+  workspaceDirectory: string,
+  options: OpenOrCreateEditWorkbenchOptions
+): Promise<{ paths: string[]; snapshot: WorkspaceSnapshot }> {
   await assertDirectory(dataRoot, workspaceDirectory)
   const workspaceManifestPath = join(workspaceDirectory, 'workspace.json')
   const updateMarkerPath = `${workspaceManifestPath}.validation-update`
@@ -464,8 +532,14 @@ async function readWorkspaceSnapshot(
   if (createHash('sha256').update(convertedBytes).digest('hex') !== parsed.manifestSha256)
     throw new Error('Converted manifest digest does not match validation workspace')
 
+  const verifiedPaths = [
+    workspaceManifestPath,
+    join(workspaceDirectory, 'validation.json'),
+    convertedManifestPath
+  ]
   for (const file of parsed.files) {
     const filePath = join(workspaceDirectory, ...file.workspace.split('/'))
+    verifiedPaths.push(filePath)
     const bytes = await readRegularFileNoFollow(
       dataRoot,
       filePath,
@@ -490,8 +564,11 @@ async function readWorkspaceSnapshot(
   await assertNoSymlinks(dataRoot, workspaceManifestPath, false)
   await assertValidationUpdateMarkerAbsent(updateMarkerPath)
   return {
-    sha256: createHash('sha256').update(workspaceBytes).digest('hex'),
-    rawInputSha256: parsed.inputSha256
+    paths: verifiedPaths,
+    snapshot: {
+      sha256: createHash('sha256').update(workspaceBytes).digest('hex'),
+      rawInputSha256: parsed.inputSha256
+    }
   }
 }
 
@@ -1177,7 +1254,7 @@ async function changeSetForRecordRead(
   workspaceDirectory: string,
   options: ListJobMetadataRecordsOptions
 ): Promise<{ changeSet: ChangeSet; workspace: WorkspaceSnapshot }> {
-  const workspace = await readWorkspaceSnapshot(dataRoot, workspaceDirectory, options)
+  const workspace = await readWorkspaceSnapshot(dataRoot, workspaceDirectory, options, 'reuse')
   const history = await readHistory(dataRoot, root, options)
   if (history.draft?.manifest.changeSetId === options.changeSetId) {
     if (history.draft.manifest.rawInputSha256 !== workspace.rawInputSha256)
@@ -1360,20 +1437,20 @@ export async function openOrCreateEditWorkbench(
   const root = join(dataRoot, '.edit-workbenches', options.environment, options.version)
   await ensureDirectory(dataRoot, root)
   return withWorkbenchLock(dataRoot, root, async () => {
-    const workspace = await readWorkspaceSnapshot(dataRoot, workspaceDirectory, options)
+    const workspace = await readWorkspaceSnapshot(dataRoot, workspaceDirectory, options, 'reuse')
     const history = await readHistory(dataRoot, root, options)
     if (history.draft?.manifest.rawInputSha256 === workspace.rawInputSha256) {
-      const unchanged = await readWorkspaceSnapshot(dataRoot, workspaceDirectory, options)
+      const unchanged = await readWorkspaceSnapshot(dataRoot, workspaceDirectory, options, 'reuse')
       if (!sameWorkspace(unchanged, workspace))
         throw new Error('Validation workspace changed while opening')
       return { ...history.draft, reused: true }
     }
 
-    const unchanged = await readWorkspaceSnapshot(dataRoot, workspaceDirectory, options)
+    const unchanged = await readWorkspaceSnapshot(dataRoot, workspaceDirectory, options, 'reuse')
     if (!sameWorkspace(unchanged, workspace))
       throw new Error('Validation workspace changed while opening')
     const parent = history.draft ? await supersedeDraft(dataRoot, history.draft) : history.tip
-    const retained = await readWorkspaceSnapshot(dataRoot, workspaceDirectory, options)
+    const retained = await readWorkspaceSnapshot(dataRoot, workspaceDirectory, options, 'reuse')
     if (!sameWorkspace(retained, workspace))
       throw new Error('Validation workspace changed while opening')
     return publishDraft(
@@ -1404,7 +1481,7 @@ async function readJobMetadataRecordMap(
       options
     )
     const records = await readAllJobMetadataRecords(dataRoot, changeSet.directory)
-    const unchanged = await readWorkspaceSnapshot(dataRoot, workspaceDirectory, options)
+    const unchanged = await readWorkspaceSnapshot(dataRoot, workspaceDirectory, options, 'reuse')
     if (!sameWorkspace(unchanged, workspace))
       throw new Error('Validation workspace changed while reading job metadata')
     return records

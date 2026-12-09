@@ -35,7 +35,7 @@ export function resolveSkillImageRoot(): string {
   return join(app.getPath('userData'), 'skill-images', 'skills')
 }
 
-function resolveWzPath(): string {
+export function resolveWzPath(): string {
   if (process.env.MAPLE_SKILL_WZ_PATH) return process.env.MAPLE_SKILL_WZ_PATH
   if (is.dev && process.platform === 'linux') return '/mnt/d/Game/Maple/Data/Base/Base.wz'
   throw new Error('Base.wz 경로가 설정되지 않았습니다. MAPLE_SKILL_WZ_PATH를 지정하세요.')

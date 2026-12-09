@@ -2,15 +2,18 @@ import type {
   ExtractAllSkillImagesRequest,
   ExtractSkillImagesRequest,
   ExtractSkillImagesResult,
+  InstalledClientVersion,
   ListSkillImagesRequest,
   SkillImageData,
   SkillImageIdentity
 } from '../../shared/skill-images'
 import { listJobData } from '../services/jobs/job-data'
+import { detectInstalledClientVersion } from '../services/skills/client-version'
 import {
   extractAllSkillImages,
   extractSkillImages,
-  listSkillImageData
+  listSkillImageData,
+  resolveWzPath
 } from '../services/skills/skill-images'
 
 import type { MainIpcContext } from './register'
@@ -18,6 +21,7 @@ import type { MainIpcContext } from './register'
 const listChannel = 'skill-images:list'
 const extractChannel = 'skill-images:extract'
 const extractAllChannel = 'skill-images:extract-all'
+const clientVersionChannel = 'skill-images:client-version'
 export const SKILL_IMAGE_EXTRACTION_PROGRESS_CHANNEL = 'skill-images:extract:progress'
 const versionPattern = /^\d+\.\d+\.\d+$/
 const jobIdPattern = /^\d{1,5}$/
@@ -121,5 +125,15 @@ export function registerSkillImageHandlers(context: MainIpcContext): string[] {
     }
   )
 
-  return [listChannel, extractChannel, extractAllChannel]
+  context.ipcMain.handle(clientVersionChannel, async (): Promise<InstalledClientVersion> => {
+    let wzPath: string
+    try {
+      wzPath = resolveWzPath()
+    } catch (error) {
+      return { status: 'unknown', reason: (error as Error).message }
+    }
+    return detectInstalledClientVersion(wzPath)
+  })
+
+  return [listChannel, extractChannel, extractAllChannel, clientVersionChannel]
 }
