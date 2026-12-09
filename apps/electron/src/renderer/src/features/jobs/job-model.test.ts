@@ -39,6 +39,7 @@ const draft: JobDraft = {
 }
 
 const heroGroup: JobGroup = {
+  source: 'taxonomy',
   classKey: 'hero',
   representativeJobId: '112',
   representativeName: '히어로 DB',
@@ -146,6 +147,7 @@ describe('job model', () => {
 
   it('filters DB-backed groups from representative classification and lets drafts override it', () => {
     const xenonGroup: JobGroup = {
+      source: 'taxonomy',
       classKey: 'xenon',
       representativeJobId: '3614',
       representativeName: '제논 DB',
@@ -213,12 +215,14 @@ describe('job model', () => {
 
   it('normalizes Mikhail affiliation while preserving ordinary group filters', () => {
     const mikhailGroup: JobGroup = {
+      source: 'taxonomy',
       classKey: 'mikhail',
       representativeJobId: '5112',
       representativeName: '미하일',
       advancements: [{ jobId: '5112', jobName: '미하일', stage: 4, requiresReview: false }]
     }
     const soulMasterGroup: JobGroup = {
+      source: 'taxonomy',
       classKey: 'soul-master',
       representativeJobId: '1112',
       representativeName: '소울마스터',

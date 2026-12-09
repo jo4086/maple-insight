@@ -222,7 +222,11 @@ export function filterJobGroups(
           job.jobName.toLocaleLowerCase().includes(query)
       )
     return Boolean(
-      matchesSearch && matchesGroupFilters(group.representativeJobId, representativeDraft, filters)
+      matchesSearch &&
+      (group.source === 'catalog'
+        ? (filters.classGroups.length === 0 || filters.classGroups.includes(group.classGroup)) &&
+          (filters.affiliations.length === 0 || filters.affiliations.includes(group.affiliation))
+        : matchesGroupFilters(group.representativeJobId, representativeDraft, filters))
     )
   })
 }
@@ -236,12 +240,21 @@ export function fallbackJobs(
     groups.flatMap((group) => group.advancements.map((job) => job.jobId))
   )
   const representativeJobIds = new Set(groups.map((group) => group.representativeJobId))
+  const promotedIds = new Set(
+    groups
+      .filter(({ source }) => source === 'catalog')
+      .flatMap(({ advancements }) => advancements.map(({ jobId }) => jobId))
+  )
   const byId = new Map(
     jobs.filter((job) => !representedJobIds.has(job.jobId)).map((job) => [job.jobId, job])
   )
 
   for (const draft of drafts) {
-    if (!representativeJobIds.has(draft.jobId) && !byId.has(draft.jobId)) {
+    if (
+      !representativeJobIds.has(draft.jobId) &&
+      !promotedIds.has(draft.jobId) &&
+      !byId.has(draft.jobId)
+    ) {
       byId.set(draft.jobId, { jobId: draft.jobId, jobName: draft.jobName })
     }
   }

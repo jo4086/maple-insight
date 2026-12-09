@@ -42,6 +42,8 @@ type MapleAdminApi = {
   listJobData: (version: string) => Promise<JobDataSnapshot>
   getJobCatalog: () => Promise<JobCatalog>
   setJobsHidden: (request: SetJobsHiddenRequest) => Promise<JobCatalog>
+  promoteJobs: (version: string, request: PromoteJobsRequest) => Promise<JobCatalog>
+  demoteClass: (classKey: string) => Promise<JobCatalog>
   listSkillData: (request: ListSkillDataRequest) => Promise<SkillSummary[]>
   listSkillLevels: (request: ListSkillLevelsRequest) => Promise<SkillLevel[]>
   listSkillImages: (request: ListSkillImagesRequest) => Promise<SkillImageData[]>
@@ -88,7 +90,7 @@ declare global {
 }
 
 export {}
-import type { JobCatalog, SetJobsHiddenRequest } from '../shared/job-catalog'
+import type { JobCatalog, PromoteJobsRequest, SetJobsHiddenRequest } from '../shared/job-catalog'
 import type {
   ClientSkillTableExportProgress,
   DataDirectoryConversionProgress,

@@ -5,6 +5,9 @@ import { join } from 'node:path'
 import {
   compareJobIds,
   isCatalogJobId,
+  validatePromotion,
+  type PromotedClass,
+  type PromoteJobsRequest,
   type JobCatalog,
   type SetJobsHiddenRequest
 } from '../../../shared/job-catalog'
@@ -13,6 +16,28 @@ const catalogDirectory = (dataRoot: string): string => join(dataRoot, '.job-cata
 
 function sortJobIds(ids: Iterable<string>): string[] {
   return [...ids].sort(compareJobIds)
+}
+
+const classKeyPattern = /^app-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
+function validatePromotedClasses(classes: PromotedClass[]): void {
+  const previous: PromotedClass[] = []
+  const keys = new Set<string>()
+  for (const item of classes) {
+    if (
+      validatePromotion(item, previous).length ||
+      typeof item.classKey !== 'string' ||
+      !classKeyPattern.test(item.classKey) ||
+      keys.has(item.classKey) ||
+      typeof item.createdAt !== 'string' ||
+      !Number.isFinite(Date.parse(item.createdAt)) ||
+      new Date(item.createdAt).toISOString() !== item.createdAt
+    ) {
+      throw new Error('Invalid job catalog: invalid promoted class')
+    }
+    previous.push(item)
+    keys.add(item.classKey)
+  }
 }
 
 export async function readJobCatalog(dataRoot: string): Promise<JobCatalog> {
@@ -38,6 +63,7 @@ export async function readJobCatalog(dataRoot: string): Promise<JobCatalog> {
   ) {
     throw new Error('Invalid job catalog: expected schema version 1 and valid catalog arrays')
   }
+  validatePromotedClasses(value.promotedClasses)
   return {
     schemaVersion: 1,
     hiddenJobIds: sortJobIds(new Set(value.hiddenJobIds)),
@@ -66,22 +92,63 @@ async function writeJobCatalog(dataRoot: string, catalog: JobCatalog): Promise<v
 
 let writeQueue: Promise<unknown> = Promise.resolve()
 
+function updateCatalog(
+  dataRoot: string,
+  change: (catalog: JobCatalog) => JobCatalog
+): Promise<JobCatalog> {
+  const update = writeQueue.then(async () => {
+    const catalog = await readJobCatalog(dataRoot)
+    const next = change(catalog)
+    if (next !== catalog) await writeJobCatalog(dataRoot, next)
+    return next
+  })
+  writeQueue = update.catch(() => {})
+  return update
+}
+
 export function setJobsHidden(
   dataRoot: string,
   request: SetJobsHiddenRequest
 ): Promise<JobCatalog> {
-  const update = writeQueue.then(async () => {
-    const catalog = await readJobCatalog(dataRoot)
+  return updateCatalog(dataRoot, (catalog) => {
     const ids = new Set(catalog.hiddenJobIds)
     for (const id of request.jobIds) {
       if (request.hidden) ids.add(id)
       else ids.delete(id)
     }
     if (ids.size === catalog.hiddenJobIds.length) return catalog
-    const next = { ...catalog, hiddenJobIds: sortJobIds(ids) }
-    await writeJobCatalog(dataRoot, next)
-    return next
+    return { ...catalog, hiddenJobIds: sortJobIds(ids) }
   })
-  writeQueue = update.catch(() => {})
-  return update
+}
+
+export function promoteJobs(dataRoot: string, request: PromoteJobsRequest): Promise<JobCatalog> {
+  return updateCatalog(dataRoot, (catalog) => {
+    const errors = validatePromotion(request, catalog.promotedClasses)
+    if (errors.length) throw new Error(errors.join(', '))
+
+    const { displayName, affiliation, classGroup, stages } = request
+    const promoted: PromotedClass = {
+      classKey: `app-${randomUUID()}`,
+      displayName: displayName.trim(),
+      affiliation,
+      classGroup,
+      stages: stages.map(({ jobId, stage }) => ({ jobId, stage })),
+      createdAt: new Date().toISOString()
+    }
+    const promotedIds = new Set(stages.map(({ jobId }) => jobId))
+    return {
+      ...catalog,
+      hiddenJobIds: catalog.hiddenJobIds.filter((id) => !promotedIds.has(id)),
+      promotedClasses: [...catalog.promotedClasses, promoted]
+    }
+  })
+}
+
+export function demoteClass(dataRoot: string, classKey: string): Promise<JobCatalog> {
+  return updateCatalog(dataRoot, (catalog) => {
+    const promotedClasses = catalog.promotedClasses.filter((item) => item.classKey !== classKey)
+    if (promotedClasses.length === catalog.promotedClasses.length)
+      throw new Error('unknown-class-key')
+    return { ...catalog, promotedClasses }
+  })
 }

@@ -12,11 +12,13 @@ import {
   saveJobMetadataRecord
 } from '../workbench/edit-workbench'
 
+import { demoteClass, promoteJobs } from './job-catalog'
 import {
   copySelectedJobDraftRecovery,
   listJobData,
   previewJobDraftRecovery,
-  saveJobDraft
+  saveJobDraft,
+  type JobDataRepository
 } from './job-data'
 
 const roots: string[] = []
@@ -47,7 +49,7 @@ const repository = {
   ]
 }
 
-async function createOptions(repositoryOverride = repository) {
+async function createOptions(repositoryOverride: JobDataRepository = repository) {
   const dataRoot = await mkdtemp(join(tmpdir(), 'job-data-'))
   roots.push(dataRoot)
   return {
@@ -310,6 +312,38 @@ describe('job data grouping', () => {
     ).toEqual(['blaster', 'battle-mage', 'mechanic'])
   })
 
+  it('merges a persisted class into the version snapshot and removes it after demotion', async () => {
+    const options = await createOptions({
+      ...repository,
+      findGameJobsByVersion: async (version) =>
+        version === '1.2.419'
+          ? [
+              { jobId: '19000', jobName: '원본 0차' },
+              { jobId: '19112', jobName: '원본 4차' }
+            ]
+          : [{ jobId: '19000', jobName: '원본 0차' }]
+    })
+    const {
+      promotedClasses: [promoted]
+    } = await promoteJobs(options.dataRoot, {
+      displayName: '레테',
+      affiliation: '노바',
+      classGroup: '전사',
+      stages: [
+        { jobId: '19000', stage: 0 },
+        { jobId: '19112', stage: 4 }
+      ]
+    })
+    expect((await listJobData(options)).jobGroups).toMatchObject([
+      { source: 'catalog', classKey: promoted.classKey, representativeJobId: '19112' }
+    ])
+    expect((await listJobData({ ...options, version: '1.2.418' })).jobGroups).toEqual([])
+    await demoteClass(options.dataRoot, promoted.classKey)
+    const snapshot = await listJobData(options)
+    expect(snapshot.jobGroups).toEqual([])
+    expect(snapshot.jobs.map(({ jobId }) => jobId)).toEqual(['19000', '19112'])
+  })
+
   it('retains a zero-padded representative ID without synthesizing missing rows', async () => {
     const options = await createOptions({
       ...repository,
@@ -323,6 +357,7 @@ describe('job data grouping', () => {
     expect(snapshot.jobGroups).toEqual([
       {
         classKey: 'hero',
+        source: 'taxonomy',
         representativeJobId: '00112',
         representativeName: '히어로',
         advancements: [

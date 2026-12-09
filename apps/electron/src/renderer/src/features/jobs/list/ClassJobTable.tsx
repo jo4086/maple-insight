@@ -1,4 +1,4 @@
-import { Lock, Pencil } from 'lucide-react'
+import { ArrowDown, Lock, Pencil } from 'lucide-react'
 
 import type { ClassJobRow } from './job-list-model'
 import { JobRowName } from './JobRowName'
@@ -15,10 +15,23 @@ type Props = {
   onOpen: (id: string) => void
   canEdit: (id: string) => boolean
   onEdit: (row: ClassJobRow) => void
+  canDemote: boolean
+  onDemote: (classKey: string) => void
 }
 
 const lockedTitle = '패키지 직업은 내릴 수 없습니다'
-const headers = ['jobID', '최종직업명', '소속군', '직군', '연결 jobID', '내리기', '편집']
+const headers = [
+  'jobID',
+  '최종직업명',
+  '소속군',
+  '직군',
+  '주스탯',
+  '부스탯',
+  '주무기',
+  '연결 jobID',
+  '내리기',
+  '편집'
+]
 
 export function ClassJobTable({
   rows,
@@ -29,23 +42,28 @@ export function ClassJobTable({
   rowLabels,
   onOpen,
   canEdit,
-  onEdit
+  onEdit,
+  canDemote,
+  onDemote
 }: Props): React.JSX.Element {
   return (
     <div className="overflow-x-auto">
       <table
         aria-labelledby={headingId}
-        className="w-full min-w-[640px] table-fixed border-collapse text-left text-small"
+        className="w-full min-w-[700px] table-fixed border-collapse text-left text-small"
       >
         <colgroup>
-          <col className="w-9" />
-          <col className="w-16" />
-          <col />
-          <col className="w-27" />
-          <col className="w-16" />
-          <col className="w-[26%]" />
+          <col className="w-8" />
           <col className="w-14" />
-          <col className="w-12" />
+          <col />
+          <col className="w-20" />
+          <col className="w-13" />
+          <col className="w-16" />
+          <col className="w-16" />
+          <col className="w-20" />
+          <col className="w-[18%]" />
+          <col className="w-11" />
+          <col className="w-11" />
         </colgroup>
         <thead className="border-b border-app-border bg-app-surface-2 text-caption text-app-muted">
           <tr>
@@ -72,12 +90,15 @@ export function ClassJobTable({
         <tbody>
           {rows.map((row) => {
             const { jobId, jobName, affiliation, classGroup, linkedJobIds } = row
+            const demotable = row.source === 'catalog'
+            const DemoteIcon = demotable ? ArrowDown : Lock
+            const demoteLabel = `${jobName} 내리기`
             const editable = canEdit(jobId)
             const active = selectedId === jobId
             return (
               <tr
                 className={`border-b border-app-border ${canOpen ? 'cursor-pointer' : ''} ${active ? 'bg-app-accent-bg' : 'hover:bg-app-surface-hover'}`}
-                key={jobId}
+                key={row.classKey}
                 onClick={(event) => {
                   if (canOpen && !(event.target as Element).closest('input, [data-row-action]')) {
                     onOpen(jobId)
@@ -109,9 +130,18 @@ export function ClassJobTable({
                 <td className="truncate px-2 py-2 text-app-muted" title={classGroup}>
                   {classGroup}
                 </td>
-                <td className="px-2 py-2">
+                <td className="truncate px-2 py-2 text-app-muted" title={row.mainStat}>
+                  {row.mainStat}
+                </td>
+                <td className="truncate px-2 py-2 text-app-muted" title={row.subStat}>
+                  {row.subStat}
+                </td>
+                <td className="truncate px-2 py-2 text-app-muted" title={row.primaryWeapon}>
+                  {row.primaryWeapon}
+                </td>
+                <td className="px-2 py-2" title={linkedJobIds.join(' ')}>
                   <div className="flex flex-wrap gap-1">
-                    {linkedJobIds.map((id) => (
+                    {linkedJobIds.slice(0, 6).map((id) => (
                       <code
                         className="rounded bg-app-surface-2 px-1 font-mono text-micro text-app-muted"
                         key={id}
@@ -119,18 +149,22 @@ export function ClassJobTable({
                         {id}
                       </code>
                     ))}
+                    {linkedJobIds.length > 6 && <span>+{linkedJobIds.length - 6}</span>}
                     {!linkedJobIds.length && '—'}
                   </div>
                 </td>
                 <td className="text-center">
-                  <span
-                    aria-label={lockedTitle}
-                    data-row-action
-                    className="inline-flex p-1 text-app-muted"
-                    role="img"
-                    title={lockedTitle}
-                  >
-                    <Lock aria-hidden="true" size={16} strokeWidth={1.75} />
+                  <span title={demotable ? demoteLabel : lockedTitle}>
+                    <button
+                      aria-label={demoteLabel}
+                      data-row-action
+                      className="inline-grid size-8 place-items-center rounded text-app-muted enabled:hover:bg-app-surface-hover enabled:hover:text-app-accent disabled:opacity-60"
+                      disabled={!demotable || !canDemote}
+                      type="button"
+                      onClick={() => onDemote(row.classKey)}
+                    >
+                      <DemoteIcon aria-hidden="true" size={16} strokeWidth={1.75} />
+                    </button>
                   </span>
                 </td>
                 <td className="text-center">

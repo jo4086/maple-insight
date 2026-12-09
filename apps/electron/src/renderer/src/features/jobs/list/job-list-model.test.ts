@@ -15,6 +15,7 @@ import {
 describe('job list rows', () => {
   it('uses the representative name, linked IDs, and draft metadata', () => {
     const group: JobGroup = {
+      source: 'taxonomy',
       classKey: 'hero',
       representativeJobId: '112',
       representativeName: '히어로',
@@ -23,17 +24,55 @@ describe('job list rows', () => {
         { jobId: '112', jobName: '검성', stage: 4, requiresReview: false }
       ]
     }
-    const draft = { ...emptyJobDraft(group.advancements[1]), affiliation: '모험가', classGroup: '' }
-    expect(buildClassJobRows([group], [draft])).toEqual([
+    const draft = {
+      ...emptyJobDraft(group.advancements[1]),
+      affiliation: '모험가',
+      classGroup: '',
+      mainStat: 'STR',
+      subStat: 'DEX',
+      primaryWeapons: ['sword', 'axe']
+    }
+    expect(
+      buildClassJobRows(
+        [group],
+        [draft],
+        [
+          {
+            key: 'sword',
+            category: 'weapon',
+            part: '한손검',
+            classGroupKeys: [],
+            handType: null,
+            weaponConstant: null
+          }
+        ]
+      )
+    ).toEqual([
       {
         jobId: '112',
+        classKey: 'hero',
+        source: 'taxonomy',
+        mainStat: 'STR',
+        subStat: 'DEX',
+        primaryWeapon: '한손검 +1',
         jobName: '히어로',
         affiliation: '모험가',
         classGroup: '—',
         linkedJobIds: ['000', '112']
       }
     ])
-    expect(buildClassJobRows([group], [])[0].affiliation).toBe('—')
+    expect(buildClassJobRows([group], [])[0]).toMatchObject({
+      affiliation: '—',
+      mainStat: '—',
+      subStat: '—',
+      primaryWeapon: '—'
+    })
+    expect(
+      buildClassJobRows(
+        [{ ...group, source: 'catalog', affiliation: '노바', classGroup: '마법사' }],
+        [draft]
+      )[0]
+    ).toMatchObject({ affiliation: '노바', classGroup: '마법사', mainStat: 'STR', subStat: 'DEX' })
   })
 
   it('marks hidden rows and filters them only when requested', () => {

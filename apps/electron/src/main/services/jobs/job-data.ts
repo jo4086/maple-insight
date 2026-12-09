@@ -33,6 +33,9 @@ import {
   type JobMetadataRecord
 } from '../workbench/edit-workbench'
 
+import { readJobCatalog } from './job-catalog'
+import { mergePromotedJobGroups } from './promoted-job-groups'
+
 export type DatabaseWeaponType = {
   id: bigint
   category: string
@@ -406,17 +409,22 @@ async function repository(options: JobDataOptions): Promise<JobDataRepository> {
   return options.repository ?? (await import('@maple/db'))
 }
 
+async function loadJobs(options: JobDataOptions, source: JobDataRepository): Promise<JobSummary[]> {
+  const jobs = await source.findGameJobsByVersion(options.version)
+  return jobs.filter(({ jobId }) => /^\d{1,5}$/.test(jobId) && Number(jobId) < 800000)
+}
+
 async function loadData(options: JobDataOptions): Promise<{
   jobs: JobSummary[]
   weaponTypes: WeaponTypeOption[]
 }> {
   const source = await repository(options)
   const [jobs, weaponRows] = await Promise.all([
-    source.findGameJobsByVersion(options.version),
+    loadJobs(options, source),
     source.findGlobalWeaponTypes()
   ])
   return {
-    jobs: jobs.filter(({ jobId }) => /^\d{1,5}$/.test(jobId) && Number(jobId) < 800000),
+    jobs,
     weaponTypes: mapWeaponTypes(weaponRows)
   }
 }
@@ -511,6 +519,7 @@ function groupJobs(jobs: JobSummary[]): JobGroup[] {
         (left, right) => left.stage - right.stage || left.jobId.localeCompare(right.jobId)
       )
       groups.push({
+        source: 'taxonomy',
         classKey: finalMatch.classKey,
         representativeJobId: representative.jobId,
         representativeName: finalMatch.className,
@@ -558,12 +567,18 @@ function metadataDraft(job: JobSummary, record: JobMetadataRecord): JobDraft {
   }
 }
 
+export async function listTaxonomyJobGroups(options: JobDataOptions): Promise<JobGroup[]> {
+  assertContext(options)
+  return groupJobs(await loadJobs(options, await repository(options)))
+}
+
 export async function listJobData(options: JobDataOptions): Promise<JobDataSnapshot> {
   assertContext(options)
   const { jobs, weaponTypes } = await loadData(options)
+  const catalog = await readJobCatalog(options.dataRoot)
   const snapshot = {
     jobs,
-    jobGroups: groupJobs(jobs),
+    jobGroups: mergePromotedJobGroups(jobs, groupJobs(jobs), catalog.promotedClasses),
     weaponTypes
   }
   if (!(await validationWorkspaceExists(options)))

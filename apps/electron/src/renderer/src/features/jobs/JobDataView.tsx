@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { isCatalogJobId } from '../../../../shared/job-catalog'
-import type { JobDataSnapshot } from '../../../../shared/job-data'
+import type { JobDataSnapshot, JobSummary } from '../../../../shared/job-data'
 import { getErrorMessage } from '../../shared/lib/error-message'
 
 import { JobDetailPanel } from './detail/JobDetailPanel'
@@ -23,9 +23,10 @@ import {
   visibleUnclassifiedRows
 } from './list/job-list-model'
 import { JobListToolbar } from './list/JobListToolbar'
+import { PromoteJobsDialog } from './list/PromoteJobsDialog'
 import { UnclassifiedJobTable } from './list/UnclassifiedJobTable'
 import { UndoToast } from './list/UndoToast'
-import { useJobCatalog } from './list/use-job-catalog'
+import { loadJobDataAfterCatalogWrites, useJobCatalog } from './list/use-job-catalog'
 import { useRowSelection } from './list/use-row-selection'
 
 export function JobDataView({
@@ -41,17 +42,23 @@ export function JobDataView({
   const [filters, setFilters] = useState(emptyJobFilters)
   const [showHidden, setShowHidden] = useState(true)
   const [error, setError] = useState('')
-  const catalog = useJobCatalog()
+  const [promoting, setPromoting] = useState<JobSummary[]>([])
+  const [catalogRevision, setCatalogRevision] = useState(0)
+  const catalog = useJobCatalog(version, () => setCatalogRevision((revision) => revision + 1))
 
   useEffect(() => {
-    let active = true
     setSnapshot(null)
     setSelectedId('')
     setFilters(emptyJobFilters())
+    setPromoting([])
+  }, [version])
+
+  useEffect(() => {
+    let active = true
     setError('')
     if (!version) return
 
-    void window.api.listJobData(version).then(
+    void loadJobDataAfterCatalogWrites(version).then(
       (next) => {
         if (active) setSnapshot(next)
       },
@@ -62,7 +69,7 @@ export function JobDataView({
     return () => {
       active = false
     }
-  }, [version])
+  }, [version, catalogRevision])
 
   const groups = useMemo(() => snapshot?.jobGroups ?? [], [snapshot])
   const fallback = useMemo(
@@ -71,7 +78,11 @@ export function JobDataView({
   )
   const classRows = useMemo(() => {
     const drafts = snapshot?.drafts ?? []
-    return buildClassJobRows(filterJobGroups(groups, drafts, filters), drafts)
+    return buildClassJobRows(
+      filterJobGroups(groups, drafts, filters),
+      drafts,
+      snapshot?.weaponTypes
+    )
   }, [groups, snapshot, filters])
   const unclassifiedRows = useMemo(
     () =>
@@ -116,6 +127,9 @@ export function JobDataView({
   }
 
   const selectedUnclassifiedIds = unclassifiedSelection.selectedIds.filter(isCatalogJobId)
+  const selectedPromotionRows = visibleRows.filter(({ jobId }) =>
+    selectedUnclassifiedIds.includes(jobId)
+  )
   const setSelectedHidden = (hidden: boolean): void => {
     void catalog.setHidden(selectedUnclassifiedIds, hidden, hidden && !showHidden)
   }
@@ -166,6 +180,8 @@ export function JobDataView({
                 onClear={classSelection.clear}
               />
               <ClassJobTable
+                canDemote={catalog.canSetHidden}
+                onDemote={catalog.demote}
                 canEdit={(id) => editableIds.has(id)}
                 rows={classRows}
                 selectedId={selectedId}
@@ -185,10 +201,18 @@ export function JobDataView({
                   onHide: () => setSelectedHidden(true),
                   onShow: () => setSelectedHidden(false)
                 }}
+                promoteAction={{
+                  disabled:
+                    !catalog.canSetHidden ||
+                    selectedPromotionRows.length !== unclassifiedSelection.selectedIds.length,
+                  run: () => setPromoting(selectedPromotionRows)
+                }}
                 onClear={unclassifiedSelection.clear}
               />
               <UnclassifiedJobTable
                 canSetHidden={catalog.canSetHidden}
+                canPromote={() => catalog.canSetHidden}
+                onPromote={(row) => setPromoting([row])}
                 rows={visibleRows}
                 selectedId={selectedId}
                 selection={unclassifiedSelection}
@@ -216,7 +240,21 @@ export function JobDataView({
           onOpenEditor={() => openEditor(selectedJob.jobId)}
         />
       )}
-      {catalog.undoIds.length > 0 && <UndoToast onUndo={catalog.undo} />}
+      {promoting.length > 0 && catalog.catalog && (
+        <PromoteJobsDialog
+          jobs={promoting}
+          promotedClasses={catalog.catalog.promotedClasses}
+          saving={catalog.saving}
+          error={catalog.error}
+          onClose={() => setPromoting([])}
+          onPromote={async (request) => {
+            const success = await catalog.promote(request)
+            if (success) unclassifiedSelection.clear()
+            return success
+          }}
+        />
+      )}
+      {catalog.undo && <UndoToast message={catalog.undo.message} onUndo={catalog.undo.run} />}
     </div>
   )
 }

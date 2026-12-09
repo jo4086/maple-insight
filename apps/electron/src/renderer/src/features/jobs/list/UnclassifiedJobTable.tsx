@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from 'lucide-react'
+import { ArrowUp, Eye, EyeOff } from 'lucide-react'
 
 import { isCatalogJobId } from '../../../../../shared/job-catalog'
 
@@ -15,6 +15,8 @@ type Props = {
   canOpen?: boolean
   rowLabels?: ReadonlyMap<string, readonly string[]>
   canSetHidden: boolean
+  canPromote: (id: string) => boolean
+  onPromote: (row: UnclassifiedJobRow) => void
   onOpen: (id: string) => void
   onToggleHidden: (row: UnclassifiedJobRow) => void
 }
@@ -27,6 +29,8 @@ export function UnclassifiedJobTable({
   canOpen = true,
   rowLabels,
   canSetHidden,
+  canPromote,
+  onPromote,
   onOpen,
   onToggleHidden
 }: Props): React.JSX.Element {
@@ -39,6 +43,7 @@ export function UnclassifiedJobTable({
         <col className="w-9" />
         <col className="w-20" />
         <col />
+        <col className="w-16" />
         <col className="w-16" />
       </colgroup>
       <thead className="border-b border-app-border bg-app-surface-2 text-caption text-app-muted">
@@ -60,6 +65,9 @@ export function UnclassifiedJobTable({
           </th>
           <th className="px-2 py-2 text-center" scope="col">
             숨기기
+          </th>
+          <th className="px-2 py-2 text-center" scope="col">
+            올리기
           </th>
         </tr>
       </thead>
@@ -115,6 +123,19 @@ export function UnclassifiedJobTable({
                   onClick={() => onToggleHidden(row)}
                 >
                   <Icon aria-hidden="true" size={16} strokeWidth={1.75} />
+                </button>
+              </td>
+              <td className="text-center">
+                <button
+                  aria-label={`${jobName} 올리기`}
+                  className="inline-grid size-8 place-items-center rounded text-app-muted hover:bg-app-surface-hover hover:text-app-accent disabled:opacity-40"
+                  data-row-action
+                  disabled={!validId || !canPromote(jobId)}
+                  title={`${jobName} 올리기`}
+                  type="button"
+                  onClick={() => onPromote(row)}
+                >
+                  <ArrowUp aria-hidden="true" size={16} strokeWidth={1.75} />
                 </button>
               </td>
             </tr>

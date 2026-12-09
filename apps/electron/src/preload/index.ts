@@ -21,7 +21,7 @@ import type {
   RegisteredDataVersion,
   UpdateDataVersionReleaseDateRequest
 } from '../shared/data-versions'
-import type { JobCatalog, SetJobsHiddenRequest } from '../shared/job-catalog'
+import type { JobCatalog, PromoteJobsRequest, SetJobsHiddenRequest } from '../shared/job-catalog'
 import type {
   CopySelectedJobDraftRecoveryRequest,
   CopySelectedJobDraftRecoveryResult,
@@ -104,6 +104,10 @@ const api = {
   getJobCatalog: (): Promise<JobCatalog> => ipcRenderer.invoke('job-catalog:get'),
   setJobsHidden: (request: SetJobsHiddenRequest): Promise<JobCatalog> =>
     ipcRenderer.invoke('job-catalog:set-hidden', request),
+  promoteJobs: (version: string, request: PromoteJobsRequest): Promise<JobCatalog> =>
+    ipcRenderer.invoke('job-catalog:promote', version, request),
+  demoteClass: (classKey: string): Promise<JobCatalog> =>
+    ipcRenderer.invoke('job-catalog:demote', classKey),
   listSkillData: (request: ListSkillDataRequest): Promise<SkillSummary[]> =>
     ipcRenderer.invoke('skill-data:list', request),
   listSkillLevels: (request: ListSkillLevelsRequest): Promise<SkillLevel[]> =>

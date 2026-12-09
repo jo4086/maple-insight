@@ -1,15 +1,38 @@
 import { compareJobIds } from '../../../../../shared/job-catalog'
-import type { JobDraft, JobGroup, JobSummary } from '../../../../../shared/job-data'
+import type {
+  JobDraft,
+  JobGroup,
+  JobSummary,
+  WeaponTypeOption
+} from '../../../../../shared/job-data'
+import { weaponOptionLabel } from '../job-model'
 
-export function buildClassJobRows(groups: JobGroup[], drafts: JobDraft[]) {
+export function buildClassJobRows(
+  groups: JobGroup[],
+  drafts: JobDraft[],
+  weaponTypes: WeaponTypeOption[] = []
+) {
+  const weaponsByKey = new Map(weaponTypes.map((option) => [option.key, option]))
   const byId = new Map(drafts.map((draft) => [draft.jobId, draft]))
   return groups.map((group) => {
     const draft = byId.get(group.representativeJobId)
+    const [weaponKey, ...otherWeapons] = draft?.primaryWeapons ?? []
+    const weapon = weaponsByKey.get(weaponKey)
+    const weaponLabel = weapon ? weaponOptionLabel(weapon) : weaponKey
     return {
+      classKey: group.classKey,
+      source: group.source,
+      mainStat: draft?.mainStat.trim() || '—',
+      subStat: draft?.subStat.trim() || '—',
+      primaryWeapon: weaponLabel
+        ? weaponLabel + (otherWeapons.length ? ` +${otherWeapons.length}` : '')
+        : '—',
       jobId: group.representativeJobId,
       jobName: group.representativeName,
-      affiliation: draft?.affiliation.trim() || '—',
-      classGroup: draft?.classGroup.trim() || '—',
+      affiliation:
+        (group.source === 'catalog' ? group.affiliation.trim() : draft?.affiliation.trim()) || '—',
+      classGroup:
+        (group.source === 'catalog' ? group.classGroup.trim() : draft?.classGroup.trim()) || '—',
       linkedJobIds: [...new Set(group.advancements.map(({ jobId }) => jobId))]
     }
   })

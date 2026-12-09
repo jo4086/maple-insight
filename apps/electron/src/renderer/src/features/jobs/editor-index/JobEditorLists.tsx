@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { isCatalogJobId } from '../../../../../shared/job-catalog'
@@ -8,6 +8,7 @@ import { BulkActionBar } from '../list/BulkActionBar'
 import { ClassJobTable } from '../list/ClassJobTable'
 import { buildUnclassifiedJobRows, visibleUnclassifiedRows } from '../list/job-list-model'
 import { JobListToolbar } from '../list/JobListToolbar'
+import { PromoteJobsDialog } from '../list/PromoteJobsDialog'
 import { UnclassifiedJobTable } from '../list/UnclassifiedJobTable'
 import { UndoToast } from '../list/UndoToast'
 import { useJobCatalog } from '../list/use-job-catalog'
@@ -19,13 +20,33 @@ type Props = {
   snapshot: JobDataSnapshot | null
   error: string
   version: string
+  onGroupsChanged: () => void
 }
 
-export function JobEditorLists({ snapshot, error, version }: Props): React.JSX.Element {
+export function JobEditorLists({
+  snapshot,
+  error,
+  version,
+  onGroupsChanged
+}: Props): React.JSX.Element {
   const navigate = useNavigate()
   const [filters, setFilters] = useState(emptyJobFilters)
   const [showHidden, setShowHidden] = useState(true)
-  const { catalog, error: catalogError, canSetHidden, setHidden, undo, undoIds } = useJobCatalog()
+  const [promoting, setPromoting] = useState<JobSummary[]>([])
+  const {
+    catalog,
+    error: catalogError,
+    canSetHidden,
+    setHidden,
+    undo,
+    promote,
+    demote,
+    saving
+  } = useJobCatalog(version, onGroupsChanged)
+  useEffect(() => {
+    setPromoting([])
+  }, [version])
+
   const entries = useMemo(() => snapshot && editorEntries(snapshot), [snapshot])
   const allFallback = useMemo(
     () => buildUnclassifiedJobRows(entries?.fallback ?? [], catalog?.hiddenJobIds ?? []),
@@ -48,6 +69,8 @@ export function JobEditorLists({ snapshot, error, version }: Props): React.JSX.E
     fallback.map(({ jobId }) => jobId)
   )
   const selectedIds = fallbackSelection.selectedIds.filter(isCatalogJobId)
+  const canPromote = (id: string): boolean => canSetHidden && !entries?.linkedIds.has(id)
+  const selectedPromotionRows = fallback.filter(({ jobId }) => selectedIds.includes(jobId))
   const canOpen = Boolean(snapshot?.editorAvailable)
   const openEditor = (jobId: string): void => {
     if (canOpen) navigate(jobEditPath(jobId))
@@ -97,6 +120,8 @@ export function JobEditorLists({ snapshot, error, version }: Props): React.JSX.E
                 onClear={classSelection.clear}
               />
               <ClassJobTable
+                canDemote={canSetHidden}
+                onDemote={demote}
                 canEdit={() => canOpen}
                 canOpen={canOpen}
                 headingId="representative-jobs-heading"
@@ -124,11 +149,19 @@ export function JobEditorLists({ snapshot, error, version }: Props): React.JSX.E
                   onHide: () => void setHidden(selectedIds, true, !showHidden),
                   onShow: () => void setHidden(selectedIds, false)
                 }}
+                promoteAction={{
+                  disabled:
+                    selectedPromotionRows.length !== fallbackSelection.selectedIds.length ||
+                    !selectedPromotionRows.every(({ jobId }) => canPromote(jobId)),
+                  run: () => setPromoting(selectedPromotionRows)
+                }}
                 onClear={fallbackSelection.clear}
               />
               <UnclassifiedJobTable
                 canOpen={canOpen}
                 canSetHidden={canSetHidden}
+                canPromote={canPromote}
+                onPromote={(row) => setPromoting([row])}
                 headingId="fallback-jobs-heading"
                 rowLabels={entries?.labels}
                 rows={fallback}
@@ -142,7 +175,21 @@ export function JobEditorLists({ snapshot, error, version }: Props): React.JSX.E
           )}
         </div>
       )}
-      {undoIds.length > 0 && <UndoToast onUndo={undo} />}
+      {promoting.length > 0 && catalog && (
+        <PromoteJobsDialog
+          jobs={promoting}
+          promotedClasses={catalog.promotedClasses}
+          saving={saving}
+          error={catalogError}
+          onClose={() => setPromoting([])}
+          onPromote={async (request) => {
+            const success = await promote(request)
+            if (success) fallbackSelection.clear()
+            return success
+          }}
+        />
+      )}
+      {undo && <UndoToast message={undo.message} onUndo={undo.run} />}
     </div>
   )
 }

@@ -5,6 +5,7 @@ import { useWorkspace } from '../../app/WorkspaceContext'
 import { getErrorMessage } from '../../shared/lib/error-message'
 
 import { JobEditorLists } from './editor-index/JobEditorLists'
+import { loadJobDataAfterCatalogWrites } from './list/use-job-catalog'
 
 type JobApi = typeof window.api & {
   listJobData: (version: string) => Promise<JobDataSnapshot>
@@ -97,6 +98,7 @@ export function JobEditorIndex(): React.JSX.Element {
   const { version } = useWorkspace()
   const [snapshot, setSnapshot] = useState<JobDataSnapshot | null>(null)
   const [error, setError] = useState('')
+  const [catalogRevision, setCatalogRevision] = useState(0)
   const [recoveryOpen, setRecoveryOpen] = useState(false)
   const [recoveryStatus, setRecoveryStatus] = useState<'idle' | 'loading' | 'success' | 'error'>(
     'idle'
@@ -113,7 +115,6 @@ export function JobEditorIndex(): React.JSX.Element {
   currentVersion.current = version.currentVersion
 
   useEffect(() => {
-    let active = true
     setSnapshot(null)
     setError('')
     recoveryRequestId.current += 1
@@ -124,9 +125,13 @@ export function JobEditorIndex(): React.JSX.Element {
     setRecoveryPreview(null)
     setRecoveryError('')
     setRecoveryCopyStatuses({})
+  }, [version.currentVersion])
+
+  useEffect(() => {
+    let active = true
+    setError('')
     if (!version.currentVersion) return
-    void (window.api as JobApi)
-      .listJobData(version.currentVersion)
+    void loadJobDataAfterCatalogWrites(version.currentVersion)
       .then((next) => {
         if (active) setSnapshot(next)
       })
@@ -136,7 +141,7 @@ export function JobEditorIndex(): React.JSX.Element {
     return () => {
       active = false
     }
-  }, [version.currentVersion])
+  }, [version.currentVersion, catalogRevision])
 
   const loadRecoveryPreview = (): void => {
     recoveryCopyGeneration.current += 1
@@ -467,7 +472,12 @@ export function JobEditorIndex(): React.JSX.Element {
           </details>
         </section>
 
-        <JobEditorLists error={error} snapshot={snapshot} version={version.currentVersion} />
+        <JobEditorLists
+          error={error}
+          snapshot={snapshot}
+          version={version.currentVersion}
+          onGroupsChanged={() => setCatalogRevision((revision) => revision + 1)}
+        />
       </div>
     </div>
   )

@@ -14,7 +14,7 @@ export type JobGroup = {
   representativeJobId: string
   representativeName: string
   advancements: JobAdvancement[]
-}
+} & ({ source: 'taxonomy' } | { source: 'catalog'; affiliation: string; classGroup: string })
 
 export const jobStats = ['STR', 'LUK', 'INT', 'DEX'] as const
 

@@ -14,6 +14,7 @@ const snapshot: JobDataSnapshot = {
   jobs: [representative, linked, unlinked],
   jobGroups: [
     {
+      source: 'taxonomy',
       classKey: 'hero',
       representativeJobId: representative.jobId,
       representativeName: '히어로',
@@ -39,6 +40,11 @@ describe('editorEntries', () => {
     expect(formal).toEqual([
       {
         jobId: '112',
+        source: 'taxonomy',
+        classKey: 'hero',
+        mainStat: '—',
+        subStat: '—',
+        primaryWeapon: '—',
         jobName: '히어로',
         affiliation: '—',
         classGroup: '—',
@@ -68,6 +74,22 @@ describe('editorEntries', () => {
       drafts: [draft(linked, 'Fighter', 1), draft(representative, 'Hero', 2)]
     })
     expect(fallback).toEqual([unlinked, linked])
+  })
+
+  it('removes promoted linked drafts from fallback until their class is demoted', () => {
+    const group = {
+      ...snapshot.jobGroups[0],
+      source: 'catalog' as const,
+      affiliation: '노바',
+      classGroup: '전사'
+    }
+    const promoted = { ...snapshot, jobGroups: [group], drafts: [draft(linked, 'Fighter', 1)] }
+    expect(editorEntries(promoted).fallback).toEqual([unlinked])
+    expect(editorEntries({ ...promoted, jobGroups: [] }).fallback).toEqual([
+      unlinked,
+      linked,
+      representative
+    ])
   })
 
   it('attaches English draft names and revisions to both kinds of rows', () => {

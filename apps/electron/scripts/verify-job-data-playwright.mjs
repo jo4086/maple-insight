@@ -86,6 +86,10 @@ async function installMock(context) {
       { jobId: '3612', jobName: '제논' },
       { jobId: '3614', jobName: '제논' },
       { jobId: '400', jobName: '나이트로드' },
+      ...['19000', '19100', '19110', '19111', '19112'].map((jobId, stage) => ({
+        jobId,
+        jobName: `레테 원본 ${stage}차`
+      })),
       ...Array.from({ length: 24 }, (_, index) => ({
         jobId: String(1000 + index),
         jobName: `테스트 직업 ${String(index + 1).padStart(2, '0')}`
@@ -97,8 +101,9 @@ async function installMock(context) {
       jobName,
       requiresReview: false
     })
-    const jobGroups = [
+    const taxonomyGroups = [
       {
+        source: 'taxonomy',
         classKey: 'hero',
         representativeJobId: '112',
         representativeName: '히어로',
@@ -112,6 +117,7 @@ async function installMock(context) {
         ]
       },
       {
+        source: 'taxonomy',
         classKey: 'paladin',
         representativeJobId: '122',
         representativeName: '팔라딘',
@@ -125,6 +131,7 @@ async function installMock(context) {
         ]
       },
       {
+        source: 'taxonomy',
         classKey: 'dark-knight',
         representativeJobId: '132',
         representativeName: '다크나이트',
@@ -138,6 +145,7 @@ async function installMock(context) {
         ]
       },
       {
+        source: 'taxonomy',
         classKey: 'arch-mage-fire-poison',
         representativeJobId: '212',
         representativeName: '아크메이지(불,독)',
@@ -151,6 +159,7 @@ async function installMock(context) {
         ]
       },
       {
+        source: 'taxonomy',
         classKey: 'mikhail',
         representativeJobId: '5112',
         representativeName: '미하일',
@@ -164,6 +173,7 @@ async function installMock(context) {
         ]
       },
       {
+        source: 'taxonomy',
         classKey: 'battle-mage',
         representativeJobId: '3212',
         representativeName: '배틀메이지',
@@ -177,6 +187,7 @@ async function installMock(context) {
         ]
       },
       {
+        source: 'taxonomy',
         classKey: 'xenon',
         representativeJobId: '3612',
         representativeName: '제논',
@@ -450,7 +461,7 @@ async function installMock(context) {
       getJobCatalog: async () => ({
         schemaVersion: 1,
         hiddenJobIds: JSON.parse(localStorage.getItem('job-playwright-hidden') ?? '[]'),
-        promotedClasses: []
+        promotedClasses: JSON.parse(localStorage.getItem('job-playwright-promoted') ?? '[]')
       }),
       setJobsHidden: async ({ jobIds, hidden }) => {
         if (control.failNextCatalogUpdate) {
@@ -467,15 +478,83 @@ async function installMock(context) {
         localStorage.setItem('job-playwright-hidden', JSON.stringify(catalog.hiddenJobIds))
         return catalog
       },
+      promoteJobs: async (_version, request) => {
+        const catalog = await window.api.getJobCatalog()
+        const jobIds = new Set(request.stages.map(({ jobId }) => jobId))
+        if (
+          taxonomyGroups.some(({ advancements }) =>
+            advancements.some(({ jobId }) => jobIds.has(jobId))
+          )
+        )
+          throw new Error('already-classified')
+        if (
+          catalog.promotedClasses.some(({ stages }) =>
+            stages.some(({ jobId }) => jobIds.has(jobId))
+          )
+        )
+          throw new Error('already-promoted')
+
+        catalog.hiddenJobIds = catalog.hiddenJobIds.filter((id) => !jobIds.has(id))
+        catalog.promotedClasses.push({
+          ...request,
+          classKey: `app-${crypto.randomUUID()}`,
+          createdAt: new Date().toISOString()
+        })
+        localStorage.setItem('job-playwright-hidden', JSON.stringify(catalog.hiddenJobIds))
+        localStorage.setItem('job-playwright-promoted', JSON.stringify(catalog.promotedClasses))
+        return catalog
+      },
+      demoteClass: async (classKey) => {
+        const catalog = await window.api.getJobCatalog()
+        if (!catalog.promotedClasses.some((item) => item.classKey === classKey))
+          throw new Error('unknown-class-key')
+        catalog.promotedClasses = catalog.promotedClasses.filter(
+          (item) => item.classKey !== classKey
+        )
+        localStorage.setItem('job-playwright-promoted', JSON.stringify(catalog.promotedClasses))
+        return catalog
+      },
       listJobData: async (version) => {
         if (!version) throw new Error('Unexpected empty job data version')
         if (control.failVersion === version) {
           throw new Error('Mock job list failure')
         }
         const editorAvailable = control.unavailableVersion !== version
+        const { promotedClasses } = await window.api.getJobCatalog()
+        const sourceJobs = new Map(jobs.map((job) => [job.jobId, job]))
+        const taxonomyIds = new Set(
+          taxonomyGroups.flatMap(({ advancements }) => advancements.map(({ jobId }) => jobId))
+        )
+        const promotedGroups = promotedClasses.flatMap(
+          ({ classKey, displayName, affiliation, classGroup, stages }) => {
+            const representative = stages.find(({ stage }) => stage === 4)
+            if (
+              !representative ||
+              !sourceJobs.has(representative.jobId) ||
+              stages.some(({ jobId }) => taxonomyIds.has(jobId))
+            )
+              return []
+            return [
+              {
+                source: 'catalog',
+                classKey,
+                representativeJobId: representative.jobId,
+                representativeName: displayName,
+                affiliation,
+                classGroup,
+                advancements: stages
+                  .filter(({ jobId }) => sourceJobs.has(jobId))
+                  .sort((a, b) => a.stage - b.stage)
+                  .map(({ jobId, stage }) =>
+                    advancement(stage, jobId, sourceJobs.get(jobId).jobName)
+                  )
+              }
+            ]
+          }
+        )
         return {
           jobs,
-          jobGroups,
+          jobGroups: [...taxonomyGroups, ...promotedGroups],
           weaponTypes,
           drafts: editorAvailable ? readStore()[version] || [] : [],
           changeSetId: editorAvailable ? changeSetIds[version] : null,
@@ -760,6 +839,19 @@ async function verifyListManagement(page) {
     (await formal.getByTitle('패키지 직업은 내릴 수 없습니다').count()) === 7,
     'Package rows must all show a lock.'
   )
+  const heroRow = formal
+    .getByRole('row')
+    .filter({ has: page.getByRole('button', { name: '히어로 112', exact: true }) })
+  await formal.getByRole('columnheader', { name: '주스탯' }).waitFor()
+  await formal.getByRole('columnheader', { name: '부스탯' }).waitFor()
+  await formal.getByRole('columnheader', { name: '주무기' }).waitFor()
+  await heroRow.getByRole('cell', { name: 'STR', exact: true }).waitFor()
+  await heroRow.getByRole('cell', { name: 'DEX', exact: true }).waitFor()
+  await heroRow.getByRole('cell', { name: '한손검', exact: true }).waitFor()
+  assert(
+    await heroRow.getByRole('button', { name: '히어로 내리기' }).isDisabled(),
+    'Taxonomy demotion must be disabled.'
+  )
   await screenshot('job-list-desktop.png')
 
   await openHeroDetail(page)
@@ -859,6 +951,70 @@ async function verifyListManagement(page) {
   await editorShowNightLord.click()
   await navigate(page, '직업 정보')
   await nightLord.getByRole('button', { name: '나이트로드 숨기기' }).waitFor()
+
+  await page.setViewportSize({ width: 1480, height: 920 })
+  await openHeroDetail(page)
+  const classTable = formal.getByRole('table')
+  assert(
+    await classTable.evaluate((table) => table.offsetWidth <= table.parentElement.clientWidth),
+    'Formal table should fit the available width at 1480px with details open.'
+  )
+  await detail.getByRole('button', { name: '상세 닫기' }).click()
+  await detail.waitFor({ state: 'detached' })
+
+  const leteIds = ['19000', '19100', '19110', '19111', '19112']
+  for (const id of leteIds) await byId(id).getByRole('checkbox').check()
+  await unclassified.getByRole('button', { name: '올리기', exact: true }).click()
+  const promoteDialog = page.getByRole('dialog', { name: '새 정식 직업' })
+  const submit = promoteDialog.getByRole('button', { name: '올리기', exact: true })
+  await promoteDialog.getByText('4차 jobID가 필요합니다.', { exact: true }).waitFor()
+  assert(await submit.isDisabled(), 'Promotion must require stage 4.')
+  const displayName = promoteDialog.getByLabel('직업명', { exact: true })
+  assert(
+    await displayName.evaluate((input) => input === document.activeElement),
+    'The promotion dialog must focus the name field.'
+  )
+  await displayName.fill('레테')
+  await promoteDialog.getByLabel('소속군', { exact: true }).selectOption('노바')
+  await promoteDialog.getByLabel('직군', { exact: true }).selectOption('전사')
+  for (const [stage, id] of leteIds.entries()) {
+    await promoteDialog.getByRole('combobox', { name: `${id} 차수` }).selectOption(String(stage))
+  }
+  await screenshot('job-list-promote-dialog.png')
+  await submit.click()
+  await promoteDialog.waitFor({ state: 'detached' })
+  const promotedRow = formal.getByRole('row').filter({
+    has: page.getByRole('button', { name: '레테 19112', exact: true })
+  })
+  const demote = promotedRow.getByRole('button', { name: '레테 내리기' })
+  await demote.waitFor()
+  assert(await demote.isEnabled(), 'Promoted rows must allow demotion.')
+  assert(
+    (await promotedRow.locator('code').allTextContents()).join(' ') === leteIds.join(' '),
+    'Promoted row must show all five linked IDs in stage order.'
+  )
+  for (const id of leteIds) await byId(id).waitFor({ state: 'detached' })
+  await promotedRow.scrollIntoViewIfNeeded()
+  await screenshot('job-list-promoted.png')
+
+  await navigate(page, '에디터')
+  const editorFormal = page.getByRole('region', { name: /최종 전직 대표/ })
+  const editorHero = editorFormal.getByRole('row').filter({
+    has: page.getByRole('cell', { name: '112', exact: true })
+  })
+  await editorHero.getByRole('cell', { name: 'STR', exact: true }).waitFor()
+  await editorHero.getByRole('cell', { name: 'DEX', exact: true }).waitFor()
+  await editorHero.getByRole('cell', { name: '한손검', exact: true }).waitFor()
+  await editorFormal.getByRole('button', { name: '레테 내리기' }).waitFor()
+  await navigate(page, '직업 정보')
+  await demote.click()
+  await promotedRow.waitFor({ state: 'detached' })
+  for (const id of leteIds) await byId(id).waitFor()
+  await page.getByRole('button', { name: '되돌리기' }).click()
+  await demote.waitFor()
+  await demote.click()
+  await promotedRow.waitFor({ state: 'detached' })
+  for (const id of leteIds) await byId(id).waitFor()
 
   await page.setViewportSize({ width: 390, height: 844 })
   await hero.scrollIntoViewIfNeeded()
