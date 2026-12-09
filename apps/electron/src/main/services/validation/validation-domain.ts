@@ -21,13 +21,9 @@ const domainPatterns: readonly [ValidationDataDomain, RegExp][] = [
   ['monster', /(?:monster|mob|boss)/i]
 ]
 
-export function resolveSkillValidationFileName(
-  filePath: string
-): SkillValidationFileName | undefined {
+export function resolveSkillValidationFileName(filePath: string): SkillValidationFileName | undefined {
   const fileName = basename(filePath)
-  return skillValidationFileNameSet.has(fileName)
-    ? (fileName as SkillValidationFileName)
-    : undefined
+  return skillValidationFileNameSet.has(fileName) ? (fileName as SkillValidationFileName) : undefined
 }
 
 export function resolveValidationDataDomain(filePath: string): ValidationDataDomain {
