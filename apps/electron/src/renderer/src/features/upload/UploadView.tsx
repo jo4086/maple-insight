@@ -1,5 +1,7 @@
+import type { InstalledClientVersion } from '../../../../shared/skill-images'
 import { formatBytes } from '../../shared/lib/format-bytes'
 import type {
+  ClientSkillTableExportProgress,
   DataDirectoryConversionProgress,
   DataDirectoryConversionResult,
   DataDirectoryInfo
@@ -15,6 +17,10 @@ export function UploadView({
   targetVersion,
   releasedOn,
   onOpen,
+  clientVersion,
+  isExportingClient,
+  clientExportProgress,
+  onExportFromClient,
   onConvert,
   onCancelConversion,
   onReleasedOnChange
@@ -26,6 +32,10 @@ export function UploadView({
   targetVersion: string
   releasedOn: string
   onOpen: () => void
+  clientVersion: InstalledClientVersion | null
+  isExportingClient: boolean
+  clientExportProgress: ClientSkillTableExportProgress | null
+  onExportFromClient: () => void
   onConvert: () => void
   onCancelConversion: () => void
   onReleasedOnChange: (value: string) => void
@@ -56,32 +66,32 @@ export function UploadView({
           <>
             <h2 className="mb-1 text-[17px] font-bold">버전 데이터 폴더 선택</h2>
             <p className="section-description">
-              선택한 폴더와 하위 폴더에서 CSV 파일을 찾아 하나의 세션으로 가져옵니다.
+              선택한 폴더와 하위 폴더에서 CSV 파일을 찾아 하나의 세션으로 가져옵니다. 설치된
+              클라이언트에서 직업·스킬 CSV 6개를 바로 추출할 수도 있습니다.
             </p>
           </>
         )}
         <div className="mt-5 flex gap-2.5">
-          <button className="action-primary" disabled={isConverting} onClick={onOpen}>
+          <button
+            className="action-primary"
+            disabled={isConverting || isExportingClient}
+            onClick={onOpen}
+          >
             {directory ? '다른 폴더 선택' : '폴더 선택'}
           </button>
-          {directory && !isConverting && (
-            <button
-              className="min-h-[38px] rounded-lg border border-app-info-border bg-app-info-bg px-4 text-body font-bold text-app-info hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={!targetVersion}
-              onClick={onConvert}
-            >
-              CSV {directory.fileCount}개 변환
-            </button>
-          )}
-          {isConverting && (
-            <button
-              className="min-h-[38px] rounded-lg border border-app-danger-border bg-app-danger-bg px-4 text-body font-bold text-app-danger hover:brightness-105"
-              onClick={onCancelConversion}
-            >
-              변환 취소
-            </button>
-          )}
+          <button
+            className="action-secondary"
+            disabled={isConverting || isExportingClient || clientVersion?.status !== 'detected'}
+            onClick={onExportFromClient}
+          >
+            {isExportingClient ? '클라이언트에서 추출 중…' : '설치된 클라이언트에서 추출'}
+          </button>
         </div>
+        <ClientExportStatus
+          clientVersion={clientVersion}
+          isExporting={isExportingClient}
+          progress={clientExportProgress}
+        />
       </section>
 
       {directory && (
@@ -106,7 +116,7 @@ export function UploadView({
               </div>
             ))}
           </div>
-          <div className="mt-4 grid items-start gap-3 border-t border-app-border pt-4 sm:grid-cols-2">
+          <div className="mt-4 grid items-start gap-3 border-t border-app-border pt-4 sm:grid-cols-[minmax(0,160px)_minmax(0,1fr)_auto]">
             <label className="grid self-start gap-1.5">
               <span className="field-label">서버 환경</span>
               <span className="flex h-10 items-center rounded-lg border border-app-border-strong bg-app-input px-3 text-body text-app-text">
@@ -120,6 +130,25 @@ export function UploadView({
                 value={releasedOn}
                 onChange={onReleasedOnChange}
               />
+            </div>
+            {/* 날짜를 고른 다음 바로 누르도록 같은 줄 끝에 둔다. 라벨 높이만큼 내려 입력 칸과 맞춘다. */}
+            <div className="flex self-start sm:pt-[22px]">
+              {isConverting ? (
+                <button
+                  className="h-10 rounded-lg border border-app-danger-border bg-app-danger-bg px-4 text-body font-bold text-app-danger hover:brightness-105"
+                  onClick={onCancelConversion}
+                >
+                  변환 취소
+                </button>
+              ) : (
+                <button
+                  className="h-10 whitespace-nowrap rounded-lg border border-app-info-border bg-app-info-bg px-4 text-body font-bold text-app-info hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+                  disabled={!targetVersion || isExportingClient}
+                  onClick={onConvert}
+                >
+                  CSV {directory.fileCount}개 변환
+                </button>
+              )}
             </div>
           </div>
         </section>
@@ -241,5 +270,62 @@ export function UploadView({
         </p>
       </div>
     </>
+  )
+}
+
+const clientExportPhaseLabels: Record<ClientSkillTableExportProgress['phase'], string> = {
+  loading: 'WZ·팩·문자열 불러오는 중',
+  exporting: '직업 IMG 처리 중',
+  writing: 'CSV 저장 중'
+}
+
+function ClientExportStatus({
+  clientVersion,
+  isExporting,
+  progress
+}: {
+  clientVersion: InstalledClientVersion | null
+  isExporting: boolean
+  progress: ClientSkillTableExportProgress | null
+}): React.JSX.Element | null {
+  if (isExporting) {
+    const percent =
+      progress && progress.totalJobs > 0
+        ? Math.round((progress.processedJobs / progress.totalJobs) * 100)
+        : 0
+    return (
+      <div className="mt-4 w-full max-w-[420px] text-left">
+        <div className="mb-1 flex justify-between text-small text-app-muted">
+          <span>{progress ? clientExportPhaseLabels[progress.phase] : '추출기 시작 중'}</span>
+          {progress && progress.totalJobs > 0 && (
+            <span>
+              {progress.processedJobs}/{progress.totalJobs}
+              {progress.currentJobId ? ` · ${progress.currentJobId}` : ''}
+            </span>
+          )}
+        </div>
+        <div
+          aria-label="클라이언트 데이터 추출 진행률"
+          aria-valuemax={100}
+          aria-valuemin={0}
+          aria-valuenow={percent}
+          className="h-2 overflow-hidden rounded-full bg-app-surface-hover"
+          role="progressbar"
+        >
+          <div
+            className="h-full bg-app-accent transition-[width]"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+      </div>
+    )
+  }
+  if (!clientVersion) return null
+  return (
+    <p className="mt-3 text-small text-app-muted" role="status">
+      {clientVersion.status === 'detected'
+        ? `설치된 클라이언트 ${clientVersion.server === 'test' ? '테스트 서버 ' : ''}${clientVersion.version}에서 추출합니다.`
+        : `클라이언트에서 추출할 수 없습니다: ${clientVersion.reason}`}
+    </p>
   )
 }

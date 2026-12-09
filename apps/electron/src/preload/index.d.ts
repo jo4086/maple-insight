@@ -22,6 +22,10 @@ type DataFileClassification = {
 type MapleAdminApi = {
   openDataFile: () => Promise<DataFileInfo | null>
   openDataDirectory: () => Promise<DataDirectoryInfo | null>
+  exportClientSkillTables: () => Promise<DataDirectoryInfo>
+  onClientSkillTableExportProgress: (
+    listener: (progress: ClientSkillTableExportProgress) => void
+  ) => () => void
   classifyDataFile: (filePath: string) => Promise<DataFileClassification>
   convertDataFile: (request: DataFileConversionRequest) => Promise<DataFileConversionResult>
   cancelDataFileConversion: (sessionId: string) => Promise<boolean>
@@ -80,6 +84,7 @@ declare global {
 
 export {}
 import type {
+  ClientSkillTableExportProgress,
   DataDirectoryConversionProgress,
   DataDirectoryConversionRequest,
   DataDirectoryConversionResult,

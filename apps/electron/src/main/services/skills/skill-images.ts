@@ -1,7 +1,5 @@
-import { execFile, spawn } from 'node:child_process'
-import { access, readFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { promisify } from 'node:util'
 
 import { is } from '@electron-toolkit/utils'
 import { app } from 'electron'
@@ -13,7 +11,16 @@ import type {
   SkillImageIdentity
 } from '../../../shared/skill-images'
 
-const execFileAsync = promisify(execFile)
+import {
+  dotnetCommand,
+  pathForWindows,
+  repositoryRoot,
+  resolveExtractorPaths,
+  runProcess
+} from './extractor-runtime'
+
+export { resolveWzPath } from './extractor-runtime'
+
 const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
 const iconNames = ['icon', 'iconMouseOver', 'iconDisabled'] as const
 const summaryPattern =
@@ -22,46 +29,11 @@ const totalPattern = /^TOTAL jobs=(\d+)/
 const jobPattern =
   /^JOB jobID=(\d+) skills=\d+ created=(\d+) reused=(\d+) missing=(\d+) failed=(\d+)/
 const missingJobPattern = /^MISSING_JOB jobID=(\d+)/
-/** 오류 메시지에 쓸 출력 끝부분만 남긴다. 전체 추출은 출력이 길어 전부 보관하지 않는다. */
-const outputTailLimit = 64_000
-
-function repositoryRoot(): string {
-  return resolve(app.getAppPath(), '../..')
-}
 
 export function resolveSkillImageRoot(): string {
   if (process.env.MAPLE_SKILL_IMAGE_ROOT) return resolve(process.env.MAPLE_SKILL_IMAGE_ROOT)
   if (is.dev) return join(repositoryRoot(), 'tools/maple-skill-extractor/output/skills')
   return join(app.getPath('userData'), 'skill-images', 'skills')
-}
-
-export function resolveWzPath(): string {
-  if (process.env.MAPLE_SKILL_WZ_PATH) return process.env.MAPLE_SKILL_WZ_PATH
-  if (is.dev && process.platform === 'linux') return '/mnt/d/Game/Maple/Data/Base/Base.wz'
-  throw new Error('Base.wz 경로가 설정되지 않았습니다. MAPLE_SKILL_WZ_PATH를 지정하세요.')
-}
-
-function resolveExtractorPath(): string {
-  if (process.env.MAPLE_SKILL_EXTRACTOR_DLL) return process.env.MAPLE_SKILL_EXTRACTOR_DLL
-  if (is.dev)
-    return join(
-      repositoryRoot(),
-      'tools/maple-skill-extractor/bin/Debug/net8.0-windows/maple-skill-extractor.dll'
-    )
-  return join(process.resourcesPath, 'skill-extractor', 'maple-skill-extractor.dll')
-}
-
-function isWindowsPath(path: string): boolean {
-  return /^[a-z]:[\\/]/i.test(path) || path.startsWith('\\\\')
-}
-
-async function pathForWindows(path: string): Promise<string> {
-  if (process.platform === 'win32' || isWindowsPath(path)) return path
-  const kernel = await readFile('/proc/version', 'utf8')
-  if (!kernel.toLowerCase().includes('microsoft'))
-    throw new Error('Windows 스킬 추출기는 WSL 또는 Windows에서 실행해야 합니다.')
-  const { stdout } = await execFileAsync('wslpath', ['-w', path])
-  return stdout.trim()
 }
 
 export function normalizeSkillJobId(jobId: string): string {
@@ -102,43 +74,6 @@ export async function listSkillImageData(
   )
 }
 
-function runProcess(
-  command: string,
-  args: string[],
-  onLine?: (line: string) => void
-): Promise<string> {
-  return new Promise((resolveOutput, reject) => {
-    const child = spawn(command, args, {
-      shell: false,
-      windowsHide: true,
-      stdio: ['ignore', 'pipe', 'pipe']
-    })
-    let output = ''
-    const pending = { stdout: '', stderr: '' }
-    const append = (stream: keyof typeof pending, chunk: Buffer): void => {
-      const text = chunk.toString('utf8')
-      output = (output + text).slice(-outputTailLimit)
-      if (!onLine) return
-      const lines = (pending[stream] + text).split(/\r?\n/)
-      pending[stream] = lines.pop() ?? ''
-      for (const line of lines) if (line) onLine(line)
-    }
-    child.stdout.on('data', (chunk: Buffer) => append('stdout', chunk))
-    child.stderr.on('data', (chunk: Buffer) => append('stderr', chunk))
-    child.on('error', reject)
-    child.on('close', (code) => {
-      if (onLine) for (const line of Object.values(pending)) if (line) onLine(line)
-      if (code === 0) resolveOutput(output)
-      else
-        reject(
-          new Error(
-            `스킬 이미지 추출 실패 (${code}): ${output.trim().split('\n').slice(-8).join('\n')}`
-          )
-        )
-    })
-  })
-}
-
 type ProgressCounts = Omit<SkillImageExtractionProgress, 'version'>
 
 /** 추출기 출력 한 줄을 읽어 진행 상황을 갱신한다. 진행에 영향이 없는 줄이면 null을 돌려준다. */
@@ -177,16 +112,9 @@ async function runExtractor(
   selection: ExtractorSelection,
   onProgress?: (progress: SkillImageExtractionProgress) => void
 ): Promise<ExtractSkillImagesResult> {
-  const wzPath = resolveWzPath()
-  const extractorPath = resolveExtractorPath()
-  const outputRoot = join(resolveSkillImageRoot(), version)
-  if (!isWindowsPath(wzPath)) await access(wzPath)
-  if (!isWindowsPath(extractorPath)) await access(extractorPath)
-  const [windowsWzPath, windowsExtractorPath, windowsOutputRoot] = await Promise.all([
-    pathForWindows(wzPath),
-    pathForWindows(extractorPath),
-    pathForWindows(outputRoot)
-  ])
+  const { wzPath: windowsWzPath, extractorPath: windowsExtractorPath } =
+    await resolveExtractorPaths()
+  const windowsOutputRoot = await pathForWindows(join(resolveSkillImageRoot(), version))
   const selectorArgs =
     selection.kind === 'all'
       ? ['--all']
@@ -196,8 +124,7 @@ async function runExtractor(
             .sort((left, right) => Number(left) - Number(right))
             .join(',')
         ]
-  const command =
-    process.env.MAPLE_DOTNET_EXE || (process.platform === 'win32' ? 'dotnet' : 'dotnet.exe')
+  const command = dotnetCommand()
 
   let progress: ProgressCounts = {
     phase: 'loading',

@@ -4,6 +4,8 @@
 
 Source project: https://github.com/seotbeo/WzComparerR2
 
+`SkillTableExporter.cs` is a port of the skill export of the WzComparerR2 GUI (`WzComparerR2.DBConnection.GenerateSkillTable` and `OutputCsv` in `WzComparerR2.dll` of the same distribution), adapted to use only the WzLib and Common libraries above.
+
 WzComparerR2 is licensed under the MIT License. Copyright © 2015 Kagamia Studio. The license text is available at https://github.com/seotbeo/WzComparerR2/blob/seotbeo_main/LICENSE and is reproduced below.
 
 ```text

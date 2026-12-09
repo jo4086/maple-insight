@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 
+import type { InstalledClientVersion } from '../../../../shared/skill-images'
 import { getErrorMessage } from '../../shared/lib/error-message'
 import type {
+  ClientSkillTableExportProgress,
   DataDirectoryConversionProgress,
   DataDirectoryConversionResult,
   DataDirectoryInfo
@@ -23,6 +25,10 @@ export function useDataImport(
   const [conversionResult, setConversionResult] = useState<DataDirectoryConversionResult | null>(
     null
   )
+  const [clientVersion, setClientVersion] = useState<InstalledClientVersion | null>(null)
+  const [isExportingClient, setIsExportingClient] = useState(false)
+  const [clientExportProgress, setClientExportProgress] =
+    useState<ClientSkillTableExportProgress | null>(null)
   const targetVersion =
     directory && /^\d+\.\d+\.\d+$/.test(directory.name) ? directory.name : currentVersion
 
@@ -36,16 +42,51 @@ export function useDataImport(
     []
   )
 
+  useEffect(() => {
+    let active = true
+    void window.api.getInstalledClientVersion().then(
+      (result) => {
+        if (active) setClientVersion(result)
+      },
+      (caught: unknown) => {
+        if (active) setClientVersion({ status: 'unknown', reason: getErrorMessage(caught) })
+      }
+    )
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const selectDirectory = (selected: DataDirectoryInfo): void => {
+    setDirectory(selected)
+    setConversionProgress(null)
+    setConversionResult(null)
+    setReleasedOn(formatLocalDate(new Date()))
+  }
+
+  /** 설치된 클라이언트에서 CSV 6개를 추출해 그 폴더를 선택한 상태로 만든다. 변환은 사용자가 이어서 누른다. */
+  const exportFromClient = async (): Promise<void> => {
+    if (isExportingClient || activeConversionIdRef.current) return
+    setError('')
+    setIsExportingClient(true)
+    setClientExportProgress(null)
+    const unsubscribe = window.api.onClientSkillTableExportProgress(setClientExportProgress)
+    try {
+      selectDirectory(await window.api.exportClientSkillTables())
+    } catch (caught) {
+      setError(getErrorMessage(caught))
+    } finally {
+      unsubscribe()
+      setIsExportingClient(false)
+      setClientExportProgress(null)
+    }
+  }
+
   const open = async (): Promise<void> => {
     try {
       setError('')
       const selected = await window.api.openDataDirectory()
-      if (selected) {
-        setDirectory(selected)
-        setConversionProgress(null)
-        setConversionResult(null)
-        setReleasedOn(formatLocalDate(new Date()))
-      }
+      if (selected) selectDirectory(selected)
     } catch (caught) {
       setError(getErrorMessage(caught))
     }
@@ -99,6 +140,10 @@ export function useDataImport(
     conversionProgress,
     conversionResult,
     targetVersion,
+    clientVersion,
+    isExportingClient,
+    clientExportProgress,
+    exportFromClient,
     open,
     convert,
     cancel
