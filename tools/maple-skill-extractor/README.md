@@ -28,7 +28,9 @@ WSL에서 소스코드를 관리하며 Windows의 .NET SDK를 이용해 빌드 �
 
 ```text
 maple-skill-extractor/
-├── lib/                          # 외부 WzLib DLL
+├── lib/                          # 위컴알 DLL (버전별 보관)
+│   ├── ACTIVE                    # 빌드에 쓰는 버전 태그 (예: m26111600)
+│   └── m26111600/                # WzComparerR2.WzLib.dll, WzComparerR2.Common.dll
 ├── references/                   # 역컴파일 API 참고 자료
 │   ├── Wz_File.md
 │   ├── Wz_Image.md
@@ -51,6 +53,22 @@ maple-skill-extractor/
 | `Wz_Png`       | PNG 이미지 데이터 추출         |
 
 API 상세 내용은 `references/` 문서를 참고합니다.
+
+## 위컴알 DLL 버전
+
+`lib/<태그>/`에 seotbeo WzComparerR2 릴리스(`WCR2_seotbeo_<태그>.zip`)의 `net8.0-windows/Lib/WzComparerR2.WzLib.dll`, `WzComparerR2.Common.dll`을 버전별로 보관합니다. 빌드는 `lib/ACTIVE`에 적힌 버전을 참조하고, `-p:WcrLibVersion=<태그>`로 바꿀 수 있습니다. 해당 폴더에 DLL이 없으면 빌드가 실패합니다. 이전 버전 폴더는 지우지 않으며, `lib/ACTIVE`만 되돌리면 이전 DLL로 돌아갑니다.
+
+Electron은 앱을 켤 때 GitHub 최신 릴리스를 확인하고, 데이터 업로드 화면의 「위컴알 업데이트」로 다음을 순서대로 합니다(개발 실행에서만).
+
+1. 릴리스 zip을 내려받아 GitHub의 sha256과 맞춰 봅니다.
+2. Windows `tar`로 풀고 새 DLL을 `lib/<태그>/`에 보관합니다. 이미 있으면 내용이 같은지만 확인합니다.
+3. 새 DLL로 추출기를 임시 폴더에 시험 빌드하고, 지금 추출기와 `export-skill-tables` 결과(CSV 6개)를 비교합니다.
+4. 위컴알 설치 폴더(`MAPLE_WCR2_DIR`, 기본 `D:\DownloadFiles\WzComparerR2`)에 덮어씁니다. zip에 `Setting.config`가 없어 설정은 유지되며, 설치 버전은 `.maple-insight-release`에 남깁니다.
+5. `lib/ACTIVE`를 새 태그로 바꾸고 추출기를 다시 빌드합니다. 실패하면 이전 값으로 되돌립니다.
+
+바뀐 `lib/<태그>/`와 `lib/ACTIVE`는 직접 확인한 뒤 커밋합니다.
+
+2026-12-09 검증: 임시 설치 폴더로 m26111600 업데이트 전체 흐름을 실행해 CSV가 이전과 같음을 확인했고, `lib/ACTIVE`를 임시로 m26102401로 둔 상태에서 실행해 m26111600으로 전환·재빌드되는 것을 확인했습니다.
 
 ## 설치 및 빌드
 

@@ -5,15 +5,22 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <UseSystemDrawing>true</UseSystemDrawing>
+    <!-- 참조할 위컴알 DLL 버전 폴더(lib/<태그>). 기본은 lib/ACTIVE이며, 새 버전 시험 빌드는 -p:WcrLibVersion=<태그>로 바꾼다. -->
+    <WcrLibVersion Condition="'$(WcrLibVersion)' == ''">$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/lib/ACTIVE').Trim())</WcrLibVersion>
+    <WcrLibDir>$(MSBuildProjectDirectory)/lib/$(WcrLibVersion)</WcrLibDir>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
     <Reference Include="WzComparerR2.WzLib">
-      <HintPath>lib/WzComparerR2.WzLib.dll</HintPath>
+      <HintPath>$(WcrLibDir)/WzComparerR2.WzLib.dll</HintPath>
     </Reference>
     <Reference Include="WzComparerR2.Common">
-      <HintPath>lib/WzComparerR2.Common.dll</HintPath>
+      <HintPath>$(WcrLibDir)/WzComparerR2.Common.dll</HintPath>
     </Reference>
   </ItemGroup>
+
+  <Target Name="CheckWcrLibVersion" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(WcrLibDir)/WzComparerR2.WzLib.dll') Or !Exists('$(WcrLibDir)/WzComparerR2.Common.dll')" Text="위컴알 DLL이 없습니다: $(WcrLibDir)" />
+  </Target>
 </Project>
