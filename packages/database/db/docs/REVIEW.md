@@ -1,5 +1,40 @@
 # Database Review
 
+## 2026-12-09: REQ002-P03 개발 DB 적용
+
+- 사용자 요청으로 `prisma migrate status`에서 pending이 `20261209000000_add_game_rule_skill_injection_rules` 하나뿐임을 확인한 뒤 `prisma migrate deploy`를 실행했다. 새 `game_rule` 스키마만 추가하는 additive migration이라 별도 백업은 하지 않았다.
+- `seed:skill-injection-rules` 1회 `inserted 26`, 재실행 `unchanged 26`. 규칙 26·항목 56·이력 26행. 사후 `migrate status`는 최신 상태.
+- `1.2.419` 검증 결과는 임시 DB와 같다(`ok` 55, `renamed` 1: `100000263` 디바인 오라 → 디바인 포스).
+- 사용자 확인(KMS 1.2.419 패치, 2026-09-17: 제로 [디바인 오라] → 디바인 포스 이름 변경)에 따라 상수를 `디바인 포스`로 고치고, 개발 DB는 `saveSkillInjectionRule`로 수정했다(`zero-identity` revision 1 → 2, 이력 `update`, 사유 기록). 재검증 결과 `1.2.419` 56개 모두 `ok`. `1.2.424`는 1.2.419 이전 데이터를 테스트용으로 이름만 바꾼 fixture라 `디바인 오라`가 남아 있다.
+
+## 2026-12-09: REQ002-P02 0차 스킬 규칙 구현과 임시 DB 검증
+
+개발 DB(`maple_ingestor`)에는 migration·seed를 적용하지 않았다. 같은 서버에 임시 DB `maple_rule_scratch`를 만들어 전체 migration을 적용하고, 개발 DB에서 `1.2.419`의 버전·직업 341·스킬 11,295행만 읽기 전용으로 복사해 검증했다.
+
+### 통과
+
+- `prisma validate`, `prisma migrate deploy`(임시 DB), `prisma migrate diff`: `game_rule` 테이블은 schema와 차이 없음. `game_data_versions.updated_at` 기본값 차이는 기존 항목이다.
+- `@maple/db`, `@maple/data-admin`, `@maple/data-skill` typecheck·eslint 통과.
+- `tsx --test src/admin/skill-injection-rule.repo.test.ts`: 5개 통과(입력 검증, transaction 미개시, 버전 분류).
+- `tsx --test src/admin/skill-injection-rule.repo.scratch.test.ts`(임시 DB): 3개 통과(AC03 revision 충돌·이력, seed 멱등, AC01·AC04 CHECK·부분 unique). 개발 DB에서는 3개 모두 skip되는 것을 확인했다.
+- `tsx --test src/seed-skill-injection-rules.test.ts`: 규칙 26개(common 1, class 16, lineage 3, conditional 6), 항목 56개(ID 50, 이름 6)와 상수 일치.
+- AC02: 실제 seed 진입점을 임시 DB에서 두 번 실행. 1회 `inserted 26`, 2회 `unchanged 26`, 이력 26건 모두 `before` NULL.
+- AC05: `1.2.419` 검증 56개 중 `ok` 55, `renamed` 1.
+
+### 검증 중 발견해 고친 문제
+
+- `match_by = 'skillId'`이고 `skill_id`가 NULL이면 정규식 CHECK가 NULL이 되어 통과했다. `skill_id IS NOT NULL`을 추가했다.
+- 번들된 `@maple/db`에서 `Prisma.DbNull`이 `{}`로 저장되어 이력 CHECK에 걸렸다. 생성 이력은 `before`를 생략해 NULL로 둔다. 실패한 seed는 transaction으로 전부 롤백되었다(규칙 0행).
+- 상수의 `cygnus-elemental`은 `lineageZero`이지만 `classes`로 대상을 지정한다. kind 제약을 "classes 또는 lineages 하나 이상"으로 완화하고 SPEC에 기록했다.
+
+### 데이터 확인 필요
+
+- `zero-identity`의 `100000263`: 상수 이름 `디바인 오라`, `1.2.419` 이름 `디바인 포스`. 구버전 fixture `1.2.424`에서는 `디바인 오라`이므로 패치로 이름이 바뀐 것으로 보인다(추론). seed는 상수를 그대로 넣었고 수정은 사용자 확인 뒤 편집으로 한다. → 해결: P03 기록 참조(사용자 확인 후 `디바인 포스`로 수정).
+
+### 미실행
+
+- 개발 DB migration 적용과 seed 실행(P03, 별도 승인), AC06 generator 동등성(P04).
+
 ## 2026-11-14: 스킬 레벨 읽기 조회 추가
 
 - 기존 `GameSkillLevel` 모델에 대한 버전·스킬 ID 조건의 읽기 전용 조회를 `game-skill-query.repo.ts`에 추가했다. 레벨 오름차순으로 `level`, `levelDesc`만 반환하며 스키마·데이터는 변경하지 않았다.

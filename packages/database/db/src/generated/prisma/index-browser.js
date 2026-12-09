@@ -437,6 +437,43 @@ exports.Prisma.EquipmentPotentialOptionTextScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.SkillInjectionRuleScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  kind: 'kind',
+  classes: 'classes',
+  lineages: 'lineages',
+  condition: 'condition',
+  note: 'note',
+  active: 'active',
+  sortOrder: 'sortOrder',
+  revision: 'revision',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SkillInjectionRuleSkillScalarFieldEnum = {
+  id: 'id',
+  ruleId: 'ruleId',
+  matchBy: 'matchBy',
+  skillId: 'skillId',
+  skillName: 'skillName',
+  jobId: 'jobId',
+  note: 'note',
+  sortOrder: 'sortOrder'
+};
+
+exports.Prisma.SkillInjectionRuleRevisionScalarFieldEnum = {
+  id: 'id',
+  ruleKey: 'ruleKey',
+  revision: 'revision',
+  action: 'action',
+  before: 'before',
+  after: 'after',
+  reason: 'reason',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -491,7 +528,10 @@ exports.Prisma.ModelName = {
   GameSkillPvpCommon: 'GameSkillPvpCommon',
   EquipmentItem: 'EquipmentItem',
   WeaponType: 'WeaponType',
-  EquipmentPotentialOptionText: 'EquipmentPotentialOptionText'
+  EquipmentPotentialOptionText: 'EquipmentPotentialOptionText',
+  SkillInjectionRule: 'SkillInjectionRule',
+  SkillInjectionRuleSkill: 'SkillInjectionRuleSkill',
+  SkillInjectionRuleRevision: 'SkillInjectionRuleRevision'
 };
 
 /**

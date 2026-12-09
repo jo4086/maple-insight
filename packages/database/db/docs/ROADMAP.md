@@ -1,6 +1,6 @@
 # Database Roadmap
 
-이 문서는 [`REQ001`](./REQUIREMENTS/REQ001.md)의 Phase 상태를 소유한다. 요구사항 명세는 [`SPEC/REQ001/weapon-types.md`](./SPEC/REQ001/weapon-types.md), 승인 제안서는 [`ARCHITECTURE-weapon-types-proposal.md`](./ARCHITECTURE-weapon-types-proposal.md)에 있다. 작성된 코드와 정적 검증은 선행 작업이며 아래 Phase의 완료를 뜻하지 않는다.
+이 문서는 [`REQ001`](./REQUIREMENTS/REQ001.md)과 [`REQ002`](#req002-0차-스킬-주입-규칙)의 Phase 상태를 소유한다. 요구사항 명세는 [`SPEC/REQ001/weapon-types.md`](./SPEC/REQ001/weapon-types.md), 승인 제안서는 [`ARCHITECTURE-weapon-types-proposal.md`](./ARCHITECTURE-weapon-types-proposal.md)에 있다. 작성된 코드와 정적 검증은 선행 작업이며 아래 Phase의 완료를 뜻하지 않는다.
 
 | Phase | 목표 | 의존성 | 상태 |
 | --- | --- | --- | --- |
@@ -41,3 +41,16 @@ DB 소비자 경로와 기존 정적 계산의 호환성을 검증한다. Dedica
 ## 2026-11-03: 1.2.419 import 체크포인트
 
 Production `1.2.419` import, weapon 199개 catalog 연결, dedicated override 109개, subweapon 239개 `NULL` FK와 남은 검증은 [`REVIEW.md`](./REVIEW.md#2026-11-03-12419-장비-import-검증-체크포인트)에 기록되어 있다.
+
+## REQ002: 0차 스킬 주입 규칙
+
+요구사항은 [`REQ002`](./REQUIREMENTS/REQ002.md), 명세는 [`REQ002-01`](./SPEC/REQ002/zero-skill-rules.md), 사용자 결정은 [결정 기록](./REQUESTS/REQ002/zero-skill-rules.md)에 있다.
+
+| Phase | 목표 | 의존성 | 상태 |
+| --- | --- | --- | --- |
+| `REQ002-P01` | 설계 검토와 승인 | 2026-12-09 사용자 결정 | 완료 (2026-12-09, `game_rule` 스키마 승인) |
+| [`REQ002-P02`](./GOAL/REQ002/Phase02.md) | 스키마·migration 파일, repository, 멱등 seed, 단위 테스트 | `REQ002-P01` 승인 | 구현·검증 (임시 DB 통합 검증, 개발 DB 미적용) |
+| `REQ002-P03` | 별도 승인 후 migration 적용과 seed 실행, 실제 DB 검증(AC02·AC05) | `REQ002-P02` 검증 | 완료 (2026-12-09, 개발 DB 적용) |
+| `REQ002-P04` | generator의 DB 규칙 경로와 상수 결과 동등성 확인(AC06) | `REQ002-P03` | 대기 |
+| `REQ002-P05` | Electron 스킬 에디터에서 규칙 조회·편집·버전 검증·이력 확인 | `REQ002-P03`, Electron 요구사항 등록 | 대기 |
+| `REQ002-P06` | 사용자 승인 후 generator 기본값을 DB로 전환하고 기존 상수 제거 검토 | `REQ002-P04`, `REQ002-P05` | 대기 |

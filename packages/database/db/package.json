@@ -38,6 +38,11 @@
       "import": "./dist/admin/game-data-version.repo.cjs",
       "require": "./dist/admin/game-data-version.repo.cjs"
     },
+    "./admin/skill-injection-rule": {
+      "types": "./dist/admin/skill-injection-rule.repo.d.ts",
+      "import": "./dist/admin/skill-injection-rule.repo.cjs",
+      "require": "./dist/admin/skill-injection-rule.repo.cjs"
+    },
     "./game-data-version": {
       "types": "./dist/domain/game-data-version.d.ts",
       "import": "./dist/domain/game-data-version.cjs",
