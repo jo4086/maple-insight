@@ -19,6 +19,7 @@ import {
   mergeSavedDraft,
   validateJobDraft,
   withPersistedRevision,
+  weaponCandidates,
   weaponOptionLabel
 } from './job-model'
 import { JobStatPicker } from './JobStatPicker'
@@ -90,6 +91,7 @@ function WeaponPicker({
   category,
   selected,
   options,
+  classGroup,
   disabled,
   onChange
 }: {
@@ -97,6 +99,7 @@ function WeaponPicker({
   category: 'weapon' | 'subWeapon'
   selected: string[]
   options: WeaponTypeOption[]
+  classGroup: string
   disabled: boolean
   onChange: (keys: string[]) => void
 }): React.JSX.Element {
@@ -106,9 +109,9 @@ function WeaponPicker({
   const [query, setQuery] = useState('')
   const [chooserOpen, setChooserOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
-  const available = options.filter(
+  const [showAllGroups, setShowAllGroups] = useState(false)
+  const available = weaponCandidates(options, category, classGroup, showAllGroups).filter(
     (option) =>
-      option.category === category &&
       !selected.includes(option.key) &&
       `${option.key} ${option.part}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())
   )
@@ -116,6 +119,7 @@ function WeaponPicker({
 
   const closeChooser = (): void => {
     setChooserOpen(false)
+    setShowAllGroups(false)
     setQuery('')
     setActiveIndex(0)
     requestAnimationFrame(() => addButtonRef.current?.focus())
@@ -218,9 +222,26 @@ function WeaponPicker({
                   </button>
                 ))
               ) : (
-                <p className="m-2 text-small text-app-muted">
-                  {query ? '검색 결과가 없습니다.' : '추가할 무기가 없습니다.'}
-                </p>
+                <div className="m-2 grid gap-2 text-small text-app-muted">
+                  <p className="m-0">
+                    {query ? '검색 결과가 없습니다.' : '추가할 무기가 없습니다.'} 목록에 없는 무기는
+                    DB 무기 카탈로그에 먼저 등록해야 합니다.
+                  </p>
+                  {!showAllGroups && classGroup && (
+                    <button
+                      className="justify-self-start text-app-accent hover:underline"
+                      type="button"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => {
+                        setShowAllGroups(true)
+                        setActiveIndex(0)
+                        inputRef.current?.focus()
+                      }}
+                    >
+                      다른 직업군 무기도 보기
+                    </button>
+                  )}
+                </div>
               )}
             </div>
           </div>
@@ -673,8 +694,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
       <section className="mt-6 border-t border-app-border pt-5">
         <h2 className="section-title">전직 ID 연결</h2>
         <p className="mb-4 border-l-2 border-app-warning-border py-1 pl-3 text-small text-app-warning">
-          전직 연결은 현재 metadata 편집 대상에서 제외됩니다. DB 전직 트리를 읽기 전용으로
-          표시합니다.
+          전직 연결은 DB 전직 트리를 그대로 보여 주며 여기서 바꿀 수 없습니다.
         </p>
         {representativeGroups.length > 0 ? (
           <div className="divide-y divide-app-border">
@@ -698,14 +718,15 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
 
       <div className="mt-6 grid gap-4">
         <p className="border-l-2 border-app-warning-border py-1 pl-3 text-small text-app-warning">
-          새 무기 후보 등록은 현재 metadata 편집 대상에서 제외됩니다. 기존 전역 무기 유형만 선택할
-          수 있습니다.
+          직업군에 맞는 무기만 목록에 보입니다. 목록에 없는 무기는 DB 무기 카탈로그에 먼저 등록한 뒤
+          고를 수 있습니다.
         </p>
         <WeaponPicker
           label="주무기"
           category="weapon"
           selected={draft.primaryWeapons}
           options={options}
+          classGroup={draft.classGroup}
           disabled={saving || staleConflict}
           onChange={(keys) => update('primaryWeapons', keys)}
         />
@@ -714,6 +735,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
           category="subWeapon"
           selected={draft.secondaryWeapons}
           options={options}
+          classGroup={draft.classGroup}
           disabled={saving || staleConflict}
           onChange={(keys) => update('secondaryWeapons', keys)}
         />

@@ -1279,11 +1279,13 @@ async function verifyJobFlow(page) {
   const immediatePrimaryOptions = await primary.getByRole('option').allInnerTexts()
   assert(
     immediatePrimaryOptions.includes('한손검') &&
-      immediatePrimaryOptions.includes('스태프') &&
+      !immediatePrimaryOptions.includes('스태프') &&
       immediatePrimaryOptions.every((text) => text !== '메달'),
-    `Primary chooser did not immediately show category-filtered sword/staff options: ${immediatePrimaryOptions.join(', ')}`
+    `Primary chooser did not show only warrior primary weapons: ${immediatePrimaryOptions.join(', ')}`
   )
   await primaryChooser.fill('staff')
+  await primary.getByText(/DB 무기 카탈로그에 먼저 등록해야 합니다/).waitFor()
+  await primary.getByRole('button', { name: '다른 직업군 무기도 보기' }).click()
   assert(
     (await primary.getByRole('option', { name: '스태프' }).count()) === 1 &&
       (await primary.getByRole('option', { name: '한손검' }).count()) === 0,
@@ -1294,7 +1296,7 @@ async function verifyJobFlow(page) {
   await primary.getByRole('button', { name: '추가하기' }).waitFor()
   await primary.getByRole('button', { name: '추가하기' }).click()
   await primary.getByRole('combobox', { name: '주무기 추가' }).fill('missing weapon')
-  await primary.getByText('검색 결과가 없습니다.', { exact: true }).waitFor()
+  await primary.getByText(/검색 결과가 없습니다./).waitFor()
   await primary.getByRole('combobox', { name: '주무기 추가' }).press('Escape')
   await primary.getByRole('button', { name: '추가하기' }).waitFor()
   await primary.getByRole('button', { name: '추가하기' }).click()
@@ -1316,7 +1318,7 @@ async function verifyJobFlow(page) {
   await secondary.getByRole('button', { name: '추가하기' }).waitFor()
 
   await page
-    .getByText('새 무기 후보 등록은 현재 metadata 편집 대상에서 제외됩니다.', { exact: false })
+    .getByText('목록에 없는 무기는 DB 무기 카탈로그에 먼저 등록한', { exact: false })
     .waitFor()
   assert(
     (await primary.getByRole('button', { name: /새 무기 등록/ }).count()) === 0,
@@ -1725,7 +1727,9 @@ async function verifyEditorPicker(page) {
   }
 
   await page
-    .getByText('전직 연결은 현재 metadata 편집 대상에서 제외됩니다.', { exact: false })
+    .getByText('전직 연결은 DB 전직 트리를 그대로 보여 주며 여기서 바꿀 수 없습니다.', {
+      exact: false
+    })
     .waitFor()
   const rawBattleMageName = page.getByLabel('원본 직업명')
   const englishBattleMageName = page.getByLabel('직업 영문명')
@@ -1876,7 +1880,9 @@ async function verifyEditorPicker(page) {
     .getByRole('button', { name: '히어로 112', exact: true })
     .click()
   await page
-    .getByText('전직 연결은 현재 metadata 편집 대상에서 제외됩니다.', { exact: false })
+    .getByText('전직 연결은 DB 전직 트리를 그대로 보여 주며 여기서 바꿀 수 없습니다.', {
+      exact: false
+    })
     .waitFor()
   assert(
     (await page.getByRole('button', { name: '전직 ID 연결' }).count()) === 0,
@@ -2318,7 +2324,9 @@ async function verifyRelatedRoutes(page) {
         `Editor select chevron was not inset at ${size.width}px.`
       )
       await page
-        .getByText('전직 연결은 현재 metadata 편집 대상에서 제외됩니다.', { exact: false })
+        .getByText('전직 연결은 DB 전직 트리를 그대로 보여 주며 여기서 바꿀 수 없습니다.', {
+          exact: false
+        })
         .waitFor()
       assert(
         (await page.getByRole('button', { name: '전직 ID 연결' }).count()) === 0,

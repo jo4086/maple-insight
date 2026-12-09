@@ -81,6 +81,27 @@ export function isStaleJobDraftError(error: unknown): boolean {
   return /stale job metadata (?:changesetid|revision)/i.test(message)
 }
 
+/**
+ * 무기 선택 후보를 고른다. 직업군이 정해져 있으면 그 직업군 무기와 직업군 제한이 없는 무기만 남긴다.
+ * showAll이면 직업군과 관계없이 분류(category)만 맞춘다.
+ */
+export function weaponCandidates(
+  options: readonly WeaponTypeOption[],
+  category: WeaponTypeOption['category'],
+  classGroup: string,
+  showAll: boolean
+): WeaponTypeOption[] {
+  const groupKey = weaponClassGroups.find(({ label }) => label === classGroup)?.key
+  return options.filter(
+    (option) =>
+      option.category === category &&
+      (showAll ||
+        !groupKey ||
+        option.classGroupKeys.length === 0 ||
+        option.classGroupKeys.includes(groupKey))
+  )
+}
+
 export function weaponOptionLabel(option: WeaponTypeOption): string {
   return option.part || option.key
 }

@@ -20,6 +20,7 @@ import {
   shouldConfirmInlineNavigation,
   validateJobDraft,
   validateNewWeaponType,
+  weaponCandidates,
   weaponOptionLabel,
   withPersistedRevision
 } from './job-model'
@@ -463,5 +464,38 @@ describe('job model', () => {
 
   it('encodes route IDs', () => {
     expect(jobEditPath('10/20')).toBe('/class/edit/10%2F20')
+  })
+})
+
+describe('weaponCandidates', () => {
+  const weapon = (key: string, category: 'weapon' | 'subWeapon', classGroupKeys: string[]) => ({
+    key,
+    category,
+    part: key,
+    classGroupKeys,
+    handType: null,
+    weaponConstant: null
+  })
+  const options = [
+    weapon('sword', 'weapon', ['warrior']),
+    weapon('staff', 'weapon', ['mage']),
+    weapon('energy-sword', 'weapon', ['thief', 'pirate']),
+    weapon('shared', 'weapon', []),
+    weapon('medal', 'subWeapon', ['warrior'])
+  ]
+  const keys = (list: { key: string }[]) => list.map(({ key }) => key)
+
+  it('keeps only weapons for the job class group plus unrestricted ones', () => {
+    expect(keys(weaponCandidates(options, 'weapon', '전사', false))).toEqual(['sword', 'shared'])
+    expect(keys(weaponCandidates(options, 'weapon', '해적', false))).toEqual([
+      'energy-sword',
+      'shared'
+    ])
+  })
+
+  it('shows every weapon of the category when asked or when no class group is set', () => {
+    expect(keys(weaponCandidates(options, 'weapon', '전사', true))).toHaveLength(4)
+    expect(keys(weaponCandidates(options, 'weapon', '', false))).toHaveLength(4)
+    expect(keys(weaponCandidates(options, 'subWeapon', '전사', false))).toEqual(['medal'])
   })
 })
