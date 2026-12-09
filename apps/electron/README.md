@@ -33,6 +33,27 @@ pnpm install
 pnpm --filter @apps/electron dev
 ```
 
+### Windows에서 개발 실행
+
+WSL에서 `pnpm dev`를 실행하면 창이 WSLg로 떠서 느리다. 코드는 WSL에서 고치고, 실행은 Windows에 따로 clone한 저장소에서 한다. 변경을 push한 뒤 Windows에서 `git pull`한다.
+
+```powershell
+git clone -c core.autocrlf=false https://github.com/jo4086/maple-insight C:\dev\maple-insight
+cd C:\dev\maple-insight
+copy \\wsl.localhost\Ubuntu\home\rice\projects\maple_repo\packages\database\db\.env packages\database\db\.env
+pnpm install
+pnpm turbo run build --filter="@apps/electron^..."
+dotnet build tools\maple-skill-extractor
+cd apps\electron
+$env:MAPLE_DATA_ROOT="\\wsl.localhost\Ubuntu\home\rice\projects\maple_repo\data"
+pnpm dev
+```
+
+- Prisma 생성 클라이언트에 Windows 엔진(`query_engine-windows.dll.node`)이 들어 있어 Windows에서 `prisma generate`를 하지 않는다. 생성 파일이 바뀌면 pull이 충돌한다.
+- DB는 WSL의 PostgreSQL(`localhost:5432`)에 그대로 접속한다(`localhostForwarding`).
+- `data/`는 git에 없으므로 `MAPLE_DATA_ROOT`로 WSL 폴더를 가리킨다.
+- pull 후 `pnpm-lock.yaml`이 바뀌었으면 `pnpm install`, 공용 패키지가 바뀌었으면 `pnpm turbo run build`, 추출기가 바뀌었으면 `dotnet build`를 다시 한다.
+
 ### Build
 
 ```bash
