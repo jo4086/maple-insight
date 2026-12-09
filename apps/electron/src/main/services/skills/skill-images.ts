@@ -16,7 +16,8 @@ import {
   pathForWindows,
   repositoryRoot,
   resolveExtractorPaths,
-  runProcess
+  runProcess,
+  withExtractorLock
 } from './extractor-runtime'
 
 export { resolveWzPath } from './extractor-runtime'
@@ -159,7 +160,9 @@ export async function extractSkillImages(
   version: string,
   jobIds: string[]
 ): Promise<ExtractSkillImagesResult> {
-  return runExtractor(version, { kind: 'jobs', jobIds })
+  return withExtractorLock('스킬 이미지 추출', () =>
+    runExtractor(version, { kind: 'jobs', jobIds })
+  )
 }
 
 /** WZ에 있는 모든 스킬 IMG(0차 공용, 아이템·이벤트 스킬 포함)의 아이콘을 추출한다. */
@@ -167,5 +170,7 @@ export async function extractAllSkillImages(
   version: string,
   onProgress: (progress: SkillImageExtractionProgress) => void
 ): Promise<ExtractSkillImagesResult> {
-  return runExtractor(version, { kind: 'all' }, onProgress)
+  return withExtractorLock('스킬 이미지 추출', () =>
+    runExtractor(version, { kind: 'all' }, onProgress)
+  )
 }

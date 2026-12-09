@@ -11,6 +11,7 @@ import { OperationsView } from '../features/operations/OperationsView'
 import { SkillListView } from '../features/skills/SkillListView'
 import { UploadView } from '../features/upload/UploadView'
 import { VersionListView } from '../features/version/VersionListView'
+import { Wcr2Panel } from '../features/wcr2/Wcr2Panel'
 import { viewPaths } from '../routes/paths'
 
 export function DashboardPage(): React.JSX.Element {
@@ -20,24 +21,27 @@ export function DashboardPage(): React.JSX.Element {
 }
 
 export function UploadPage(): React.JSX.Element {
-  const { dataImport } = useWorkspace()
+  const { dataImport, wcr2 } = useWorkspace()
   return (
-    <UploadView
-      directory={dataImport.directory}
-      isConverting={dataImport.activeConversionId !== null}
-      conversionProgress={dataImport.conversionProgress}
-      conversionResult={dataImport.conversionResult}
-      targetVersion={dataImport.targetVersion}
-      releasedOn={dataImport.releasedOn}
-      onReleasedOnChange={dataImport.setReleasedOn}
-      onOpen={dataImport.open}
-      clientVersion={dataImport.clientVersion}
-      isExportingClient={dataImport.isExportingClient}
-      clientExportProgress={dataImport.clientExportProgress}
-      onExportFromClient={dataImport.exportFromClient}
-      onConvert={dataImport.convert}
-      onCancelConversion={dataImport.cancel}
-    />
+    <>
+      <Wcr2Panel {...wcr2} />
+      <UploadView
+        directory={dataImport.directory}
+        isConverting={dataImport.activeConversionId !== null}
+        conversionProgress={dataImport.conversionProgress}
+        conversionResult={dataImport.conversionResult}
+        targetVersion={dataImport.targetVersion}
+        releasedOn={dataImport.releasedOn}
+        onReleasedOnChange={dataImport.setReleasedOn}
+        onOpen={dataImport.open}
+        clientVersion={dataImport.clientVersion}
+        isExportingClient={dataImport.isExportingClient}
+        clientExportProgress={dataImport.clientExportProgress}
+        onExportFromClient={dataImport.exportFromClient}
+        onConvert={dataImport.convert}
+        onCancelConversion={dataImport.cancel}
+      />
+    </>
   )
 }
 

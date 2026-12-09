@@ -92,6 +92,30 @@ export async function pathForWindows(path: string): Promise<string> {
   return stdout.trim()
 }
 
+/** Windows 경로(`D:\\...`)를 이 프로세스가 읽을 수 있는 경로로 바꾼다. WSL에서는 `/mnt/d/...`가 된다. */
+export async function pathForLocal(path: string): Promise<string> {
+  if (process.platform === 'win32' || !isWindowsPath(path)) return path
+  const { stdout } = await execFileAsync('wslpath', ['-u', path])
+  return stdout.trim()
+}
+
+let extractorBusy: string | null = null
+
+/**
+ * 추출기 실행과 추출기 교체(위컴알 업데이트)를 한 번에 하나만 하도록 막는다.
+ * 업데이트가 추출기 빌드 결과물을 덮어쓰는 동안 추출이 돌면 안 되기 때문이다.
+ */
+export async function withExtractorLock<T>(label: string, task: () => Promise<T>): Promise<T> {
+  if (extractorBusy)
+    throw new Error(`${extractorBusy} 작업이 진행 중입니다. 끝난 뒤 다시 시도하세요.`)
+  extractorBusy = label
+  try {
+    return await task()
+  } finally {
+    extractorBusy = null
+  }
+}
+
 export function dotnetCommand(): string {
   return process.env.MAPLE_DOTNET_EXE || (process.platform === 'win32' ? 'dotnet' : 'dotnet.exe')
 }
