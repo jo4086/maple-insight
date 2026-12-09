@@ -29,6 +29,8 @@
     "seed:game-data-bundle": "tsx src/seed-game-data-bundle.ts",
     "preseed:weapon-types": "pnpm --filter @maple/db run build",
     "seed:weapon-types": "tsx src/seed-weapon-types.ts",
+    "preseed:skill-injection-rules": "pnpm --filter @maple/data-skill run build && pnpm --filter @maple/db run build",
+    "seed:skill-injection-rules": "tsx src/seed-skill-injection-rules.ts",
     "prisma:generate": "prisma generate",
     "lint": "eslint src --ext .ts"
   },
