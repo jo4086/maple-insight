@@ -35,23 +35,25 @@ pnpm --filter @apps/electron dev
 
 ### Windows에서 개발 실행
 
-WSL에서 `pnpm dev`를 실행하면 창이 WSLg로 떠서 느리다. 코드는 WSL에서 고치고, 실행은 Windows에 따로 clone한 저장소에서 한다. 변경을 push한 뒤 Windows에서 `git pull`한다.
+WSL에서 `pnpm dev`를 실행하면 창이 WSLg로 떠서 느리다. 코드는 WSL에서 고치고, 실행은 Windows에 따로 clone한 저장소에서 한다. 변경을 push한 뒤 Windows에서 `git pull`한다. 아래는 Git Bash 기준이다.
 
-```powershell
-git clone -c core.autocrlf=false https://github.com/jo4086/maple-insight C:\dev\maple-insight
-cd C:\dev\maple-insight
-copy \\wsl.localhost\Ubuntu\home\rice\projects\maple_repo\packages\database\db\.env packages\database\db\.env
+```bash
+mkdir -p /e/dev && cd /e/dev
+git clone -c core.autocrlf=false https://github.com/jo4086/maple-insight
+cd maple-insight
+scripts/sync-env-from-wsl.sh
 pnpm install
 pnpm turbo run build --filter="@apps/electron^..."
-dotnet build tools\maple-skill-extractor
-cd apps\electron
-$env:MAPLE_DATA_ROOT="\\wsl.localhost\Ubuntu\home\rice\projects\maple_repo\data"
+dotnet build tools/maple-skill-extractor
+cd apps/electron
+export MAPLE_DATA_ROOT=//wsl.localhost/Ubuntu/home/rice/projects/maple_repo/data
 pnpm dev
 ```
 
+- `scripts/sync-env-from-wsl.sh`는 WSL 저장소의 `.env`를 같은 위치로 복사한다. 내용이 같은 파일은 건너뛰고, `--dry-run`으로 미리 볼 수 있다. WSL 쪽 `.env`를 바꾼 뒤에도 다시 실행한다.
 - Prisma 생성 클라이언트에 Windows 엔진(`query_engine-windows.dll.node`)이 들어 있어 Windows에서 `prisma generate`를 하지 않는다. 생성 파일이 바뀌면 pull이 충돌한다.
 - DB는 WSL의 PostgreSQL(`localhost:5432`)에 그대로 접속한다(`localhostForwarding`).
-- `data/`는 git에 없으므로 `MAPLE_DATA_ROOT`로 WSL 폴더를 가리킨다.
+- `data/`는 git에 없으므로 `MAPLE_DATA_ROOT`로 WSL 폴더를 가리킨다. `export`는 그 터미널에서만 유지된다.
 - pull 후 `pnpm-lock.yaml`이 바뀌었으면 `pnpm install`, 공용 패키지가 바뀌었으면 `pnpm turbo run build`, 추출기가 바뀌었으면 `dotnet build`를 다시 한다.
 
 ### Build
