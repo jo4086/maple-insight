@@ -12,7 +12,7 @@ import {
   transcendentClassNames,
 } from '@maple/data-class';
 
-import { rawZeroSkillInjectionRules } from './rule';
+import { rawZeroSkillInjectionRules, type ZeroSkillLineageKey } from './rule';
 
 const lineageClassNames = {
   adventurer: adventurerClassNames,
@@ -25,7 +25,7 @@ const lineageClassNames = {
   friendsWorld: friendsWorldClassNames,
   lef: lefClassNames,
   anima: animaClassNames,
-} as const;
+} as const satisfies Record<ZeroSkillLineageKey, readonly string[]>;
 
 export function getDefaultAllowedZeroSkillIDs(): Set<string> {
   return new Set(rawZeroSkillInjectionRules.flatMap((rule) => rule.skills.map((skill) => skill.skillID)));

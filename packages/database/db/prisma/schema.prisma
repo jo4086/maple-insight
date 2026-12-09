@@ -8,7 +8,7 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
-  schemas  = ["app", "ranking", "game_data", "equipment"]
+  schemas  = ["app", "ranking", "game_data", "equipment", "game_rule"]
 }
 
 /// INFO:
@@ -597,4 +597,66 @@ model EquipmentPotentialOptionText {
   @@index([grade], map: "equipment_potential_option_texts_grade_idx")
   @@map("equipment_potential_option_texts")
   @@schema("equipment")
+}
+
+/// INFO:
+/// 0차 jobID 스킬 가운데 계산·메타데이터에 쓸 스킬을 고르는 규칙이다. (REQ002)
+/// - 버전과 무관한 전역 규칙이다. 버전별 존재 여부는 game_data.game_skills와 대조해 검증한다.
+/// - kind별 필드 조합은 migration의 CHECK가 강제한다. 삭제 대신 active=false로 비활성화한다.
+/// - revision은 동시 수정 방지용이며 변경마다 1씩 증가한다.
+model SkillInjectionRule {
+  id        BigInt                    @id @default(autoincrement())
+  key       String                    @unique
+  kind      String
+  classes   String[]                  @default([])
+  lineages  String[]                  @default([])
+  condition String?
+  note      String?
+  active    Boolean                   @default(true)
+  sortOrder Int                       @map("sort_order")
+  revision  Int                       @default(1)
+  createdAt DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  skills    SkillInjectionRuleSkill[]
+
+  @@map("skill_injection_rules")
+  @@schema("game_rule")
+}
+
+/// INFO:
+/// 규칙에 속한 스킬 항목이다. match_by가 skillId면 skill_id로, skillName이면 skill_name으로 매칭한다.
+/// - 규칙 안 중복은 migration의 부분 unique index가 막는다.
+model SkillInjectionRuleSkill {
+  id        BigInt             @id @default(autoincrement())
+  ruleId    BigInt             @map("rule_id")
+  matchBy   String             @map("match_by")
+  skillId   String?            @map("skill_id")
+  skillName String             @map("skill_name")
+  jobId     String?            @map("job_id")
+  note      String?
+  sortOrder Int                @map("sort_order")
+  rule      SkillInjectionRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+
+  @@index([ruleId])
+  @@index([skillId])
+  @@map("skill_injection_rule_skills")
+  @@schema("game_rule")
+}
+
+/// INFO:
+/// 규칙 변경 이력이다. 규칙과 스킬 전체의 변경 전후 스냅숏을 남긴다.
+/// - 규칙 key로 추적하므로 FK를 두지 않는다.
+model SkillInjectionRuleRevision {
+  id        BigInt   @id @default(autoincrement())
+  ruleKey   String   @map("rule_key")
+  revision  Int
+  action    String
+  before    Json?
+  after     Json
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([ruleKey, revision])
+  @@map("skill_injection_rule_revisions")
+  @@schema("game_rule")
 }

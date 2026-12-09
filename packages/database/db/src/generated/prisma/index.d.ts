@@ -190,6 +190,29 @@ export type WeaponType = $Result.DefaultSelection<Prisma.$WeaponTypePayload>
  * - optionText는 Nexon 장비 API의 잠재옵션 문구 판별에 사용한다.
  */
 export type EquipmentPotentialOptionText = $Result.DefaultSelection<Prisma.$EquipmentPotentialOptionTextPayload>
+/**
+ * Model SkillInjectionRule
+ * INFO:
+ * 0차 jobID 스킬 가운데 계산·메타데이터에 쓸 스킬을 고르는 규칙이다. (REQ002)
+ * - 버전과 무관한 전역 규칙이다. 버전별 존재 여부는 game_data.game_skills와 대조해 검증한다.
+ * - kind별 필드 조합은 migration의 CHECK가 강제한다. 삭제 대신 active=false로 비활성화한다.
+ * - revision은 동시 수정 방지용이며 변경마다 1씩 증가한다.
+ */
+export type SkillInjectionRule = $Result.DefaultSelection<Prisma.$SkillInjectionRulePayload>
+/**
+ * Model SkillInjectionRuleSkill
+ * INFO:
+ * 규칙에 속한 스킬 항목이다. match_by가 skillId면 skill_id로, skillName이면 skill_name으로 매칭한다.
+ * - 규칙 안 중복은 migration의 부분 unique index가 막는다.
+ */
+export type SkillInjectionRuleSkill = $Result.DefaultSelection<Prisma.$SkillInjectionRuleSkillPayload>
+/**
+ * Model SkillInjectionRuleRevision
+ * INFO:
+ * 규칙 변경 이력이다. 규칙과 스킬 전체의 변경 전후 스냅숏을 남긴다.
+ * - 규칙 key로 추적하므로 FK를 두지 않는다.
+ */
+export type SkillInjectionRuleRevision = $Result.DefaultSelection<Prisma.$SkillInjectionRuleRevisionPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -538,6 +561,36 @@ export class PrismaClient<
     * ```
     */
   get equipmentPotentialOptionText(): Prisma.EquipmentPotentialOptionTextDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.skillInjectionRule`: Exposes CRUD operations for the **SkillInjectionRule** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SkillInjectionRules
+    * const skillInjectionRules = await prisma.skillInjectionRule.findMany()
+    * ```
+    */
+  get skillInjectionRule(): Prisma.SkillInjectionRuleDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.skillInjectionRuleSkill`: Exposes CRUD operations for the **SkillInjectionRuleSkill** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SkillInjectionRuleSkills
+    * const skillInjectionRuleSkills = await prisma.skillInjectionRuleSkill.findMany()
+    * ```
+    */
+  get skillInjectionRuleSkill(): Prisma.SkillInjectionRuleSkillDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.skillInjectionRuleRevision`: Exposes CRUD operations for the **SkillInjectionRuleRevision** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SkillInjectionRuleRevisions
+    * const skillInjectionRuleRevisions = await prisma.skillInjectionRuleRevision.findMany()
+    * ```
+    */
+  get skillInjectionRuleRevision(): Prisma.SkillInjectionRuleRevisionDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1001,7 +1054,10 @@ export namespace Prisma {
     GameSkillPvpCommon: 'GameSkillPvpCommon',
     EquipmentItem: 'EquipmentItem',
     WeaponType: 'WeaponType',
-    EquipmentPotentialOptionText: 'EquipmentPotentialOptionText'
+    EquipmentPotentialOptionText: 'EquipmentPotentialOptionText',
+    SkillInjectionRule: 'SkillInjectionRule',
+    SkillInjectionRuleSkill: 'SkillInjectionRuleSkill',
+    SkillInjectionRuleRevision: 'SkillInjectionRuleRevision'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1020,7 +1076,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "rankingRun" | "rankingRawPage" | "rankingOcidCursor" | "ocid" | "searchHistory" | "unionRanking" | "characterGroup" | "characterGroupMember" | "bossDifficulty" | "bossPhase" | "bossPhaseTarget" | "gameDataVersion" | "gameDataRawFile" | "gameDataRawRecord" | "gameJob" | "gameSkill" | "gameSkillCommon" | "gameSkillHint" | "gameSkillLevel" | "gameSkillPvpCommon" | "equipmentItem" | "weaponType" | "equipmentPotentialOptionText"
+      modelProps: "rankingRun" | "rankingRawPage" | "rankingOcidCursor" | "ocid" | "searchHistory" | "unionRanking" | "characterGroup" | "characterGroupMember" | "bossDifficulty" | "bossPhase" | "bossPhaseTarget" | "gameDataVersion" | "gameDataRawFile" | "gameDataRawRecord" | "gameJob" | "gameSkill" | "gameSkillCommon" | "gameSkillHint" | "gameSkillLevel" | "gameSkillPvpCommon" | "equipmentItem" | "weaponType" | "equipmentPotentialOptionText" | "skillInjectionRule" | "skillInjectionRuleSkill" | "skillInjectionRuleRevision"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2726,6 +2782,228 @@ export namespace Prisma {
           }
         }
       }
+      SkillInjectionRule: {
+        payload: Prisma.$SkillInjectionRulePayload<ExtArgs>
+        fields: Prisma.SkillInjectionRuleFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SkillInjectionRuleFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRulePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SkillInjectionRuleFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRulePayload>
+          }
+          findFirst: {
+            args: Prisma.SkillInjectionRuleFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRulePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SkillInjectionRuleFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRulePayload>
+          }
+          findMany: {
+            args: Prisma.SkillInjectionRuleFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRulePayload>[]
+          }
+          create: {
+            args: Prisma.SkillInjectionRuleCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRulePayload>
+          }
+          createMany: {
+            args: Prisma.SkillInjectionRuleCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SkillInjectionRuleCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRulePayload>[]
+          }
+          delete: {
+            args: Prisma.SkillInjectionRuleDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRulePayload>
+          }
+          update: {
+            args: Prisma.SkillInjectionRuleUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRulePayload>
+          }
+          deleteMany: {
+            args: Prisma.SkillInjectionRuleDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SkillInjectionRuleUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SkillInjectionRuleUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRulePayload>[]
+          }
+          upsert: {
+            args: Prisma.SkillInjectionRuleUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRulePayload>
+          }
+          aggregate: {
+            args: Prisma.SkillInjectionRuleAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSkillInjectionRule>
+          }
+          groupBy: {
+            args: Prisma.SkillInjectionRuleGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SkillInjectionRuleGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SkillInjectionRuleCountArgs<ExtArgs>
+            result: $Utils.Optional<SkillInjectionRuleCountAggregateOutputType> | number
+          }
+        }
+      }
+      SkillInjectionRuleSkill: {
+        payload: Prisma.$SkillInjectionRuleSkillPayload<ExtArgs>
+        fields: Prisma.SkillInjectionRuleSkillFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SkillInjectionRuleSkillFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleSkillPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SkillInjectionRuleSkillFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleSkillPayload>
+          }
+          findFirst: {
+            args: Prisma.SkillInjectionRuleSkillFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleSkillPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SkillInjectionRuleSkillFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleSkillPayload>
+          }
+          findMany: {
+            args: Prisma.SkillInjectionRuleSkillFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleSkillPayload>[]
+          }
+          create: {
+            args: Prisma.SkillInjectionRuleSkillCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleSkillPayload>
+          }
+          createMany: {
+            args: Prisma.SkillInjectionRuleSkillCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SkillInjectionRuleSkillCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleSkillPayload>[]
+          }
+          delete: {
+            args: Prisma.SkillInjectionRuleSkillDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleSkillPayload>
+          }
+          update: {
+            args: Prisma.SkillInjectionRuleSkillUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleSkillPayload>
+          }
+          deleteMany: {
+            args: Prisma.SkillInjectionRuleSkillDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SkillInjectionRuleSkillUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SkillInjectionRuleSkillUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleSkillPayload>[]
+          }
+          upsert: {
+            args: Prisma.SkillInjectionRuleSkillUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleSkillPayload>
+          }
+          aggregate: {
+            args: Prisma.SkillInjectionRuleSkillAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSkillInjectionRuleSkill>
+          }
+          groupBy: {
+            args: Prisma.SkillInjectionRuleSkillGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SkillInjectionRuleSkillGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SkillInjectionRuleSkillCountArgs<ExtArgs>
+            result: $Utils.Optional<SkillInjectionRuleSkillCountAggregateOutputType> | number
+          }
+        }
+      }
+      SkillInjectionRuleRevision: {
+        payload: Prisma.$SkillInjectionRuleRevisionPayload<ExtArgs>
+        fields: Prisma.SkillInjectionRuleRevisionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SkillInjectionRuleRevisionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleRevisionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SkillInjectionRuleRevisionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleRevisionPayload>
+          }
+          findFirst: {
+            args: Prisma.SkillInjectionRuleRevisionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleRevisionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SkillInjectionRuleRevisionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleRevisionPayload>
+          }
+          findMany: {
+            args: Prisma.SkillInjectionRuleRevisionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleRevisionPayload>[]
+          }
+          create: {
+            args: Prisma.SkillInjectionRuleRevisionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleRevisionPayload>
+          }
+          createMany: {
+            args: Prisma.SkillInjectionRuleRevisionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SkillInjectionRuleRevisionCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleRevisionPayload>[]
+          }
+          delete: {
+            args: Prisma.SkillInjectionRuleRevisionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleRevisionPayload>
+          }
+          update: {
+            args: Prisma.SkillInjectionRuleRevisionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleRevisionPayload>
+          }
+          deleteMany: {
+            args: Prisma.SkillInjectionRuleRevisionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SkillInjectionRuleRevisionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SkillInjectionRuleRevisionUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleRevisionPayload>[]
+          }
+          upsert: {
+            args: Prisma.SkillInjectionRuleRevisionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInjectionRuleRevisionPayload>
+          }
+          aggregate: {
+            args: Prisma.SkillInjectionRuleRevisionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSkillInjectionRuleRevision>
+          }
+          groupBy: {
+            args: Prisma.SkillInjectionRuleRevisionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SkillInjectionRuleRevisionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SkillInjectionRuleRevisionCountArgs<ExtArgs>
+            result: $Utils.Optional<SkillInjectionRuleRevisionCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -2845,6 +3123,9 @@ export namespace Prisma {
     equipmentItem?: EquipmentItemOmit
     weaponType?: WeaponTypeOmit
     equipmentPotentialOptionText?: EquipmentPotentialOptionTextOmit
+    skillInjectionRule?: SkillInjectionRuleOmit
+    skillInjectionRuleSkill?: SkillInjectionRuleSkillOmit
+    skillInjectionRuleRevision?: SkillInjectionRuleRevisionOmit
   }
 
   /* Types for Logging */
@@ -3299,6 +3580,37 @@ export namespace Prisma {
    */
   export type WeaponTypeCountOutputTypeCountEquipmentItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: EquipmentItemWhereInput
+  }
+
+
+  /**
+   * Count Type SkillInjectionRuleCountOutputType
+   */
+
+  export type SkillInjectionRuleCountOutputType = {
+    skills: number
+  }
+
+  export type SkillInjectionRuleCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    skills?: boolean | SkillInjectionRuleCountOutputTypeCountSkillsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * SkillInjectionRuleCountOutputType without action
+   */
+  export type SkillInjectionRuleCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleCountOutputType
+     */
+    select?: SkillInjectionRuleCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * SkillInjectionRuleCountOutputType without action
+   */
+  export type SkillInjectionRuleCountOutputTypeCountSkillsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SkillInjectionRuleSkillWhereInput
   }
 
 
@@ -30850,6 +31162,3404 @@ export namespace Prisma {
 
 
   /**
+   * Model SkillInjectionRule
+   */
+
+  export type AggregateSkillInjectionRule = {
+    _count: SkillInjectionRuleCountAggregateOutputType | null
+    _avg: SkillInjectionRuleAvgAggregateOutputType | null
+    _sum: SkillInjectionRuleSumAggregateOutputType | null
+    _min: SkillInjectionRuleMinAggregateOutputType | null
+    _max: SkillInjectionRuleMaxAggregateOutputType | null
+  }
+
+  export type SkillInjectionRuleAvgAggregateOutputType = {
+    id: number | null
+    sortOrder: number | null
+    revision: number | null
+  }
+
+  export type SkillInjectionRuleSumAggregateOutputType = {
+    id: bigint | null
+    sortOrder: number | null
+    revision: number | null
+  }
+
+  export type SkillInjectionRuleMinAggregateOutputType = {
+    id: bigint | null
+    key: string | null
+    kind: string | null
+    condition: string | null
+    note: string | null
+    active: boolean | null
+    sortOrder: number | null
+    revision: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SkillInjectionRuleMaxAggregateOutputType = {
+    id: bigint | null
+    key: string | null
+    kind: string | null
+    condition: string | null
+    note: string | null
+    active: boolean | null
+    sortOrder: number | null
+    revision: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SkillInjectionRuleCountAggregateOutputType = {
+    id: number
+    key: number
+    kind: number
+    classes: number
+    lineages: number
+    condition: number
+    note: number
+    active: number
+    sortOrder: number
+    revision: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SkillInjectionRuleAvgAggregateInputType = {
+    id?: true
+    sortOrder?: true
+    revision?: true
+  }
+
+  export type SkillInjectionRuleSumAggregateInputType = {
+    id?: true
+    sortOrder?: true
+    revision?: true
+  }
+
+  export type SkillInjectionRuleMinAggregateInputType = {
+    id?: true
+    key?: true
+    kind?: true
+    condition?: true
+    note?: true
+    active?: true
+    sortOrder?: true
+    revision?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SkillInjectionRuleMaxAggregateInputType = {
+    id?: true
+    key?: true
+    kind?: true
+    condition?: true
+    note?: true
+    active?: true
+    sortOrder?: true
+    revision?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SkillInjectionRuleCountAggregateInputType = {
+    id?: true
+    key?: true
+    kind?: true
+    classes?: true
+    lineages?: true
+    condition?: true
+    note?: true
+    active?: true
+    sortOrder?: true
+    revision?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SkillInjectionRuleAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillInjectionRule to aggregate.
+     */
+    where?: SkillInjectionRuleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillInjectionRules to fetch.
+     */
+    orderBy?: SkillInjectionRuleOrderByWithRelationInput | SkillInjectionRuleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: SkillInjectionRuleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillInjectionRules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillInjectionRules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned SkillInjectionRules
+    **/
+    _count?: true | SkillInjectionRuleCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: SkillInjectionRuleAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: SkillInjectionRuleSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: SkillInjectionRuleMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: SkillInjectionRuleMaxAggregateInputType
+  }
+
+  export type GetSkillInjectionRuleAggregateType<T extends SkillInjectionRuleAggregateArgs> = {
+        [P in keyof T & keyof AggregateSkillInjectionRule]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSkillInjectionRule[P]>
+      : GetScalarType<T[P], AggregateSkillInjectionRule[P]>
+  }
+
+
+
+
+  export type SkillInjectionRuleGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SkillInjectionRuleWhereInput
+    orderBy?: SkillInjectionRuleOrderByWithAggregationInput | SkillInjectionRuleOrderByWithAggregationInput[]
+    by: SkillInjectionRuleScalarFieldEnum[] | SkillInjectionRuleScalarFieldEnum
+    having?: SkillInjectionRuleScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SkillInjectionRuleCountAggregateInputType | true
+    _avg?: SkillInjectionRuleAvgAggregateInputType
+    _sum?: SkillInjectionRuleSumAggregateInputType
+    _min?: SkillInjectionRuleMinAggregateInputType
+    _max?: SkillInjectionRuleMaxAggregateInputType
+  }
+
+  export type SkillInjectionRuleGroupByOutputType = {
+    id: bigint
+    key: string
+    kind: string
+    classes: string[]
+    lineages: string[]
+    condition: string | null
+    note: string | null
+    active: boolean
+    sortOrder: number
+    revision: number
+    createdAt: Date
+    updatedAt: Date
+    _count: SkillInjectionRuleCountAggregateOutputType | null
+    _avg: SkillInjectionRuleAvgAggregateOutputType | null
+    _sum: SkillInjectionRuleSumAggregateOutputType | null
+    _min: SkillInjectionRuleMinAggregateOutputType | null
+    _max: SkillInjectionRuleMaxAggregateOutputType | null
+  }
+
+  type GetSkillInjectionRuleGroupByPayload<T extends SkillInjectionRuleGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SkillInjectionRuleGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SkillInjectionRuleGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SkillInjectionRuleGroupByOutputType[P]>
+            : GetScalarType<T[P], SkillInjectionRuleGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SkillInjectionRuleSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    key?: boolean
+    kind?: boolean
+    classes?: boolean
+    lineages?: boolean
+    condition?: boolean
+    note?: boolean
+    active?: boolean
+    sortOrder?: boolean
+    revision?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    skills?: boolean | SkillInjectionRule$skillsArgs<ExtArgs>
+    _count?: boolean | SkillInjectionRuleCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["skillInjectionRule"]>
+
+  export type SkillInjectionRuleSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    key?: boolean
+    kind?: boolean
+    classes?: boolean
+    lineages?: boolean
+    condition?: boolean
+    note?: boolean
+    active?: boolean
+    sortOrder?: boolean
+    revision?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["skillInjectionRule"]>
+
+  export type SkillInjectionRuleSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    key?: boolean
+    kind?: boolean
+    classes?: boolean
+    lineages?: boolean
+    condition?: boolean
+    note?: boolean
+    active?: boolean
+    sortOrder?: boolean
+    revision?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["skillInjectionRule"]>
+
+  export type SkillInjectionRuleSelectScalar = {
+    id?: boolean
+    key?: boolean
+    kind?: boolean
+    classes?: boolean
+    lineages?: boolean
+    condition?: boolean
+    note?: boolean
+    active?: boolean
+    sortOrder?: boolean
+    revision?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SkillInjectionRuleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "kind" | "classes" | "lineages" | "condition" | "note" | "active" | "sortOrder" | "revision" | "createdAt" | "updatedAt", ExtArgs["result"]["skillInjectionRule"]>
+  export type SkillInjectionRuleInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    skills?: boolean | SkillInjectionRule$skillsArgs<ExtArgs>
+    _count?: boolean | SkillInjectionRuleCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type SkillInjectionRuleIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type SkillInjectionRuleIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $SkillInjectionRulePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SkillInjectionRule"
+    objects: {
+      skills: Prisma.$SkillInjectionRuleSkillPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: bigint
+      key: string
+      kind: string
+      classes: string[]
+      lineages: string[]
+      condition: string | null
+      note: string | null
+      active: boolean
+      sortOrder: number
+      revision: number
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["skillInjectionRule"]>
+    composites: {}
+  }
+
+  type SkillInjectionRuleGetPayload<S extends boolean | null | undefined | SkillInjectionRuleDefaultArgs> = $Result.GetResult<Prisma.$SkillInjectionRulePayload, S>
+
+  type SkillInjectionRuleCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SkillInjectionRuleFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SkillInjectionRuleCountAggregateInputType | true
+    }
+
+  export interface SkillInjectionRuleDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SkillInjectionRule'], meta: { name: 'SkillInjectionRule' } }
+    /**
+     * Find zero or one SkillInjectionRule that matches the filter.
+     * @param {SkillInjectionRuleFindUniqueArgs} args - Arguments to find a SkillInjectionRule
+     * @example
+     * // Get one SkillInjectionRule
+     * const skillInjectionRule = await prisma.skillInjectionRule.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SkillInjectionRuleFindUniqueArgs>(args: SelectSubset<T, SkillInjectionRuleFindUniqueArgs<ExtArgs>>): Prisma__SkillInjectionRuleClient<$Result.GetResult<Prisma.$SkillInjectionRulePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SkillInjectionRule that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SkillInjectionRuleFindUniqueOrThrowArgs} args - Arguments to find a SkillInjectionRule
+     * @example
+     * // Get one SkillInjectionRule
+     * const skillInjectionRule = await prisma.skillInjectionRule.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SkillInjectionRuleFindUniqueOrThrowArgs>(args: SelectSubset<T, SkillInjectionRuleFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SkillInjectionRuleClient<$Result.GetResult<Prisma.$SkillInjectionRulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillInjectionRule that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleFindFirstArgs} args - Arguments to find a SkillInjectionRule
+     * @example
+     * // Get one SkillInjectionRule
+     * const skillInjectionRule = await prisma.skillInjectionRule.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SkillInjectionRuleFindFirstArgs>(args?: SelectSubset<T, SkillInjectionRuleFindFirstArgs<ExtArgs>>): Prisma__SkillInjectionRuleClient<$Result.GetResult<Prisma.$SkillInjectionRulePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillInjectionRule that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleFindFirstOrThrowArgs} args - Arguments to find a SkillInjectionRule
+     * @example
+     * // Get one SkillInjectionRule
+     * const skillInjectionRule = await prisma.skillInjectionRule.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SkillInjectionRuleFindFirstOrThrowArgs>(args?: SelectSubset<T, SkillInjectionRuleFindFirstOrThrowArgs<ExtArgs>>): Prisma__SkillInjectionRuleClient<$Result.GetResult<Prisma.$SkillInjectionRulePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SkillInjectionRules that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SkillInjectionRules
+     * const skillInjectionRules = await prisma.skillInjectionRule.findMany()
+     *
+     * // Get first 10 SkillInjectionRules
+     * const skillInjectionRules = await prisma.skillInjectionRule.findMany({ take: 10 })
+     *
+     * // Only select the `id`
+     * const skillInjectionRuleWithIdOnly = await prisma.skillInjectionRule.findMany({ select: { id: true } })
+     *
+     */
+    findMany<T extends SkillInjectionRuleFindManyArgs>(args?: SelectSubset<T, SkillInjectionRuleFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillInjectionRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SkillInjectionRule.
+     * @param {SkillInjectionRuleCreateArgs} args - Arguments to create a SkillInjectionRule.
+     * @example
+     * // Create one SkillInjectionRule
+     * const SkillInjectionRule = await prisma.skillInjectionRule.create({
+     *   data: {
+     *     // ... data to create a SkillInjectionRule
+     *   }
+     * })
+     *
+     */
+    create<T extends SkillInjectionRuleCreateArgs>(args: SelectSubset<T, SkillInjectionRuleCreateArgs<ExtArgs>>): Prisma__SkillInjectionRuleClient<$Result.GetResult<Prisma.$SkillInjectionRulePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SkillInjectionRules.
+     * @param {SkillInjectionRuleCreateManyArgs} args - Arguments to create many SkillInjectionRules.
+     * @example
+     * // Create many SkillInjectionRules
+     * const skillInjectionRule = await prisma.skillInjectionRule.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends SkillInjectionRuleCreateManyArgs>(args?: SelectSubset<T, SkillInjectionRuleCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SkillInjectionRules and returns the data saved in the database.
+     * @param {SkillInjectionRuleCreateManyAndReturnArgs} args - Arguments to create many SkillInjectionRules.
+     * @example
+     * // Create many SkillInjectionRules
+     * const skillInjectionRule = await prisma.skillInjectionRule.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many SkillInjectionRules and only return the `id`
+     * const skillInjectionRuleWithIdOnly = await prisma.skillInjectionRule.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends SkillInjectionRuleCreateManyAndReturnArgs>(args?: SelectSubset<T, SkillInjectionRuleCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillInjectionRulePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SkillInjectionRule.
+     * @param {SkillInjectionRuleDeleteArgs} args - Arguments to delete one SkillInjectionRule.
+     * @example
+     * // Delete one SkillInjectionRule
+     * const SkillInjectionRule = await prisma.skillInjectionRule.delete({
+     *   where: {
+     *     // ... filter to delete one SkillInjectionRule
+     *   }
+     * })
+     *
+     */
+    delete<T extends SkillInjectionRuleDeleteArgs>(args: SelectSubset<T, SkillInjectionRuleDeleteArgs<ExtArgs>>): Prisma__SkillInjectionRuleClient<$Result.GetResult<Prisma.$SkillInjectionRulePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SkillInjectionRule.
+     * @param {SkillInjectionRuleUpdateArgs} args - Arguments to update one SkillInjectionRule.
+     * @example
+     * // Update one SkillInjectionRule
+     * const skillInjectionRule = await prisma.skillInjectionRule.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends SkillInjectionRuleUpdateArgs>(args: SelectSubset<T, SkillInjectionRuleUpdateArgs<ExtArgs>>): Prisma__SkillInjectionRuleClient<$Result.GetResult<Prisma.$SkillInjectionRulePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SkillInjectionRules.
+     * @param {SkillInjectionRuleDeleteManyArgs} args - Arguments to filter SkillInjectionRules to delete.
+     * @example
+     * // Delete a few SkillInjectionRules
+     * const { count } = await prisma.skillInjectionRule.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends SkillInjectionRuleDeleteManyArgs>(args?: SelectSubset<T, SkillInjectionRuleDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillInjectionRules.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SkillInjectionRules
+     * const skillInjectionRule = await prisma.skillInjectionRule.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends SkillInjectionRuleUpdateManyArgs>(args: SelectSubset<T, SkillInjectionRuleUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillInjectionRules and returns the data updated in the database.
+     * @param {SkillInjectionRuleUpdateManyAndReturnArgs} args - Arguments to update many SkillInjectionRules.
+     * @example
+     * // Update many SkillInjectionRules
+     * const skillInjectionRule = await prisma.skillInjectionRule.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more SkillInjectionRules and only return the `id`
+     * const skillInjectionRuleWithIdOnly = await prisma.skillInjectionRule.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends SkillInjectionRuleUpdateManyAndReturnArgs>(args: SelectSubset<T, SkillInjectionRuleUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillInjectionRulePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SkillInjectionRule.
+     * @param {SkillInjectionRuleUpsertArgs} args - Arguments to update or create a SkillInjectionRule.
+     * @example
+     * // Update or create a SkillInjectionRule
+     * const skillInjectionRule = await prisma.skillInjectionRule.upsert({
+     *   create: {
+     *     // ... data to create a SkillInjectionRule
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SkillInjectionRule we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SkillInjectionRuleUpsertArgs>(args: SelectSubset<T, SkillInjectionRuleUpsertArgs<ExtArgs>>): Prisma__SkillInjectionRuleClient<$Result.GetResult<Prisma.$SkillInjectionRulePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SkillInjectionRules.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleCountArgs} args - Arguments to filter SkillInjectionRules to count.
+     * @example
+     * // Count the number of SkillInjectionRules
+     * const count = await prisma.skillInjectionRule.count({
+     *   where: {
+     *     // ... the filter for the SkillInjectionRules we want to count
+     *   }
+     * })
+    **/
+    count<T extends SkillInjectionRuleCountArgs>(
+      args?: Subset<T, SkillInjectionRuleCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SkillInjectionRuleCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SkillInjectionRule.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SkillInjectionRuleAggregateArgs>(args: Subset<T, SkillInjectionRuleAggregateArgs>): Prisma.PrismaPromise<GetSkillInjectionRuleAggregateType<T>>
+
+    /**
+     * Group by SkillInjectionRule.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends SkillInjectionRuleGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SkillInjectionRuleGroupByArgs['orderBy'] }
+        : { orderBy?: SkillInjectionRuleGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SkillInjectionRuleGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSkillInjectionRuleGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SkillInjectionRule model
+   */
+  readonly fields: SkillInjectionRuleFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SkillInjectionRule.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SkillInjectionRuleClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    skills<T extends SkillInjectionRule$skillsArgs<ExtArgs> = {}>(args?: Subset<T, SkillInjectionRule$skillsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillInjectionRuleSkillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SkillInjectionRule model
+   */
+  interface SkillInjectionRuleFieldRefs {
+    readonly id: FieldRef<"SkillInjectionRule", 'BigInt'>
+    readonly key: FieldRef<"SkillInjectionRule", 'String'>
+    readonly kind: FieldRef<"SkillInjectionRule", 'String'>
+    readonly classes: FieldRef<"SkillInjectionRule", 'String[]'>
+    readonly lineages: FieldRef<"SkillInjectionRule", 'String[]'>
+    readonly condition: FieldRef<"SkillInjectionRule", 'String'>
+    readonly note: FieldRef<"SkillInjectionRule", 'String'>
+    readonly active: FieldRef<"SkillInjectionRule", 'Boolean'>
+    readonly sortOrder: FieldRef<"SkillInjectionRule", 'Int'>
+    readonly revision: FieldRef<"SkillInjectionRule", 'Int'>
+    readonly createdAt: FieldRef<"SkillInjectionRule", 'DateTime'>
+    readonly updatedAt: FieldRef<"SkillInjectionRule", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * SkillInjectionRule findUnique
+   */
+  export type SkillInjectionRuleFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRule
+     */
+    select?: SkillInjectionRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRule
+     */
+    omit?: SkillInjectionRuleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillInjectionRule to fetch.
+     */
+    where: SkillInjectionRuleWhereUniqueInput
+  }
+
+  /**
+   * SkillInjectionRule findUniqueOrThrow
+   */
+  export type SkillInjectionRuleFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRule
+     */
+    select?: SkillInjectionRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRule
+     */
+    omit?: SkillInjectionRuleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillInjectionRule to fetch.
+     */
+    where: SkillInjectionRuleWhereUniqueInput
+  }
+
+  /**
+   * SkillInjectionRule findFirst
+   */
+  export type SkillInjectionRuleFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRule
+     */
+    select?: SkillInjectionRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRule
+     */
+    omit?: SkillInjectionRuleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillInjectionRule to fetch.
+     */
+    where?: SkillInjectionRuleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillInjectionRules to fetch.
+     */
+    orderBy?: SkillInjectionRuleOrderByWithRelationInput | SkillInjectionRuleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for SkillInjectionRules.
+     */
+    cursor?: SkillInjectionRuleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillInjectionRules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillInjectionRules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of SkillInjectionRules.
+     */
+    distinct?: SkillInjectionRuleScalarFieldEnum | SkillInjectionRuleScalarFieldEnum[]
+  }
+
+  /**
+   * SkillInjectionRule findFirstOrThrow
+   */
+  export type SkillInjectionRuleFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRule
+     */
+    select?: SkillInjectionRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRule
+     */
+    omit?: SkillInjectionRuleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillInjectionRule to fetch.
+     */
+    where?: SkillInjectionRuleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillInjectionRules to fetch.
+     */
+    orderBy?: SkillInjectionRuleOrderByWithRelationInput | SkillInjectionRuleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for SkillInjectionRules.
+     */
+    cursor?: SkillInjectionRuleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillInjectionRules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillInjectionRules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of SkillInjectionRules.
+     */
+    distinct?: SkillInjectionRuleScalarFieldEnum | SkillInjectionRuleScalarFieldEnum[]
+  }
+
+  /**
+   * SkillInjectionRule findMany
+   */
+  export type SkillInjectionRuleFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRule
+     */
+    select?: SkillInjectionRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRule
+     */
+    omit?: SkillInjectionRuleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillInjectionRules to fetch.
+     */
+    where?: SkillInjectionRuleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillInjectionRules to fetch.
+     */
+    orderBy?: SkillInjectionRuleOrderByWithRelationInput | SkillInjectionRuleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing SkillInjectionRules.
+     */
+    cursor?: SkillInjectionRuleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillInjectionRules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillInjectionRules.
+     */
+    skip?: number
+    distinct?: SkillInjectionRuleScalarFieldEnum | SkillInjectionRuleScalarFieldEnum[]
+  }
+
+  /**
+   * SkillInjectionRule create
+   */
+  export type SkillInjectionRuleCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRule
+     */
+    select?: SkillInjectionRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRule
+     */
+    omit?: SkillInjectionRuleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SkillInjectionRule.
+     */
+    data: XOR<SkillInjectionRuleCreateInput, SkillInjectionRuleUncheckedCreateInput>
+  }
+
+  /**
+   * SkillInjectionRule createMany
+   */
+  export type SkillInjectionRuleCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SkillInjectionRules.
+     */
+    data: SkillInjectionRuleCreateManyInput | SkillInjectionRuleCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SkillInjectionRule createManyAndReturn
+   */
+  export type SkillInjectionRuleCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRule
+     */
+    select?: SkillInjectionRuleSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRule
+     */
+    omit?: SkillInjectionRuleOmit<ExtArgs> | null
+    /**
+     * The data used to create many SkillInjectionRules.
+     */
+    data: SkillInjectionRuleCreateManyInput | SkillInjectionRuleCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SkillInjectionRule update
+   */
+  export type SkillInjectionRuleUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRule
+     */
+    select?: SkillInjectionRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRule
+     */
+    omit?: SkillInjectionRuleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SkillInjectionRule.
+     */
+    data: XOR<SkillInjectionRuleUpdateInput, SkillInjectionRuleUncheckedUpdateInput>
+    /**
+     * Choose, which SkillInjectionRule to update.
+     */
+    where: SkillInjectionRuleWhereUniqueInput
+  }
+
+  /**
+   * SkillInjectionRule updateMany
+   */
+  export type SkillInjectionRuleUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SkillInjectionRules.
+     */
+    data: XOR<SkillInjectionRuleUpdateManyMutationInput, SkillInjectionRuleUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillInjectionRules to update
+     */
+    where?: SkillInjectionRuleWhereInput
+    /**
+     * Limit how many SkillInjectionRules to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillInjectionRule updateManyAndReturn
+   */
+  export type SkillInjectionRuleUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRule
+     */
+    select?: SkillInjectionRuleSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRule
+     */
+    omit?: SkillInjectionRuleOmit<ExtArgs> | null
+    /**
+     * The data used to update SkillInjectionRules.
+     */
+    data: XOR<SkillInjectionRuleUpdateManyMutationInput, SkillInjectionRuleUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillInjectionRules to update
+     */
+    where?: SkillInjectionRuleWhereInput
+    /**
+     * Limit how many SkillInjectionRules to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillInjectionRule upsert
+   */
+  export type SkillInjectionRuleUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRule
+     */
+    select?: SkillInjectionRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRule
+     */
+    omit?: SkillInjectionRuleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SkillInjectionRule to update in case it exists.
+     */
+    where: SkillInjectionRuleWhereUniqueInput
+    /**
+     * In case the SkillInjectionRule found by the `where` argument doesn't exist, create a new SkillInjectionRule with this data.
+     */
+    create: XOR<SkillInjectionRuleCreateInput, SkillInjectionRuleUncheckedCreateInput>
+    /**
+     * In case the SkillInjectionRule was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SkillInjectionRuleUpdateInput, SkillInjectionRuleUncheckedUpdateInput>
+  }
+
+  /**
+   * SkillInjectionRule delete
+   */
+  export type SkillInjectionRuleDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRule
+     */
+    select?: SkillInjectionRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRule
+     */
+    omit?: SkillInjectionRuleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleInclude<ExtArgs> | null
+    /**
+     * Filter which SkillInjectionRule to delete.
+     */
+    where: SkillInjectionRuleWhereUniqueInput
+  }
+
+  /**
+   * SkillInjectionRule deleteMany
+   */
+  export type SkillInjectionRuleDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillInjectionRules to delete
+     */
+    where?: SkillInjectionRuleWhereInput
+    /**
+     * Limit how many SkillInjectionRules to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillInjectionRule.skills
+   */
+  export type SkillInjectionRule$skillsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleSkill
+     */
+    select?: SkillInjectionRuleSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleSkill
+     */
+    omit?: SkillInjectionRuleSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleSkillInclude<ExtArgs> | null
+    where?: SkillInjectionRuleSkillWhereInput
+    orderBy?: SkillInjectionRuleSkillOrderByWithRelationInput | SkillInjectionRuleSkillOrderByWithRelationInput[]
+    cursor?: SkillInjectionRuleSkillWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SkillInjectionRuleSkillScalarFieldEnum | SkillInjectionRuleSkillScalarFieldEnum[]
+  }
+
+  /**
+   * SkillInjectionRule without action
+   */
+  export type SkillInjectionRuleDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRule
+     */
+    select?: SkillInjectionRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRule
+     */
+    omit?: SkillInjectionRuleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SkillInjectionRuleSkill
+   */
+
+  export type AggregateSkillInjectionRuleSkill = {
+    _count: SkillInjectionRuleSkillCountAggregateOutputType | null
+    _avg: SkillInjectionRuleSkillAvgAggregateOutputType | null
+    _sum: SkillInjectionRuleSkillSumAggregateOutputType | null
+    _min: SkillInjectionRuleSkillMinAggregateOutputType | null
+    _max: SkillInjectionRuleSkillMaxAggregateOutputType | null
+  }
+
+  export type SkillInjectionRuleSkillAvgAggregateOutputType = {
+    id: number | null
+    ruleId: number | null
+    sortOrder: number | null
+  }
+
+  export type SkillInjectionRuleSkillSumAggregateOutputType = {
+    id: bigint | null
+    ruleId: bigint | null
+    sortOrder: number | null
+  }
+
+  export type SkillInjectionRuleSkillMinAggregateOutputType = {
+    id: bigint | null
+    ruleId: bigint | null
+    matchBy: string | null
+    skillId: string | null
+    skillName: string | null
+    jobId: string | null
+    note: string | null
+    sortOrder: number | null
+  }
+
+  export type SkillInjectionRuleSkillMaxAggregateOutputType = {
+    id: bigint | null
+    ruleId: bigint | null
+    matchBy: string | null
+    skillId: string | null
+    skillName: string | null
+    jobId: string | null
+    note: string | null
+    sortOrder: number | null
+  }
+
+  export type SkillInjectionRuleSkillCountAggregateOutputType = {
+    id: number
+    ruleId: number
+    matchBy: number
+    skillId: number
+    skillName: number
+    jobId: number
+    note: number
+    sortOrder: number
+    _all: number
+  }
+
+
+  export type SkillInjectionRuleSkillAvgAggregateInputType = {
+    id?: true
+    ruleId?: true
+    sortOrder?: true
+  }
+
+  export type SkillInjectionRuleSkillSumAggregateInputType = {
+    id?: true
+    ruleId?: true
+    sortOrder?: true
+  }
+
+  export type SkillInjectionRuleSkillMinAggregateInputType = {
+    id?: true
+    ruleId?: true
+    matchBy?: true
+    skillId?: true
+    skillName?: true
+    jobId?: true
+    note?: true
+    sortOrder?: true
+  }
+
+  export type SkillInjectionRuleSkillMaxAggregateInputType = {
+    id?: true
+    ruleId?: true
+    matchBy?: true
+    skillId?: true
+    skillName?: true
+    jobId?: true
+    note?: true
+    sortOrder?: true
+  }
+
+  export type SkillInjectionRuleSkillCountAggregateInputType = {
+    id?: true
+    ruleId?: true
+    matchBy?: true
+    skillId?: true
+    skillName?: true
+    jobId?: true
+    note?: true
+    sortOrder?: true
+    _all?: true
+  }
+
+  export type SkillInjectionRuleSkillAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillInjectionRuleSkill to aggregate.
+     */
+    where?: SkillInjectionRuleSkillWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillInjectionRuleSkills to fetch.
+     */
+    orderBy?: SkillInjectionRuleSkillOrderByWithRelationInput | SkillInjectionRuleSkillOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: SkillInjectionRuleSkillWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillInjectionRuleSkills from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillInjectionRuleSkills.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned SkillInjectionRuleSkills
+    **/
+    _count?: true | SkillInjectionRuleSkillCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: SkillInjectionRuleSkillAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: SkillInjectionRuleSkillSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: SkillInjectionRuleSkillMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: SkillInjectionRuleSkillMaxAggregateInputType
+  }
+
+  export type GetSkillInjectionRuleSkillAggregateType<T extends SkillInjectionRuleSkillAggregateArgs> = {
+        [P in keyof T & keyof AggregateSkillInjectionRuleSkill]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSkillInjectionRuleSkill[P]>
+      : GetScalarType<T[P], AggregateSkillInjectionRuleSkill[P]>
+  }
+
+
+
+
+  export type SkillInjectionRuleSkillGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SkillInjectionRuleSkillWhereInput
+    orderBy?: SkillInjectionRuleSkillOrderByWithAggregationInput | SkillInjectionRuleSkillOrderByWithAggregationInput[]
+    by: SkillInjectionRuleSkillScalarFieldEnum[] | SkillInjectionRuleSkillScalarFieldEnum
+    having?: SkillInjectionRuleSkillScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SkillInjectionRuleSkillCountAggregateInputType | true
+    _avg?: SkillInjectionRuleSkillAvgAggregateInputType
+    _sum?: SkillInjectionRuleSkillSumAggregateInputType
+    _min?: SkillInjectionRuleSkillMinAggregateInputType
+    _max?: SkillInjectionRuleSkillMaxAggregateInputType
+  }
+
+  export type SkillInjectionRuleSkillGroupByOutputType = {
+    id: bigint
+    ruleId: bigint
+    matchBy: string
+    skillId: string | null
+    skillName: string
+    jobId: string | null
+    note: string | null
+    sortOrder: number
+    _count: SkillInjectionRuleSkillCountAggregateOutputType | null
+    _avg: SkillInjectionRuleSkillAvgAggregateOutputType | null
+    _sum: SkillInjectionRuleSkillSumAggregateOutputType | null
+    _min: SkillInjectionRuleSkillMinAggregateOutputType | null
+    _max: SkillInjectionRuleSkillMaxAggregateOutputType | null
+  }
+
+  type GetSkillInjectionRuleSkillGroupByPayload<T extends SkillInjectionRuleSkillGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SkillInjectionRuleSkillGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SkillInjectionRuleSkillGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SkillInjectionRuleSkillGroupByOutputType[P]>
+            : GetScalarType<T[P], SkillInjectionRuleSkillGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SkillInjectionRuleSkillSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    ruleId?: boolean
+    matchBy?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    jobId?: boolean
+    note?: boolean
+    sortOrder?: boolean
+    rule?: boolean | SkillInjectionRuleDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["skillInjectionRuleSkill"]>
+
+  export type SkillInjectionRuleSkillSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    ruleId?: boolean
+    matchBy?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    jobId?: boolean
+    note?: boolean
+    sortOrder?: boolean
+    rule?: boolean | SkillInjectionRuleDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["skillInjectionRuleSkill"]>
+
+  export type SkillInjectionRuleSkillSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    ruleId?: boolean
+    matchBy?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    jobId?: boolean
+    note?: boolean
+    sortOrder?: boolean
+    rule?: boolean | SkillInjectionRuleDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["skillInjectionRuleSkill"]>
+
+  export type SkillInjectionRuleSkillSelectScalar = {
+    id?: boolean
+    ruleId?: boolean
+    matchBy?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    jobId?: boolean
+    note?: boolean
+    sortOrder?: boolean
+  }
+
+  export type SkillInjectionRuleSkillOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "ruleId" | "matchBy" | "skillId" | "skillName" | "jobId" | "note" | "sortOrder", ExtArgs["result"]["skillInjectionRuleSkill"]>
+  export type SkillInjectionRuleSkillInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    rule?: boolean | SkillInjectionRuleDefaultArgs<ExtArgs>
+  }
+  export type SkillInjectionRuleSkillIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    rule?: boolean | SkillInjectionRuleDefaultArgs<ExtArgs>
+  }
+  export type SkillInjectionRuleSkillIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    rule?: boolean | SkillInjectionRuleDefaultArgs<ExtArgs>
+  }
+
+  export type $SkillInjectionRuleSkillPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SkillInjectionRuleSkill"
+    objects: {
+      rule: Prisma.$SkillInjectionRulePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: bigint
+      ruleId: bigint
+      matchBy: string
+      skillId: string | null
+      skillName: string
+      jobId: string | null
+      note: string | null
+      sortOrder: number
+    }, ExtArgs["result"]["skillInjectionRuleSkill"]>
+    composites: {}
+  }
+
+  type SkillInjectionRuleSkillGetPayload<S extends boolean | null | undefined | SkillInjectionRuleSkillDefaultArgs> = $Result.GetResult<Prisma.$SkillInjectionRuleSkillPayload, S>
+
+  type SkillInjectionRuleSkillCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SkillInjectionRuleSkillFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SkillInjectionRuleSkillCountAggregateInputType | true
+    }
+
+  export interface SkillInjectionRuleSkillDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SkillInjectionRuleSkill'], meta: { name: 'SkillInjectionRuleSkill' } }
+    /**
+     * Find zero or one SkillInjectionRuleSkill that matches the filter.
+     * @param {SkillInjectionRuleSkillFindUniqueArgs} args - Arguments to find a SkillInjectionRuleSkill
+     * @example
+     * // Get one SkillInjectionRuleSkill
+     * const skillInjectionRuleSkill = await prisma.skillInjectionRuleSkill.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SkillInjectionRuleSkillFindUniqueArgs>(args: SelectSubset<T, SkillInjectionRuleSkillFindUniqueArgs<ExtArgs>>): Prisma__SkillInjectionRuleSkillClient<$Result.GetResult<Prisma.$SkillInjectionRuleSkillPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SkillInjectionRuleSkill that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SkillInjectionRuleSkillFindUniqueOrThrowArgs} args - Arguments to find a SkillInjectionRuleSkill
+     * @example
+     * // Get one SkillInjectionRuleSkill
+     * const skillInjectionRuleSkill = await prisma.skillInjectionRuleSkill.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SkillInjectionRuleSkillFindUniqueOrThrowArgs>(args: SelectSubset<T, SkillInjectionRuleSkillFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SkillInjectionRuleSkillClient<$Result.GetResult<Prisma.$SkillInjectionRuleSkillPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillInjectionRuleSkill that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleSkillFindFirstArgs} args - Arguments to find a SkillInjectionRuleSkill
+     * @example
+     * // Get one SkillInjectionRuleSkill
+     * const skillInjectionRuleSkill = await prisma.skillInjectionRuleSkill.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SkillInjectionRuleSkillFindFirstArgs>(args?: SelectSubset<T, SkillInjectionRuleSkillFindFirstArgs<ExtArgs>>): Prisma__SkillInjectionRuleSkillClient<$Result.GetResult<Prisma.$SkillInjectionRuleSkillPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillInjectionRuleSkill that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleSkillFindFirstOrThrowArgs} args - Arguments to find a SkillInjectionRuleSkill
+     * @example
+     * // Get one SkillInjectionRuleSkill
+     * const skillInjectionRuleSkill = await prisma.skillInjectionRuleSkill.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SkillInjectionRuleSkillFindFirstOrThrowArgs>(args?: SelectSubset<T, SkillInjectionRuleSkillFindFirstOrThrowArgs<ExtArgs>>): Prisma__SkillInjectionRuleSkillClient<$Result.GetResult<Prisma.$SkillInjectionRuleSkillPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SkillInjectionRuleSkills that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleSkillFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SkillInjectionRuleSkills
+     * const skillInjectionRuleSkills = await prisma.skillInjectionRuleSkill.findMany()
+     *
+     * // Get first 10 SkillInjectionRuleSkills
+     * const skillInjectionRuleSkills = await prisma.skillInjectionRuleSkill.findMany({ take: 10 })
+     *
+     * // Only select the `id`
+     * const skillInjectionRuleSkillWithIdOnly = await prisma.skillInjectionRuleSkill.findMany({ select: { id: true } })
+     *
+     */
+    findMany<T extends SkillInjectionRuleSkillFindManyArgs>(args?: SelectSubset<T, SkillInjectionRuleSkillFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillInjectionRuleSkillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SkillInjectionRuleSkill.
+     * @param {SkillInjectionRuleSkillCreateArgs} args - Arguments to create a SkillInjectionRuleSkill.
+     * @example
+     * // Create one SkillInjectionRuleSkill
+     * const SkillInjectionRuleSkill = await prisma.skillInjectionRuleSkill.create({
+     *   data: {
+     *     // ... data to create a SkillInjectionRuleSkill
+     *   }
+     * })
+     *
+     */
+    create<T extends SkillInjectionRuleSkillCreateArgs>(args: SelectSubset<T, SkillInjectionRuleSkillCreateArgs<ExtArgs>>): Prisma__SkillInjectionRuleSkillClient<$Result.GetResult<Prisma.$SkillInjectionRuleSkillPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SkillInjectionRuleSkills.
+     * @param {SkillInjectionRuleSkillCreateManyArgs} args - Arguments to create many SkillInjectionRuleSkills.
+     * @example
+     * // Create many SkillInjectionRuleSkills
+     * const skillInjectionRuleSkill = await prisma.skillInjectionRuleSkill.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends SkillInjectionRuleSkillCreateManyArgs>(args?: SelectSubset<T, SkillInjectionRuleSkillCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SkillInjectionRuleSkills and returns the data saved in the database.
+     * @param {SkillInjectionRuleSkillCreateManyAndReturnArgs} args - Arguments to create many SkillInjectionRuleSkills.
+     * @example
+     * // Create many SkillInjectionRuleSkills
+     * const skillInjectionRuleSkill = await prisma.skillInjectionRuleSkill.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many SkillInjectionRuleSkills and only return the `id`
+     * const skillInjectionRuleSkillWithIdOnly = await prisma.skillInjectionRuleSkill.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends SkillInjectionRuleSkillCreateManyAndReturnArgs>(args?: SelectSubset<T, SkillInjectionRuleSkillCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillInjectionRuleSkillPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SkillInjectionRuleSkill.
+     * @param {SkillInjectionRuleSkillDeleteArgs} args - Arguments to delete one SkillInjectionRuleSkill.
+     * @example
+     * // Delete one SkillInjectionRuleSkill
+     * const SkillInjectionRuleSkill = await prisma.skillInjectionRuleSkill.delete({
+     *   where: {
+     *     // ... filter to delete one SkillInjectionRuleSkill
+     *   }
+     * })
+     *
+     */
+    delete<T extends SkillInjectionRuleSkillDeleteArgs>(args: SelectSubset<T, SkillInjectionRuleSkillDeleteArgs<ExtArgs>>): Prisma__SkillInjectionRuleSkillClient<$Result.GetResult<Prisma.$SkillInjectionRuleSkillPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SkillInjectionRuleSkill.
+     * @param {SkillInjectionRuleSkillUpdateArgs} args - Arguments to update one SkillInjectionRuleSkill.
+     * @example
+     * // Update one SkillInjectionRuleSkill
+     * const skillInjectionRuleSkill = await prisma.skillInjectionRuleSkill.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends SkillInjectionRuleSkillUpdateArgs>(args: SelectSubset<T, SkillInjectionRuleSkillUpdateArgs<ExtArgs>>): Prisma__SkillInjectionRuleSkillClient<$Result.GetResult<Prisma.$SkillInjectionRuleSkillPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SkillInjectionRuleSkills.
+     * @param {SkillInjectionRuleSkillDeleteManyArgs} args - Arguments to filter SkillInjectionRuleSkills to delete.
+     * @example
+     * // Delete a few SkillInjectionRuleSkills
+     * const { count } = await prisma.skillInjectionRuleSkill.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends SkillInjectionRuleSkillDeleteManyArgs>(args?: SelectSubset<T, SkillInjectionRuleSkillDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillInjectionRuleSkills.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleSkillUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SkillInjectionRuleSkills
+     * const skillInjectionRuleSkill = await prisma.skillInjectionRuleSkill.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends SkillInjectionRuleSkillUpdateManyArgs>(args: SelectSubset<T, SkillInjectionRuleSkillUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillInjectionRuleSkills and returns the data updated in the database.
+     * @param {SkillInjectionRuleSkillUpdateManyAndReturnArgs} args - Arguments to update many SkillInjectionRuleSkills.
+     * @example
+     * // Update many SkillInjectionRuleSkills
+     * const skillInjectionRuleSkill = await prisma.skillInjectionRuleSkill.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more SkillInjectionRuleSkills and only return the `id`
+     * const skillInjectionRuleSkillWithIdOnly = await prisma.skillInjectionRuleSkill.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends SkillInjectionRuleSkillUpdateManyAndReturnArgs>(args: SelectSubset<T, SkillInjectionRuleSkillUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillInjectionRuleSkillPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SkillInjectionRuleSkill.
+     * @param {SkillInjectionRuleSkillUpsertArgs} args - Arguments to update or create a SkillInjectionRuleSkill.
+     * @example
+     * // Update or create a SkillInjectionRuleSkill
+     * const skillInjectionRuleSkill = await prisma.skillInjectionRuleSkill.upsert({
+     *   create: {
+     *     // ... data to create a SkillInjectionRuleSkill
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SkillInjectionRuleSkill we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SkillInjectionRuleSkillUpsertArgs>(args: SelectSubset<T, SkillInjectionRuleSkillUpsertArgs<ExtArgs>>): Prisma__SkillInjectionRuleSkillClient<$Result.GetResult<Prisma.$SkillInjectionRuleSkillPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SkillInjectionRuleSkills.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleSkillCountArgs} args - Arguments to filter SkillInjectionRuleSkills to count.
+     * @example
+     * // Count the number of SkillInjectionRuleSkills
+     * const count = await prisma.skillInjectionRuleSkill.count({
+     *   where: {
+     *     // ... the filter for the SkillInjectionRuleSkills we want to count
+     *   }
+     * })
+    **/
+    count<T extends SkillInjectionRuleSkillCountArgs>(
+      args?: Subset<T, SkillInjectionRuleSkillCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SkillInjectionRuleSkillCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SkillInjectionRuleSkill.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleSkillAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SkillInjectionRuleSkillAggregateArgs>(args: Subset<T, SkillInjectionRuleSkillAggregateArgs>): Prisma.PrismaPromise<GetSkillInjectionRuleSkillAggregateType<T>>
+
+    /**
+     * Group by SkillInjectionRuleSkill.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleSkillGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends SkillInjectionRuleSkillGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SkillInjectionRuleSkillGroupByArgs['orderBy'] }
+        : { orderBy?: SkillInjectionRuleSkillGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SkillInjectionRuleSkillGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSkillInjectionRuleSkillGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SkillInjectionRuleSkill model
+   */
+  readonly fields: SkillInjectionRuleSkillFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SkillInjectionRuleSkill.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SkillInjectionRuleSkillClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    rule<T extends SkillInjectionRuleDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SkillInjectionRuleDefaultArgs<ExtArgs>>): Prisma__SkillInjectionRuleClient<$Result.GetResult<Prisma.$SkillInjectionRulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SkillInjectionRuleSkill model
+   */
+  interface SkillInjectionRuleSkillFieldRefs {
+    readonly id: FieldRef<"SkillInjectionRuleSkill", 'BigInt'>
+    readonly ruleId: FieldRef<"SkillInjectionRuleSkill", 'BigInt'>
+    readonly matchBy: FieldRef<"SkillInjectionRuleSkill", 'String'>
+    readonly skillId: FieldRef<"SkillInjectionRuleSkill", 'String'>
+    readonly skillName: FieldRef<"SkillInjectionRuleSkill", 'String'>
+    readonly jobId: FieldRef<"SkillInjectionRuleSkill", 'String'>
+    readonly note: FieldRef<"SkillInjectionRuleSkill", 'String'>
+    readonly sortOrder: FieldRef<"SkillInjectionRuleSkill", 'Int'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * SkillInjectionRuleSkill findUnique
+   */
+  export type SkillInjectionRuleSkillFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleSkill
+     */
+    select?: SkillInjectionRuleSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleSkill
+     */
+    omit?: SkillInjectionRuleSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillInjectionRuleSkill to fetch.
+     */
+    where: SkillInjectionRuleSkillWhereUniqueInput
+  }
+
+  /**
+   * SkillInjectionRuleSkill findUniqueOrThrow
+   */
+  export type SkillInjectionRuleSkillFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleSkill
+     */
+    select?: SkillInjectionRuleSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleSkill
+     */
+    omit?: SkillInjectionRuleSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillInjectionRuleSkill to fetch.
+     */
+    where: SkillInjectionRuleSkillWhereUniqueInput
+  }
+
+  /**
+   * SkillInjectionRuleSkill findFirst
+   */
+  export type SkillInjectionRuleSkillFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleSkill
+     */
+    select?: SkillInjectionRuleSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleSkill
+     */
+    omit?: SkillInjectionRuleSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillInjectionRuleSkill to fetch.
+     */
+    where?: SkillInjectionRuleSkillWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillInjectionRuleSkills to fetch.
+     */
+    orderBy?: SkillInjectionRuleSkillOrderByWithRelationInput | SkillInjectionRuleSkillOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for SkillInjectionRuleSkills.
+     */
+    cursor?: SkillInjectionRuleSkillWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillInjectionRuleSkills from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillInjectionRuleSkills.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of SkillInjectionRuleSkills.
+     */
+    distinct?: SkillInjectionRuleSkillScalarFieldEnum | SkillInjectionRuleSkillScalarFieldEnum[]
+  }
+
+  /**
+   * SkillInjectionRuleSkill findFirstOrThrow
+   */
+  export type SkillInjectionRuleSkillFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleSkill
+     */
+    select?: SkillInjectionRuleSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleSkill
+     */
+    omit?: SkillInjectionRuleSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillInjectionRuleSkill to fetch.
+     */
+    where?: SkillInjectionRuleSkillWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillInjectionRuleSkills to fetch.
+     */
+    orderBy?: SkillInjectionRuleSkillOrderByWithRelationInput | SkillInjectionRuleSkillOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for SkillInjectionRuleSkills.
+     */
+    cursor?: SkillInjectionRuleSkillWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillInjectionRuleSkills from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillInjectionRuleSkills.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of SkillInjectionRuleSkills.
+     */
+    distinct?: SkillInjectionRuleSkillScalarFieldEnum | SkillInjectionRuleSkillScalarFieldEnum[]
+  }
+
+  /**
+   * SkillInjectionRuleSkill findMany
+   */
+  export type SkillInjectionRuleSkillFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleSkill
+     */
+    select?: SkillInjectionRuleSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleSkill
+     */
+    omit?: SkillInjectionRuleSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillInjectionRuleSkills to fetch.
+     */
+    where?: SkillInjectionRuleSkillWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillInjectionRuleSkills to fetch.
+     */
+    orderBy?: SkillInjectionRuleSkillOrderByWithRelationInput | SkillInjectionRuleSkillOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing SkillInjectionRuleSkills.
+     */
+    cursor?: SkillInjectionRuleSkillWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillInjectionRuleSkills from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillInjectionRuleSkills.
+     */
+    skip?: number
+    distinct?: SkillInjectionRuleSkillScalarFieldEnum | SkillInjectionRuleSkillScalarFieldEnum[]
+  }
+
+  /**
+   * SkillInjectionRuleSkill create
+   */
+  export type SkillInjectionRuleSkillCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleSkill
+     */
+    select?: SkillInjectionRuleSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleSkill
+     */
+    omit?: SkillInjectionRuleSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleSkillInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SkillInjectionRuleSkill.
+     */
+    data: XOR<SkillInjectionRuleSkillCreateInput, SkillInjectionRuleSkillUncheckedCreateInput>
+  }
+
+  /**
+   * SkillInjectionRuleSkill createMany
+   */
+  export type SkillInjectionRuleSkillCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SkillInjectionRuleSkills.
+     */
+    data: SkillInjectionRuleSkillCreateManyInput | SkillInjectionRuleSkillCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SkillInjectionRuleSkill createManyAndReturn
+   */
+  export type SkillInjectionRuleSkillCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleSkill
+     */
+    select?: SkillInjectionRuleSkillSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleSkill
+     */
+    omit?: SkillInjectionRuleSkillOmit<ExtArgs> | null
+    /**
+     * The data used to create many SkillInjectionRuleSkills.
+     */
+    data: SkillInjectionRuleSkillCreateManyInput | SkillInjectionRuleSkillCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleSkillIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SkillInjectionRuleSkill update
+   */
+  export type SkillInjectionRuleSkillUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleSkill
+     */
+    select?: SkillInjectionRuleSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleSkill
+     */
+    omit?: SkillInjectionRuleSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleSkillInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SkillInjectionRuleSkill.
+     */
+    data: XOR<SkillInjectionRuleSkillUpdateInput, SkillInjectionRuleSkillUncheckedUpdateInput>
+    /**
+     * Choose, which SkillInjectionRuleSkill to update.
+     */
+    where: SkillInjectionRuleSkillWhereUniqueInput
+  }
+
+  /**
+   * SkillInjectionRuleSkill updateMany
+   */
+  export type SkillInjectionRuleSkillUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SkillInjectionRuleSkills.
+     */
+    data: XOR<SkillInjectionRuleSkillUpdateManyMutationInput, SkillInjectionRuleSkillUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillInjectionRuleSkills to update
+     */
+    where?: SkillInjectionRuleSkillWhereInput
+    /**
+     * Limit how many SkillInjectionRuleSkills to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillInjectionRuleSkill updateManyAndReturn
+   */
+  export type SkillInjectionRuleSkillUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleSkill
+     */
+    select?: SkillInjectionRuleSkillSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleSkill
+     */
+    omit?: SkillInjectionRuleSkillOmit<ExtArgs> | null
+    /**
+     * The data used to update SkillInjectionRuleSkills.
+     */
+    data: XOR<SkillInjectionRuleSkillUpdateManyMutationInput, SkillInjectionRuleSkillUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillInjectionRuleSkills to update
+     */
+    where?: SkillInjectionRuleSkillWhereInput
+    /**
+     * Limit how many SkillInjectionRuleSkills to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleSkillIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SkillInjectionRuleSkill upsert
+   */
+  export type SkillInjectionRuleSkillUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleSkill
+     */
+    select?: SkillInjectionRuleSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleSkill
+     */
+    omit?: SkillInjectionRuleSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleSkillInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SkillInjectionRuleSkill to update in case it exists.
+     */
+    where: SkillInjectionRuleSkillWhereUniqueInput
+    /**
+     * In case the SkillInjectionRuleSkill found by the `where` argument doesn't exist, create a new SkillInjectionRuleSkill with this data.
+     */
+    create: XOR<SkillInjectionRuleSkillCreateInput, SkillInjectionRuleSkillUncheckedCreateInput>
+    /**
+     * In case the SkillInjectionRuleSkill was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SkillInjectionRuleSkillUpdateInput, SkillInjectionRuleSkillUncheckedUpdateInput>
+  }
+
+  /**
+   * SkillInjectionRuleSkill delete
+   */
+  export type SkillInjectionRuleSkillDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleSkill
+     */
+    select?: SkillInjectionRuleSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleSkill
+     */
+    omit?: SkillInjectionRuleSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleSkillInclude<ExtArgs> | null
+    /**
+     * Filter which SkillInjectionRuleSkill to delete.
+     */
+    where: SkillInjectionRuleSkillWhereUniqueInput
+  }
+
+  /**
+   * SkillInjectionRuleSkill deleteMany
+   */
+  export type SkillInjectionRuleSkillDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillInjectionRuleSkills to delete
+     */
+    where?: SkillInjectionRuleSkillWhereInput
+    /**
+     * Limit how many SkillInjectionRuleSkills to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillInjectionRuleSkill without action
+   */
+  export type SkillInjectionRuleSkillDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleSkill
+     */
+    select?: SkillInjectionRuleSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleSkill
+     */
+    omit?: SkillInjectionRuleSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInjectionRuleSkillInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SkillInjectionRuleRevision
+   */
+
+  export type AggregateSkillInjectionRuleRevision = {
+    _count: SkillInjectionRuleRevisionCountAggregateOutputType | null
+    _avg: SkillInjectionRuleRevisionAvgAggregateOutputType | null
+    _sum: SkillInjectionRuleRevisionSumAggregateOutputType | null
+    _min: SkillInjectionRuleRevisionMinAggregateOutputType | null
+    _max: SkillInjectionRuleRevisionMaxAggregateOutputType | null
+  }
+
+  export type SkillInjectionRuleRevisionAvgAggregateOutputType = {
+    id: number | null
+    revision: number | null
+  }
+
+  export type SkillInjectionRuleRevisionSumAggregateOutputType = {
+    id: bigint | null
+    revision: number | null
+  }
+
+  export type SkillInjectionRuleRevisionMinAggregateOutputType = {
+    id: bigint | null
+    ruleKey: string | null
+    revision: number | null
+    action: string | null
+    reason: string | null
+    createdAt: Date | null
+  }
+
+  export type SkillInjectionRuleRevisionMaxAggregateOutputType = {
+    id: bigint | null
+    ruleKey: string | null
+    revision: number | null
+    action: string | null
+    reason: string | null
+    createdAt: Date | null
+  }
+
+  export type SkillInjectionRuleRevisionCountAggregateOutputType = {
+    id: number
+    ruleKey: number
+    revision: number
+    action: number
+    before: number
+    after: number
+    reason: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type SkillInjectionRuleRevisionAvgAggregateInputType = {
+    id?: true
+    revision?: true
+  }
+
+  export type SkillInjectionRuleRevisionSumAggregateInputType = {
+    id?: true
+    revision?: true
+  }
+
+  export type SkillInjectionRuleRevisionMinAggregateInputType = {
+    id?: true
+    ruleKey?: true
+    revision?: true
+    action?: true
+    reason?: true
+    createdAt?: true
+  }
+
+  export type SkillInjectionRuleRevisionMaxAggregateInputType = {
+    id?: true
+    ruleKey?: true
+    revision?: true
+    action?: true
+    reason?: true
+    createdAt?: true
+  }
+
+  export type SkillInjectionRuleRevisionCountAggregateInputType = {
+    id?: true
+    ruleKey?: true
+    revision?: true
+    action?: true
+    before?: true
+    after?: true
+    reason?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type SkillInjectionRuleRevisionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillInjectionRuleRevision to aggregate.
+     */
+    where?: SkillInjectionRuleRevisionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillInjectionRuleRevisions to fetch.
+     */
+    orderBy?: SkillInjectionRuleRevisionOrderByWithRelationInput | SkillInjectionRuleRevisionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: SkillInjectionRuleRevisionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillInjectionRuleRevisions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillInjectionRuleRevisions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned SkillInjectionRuleRevisions
+    **/
+    _count?: true | SkillInjectionRuleRevisionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: SkillInjectionRuleRevisionAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: SkillInjectionRuleRevisionSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: SkillInjectionRuleRevisionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: SkillInjectionRuleRevisionMaxAggregateInputType
+  }
+
+  export type GetSkillInjectionRuleRevisionAggregateType<T extends SkillInjectionRuleRevisionAggregateArgs> = {
+        [P in keyof T & keyof AggregateSkillInjectionRuleRevision]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSkillInjectionRuleRevision[P]>
+      : GetScalarType<T[P], AggregateSkillInjectionRuleRevision[P]>
+  }
+
+
+
+
+  export type SkillInjectionRuleRevisionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SkillInjectionRuleRevisionWhereInput
+    orderBy?: SkillInjectionRuleRevisionOrderByWithAggregationInput | SkillInjectionRuleRevisionOrderByWithAggregationInput[]
+    by: SkillInjectionRuleRevisionScalarFieldEnum[] | SkillInjectionRuleRevisionScalarFieldEnum
+    having?: SkillInjectionRuleRevisionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SkillInjectionRuleRevisionCountAggregateInputType | true
+    _avg?: SkillInjectionRuleRevisionAvgAggregateInputType
+    _sum?: SkillInjectionRuleRevisionSumAggregateInputType
+    _min?: SkillInjectionRuleRevisionMinAggregateInputType
+    _max?: SkillInjectionRuleRevisionMaxAggregateInputType
+  }
+
+  export type SkillInjectionRuleRevisionGroupByOutputType = {
+    id: bigint
+    ruleKey: string
+    revision: number
+    action: string
+    before: JsonValue | null
+    after: JsonValue
+    reason: string | null
+    createdAt: Date
+    _count: SkillInjectionRuleRevisionCountAggregateOutputType | null
+    _avg: SkillInjectionRuleRevisionAvgAggregateOutputType | null
+    _sum: SkillInjectionRuleRevisionSumAggregateOutputType | null
+    _min: SkillInjectionRuleRevisionMinAggregateOutputType | null
+    _max: SkillInjectionRuleRevisionMaxAggregateOutputType | null
+  }
+
+  type GetSkillInjectionRuleRevisionGroupByPayload<T extends SkillInjectionRuleRevisionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SkillInjectionRuleRevisionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SkillInjectionRuleRevisionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SkillInjectionRuleRevisionGroupByOutputType[P]>
+            : GetScalarType<T[P], SkillInjectionRuleRevisionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SkillInjectionRuleRevisionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    ruleKey?: boolean
+    revision?: boolean
+    action?: boolean
+    before?: boolean
+    after?: boolean
+    reason?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["skillInjectionRuleRevision"]>
+
+  export type SkillInjectionRuleRevisionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    ruleKey?: boolean
+    revision?: boolean
+    action?: boolean
+    before?: boolean
+    after?: boolean
+    reason?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["skillInjectionRuleRevision"]>
+
+  export type SkillInjectionRuleRevisionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    ruleKey?: boolean
+    revision?: boolean
+    action?: boolean
+    before?: boolean
+    after?: boolean
+    reason?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["skillInjectionRuleRevision"]>
+
+  export type SkillInjectionRuleRevisionSelectScalar = {
+    id?: boolean
+    ruleKey?: boolean
+    revision?: boolean
+    action?: boolean
+    before?: boolean
+    after?: boolean
+    reason?: boolean
+    createdAt?: boolean
+  }
+
+  export type SkillInjectionRuleRevisionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "ruleKey" | "revision" | "action" | "before" | "after" | "reason" | "createdAt", ExtArgs["result"]["skillInjectionRuleRevision"]>
+
+  export type $SkillInjectionRuleRevisionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SkillInjectionRuleRevision"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: bigint
+      ruleKey: string
+      revision: number
+      action: string
+      before: Prisma.JsonValue | null
+      after: Prisma.JsonValue
+      reason: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["skillInjectionRuleRevision"]>
+    composites: {}
+  }
+
+  type SkillInjectionRuleRevisionGetPayload<S extends boolean | null | undefined | SkillInjectionRuleRevisionDefaultArgs> = $Result.GetResult<Prisma.$SkillInjectionRuleRevisionPayload, S>
+
+  type SkillInjectionRuleRevisionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SkillInjectionRuleRevisionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SkillInjectionRuleRevisionCountAggregateInputType | true
+    }
+
+  export interface SkillInjectionRuleRevisionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SkillInjectionRuleRevision'], meta: { name: 'SkillInjectionRuleRevision' } }
+    /**
+     * Find zero or one SkillInjectionRuleRevision that matches the filter.
+     * @param {SkillInjectionRuleRevisionFindUniqueArgs} args - Arguments to find a SkillInjectionRuleRevision
+     * @example
+     * // Get one SkillInjectionRuleRevision
+     * const skillInjectionRuleRevision = await prisma.skillInjectionRuleRevision.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SkillInjectionRuleRevisionFindUniqueArgs>(args: SelectSubset<T, SkillInjectionRuleRevisionFindUniqueArgs<ExtArgs>>): Prisma__SkillInjectionRuleRevisionClient<$Result.GetResult<Prisma.$SkillInjectionRuleRevisionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SkillInjectionRuleRevision that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SkillInjectionRuleRevisionFindUniqueOrThrowArgs} args - Arguments to find a SkillInjectionRuleRevision
+     * @example
+     * // Get one SkillInjectionRuleRevision
+     * const skillInjectionRuleRevision = await prisma.skillInjectionRuleRevision.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SkillInjectionRuleRevisionFindUniqueOrThrowArgs>(args: SelectSubset<T, SkillInjectionRuleRevisionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SkillInjectionRuleRevisionClient<$Result.GetResult<Prisma.$SkillInjectionRuleRevisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillInjectionRuleRevision that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleRevisionFindFirstArgs} args - Arguments to find a SkillInjectionRuleRevision
+     * @example
+     * // Get one SkillInjectionRuleRevision
+     * const skillInjectionRuleRevision = await prisma.skillInjectionRuleRevision.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SkillInjectionRuleRevisionFindFirstArgs>(args?: SelectSubset<T, SkillInjectionRuleRevisionFindFirstArgs<ExtArgs>>): Prisma__SkillInjectionRuleRevisionClient<$Result.GetResult<Prisma.$SkillInjectionRuleRevisionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillInjectionRuleRevision that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleRevisionFindFirstOrThrowArgs} args - Arguments to find a SkillInjectionRuleRevision
+     * @example
+     * // Get one SkillInjectionRuleRevision
+     * const skillInjectionRuleRevision = await prisma.skillInjectionRuleRevision.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SkillInjectionRuleRevisionFindFirstOrThrowArgs>(args?: SelectSubset<T, SkillInjectionRuleRevisionFindFirstOrThrowArgs<ExtArgs>>): Prisma__SkillInjectionRuleRevisionClient<$Result.GetResult<Prisma.$SkillInjectionRuleRevisionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SkillInjectionRuleRevisions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleRevisionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SkillInjectionRuleRevisions
+     * const skillInjectionRuleRevisions = await prisma.skillInjectionRuleRevision.findMany()
+     *
+     * // Get first 10 SkillInjectionRuleRevisions
+     * const skillInjectionRuleRevisions = await prisma.skillInjectionRuleRevision.findMany({ take: 10 })
+     *
+     * // Only select the `id`
+     * const skillInjectionRuleRevisionWithIdOnly = await prisma.skillInjectionRuleRevision.findMany({ select: { id: true } })
+     *
+     */
+    findMany<T extends SkillInjectionRuleRevisionFindManyArgs>(args?: SelectSubset<T, SkillInjectionRuleRevisionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillInjectionRuleRevisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SkillInjectionRuleRevision.
+     * @param {SkillInjectionRuleRevisionCreateArgs} args - Arguments to create a SkillInjectionRuleRevision.
+     * @example
+     * // Create one SkillInjectionRuleRevision
+     * const SkillInjectionRuleRevision = await prisma.skillInjectionRuleRevision.create({
+     *   data: {
+     *     // ... data to create a SkillInjectionRuleRevision
+     *   }
+     * })
+     *
+     */
+    create<T extends SkillInjectionRuleRevisionCreateArgs>(args: SelectSubset<T, SkillInjectionRuleRevisionCreateArgs<ExtArgs>>): Prisma__SkillInjectionRuleRevisionClient<$Result.GetResult<Prisma.$SkillInjectionRuleRevisionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SkillInjectionRuleRevisions.
+     * @param {SkillInjectionRuleRevisionCreateManyArgs} args - Arguments to create many SkillInjectionRuleRevisions.
+     * @example
+     * // Create many SkillInjectionRuleRevisions
+     * const skillInjectionRuleRevision = await prisma.skillInjectionRuleRevision.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends SkillInjectionRuleRevisionCreateManyArgs>(args?: SelectSubset<T, SkillInjectionRuleRevisionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SkillInjectionRuleRevisions and returns the data saved in the database.
+     * @param {SkillInjectionRuleRevisionCreateManyAndReturnArgs} args - Arguments to create many SkillInjectionRuleRevisions.
+     * @example
+     * // Create many SkillInjectionRuleRevisions
+     * const skillInjectionRuleRevision = await prisma.skillInjectionRuleRevision.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many SkillInjectionRuleRevisions and only return the `id`
+     * const skillInjectionRuleRevisionWithIdOnly = await prisma.skillInjectionRuleRevision.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends SkillInjectionRuleRevisionCreateManyAndReturnArgs>(args?: SelectSubset<T, SkillInjectionRuleRevisionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillInjectionRuleRevisionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SkillInjectionRuleRevision.
+     * @param {SkillInjectionRuleRevisionDeleteArgs} args - Arguments to delete one SkillInjectionRuleRevision.
+     * @example
+     * // Delete one SkillInjectionRuleRevision
+     * const SkillInjectionRuleRevision = await prisma.skillInjectionRuleRevision.delete({
+     *   where: {
+     *     // ... filter to delete one SkillInjectionRuleRevision
+     *   }
+     * })
+     *
+     */
+    delete<T extends SkillInjectionRuleRevisionDeleteArgs>(args: SelectSubset<T, SkillInjectionRuleRevisionDeleteArgs<ExtArgs>>): Prisma__SkillInjectionRuleRevisionClient<$Result.GetResult<Prisma.$SkillInjectionRuleRevisionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SkillInjectionRuleRevision.
+     * @param {SkillInjectionRuleRevisionUpdateArgs} args - Arguments to update one SkillInjectionRuleRevision.
+     * @example
+     * // Update one SkillInjectionRuleRevision
+     * const skillInjectionRuleRevision = await prisma.skillInjectionRuleRevision.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends SkillInjectionRuleRevisionUpdateArgs>(args: SelectSubset<T, SkillInjectionRuleRevisionUpdateArgs<ExtArgs>>): Prisma__SkillInjectionRuleRevisionClient<$Result.GetResult<Prisma.$SkillInjectionRuleRevisionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SkillInjectionRuleRevisions.
+     * @param {SkillInjectionRuleRevisionDeleteManyArgs} args - Arguments to filter SkillInjectionRuleRevisions to delete.
+     * @example
+     * // Delete a few SkillInjectionRuleRevisions
+     * const { count } = await prisma.skillInjectionRuleRevision.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends SkillInjectionRuleRevisionDeleteManyArgs>(args?: SelectSubset<T, SkillInjectionRuleRevisionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillInjectionRuleRevisions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleRevisionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SkillInjectionRuleRevisions
+     * const skillInjectionRuleRevision = await prisma.skillInjectionRuleRevision.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends SkillInjectionRuleRevisionUpdateManyArgs>(args: SelectSubset<T, SkillInjectionRuleRevisionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillInjectionRuleRevisions and returns the data updated in the database.
+     * @param {SkillInjectionRuleRevisionUpdateManyAndReturnArgs} args - Arguments to update many SkillInjectionRuleRevisions.
+     * @example
+     * // Update many SkillInjectionRuleRevisions
+     * const skillInjectionRuleRevision = await prisma.skillInjectionRuleRevision.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more SkillInjectionRuleRevisions and only return the `id`
+     * const skillInjectionRuleRevisionWithIdOnly = await prisma.skillInjectionRuleRevision.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends SkillInjectionRuleRevisionUpdateManyAndReturnArgs>(args: SelectSubset<T, SkillInjectionRuleRevisionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillInjectionRuleRevisionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SkillInjectionRuleRevision.
+     * @param {SkillInjectionRuleRevisionUpsertArgs} args - Arguments to update or create a SkillInjectionRuleRevision.
+     * @example
+     * // Update or create a SkillInjectionRuleRevision
+     * const skillInjectionRuleRevision = await prisma.skillInjectionRuleRevision.upsert({
+     *   create: {
+     *     // ... data to create a SkillInjectionRuleRevision
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SkillInjectionRuleRevision we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SkillInjectionRuleRevisionUpsertArgs>(args: SelectSubset<T, SkillInjectionRuleRevisionUpsertArgs<ExtArgs>>): Prisma__SkillInjectionRuleRevisionClient<$Result.GetResult<Prisma.$SkillInjectionRuleRevisionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SkillInjectionRuleRevisions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleRevisionCountArgs} args - Arguments to filter SkillInjectionRuleRevisions to count.
+     * @example
+     * // Count the number of SkillInjectionRuleRevisions
+     * const count = await prisma.skillInjectionRuleRevision.count({
+     *   where: {
+     *     // ... the filter for the SkillInjectionRuleRevisions we want to count
+     *   }
+     * })
+    **/
+    count<T extends SkillInjectionRuleRevisionCountArgs>(
+      args?: Subset<T, SkillInjectionRuleRevisionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SkillInjectionRuleRevisionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SkillInjectionRuleRevision.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleRevisionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SkillInjectionRuleRevisionAggregateArgs>(args: Subset<T, SkillInjectionRuleRevisionAggregateArgs>): Prisma.PrismaPromise<GetSkillInjectionRuleRevisionAggregateType<T>>
+
+    /**
+     * Group by SkillInjectionRuleRevision.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInjectionRuleRevisionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends SkillInjectionRuleRevisionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SkillInjectionRuleRevisionGroupByArgs['orderBy'] }
+        : { orderBy?: SkillInjectionRuleRevisionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SkillInjectionRuleRevisionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSkillInjectionRuleRevisionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SkillInjectionRuleRevision model
+   */
+  readonly fields: SkillInjectionRuleRevisionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SkillInjectionRuleRevision.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SkillInjectionRuleRevisionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SkillInjectionRuleRevision model
+   */
+  interface SkillInjectionRuleRevisionFieldRefs {
+    readonly id: FieldRef<"SkillInjectionRuleRevision", 'BigInt'>
+    readonly ruleKey: FieldRef<"SkillInjectionRuleRevision", 'String'>
+    readonly revision: FieldRef<"SkillInjectionRuleRevision", 'Int'>
+    readonly action: FieldRef<"SkillInjectionRuleRevision", 'String'>
+    readonly before: FieldRef<"SkillInjectionRuleRevision", 'Json'>
+    readonly after: FieldRef<"SkillInjectionRuleRevision", 'Json'>
+    readonly reason: FieldRef<"SkillInjectionRuleRevision", 'String'>
+    readonly createdAt: FieldRef<"SkillInjectionRuleRevision", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * SkillInjectionRuleRevision findUnique
+   */
+  export type SkillInjectionRuleRevisionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleRevision
+     */
+    select?: SkillInjectionRuleRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleRevision
+     */
+    omit?: SkillInjectionRuleRevisionOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillInjectionRuleRevision to fetch.
+     */
+    where: SkillInjectionRuleRevisionWhereUniqueInput
+  }
+
+  /**
+   * SkillInjectionRuleRevision findUniqueOrThrow
+   */
+  export type SkillInjectionRuleRevisionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleRevision
+     */
+    select?: SkillInjectionRuleRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleRevision
+     */
+    omit?: SkillInjectionRuleRevisionOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillInjectionRuleRevision to fetch.
+     */
+    where: SkillInjectionRuleRevisionWhereUniqueInput
+  }
+
+  /**
+   * SkillInjectionRuleRevision findFirst
+   */
+  export type SkillInjectionRuleRevisionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleRevision
+     */
+    select?: SkillInjectionRuleRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleRevision
+     */
+    omit?: SkillInjectionRuleRevisionOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillInjectionRuleRevision to fetch.
+     */
+    where?: SkillInjectionRuleRevisionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillInjectionRuleRevisions to fetch.
+     */
+    orderBy?: SkillInjectionRuleRevisionOrderByWithRelationInput | SkillInjectionRuleRevisionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for SkillInjectionRuleRevisions.
+     */
+    cursor?: SkillInjectionRuleRevisionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillInjectionRuleRevisions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillInjectionRuleRevisions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of SkillInjectionRuleRevisions.
+     */
+    distinct?: SkillInjectionRuleRevisionScalarFieldEnum | SkillInjectionRuleRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * SkillInjectionRuleRevision findFirstOrThrow
+   */
+  export type SkillInjectionRuleRevisionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleRevision
+     */
+    select?: SkillInjectionRuleRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleRevision
+     */
+    omit?: SkillInjectionRuleRevisionOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillInjectionRuleRevision to fetch.
+     */
+    where?: SkillInjectionRuleRevisionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillInjectionRuleRevisions to fetch.
+     */
+    orderBy?: SkillInjectionRuleRevisionOrderByWithRelationInput | SkillInjectionRuleRevisionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for SkillInjectionRuleRevisions.
+     */
+    cursor?: SkillInjectionRuleRevisionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillInjectionRuleRevisions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillInjectionRuleRevisions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of SkillInjectionRuleRevisions.
+     */
+    distinct?: SkillInjectionRuleRevisionScalarFieldEnum | SkillInjectionRuleRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * SkillInjectionRuleRevision findMany
+   */
+  export type SkillInjectionRuleRevisionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleRevision
+     */
+    select?: SkillInjectionRuleRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleRevision
+     */
+    omit?: SkillInjectionRuleRevisionOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillInjectionRuleRevisions to fetch.
+     */
+    where?: SkillInjectionRuleRevisionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillInjectionRuleRevisions to fetch.
+     */
+    orderBy?: SkillInjectionRuleRevisionOrderByWithRelationInput | SkillInjectionRuleRevisionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing SkillInjectionRuleRevisions.
+     */
+    cursor?: SkillInjectionRuleRevisionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillInjectionRuleRevisions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillInjectionRuleRevisions.
+     */
+    skip?: number
+    distinct?: SkillInjectionRuleRevisionScalarFieldEnum | SkillInjectionRuleRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * SkillInjectionRuleRevision create
+   */
+  export type SkillInjectionRuleRevisionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleRevision
+     */
+    select?: SkillInjectionRuleRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleRevision
+     */
+    omit?: SkillInjectionRuleRevisionOmit<ExtArgs> | null
+    /**
+     * The data needed to create a SkillInjectionRuleRevision.
+     */
+    data: XOR<SkillInjectionRuleRevisionCreateInput, SkillInjectionRuleRevisionUncheckedCreateInput>
+  }
+
+  /**
+   * SkillInjectionRuleRevision createMany
+   */
+  export type SkillInjectionRuleRevisionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SkillInjectionRuleRevisions.
+     */
+    data: SkillInjectionRuleRevisionCreateManyInput | SkillInjectionRuleRevisionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SkillInjectionRuleRevision createManyAndReturn
+   */
+  export type SkillInjectionRuleRevisionCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleRevision
+     */
+    select?: SkillInjectionRuleRevisionSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleRevision
+     */
+    omit?: SkillInjectionRuleRevisionOmit<ExtArgs> | null
+    /**
+     * The data used to create many SkillInjectionRuleRevisions.
+     */
+    data: SkillInjectionRuleRevisionCreateManyInput | SkillInjectionRuleRevisionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SkillInjectionRuleRevision update
+   */
+  export type SkillInjectionRuleRevisionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleRevision
+     */
+    select?: SkillInjectionRuleRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleRevision
+     */
+    omit?: SkillInjectionRuleRevisionOmit<ExtArgs> | null
+    /**
+     * The data needed to update a SkillInjectionRuleRevision.
+     */
+    data: XOR<SkillInjectionRuleRevisionUpdateInput, SkillInjectionRuleRevisionUncheckedUpdateInput>
+    /**
+     * Choose, which SkillInjectionRuleRevision to update.
+     */
+    where: SkillInjectionRuleRevisionWhereUniqueInput
+  }
+
+  /**
+   * SkillInjectionRuleRevision updateMany
+   */
+  export type SkillInjectionRuleRevisionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SkillInjectionRuleRevisions.
+     */
+    data: XOR<SkillInjectionRuleRevisionUpdateManyMutationInput, SkillInjectionRuleRevisionUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillInjectionRuleRevisions to update
+     */
+    where?: SkillInjectionRuleRevisionWhereInput
+    /**
+     * Limit how many SkillInjectionRuleRevisions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillInjectionRuleRevision updateManyAndReturn
+   */
+  export type SkillInjectionRuleRevisionUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleRevision
+     */
+    select?: SkillInjectionRuleRevisionSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleRevision
+     */
+    omit?: SkillInjectionRuleRevisionOmit<ExtArgs> | null
+    /**
+     * The data used to update SkillInjectionRuleRevisions.
+     */
+    data: XOR<SkillInjectionRuleRevisionUpdateManyMutationInput, SkillInjectionRuleRevisionUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillInjectionRuleRevisions to update
+     */
+    where?: SkillInjectionRuleRevisionWhereInput
+    /**
+     * Limit how many SkillInjectionRuleRevisions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillInjectionRuleRevision upsert
+   */
+  export type SkillInjectionRuleRevisionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleRevision
+     */
+    select?: SkillInjectionRuleRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleRevision
+     */
+    omit?: SkillInjectionRuleRevisionOmit<ExtArgs> | null
+    /**
+     * The filter to search for the SkillInjectionRuleRevision to update in case it exists.
+     */
+    where: SkillInjectionRuleRevisionWhereUniqueInput
+    /**
+     * In case the SkillInjectionRuleRevision found by the `where` argument doesn't exist, create a new SkillInjectionRuleRevision with this data.
+     */
+    create: XOR<SkillInjectionRuleRevisionCreateInput, SkillInjectionRuleRevisionUncheckedCreateInput>
+    /**
+     * In case the SkillInjectionRuleRevision was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SkillInjectionRuleRevisionUpdateInput, SkillInjectionRuleRevisionUncheckedUpdateInput>
+  }
+
+  /**
+   * SkillInjectionRuleRevision delete
+   */
+  export type SkillInjectionRuleRevisionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleRevision
+     */
+    select?: SkillInjectionRuleRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleRevision
+     */
+    omit?: SkillInjectionRuleRevisionOmit<ExtArgs> | null
+    /**
+     * Filter which SkillInjectionRuleRevision to delete.
+     */
+    where: SkillInjectionRuleRevisionWhereUniqueInput
+  }
+
+  /**
+   * SkillInjectionRuleRevision deleteMany
+   */
+  export type SkillInjectionRuleRevisionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillInjectionRuleRevisions to delete
+     */
+    where?: SkillInjectionRuleRevisionWhereInput
+    /**
+     * Limit how many SkillInjectionRuleRevisions to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillInjectionRuleRevision without action
+   */
+  export type SkillInjectionRuleRevisionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInjectionRuleRevision
+     */
+    select?: SkillInjectionRuleRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInjectionRuleRevision
+     */
+    omit?: SkillInjectionRuleRevisionOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -31246,6 +34956,52 @@ export namespace Prisma {
   };
 
   export type EquipmentPotentialOptionTextScalarFieldEnum = (typeof EquipmentPotentialOptionTextScalarFieldEnum)[keyof typeof EquipmentPotentialOptionTextScalarFieldEnum]
+
+
+  export const SkillInjectionRuleScalarFieldEnum: {
+    id: 'id',
+    key: 'key',
+    kind: 'kind',
+    classes: 'classes',
+    lineages: 'lineages',
+    condition: 'condition',
+    note: 'note',
+    active: 'active',
+    sortOrder: 'sortOrder',
+    revision: 'revision',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SkillInjectionRuleScalarFieldEnum = (typeof SkillInjectionRuleScalarFieldEnum)[keyof typeof SkillInjectionRuleScalarFieldEnum]
+
+
+  export const SkillInjectionRuleSkillScalarFieldEnum: {
+    id: 'id',
+    ruleId: 'ruleId',
+    matchBy: 'matchBy',
+    skillId: 'skillId',
+    skillName: 'skillName',
+    jobId: 'jobId',
+    note: 'note',
+    sortOrder: 'sortOrder'
+  };
+
+  export type SkillInjectionRuleSkillScalarFieldEnum = (typeof SkillInjectionRuleSkillScalarFieldEnum)[keyof typeof SkillInjectionRuleSkillScalarFieldEnum]
+
+
+  export const SkillInjectionRuleRevisionScalarFieldEnum: {
+    id: 'id',
+    ruleKey: 'ruleKey',
+    revision: 'revision',
+    action: 'action',
+    before: 'before',
+    after: 'after',
+    reason: 'reason',
+    createdAt: 'createdAt'
+  };
+
+  export type SkillInjectionRuleRevisionScalarFieldEnum = (typeof SkillInjectionRuleRevisionScalarFieldEnum)[keyof typeof SkillInjectionRuleRevisionScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -33445,6 +37201,240 @@ export namespace Prisma {
     optionText?: StringWithAggregatesFilter<"EquipmentPotentialOptionText"> | string
     createdAt?: DateTimeWithAggregatesFilter<"EquipmentPotentialOptionText"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"EquipmentPotentialOptionText"> | Date | string
+  }
+
+  export type SkillInjectionRuleWhereInput = {
+    AND?: SkillInjectionRuleWhereInput | SkillInjectionRuleWhereInput[]
+    OR?: SkillInjectionRuleWhereInput[]
+    NOT?: SkillInjectionRuleWhereInput | SkillInjectionRuleWhereInput[]
+    id?: BigIntFilter<"SkillInjectionRule"> | bigint | number
+    key?: StringFilter<"SkillInjectionRule"> | string
+    kind?: StringFilter<"SkillInjectionRule"> | string
+    classes?: StringNullableListFilter<"SkillInjectionRule">
+    lineages?: StringNullableListFilter<"SkillInjectionRule">
+    condition?: StringNullableFilter<"SkillInjectionRule"> | string | null
+    note?: StringNullableFilter<"SkillInjectionRule"> | string | null
+    active?: BoolFilter<"SkillInjectionRule"> | boolean
+    sortOrder?: IntFilter<"SkillInjectionRule"> | number
+    revision?: IntFilter<"SkillInjectionRule"> | number
+    createdAt?: DateTimeFilter<"SkillInjectionRule"> | Date | string
+    updatedAt?: DateTimeFilter<"SkillInjectionRule"> | Date | string
+    skills?: SkillInjectionRuleSkillListRelationFilter
+  }
+
+  export type SkillInjectionRuleOrderByWithRelationInput = {
+    id?: SortOrder
+    key?: SortOrder
+    kind?: SortOrder
+    classes?: SortOrder
+    lineages?: SortOrder
+    condition?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
+    active?: SortOrder
+    sortOrder?: SortOrder
+    revision?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    skills?: SkillInjectionRuleSkillOrderByRelationAggregateInput
+  }
+
+  export type SkillInjectionRuleWhereUniqueInput = Prisma.AtLeast<{
+    id?: bigint | number
+    key?: string
+    AND?: SkillInjectionRuleWhereInput | SkillInjectionRuleWhereInput[]
+    OR?: SkillInjectionRuleWhereInput[]
+    NOT?: SkillInjectionRuleWhereInput | SkillInjectionRuleWhereInput[]
+    kind?: StringFilter<"SkillInjectionRule"> | string
+    classes?: StringNullableListFilter<"SkillInjectionRule">
+    lineages?: StringNullableListFilter<"SkillInjectionRule">
+    condition?: StringNullableFilter<"SkillInjectionRule"> | string | null
+    note?: StringNullableFilter<"SkillInjectionRule"> | string | null
+    active?: BoolFilter<"SkillInjectionRule"> | boolean
+    sortOrder?: IntFilter<"SkillInjectionRule"> | number
+    revision?: IntFilter<"SkillInjectionRule"> | number
+    createdAt?: DateTimeFilter<"SkillInjectionRule"> | Date | string
+    updatedAt?: DateTimeFilter<"SkillInjectionRule"> | Date | string
+    skills?: SkillInjectionRuleSkillListRelationFilter
+  }, "id" | "key">
+
+  export type SkillInjectionRuleOrderByWithAggregationInput = {
+    id?: SortOrder
+    key?: SortOrder
+    kind?: SortOrder
+    classes?: SortOrder
+    lineages?: SortOrder
+    condition?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
+    active?: SortOrder
+    sortOrder?: SortOrder
+    revision?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SkillInjectionRuleCountOrderByAggregateInput
+    _avg?: SkillInjectionRuleAvgOrderByAggregateInput
+    _max?: SkillInjectionRuleMaxOrderByAggregateInput
+    _min?: SkillInjectionRuleMinOrderByAggregateInput
+    _sum?: SkillInjectionRuleSumOrderByAggregateInput
+  }
+
+  export type SkillInjectionRuleScalarWhereWithAggregatesInput = {
+    AND?: SkillInjectionRuleScalarWhereWithAggregatesInput | SkillInjectionRuleScalarWhereWithAggregatesInput[]
+    OR?: SkillInjectionRuleScalarWhereWithAggregatesInput[]
+    NOT?: SkillInjectionRuleScalarWhereWithAggregatesInput | SkillInjectionRuleScalarWhereWithAggregatesInput[]
+    id?: BigIntWithAggregatesFilter<"SkillInjectionRule"> | bigint | number
+    key?: StringWithAggregatesFilter<"SkillInjectionRule"> | string
+    kind?: StringWithAggregatesFilter<"SkillInjectionRule"> | string
+    classes?: StringNullableListFilter<"SkillInjectionRule">
+    lineages?: StringNullableListFilter<"SkillInjectionRule">
+    condition?: StringNullableWithAggregatesFilter<"SkillInjectionRule"> | string | null
+    note?: StringNullableWithAggregatesFilter<"SkillInjectionRule"> | string | null
+    active?: BoolWithAggregatesFilter<"SkillInjectionRule"> | boolean
+    sortOrder?: IntWithAggregatesFilter<"SkillInjectionRule"> | number
+    revision?: IntWithAggregatesFilter<"SkillInjectionRule"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"SkillInjectionRule"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SkillInjectionRule"> | Date | string
+  }
+
+  export type SkillInjectionRuleSkillWhereInput = {
+    AND?: SkillInjectionRuleSkillWhereInput | SkillInjectionRuleSkillWhereInput[]
+    OR?: SkillInjectionRuleSkillWhereInput[]
+    NOT?: SkillInjectionRuleSkillWhereInput | SkillInjectionRuleSkillWhereInput[]
+    id?: BigIntFilter<"SkillInjectionRuleSkill"> | bigint | number
+    ruleId?: BigIntFilter<"SkillInjectionRuleSkill"> | bigint | number
+    matchBy?: StringFilter<"SkillInjectionRuleSkill"> | string
+    skillId?: StringNullableFilter<"SkillInjectionRuleSkill"> | string | null
+    skillName?: StringFilter<"SkillInjectionRuleSkill"> | string
+    jobId?: StringNullableFilter<"SkillInjectionRuleSkill"> | string | null
+    note?: StringNullableFilter<"SkillInjectionRuleSkill"> | string | null
+    sortOrder?: IntFilter<"SkillInjectionRuleSkill"> | number
+    rule?: XOR<SkillInjectionRuleScalarRelationFilter, SkillInjectionRuleWhereInput>
+  }
+
+  export type SkillInjectionRuleSkillOrderByWithRelationInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    matchBy?: SortOrder
+    skillId?: SortOrderInput | SortOrder
+    skillName?: SortOrder
+    jobId?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
+    sortOrder?: SortOrder
+    rule?: SkillInjectionRuleOrderByWithRelationInput
+  }
+
+  export type SkillInjectionRuleSkillWhereUniqueInput = Prisma.AtLeast<{
+    id?: bigint | number
+    AND?: SkillInjectionRuleSkillWhereInput | SkillInjectionRuleSkillWhereInput[]
+    OR?: SkillInjectionRuleSkillWhereInput[]
+    NOT?: SkillInjectionRuleSkillWhereInput | SkillInjectionRuleSkillWhereInput[]
+    ruleId?: BigIntFilter<"SkillInjectionRuleSkill"> | bigint | number
+    matchBy?: StringFilter<"SkillInjectionRuleSkill"> | string
+    skillId?: StringNullableFilter<"SkillInjectionRuleSkill"> | string | null
+    skillName?: StringFilter<"SkillInjectionRuleSkill"> | string
+    jobId?: StringNullableFilter<"SkillInjectionRuleSkill"> | string | null
+    note?: StringNullableFilter<"SkillInjectionRuleSkill"> | string | null
+    sortOrder?: IntFilter<"SkillInjectionRuleSkill"> | number
+    rule?: XOR<SkillInjectionRuleScalarRelationFilter, SkillInjectionRuleWhereInput>
+  }, "id">
+
+  export type SkillInjectionRuleSkillOrderByWithAggregationInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    matchBy?: SortOrder
+    skillId?: SortOrderInput | SortOrder
+    skillName?: SortOrder
+    jobId?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
+    sortOrder?: SortOrder
+    _count?: SkillInjectionRuleSkillCountOrderByAggregateInput
+    _avg?: SkillInjectionRuleSkillAvgOrderByAggregateInput
+    _max?: SkillInjectionRuleSkillMaxOrderByAggregateInput
+    _min?: SkillInjectionRuleSkillMinOrderByAggregateInput
+    _sum?: SkillInjectionRuleSkillSumOrderByAggregateInput
+  }
+
+  export type SkillInjectionRuleSkillScalarWhereWithAggregatesInput = {
+    AND?: SkillInjectionRuleSkillScalarWhereWithAggregatesInput | SkillInjectionRuleSkillScalarWhereWithAggregatesInput[]
+    OR?: SkillInjectionRuleSkillScalarWhereWithAggregatesInput[]
+    NOT?: SkillInjectionRuleSkillScalarWhereWithAggregatesInput | SkillInjectionRuleSkillScalarWhereWithAggregatesInput[]
+    id?: BigIntWithAggregatesFilter<"SkillInjectionRuleSkill"> | bigint | number
+    ruleId?: BigIntWithAggregatesFilter<"SkillInjectionRuleSkill"> | bigint | number
+    matchBy?: StringWithAggregatesFilter<"SkillInjectionRuleSkill"> | string
+    skillId?: StringNullableWithAggregatesFilter<"SkillInjectionRuleSkill"> | string | null
+    skillName?: StringWithAggregatesFilter<"SkillInjectionRuleSkill"> | string
+    jobId?: StringNullableWithAggregatesFilter<"SkillInjectionRuleSkill"> | string | null
+    note?: StringNullableWithAggregatesFilter<"SkillInjectionRuleSkill"> | string | null
+    sortOrder?: IntWithAggregatesFilter<"SkillInjectionRuleSkill"> | number
+  }
+
+  export type SkillInjectionRuleRevisionWhereInput = {
+    AND?: SkillInjectionRuleRevisionWhereInput | SkillInjectionRuleRevisionWhereInput[]
+    OR?: SkillInjectionRuleRevisionWhereInput[]
+    NOT?: SkillInjectionRuleRevisionWhereInput | SkillInjectionRuleRevisionWhereInput[]
+    id?: BigIntFilter<"SkillInjectionRuleRevision"> | bigint | number
+    ruleKey?: StringFilter<"SkillInjectionRuleRevision"> | string
+    revision?: IntFilter<"SkillInjectionRuleRevision"> | number
+    action?: StringFilter<"SkillInjectionRuleRevision"> | string
+    before?: JsonNullableFilter<"SkillInjectionRuleRevision">
+    after?: JsonFilter<"SkillInjectionRuleRevision">
+    reason?: StringNullableFilter<"SkillInjectionRuleRevision"> | string | null
+    createdAt?: DateTimeFilter<"SkillInjectionRuleRevision"> | Date | string
+  }
+
+  export type SkillInjectionRuleRevisionOrderByWithRelationInput = {
+    id?: SortOrder
+    ruleKey?: SortOrder
+    revision?: SortOrder
+    action?: SortOrder
+    before?: SortOrderInput | SortOrder
+    after?: SortOrder
+    reason?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SkillInjectionRuleRevisionWhereUniqueInput = Prisma.AtLeast<{
+    id?: bigint | number
+    ruleKey_revision?: SkillInjectionRuleRevisionRuleKeyRevisionCompoundUniqueInput
+    AND?: SkillInjectionRuleRevisionWhereInput | SkillInjectionRuleRevisionWhereInput[]
+    OR?: SkillInjectionRuleRevisionWhereInput[]
+    NOT?: SkillInjectionRuleRevisionWhereInput | SkillInjectionRuleRevisionWhereInput[]
+    ruleKey?: StringFilter<"SkillInjectionRuleRevision"> | string
+    revision?: IntFilter<"SkillInjectionRuleRevision"> | number
+    action?: StringFilter<"SkillInjectionRuleRevision"> | string
+    before?: JsonNullableFilter<"SkillInjectionRuleRevision">
+    after?: JsonFilter<"SkillInjectionRuleRevision">
+    reason?: StringNullableFilter<"SkillInjectionRuleRevision"> | string | null
+    createdAt?: DateTimeFilter<"SkillInjectionRuleRevision"> | Date | string
+  }, "id" | "ruleKey_revision">
+
+  export type SkillInjectionRuleRevisionOrderByWithAggregationInput = {
+    id?: SortOrder
+    ruleKey?: SortOrder
+    revision?: SortOrder
+    action?: SortOrder
+    before?: SortOrderInput | SortOrder
+    after?: SortOrder
+    reason?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: SkillInjectionRuleRevisionCountOrderByAggregateInput
+    _avg?: SkillInjectionRuleRevisionAvgOrderByAggregateInput
+    _max?: SkillInjectionRuleRevisionMaxOrderByAggregateInput
+    _min?: SkillInjectionRuleRevisionMinOrderByAggregateInput
+    _sum?: SkillInjectionRuleRevisionSumOrderByAggregateInput
+  }
+
+  export type SkillInjectionRuleRevisionScalarWhereWithAggregatesInput = {
+    AND?: SkillInjectionRuleRevisionScalarWhereWithAggregatesInput | SkillInjectionRuleRevisionScalarWhereWithAggregatesInput[]
+    OR?: SkillInjectionRuleRevisionScalarWhereWithAggregatesInput[]
+    NOT?: SkillInjectionRuleRevisionScalarWhereWithAggregatesInput | SkillInjectionRuleRevisionScalarWhereWithAggregatesInput[]
+    id?: BigIntWithAggregatesFilter<"SkillInjectionRuleRevision"> | bigint | number
+    ruleKey?: StringWithAggregatesFilter<"SkillInjectionRuleRevision"> | string
+    revision?: IntWithAggregatesFilter<"SkillInjectionRuleRevision"> | number
+    action?: StringWithAggregatesFilter<"SkillInjectionRuleRevision"> | string
+    before?: JsonNullableWithAggregatesFilter<"SkillInjectionRuleRevision">
+    after?: JsonWithAggregatesFilter<"SkillInjectionRuleRevision">
+    reason?: StringNullableWithAggregatesFilter<"SkillInjectionRuleRevision"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"SkillInjectionRuleRevision"> | Date | string
   }
 
   export type RankingRunCreateInput = {
@@ -35707,6 +39697,268 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SkillInjectionRuleCreateInput = {
+    id?: bigint | number
+    key: string
+    kind: string
+    classes?: SkillInjectionRuleCreateclassesInput | string[]
+    lineages?: SkillInjectionRuleCreatelineagesInput | string[]
+    condition?: string | null
+    note?: string | null
+    active?: boolean
+    sortOrder: number
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    skills?: SkillInjectionRuleSkillCreateNestedManyWithoutRuleInput
+  }
+
+  export type SkillInjectionRuleUncheckedCreateInput = {
+    id?: bigint | number
+    key: string
+    kind: string
+    classes?: SkillInjectionRuleCreateclassesInput | string[]
+    lineages?: SkillInjectionRuleCreatelineagesInput | string[]
+    condition?: string | null
+    note?: string | null
+    active?: boolean
+    sortOrder: number
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    skills?: SkillInjectionRuleSkillUncheckedCreateNestedManyWithoutRuleInput
+  }
+
+  export type SkillInjectionRuleUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    classes?: SkillInjectionRuleUpdateclassesInput | string[]
+    lineages?: SkillInjectionRuleUpdatelineagesInput | string[]
+    condition?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    skills?: SkillInjectionRuleSkillUpdateManyWithoutRuleNestedInput
+  }
+
+  export type SkillInjectionRuleUncheckedUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    classes?: SkillInjectionRuleUpdateclassesInput | string[]
+    lineages?: SkillInjectionRuleUpdatelineagesInput | string[]
+    condition?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    skills?: SkillInjectionRuleSkillUncheckedUpdateManyWithoutRuleNestedInput
+  }
+
+  export type SkillInjectionRuleCreateManyInput = {
+    id?: bigint | number
+    key: string
+    kind: string
+    classes?: SkillInjectionRuleCreateclassesInput | string[]
+    lineages?: SkillInjectionRuleCreatelineagesInput | string[]
+    condition?: string | null
+    note?: string | null
+    active?: boolean
+    sortOrder: number
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SkillInjectionRuleUpdateManyMutationInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    classes?: SkillInjectionRuleUpdateclassesInput | string[]
+    lineages?: SkillInjectionRuleUpdatelineagesInput | string[]
+    condition?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillInjectionRuleUncheckedUpdateManyInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    classes?: SkillInjectionRuleUpdateclassesInput | string[]
+    lineages?: SkillInjectionRuleUpdatelineagesInput | string[]
+    condition?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillInjectionRuleSkillCreateInput = {
+    id?: bigint | number
+    matchBy: string
+    skillId?: string | null
+    skillName: string
+    jobId?: string | null
+    note?: string | null
+    sortOrder: number
+    rule: SkillInjectionRuleCreateNestedOneWithoutSkillsInput
+  }
+
+  export type SkillInjectionRuleSkillUncheckedCreateInput = {
+    id?: bigint | number
+    ruleId: bigint | number
+    matchBy: string
+    skillId?: string | null
+    skillName: string
+    jobId?: string | null
+    note?: string | null
+    sortOrder: number
+  }
+
+  export type SkillInjectionRuleSkillUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    matchBy?: StringFieldUpdateOperationsInput | string
+    skillId?: NullableStringFieldUpdateOperationsInput | string | null
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    rule?: SkillInjectionRuleUpdateOneRequiredWithoutSkillsNestedInput
+  }
+
+  export type SkillInjectionRuleSkillUncheckedUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    ruleId?: BigIntFieldUpdateOperationsInput | bigint | number
+    matchBy?: StringFieldUpdateOperationsInput | string
+    skillId?: NullableStringFieldUpdateOperationsInput | string | null
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SkillInjectionRuleSkillCreateManyInput = {
+    id?: bigint | number
+    ruleId: bigint | number
+    matchBy: string
+    skillId?: string | null
+    skillName: string
+    jobId?: string | null
+    note?: string | null
+    sortOrder: number
+  }
+
+  export type SkillInjectionRuleSkillUpdateManyMutationInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    matchBy?: StringFieldUpdateOperationsInput | string
+    skillId?: NullableStringFieldUpdateOperationsInput | string | null
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SkillInjectionRuleSkillUncheckedUpdateManyInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    ruleId?: BigIntFieldUpdateOperationsInput | bigint | number
+    matchBy?: StringFieldUpdateOperationsInput | string
+    skillId?: NullableStringFieldUpdateOperationsInput | string | null
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SkillInjectionRuleRevisionCreateInput = {
+    id?: bigint | number
+    ruleKey: string
+    revision: number
+    action: string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after: JsonNullValueInput | InputJsonValue
+    reason?: string | null
+    createdAt?: Date | string
+  }
+
+  export type SkillInjectionRuleRevisionUncheckedCreateInput = {
+    id?: bigint | number
+    ruleKey: string
+    revision: number
+    action: string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after: JsonNullValueInput | InputJsonValue
+    reason?: string | null
+    createdAt?: Date | string
+  }
+
+  export type SkillInjectionRuleRevisionUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    ruleKey?: StringFieldUpdateOperationsInput | string
+    revision?: IntFieldUpdateOperationsInput | number
+    action?: StringFieldUpdateOperationsInput | string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after?: JsonNullValueInput | InputJsonValue
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillInjectionRuleRevisionUncheckedUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    ruleKey?: StringFieldUpdateOperationsInput | string
+    revision?: IntFieldUpdateOperationsInput | number
+    action?: StringFieldUpdateOperationsInput | string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after?: JsonNullValueInput | InputJsonValue
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillInjectionRuleRevisionCreateManyInput = {
+    id?: bigint | number
+    ruleKey: string
+    revision: number
+    action: string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after: JsonNullValueInput | InputJsonValue
+    reason?: string | null
+    createdAt?: Date | string
+  }
+
+  export type SkillInjectionRuleRevisionUpdateManyMutationInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    ruleKey?: StringFieldUpdateOperationsInput | string
+    revision?: IntFieldUpdateOperationsInput | number
+    action?: StringFieldUpdateOperationsInput | string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after?: JsonNullValueInput | InputJsonValue
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillInjectionRuleRevisionUncheckedUpdateManyInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    ruleKey?: StringFieldUpdateOperationsInput | string
+    revision?: IntFieldUpdateOperationsInput | number
+    action?: StringFieldUpdateOperationsInput | string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after?: JsonNullValueInput | InputJsonValue
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type BigIntFilter<$PrismaModel = never> = {
     equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
     in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
@@ -37673,6 +41925,163 @@ export namespace Prisma {
     level?: SortOrder
   }
 
+  export type SkillInjectionRuleSkillListRelationFilter = {
+    every?: SkillInjectionRuleSkillWhereInput
+    some?: SkillInjectionRuleSkillWhereInput
+    none?: SkillInjectionRuleSkillWhereInput
+  }
+
+  export type SkillInjectionRuleSkillOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SkillInjectionRuleCountOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    kind?: SortOrder
+    classes?: SortOrder
+    lineages?: SortOrder
+    condition?: SortOrder
+    note?: SortOrder
+    active?: SortOrder
+    sortOrder?: SortOrder
+    revision?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SkillInjectionRuleAvgOrderByAggregateInput = {
+    id?: SortOrder
+    sortOrder?: SortOrder
+    revision?: SortOrder
+  }
+
+  export type SkillInjectionRuleMaxOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    kind?: SortOrder
+    condition?: SortOrder
+    note?: SortOrder
+    active?: SortOrder
+    sortOrder?: SortOrder
+    revision?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SkillInjectionRuleMinOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    kind?: SortOrder
+    condition?: SortOrder
+    note?: SortOrder
+    active?: SortOrder
+    sortOrder?: SortOrder
+    revision?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SkillInjectionRuleSumOrderByAggregateInput = {
+    id?: SortOrder
+    sortOrder?: SortOrder
+    revision?: SortOrder
+  }
+
+  export type SkillInjectionRuleScalarRelationFilter = {
+    is?: SkillInjectionRuleWhereInput
+    isNot?: SkillInjectionRuleWhereInput
+  }
+
+  export type SkillInjectionRuleSkillCountOrderByAggregateInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    matchBy?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    jobId?: SortOrder
+    note?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type SkillInjectionRuleSkillAvgOrderByAggregateInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type SkillInjectionRuleSkillMaxOrderByAggregateInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    matchBy?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    jobId?: SortOrder
+    note?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type SkillInjectionRuleSkillMinOrderByAggregateInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    matchBy?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    jobId?: SortOrder
+    note?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type SkillInjectionRuleSkillSumOrderByAggregateInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type SkillInjectionRuleRevisionRuleKeyRevisionCompoundUniqueInput = {
+    ruleKey: string
+    revision: number
+  }
+
+  export type SkillInjectionRuleRevisionCountOrderByAggregateInput = {
+    id?: SortOrder
+    ruleKey?: SortOrder
+    revision?: SortOrder
+    action?: SortOrder
+    before?: SortOrder
+    after?: SortOrder
+    reason?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SkillInjectionRuleRevisionAvgOrderByAggregateInput = {
+    id?: SortOrder
+    revision?: SortOrder
+  }
+
+  export type SkillInjectionRuleRevisionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    ruleKey?: SortOrder
+    revision?: SortOrder
+    action?: SortOrder
+    reason?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SkillInjectionRuleRevisionMinOrderByAggregateInput = {
+    id?: SortOrder
+    ruleKey?: SortOrder
+    revision?: SortOrder
+    action?: SortOrder
+    reason?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SkillInjectionRuleRevisionSumOrderByAggregateInput = {
+    id?: SortOrder
+    revision?: SortOrder
+  }
+
   export type RankingRawPageCreateNestedManyWithoutRunInput = {
     create?: XOR<RankingRawPageCreateWithoutRunInput, RankingRawPageUncheckedCreateWithoutRunInput> | RankingRawPageCreateWithoutRunInput[] | RankingRawPageUncheckedCreateWithoutRunInput[]
     connectOrCreate?: RankingRawPageCreateOrConnectWithoutRunInput | RankingRawPageCreateOrConnectWithoutRunInput[]
@@ -38933,6 +43342,80 @@ export namespace Prisma {
     update?: EquipmentItemUpdateWithWhereUniqueWithoutWeaponTypeInput | EquipmentItemUpdateWithWhereUniqueWithoutWeaponTypeInput[]
     updateMany?: EquipmentItemUpdateManyWithWhereWithoutWeaponTypeInput | EquipmentItemUpdateManyWithWhereWithoutWeaponTypeInput[]
     deleteMany?: EquipmentItemScalarWhereInput | EquipmentItemScalarWhereInput[]
+  }
+
+  export type SkillInjectionRuleCreateclassesInput = {
+    set: string[]
+  }
+
+  export type SkillInjectionRuleCreatelineagesInput = {
+    set: string[]
+  }
+
+  export type SkillInjectionRuleSkillCreateNestedManyWithoutRuleInput = {
+    create?: XOR<SkillInjectionRuleSkillCreateWithoutRuleInput, SkillInjectionRuleSkillUncheckedCreateWithoutRuleInput> | SkillInjectionRuleSkillCreateWithoutRuleInput[] | SkillInjectionRuleSkillUncheckedCreateWithoutRuleInput[]
+    connectOrCreate?: SkillInjectionRuleSkillCreateOrConnectWithoutRuleInput | SkillInjectionRuleSkillCreateOrConnectWithoutRuleInput[]
+    createMany?: SkillInjectionRuleSkillCreateManyRuleInputEnvelope
+    connect?: SkillInjectionRuleSkillWhereUniqueInput | SkillInjectionRuleSkillWhereUniqueInput[]
+  }
+
+  export type SkillInjectionRuleSkillUncheckedCreateNestedManyWithoutRuleInput = {
+    create?: XOR<SkillInjectionRuleSkillCreateWithoutRuleInput, SkillInjectionRuleSkillUncheckedCreateWithoutRuleInput> | SkillInjectionRuleSkillCreateWithoutRuleInput[] | SkillInjectionRuleSkillUncheckedCreateWithoutRuleInput[]
+    connectOrCreate?: SkillInjectionRuleSkillCreateOrConnectWithoutRuleInput | SkillInjectionRuleSkillCreateOrConnectWithoutRuleInput[]
+    createMany?: SkillInjectionRuleSkillCreateManyRuleInputEnvelope
+    connect?: SkillInjectionRuleSkillWhereUniqueInput | SkillInjectionRuleSkillWhereUniqueInput[]
+  }
+
+  export type SkillInjectionRuleUpdateclassesInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type SkillInjectionRuleUpdatelineagesInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type SkillInjectionRuleSkillUpdateManyWithoutRuleNestedInput = {
+    create?: XOR<SkillInjectionRuleSkillCreateWithoutRuleInput, SkillInjectionRuleSkillUncheckedCreateWithoutRuleInput> | SkillInjectionRuleSkillCreateWithoutRuleInput[] | SkillInjectionRuleSkillUncheckedCreateWithoutRuleInput[]
+    connectOrCreate?: SkillInjectionRuleSkillCreateOrConnectWithoutRuleInput | SkillInjectionRuleSkillCreateOrConnectWithoutRuleInput[]
+    upsert?: SkillInjectionRuleSkillUpsertWithWhereUniqueWithoutRuleInput | SkillInjectionRuleSkillUpsertWithWhereUniqueWithoutRuleInput[]
+    createMany?: SkillInjectionRuleSkillCreateManyRuleInputEnvelope
+    set?: SkillInjectionRuleSkillWhereUniqueInput | SkillInjectionRuleSkillWhereUniqueInput[]
+    disconnect?: SkillInjectionRuleSkillWhereUniqueInput | SkillInjectionRuleSkillWhereUniqueInput[]
+    delete?: SkillInjectionRuleSkillWhereUniqueInput | SkillInjectionRuleSkillWhereUniqueInput[]
+    connect?: SkillInjectionRuleSkillWhereUniqueInput | SkillInjectionRuleSkillWhereUniqueInput[]
+    update?: SkillInjectionRuleSkillUpdateWithWhereUniqueWithoutRuleInput | SkillInjectionRuleSkillUpdateWithWhereUniqueWithoutRuleInput[]
+    updateMany?: SkillInjectionRuleSkillUpdateManyWithWhereWithoutRuleInput | SkillInjectionRuleSkillUpdateManyWithWhereWithoutRuleInput[]
+    deleteMany?: SkillInjectionRuleSkillScalarWhereInput | SkillInjectionRuleSkillScalarWhereInput[]
+  }
+
+  export type SkillInjectionRuleSkillUncheckedUpdateManyWithoutRuleNestedInput = {
+    create?: XOR<SkillInjectionRuleSkillCreateWithoutRuleInput, SkillInjectionRuleSkillUncheckedCreateWithoutRuleInput> | SkillInjectionRuleSkillCreateWithoutRuleInput[] | SkillInjectionRuleSkillUncheckedCreateWithoutRuleInput[]
+    connectOrCreate?: SkillInjectionRuleSkillCreateOrConnectWithoutRuleInput | SkillInjectionRuleSkillCreateOrConnectWithoutRuleInput[]
+    upsert?: SkillInjectionRuleSkillUpsertWithWhereUniqueWithoutRuleInput | SkillInjectionRuleSkillUpsertWithWhereUniqueWithoutRuleInput[]
+    createMany?: SkillInjectionRuleSkillCreateManyRuleInputEnvelope
+    set?: SkillInjectionRuleSkillWhereUniqueInput | SkillInjectionRuleSkillWhereUniqueInput[]
+    disconnect?: SkillInjectionRuleSkillWhereUniqueInput | SkillInjectionRuleSkillWhereUniqueInput[]
+    delete?: SkillInjectionRuleSkillWhereUniqueInput | SkillInjectionRuleSkillWhereUniqueInput[]
+    connect?: SkillInjectionRuleSkillWhereUniqueInput | SkillInjectionRuleSkillWhereUniqueInput[]
+    update?: SkillInjectionRuleSkillUpdateWithWhereUniqueWithoutRuleInput | SkillInjectionRuleSkillUpdateWithWhereUniqueWithoutRuleInput[]
+    updateMany?: SkillInjectionRuleSkillUpdateManyWithWhereWithoutRuleInput | SkillInjectionRuleSkillUpdateManyWithWhereWithoutRuleInput[]
+    deleteMany?: SkillInjectionRuleSkillScalarWhereInput | SkillInjectionRuleSkillScalarWhereInput[]
+  }
+
+  export type SkillInjectionRuleCreateNestedOneWithoutSkillsInput = {
+    create?: XOR<SkillInjectionRuleCreateWithoutSkillsInput, SkillInjectionRuleUncheckedCreateWithoutSkillsInput>
+    connectOrCreate?: SkillInjectionRuleCreateOrConnectWithoutSkillsInput
+    connect?: SkillInjectionRuleWhereUniqueInput
+  }
+
+  export type SkillInjectionRuleUpdateOneRequiredWithoutSkillsNestedInput = {
+    create?: XOR<SkillInjectionRuleCreateWithoutSkillsInput, SkillInjectionRuleUncheckedCreateWithoutSkillsInput>
+    connectOrCreate?: SkillInjectionRuleCreateOrConnectWithoutSkillsInput
+    upsert?: SkillInjectionRuleUpsertWithoutSkillsInput
+    connect?: SkillInjectionRuleWhereUniqueInput
+    update?: XOR<XOR<SkillInjectionRuleUpdateToOneWithWhereWithoutSkillsInput, SkillInjectionRuleUpdateWithoutSkillsInput>, SkillInjectionRuleUncheckedUpdateWithoutSkillsInput>
   }
 
   export type NestedBigIntFilter<$PrismaModel = never> = {
@@ -42395,6 +46878,142 @@ export namespace Prisma {
     data: XOR<EquipmentItemUpdateManyMutationInput, EquipmentItemUncheckedUpdateManyWithoutWeaponTypeInput>
   }
 
+  export type SkillInjectionRuleSkillCreateWithoutRuleInput = {
+    id?: bigint | number
+    matchBy: string
+    skillId?: string | null
+    skillName: string
+    jobId?: string | null
+    note?: string | null
+    sortOrder: number
+  }
+
+  export type SkillInjectionRuleSkillUncheckedCreateWithoutRuleInput = {
+    id?: bigint | number
+    matchBy: string
+    skillId?: string | null
+    skillName: string
+    jobId?: string | null
+    note?: string | null
+    sortOrder: number
+  }
+
+  export type SkillInjectionRuleSkillCreateOrConnectWithoutRuleInput = {
+    where: SkillInjectionRuleSkillWhereUniqueInput
+    create: XOR<SkillInjectionRuleSkillCreateWithoutRuleInput, SkillInjectionRuleSkillUncheckedCreateWithoutRuleInput>
+  }
+
+  export type SkillInjectionRuleSkillCreateManyRuleInputEnvelope = {
+    data: SkillInjectionRuleSkillCreateManyRuleInput | SkillInjectionRuleSkillCreateManyRuleInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SkillInjectionRuleSkillUpsertWithWhereUniqueWithoutRuleInput = {
+    where: SkillInjectionRuleSkillWhereUniqueInput
+    update: XOR<SkillInjectionRuleSkillUpdateWithoutRuleInput, SkillInjectionRuleSkillUncheckedUpdateWithoutRuleInput>
+    create: XOR<SkillInjectionRuleSkillCreateWithoutRuleInput, SkillInjectionRuleSkillUncheckedCreateWithoutRuleInput>
+  }
+
+  export type SkillInjectionRuleSkillUpdateWithWhereUniqueWithoutRuleInput = {
+    where: SkillInjectionRuleSkillWhereUniqueInput
+    data: XOR<SkillInjectionRuleSkillUpdateWithoutRuleInput, SkillInjectionRuleSkillUncheckedUpdateWithoutRuleInput>
+  }
+
+  export type SkillInjectionRuleSkillUpdateManyWithWhereWithoutRuleInput = {
+    where: SkillInjectionRuleSkillScalarWhereInput
+    data: XOR<SkillInjectionRuleSkillUpdateManyMutationInput, SkillInjectionRuleSkillUncheckedUpdateManyWithoutRuleInput>
+  }
+
+  export type SkillInjectionRuleSkillScalarWhereInput = {
+    AND?: SkillInjectionRuleSkillScalarWhereInput | SkillInjectionRuleSkillScalarWhereInput[]
+    OR?: SkillInjectionRuleSkillScalarWhereInput[]
+    NOT?: SkillInjectionRuleSkillScalarWhereInput | SkillInjectionRuleSkillScalarWhereInput[]
+    id?: BigIntFilter<"SkillInjectionRuleSkill"> | bigint | number
+    ruleId?: BigIntFilter<"SkillInjectionRuleSkill"> | bigint | number
+    matchBy?: StringFilter<"SkillInjectionRuleSkill"> | string
+    skillId?: StringNullableFilter<"SkillInjectionRuleSkill"> | string | null
+    skillName?: StringFilter<"SkillInjectionRuleSkill"> | string
+    jobId?: StringNullableFilter<"SkillInjectionRuleSkill"> | string | null
+    note?: StringNullableFilter<"SkillInjectionRuleSkill"> | string | null
+    sortOrder?: IntFilter<"SkillInjectionRuleSkill"> | number
+  }
+
+  export type SkillInjectionRuleCreateWithoutSkillsInput = {
+    id?: bigint | number
+    key: string
+    kind: string
+    classes?: SkillInjectionRuleCreateclassesInput | string[]
+    lineages?: SkillInjectionRuleCreatelineagesInput | string[]
+    condition?: string | null
+    note?: string | null
+    active?: boolean
+    sortOrder: number
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SkillInjectionRuleUncheckedCreateWithoutSkillsInput = {
+    id?: bigint | number
+    key: string
+    kind: string
+    classes?: SkillInjectionRuleCreateclassesInput | string[]
+    lineages?: SkillInjectionRuleCreatelineagesInput | string[]
+    condition?: string | null
+    note?: string | null
+    active?: boolean
+    sortOrder: number
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SkillInjectionRuleCreateOrConnectWithoutSkillsInput = {
+    where: SkillInjectionRuleWhereUniqueInput
+    create: XOR<SkillInjectionRuleCreateWithoutSkillsInput, SkillInjectionRuleUncheckedCreateWithoutSkillsInput>
+  }
+
+  export type SkillInjectionRuleUpsertWithoutSkillsInput = {
+    update: XOR<SkillInjectionRuleUpdateWithoutSkillsInput, SkillInjectionRuleUncheckedUpdateWithoutSkillsInput>
+    create: XOR<SkillInjectionRuleCreateWithoutSkillsInput, SkillInjectionRuleUncheckedCreateWithoutSkillsInput>
+    where?: SkillInjectionRuleWhereInput
+  }
+
+  export type SkillInjectionRuleUpdateToOneWithWhereWithoutSkillsInput = {
+    where?: SkillInjectionRuleWhereInput
+    data: XOR<SkillInjectionRuleUpdateWithoutSkillsInput, SkillInjectionRuleUncheckedUpdateWithoutSkillsInput>
+  }
+
+  export type SkillInjectionRuleUpdateWithoutSkillsInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    classes?: SkillInjectionRuleUpdateclassesInput | string[]
+    lineages?: SkillInjectionRuleUpdatelineagesInput | string[]
+    condition?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillInjectionRuleUncheckedUpdateWithoutSkillsInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    classes?: SkillInjectionRuleUpdateclassesInput | string[]
+    lineages?: SkillInjectionRuleUpdatelineagesInput | string[]
+    condition?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type RankingRawPageCreateManyRunInput = {
     id?: bigint | number
     rankingDate: string
@@ -43507,6 +48126,46 @@ export namespace Prisma {
     grantedSkills?: EquipmentItemUpdategrantedSkillsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillInjectionRuleSkillCreateManyRuleInput = {
+    id?: bigint | number
+    matchBy: string
+    skillId?: string | null
+    skillName: string
+    jobId?: string | null
+    note?: string | null
+    sortOrder: number
+  }
+
+  export type SkillInjectionRuleSkillUpdateWithoutRuleInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    matchBy?: StringFieldUpdateOperationsInput | string
+    skillId?: NullableStringFieldUpdateOperationsInput | string | null
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SkillInjectionRuleSkillUncheckedUpdateWithoutRuleInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    matchBy?: StringFieldUpdateOperationsInput | string
+    skillId?: NullableStringFieldUpdateOperationsInput | string | null
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SkillInjectionRuleSkillUncheckedUpdateManyWithoutRuleInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    matchBy?: StringFieldUpdateOperationsInput | string
+    skillId?: NullableStringFieldUpdateOperationsInput | string | null
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
   }
 
 
