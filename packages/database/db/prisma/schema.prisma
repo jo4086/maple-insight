@@ -1,6 +1,8 @@
 generator client {
-  provider = "prisma-client-js"
-  output   = "../src/generated/prisma"
+  provider      = "prisma-client-js"
+  output        = "../src/generated/prisma"
+  // Electron을 WSL(Linux)과 Windows에서 모두 실행하므로 Windows 엔진도 함께 만든다.
+  binaryTargets = ["native", "windows"]
 }
 
 datasource db {
