@@ -161,7 +161,7 @@ export const rawZeroSkillInjectionRules = [
       classes: ['제로'],
     },
     skills: [
-      { jobID: '10000', skillID: '100000263', skillName: '디바인 오라' },
+      { jobID: '10000', skillID: '100000263', skillName: '디바인 포스' },
       { jobID: '10000', skillID: '100000279', skillName: '리졸브 타임' },
     ],
   },
