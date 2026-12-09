@@ -58,7 +58,9 @@ async function convertNdjsonToJsonArray(sourcePath: string, outputPath: string):
     let first = true
     for await (const line of lines) {
       if (!line) continue
-      await writeChunk(output, `${first ? '' : ',\n'}  ${line}`)
+      // 사람이 읽고 검토할 수 있도록 레코드마다 필드를 한 줄씩, 2칸 들여쓰기로 쓴다.
+      const record = JSON.stringify(JSON.parse(line), null, 2).replace(/\n/g, '\n  ')
+      await writeChunk(output, `${first ? '' : ',\n'}  ${record}`)
       first = false
     }
     output.end('\n]\n')
