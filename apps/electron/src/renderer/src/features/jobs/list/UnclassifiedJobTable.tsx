@@ -1,8 +1,8 @@
-import { ArrowUp, Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
 
 import { isCatalogJobId } from '../../../../../shared/job-catalog'
 
-import type { UnclassifiedJobRow } from './job-list-model'
+import { rowPromotionTargets, type UnclassifiedJobRow } from './job-list-model'
 import { JobRowName } from './JobRowName'
 import { RowCheckbox } from './RowCheckbox'
 import type { RowSelection } from './use-row-selection'
@@ -16,7 +16,7 @@ type Props = {
   rowLabels?: ReadonlyMap<string, readonly string[]>
   canSetHidden: boolean
   canPromote: (id: string) => boolean
-  onPromote: (row: UnclassifiedJobRow) => void
+  onPromote: (rows: UnclassifiedJobRow[]) => void
   onOpen: (id: string) => void
   onToggleHidden: (row: UnclassifiedJobRow) => void
 }
@@ -77,6 +77,7 @@ export function UnclassifiedJobTable({
           const active = selectedId === jobId
           const Icon = hidden ? EyeOff : Eye
           const action = `${jobName} ${hidden ? '보이기' : '숨기기'}`
+          const promotionRows = rowPromotionTargets(row, rows, selection.selectedIds)
           const validId = isCatalogJobId(jobId)
           return (
             <tr
@@ -95,10 +96,7 @@ export function UnclassifiedJobTable({
                   onChange={() => selection.toggle(jobId)}
                 />
               </td>
-              <td
-                className={`truncate px-2 py-2 font-mono ${hidden ? 'line-through' : ''}`}
-                title={jobId}
-              >
+              <td className={`truncate px-2 py-2 font-mono ${hidden ? 'line-through' : ''}`}>
                 {jobId}
               </td>
               <td className="px-2 py-2">
@@ -118,7 +116,7 @@ export function UnclassifiedJobTable({
                   className="inline-grid size-8 place-items-center rounded text-app-muted hover:bg-app-surface-hover hover:text-app-accent disabled:opacity-40"
                   data-row-action
                   disabled={!canSetHidden || !validId}
-                  title={validId ? action : '숫자 1~5자리 jobID만 숨길 수 있습니다'}
+
                   type="button"
                   onClick={() => onToggleHidden(row)}
                 >
@@ -128,14 +126,15 @@ export function UnclassifiedJobTable({
               <td className="text-center">
                 <button
                   aria-label={`${jobName} 올리기`}
-                  className="inline-grid size-8 place-items-center rounded text-app-muted hover:bg-app-surface-hover hover:text-app-accent disabled:opacity-40"
+                  className="inline-flex h-8 items-center rounded px-2 whitespace-nowrap text-app-muted hover:bg-app-surface-hover hover:text-app-accent disabled:opacity-40"
                   data-row-action
-                  disabled={!validId || !canPromote(jobId)}
-                  title={`${jobName} 올리기`}
+                  disabled={
+                    !promotionRows.every(({ jobId }) => isCatalogJobId(jobId) && canPromote(jobId))
+                  }
                   type="button"
-                  onClick={() => onPromote(row)}
+                  onClick={() => onPromote(promotionRows)}
                 >
-                  <ArrowUp aria-hidden="true" size={16} strokeWidth={1.75} />
+                  올리기
                 </button>
               </td>
             </tr>

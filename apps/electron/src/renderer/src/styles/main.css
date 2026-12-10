@@ -36,7 +36,8 @@
   body {
     min-height: 100vh;
     margin: 0;
-    overflow-x: hidden;
+    /* clip, not hidden: hidden makes body a scroll container and breaks position: sticky. */
+    overflow-x: clip;
     background: var(--color-app-bg);
     color: var(--color-app-text);
     font-family:

@@ -1,5 +1,3 @@
-import { ArrowUp } from 'lucide-react'
-
 type Props = {
   count: number
   promoteAction?: { run: () => void; disabled: boolean }
@@ -46,7 +44,7 @@ export function BulkActionBar({
           type="button"
           onClick={promoteAction.run}
         >
-          <ArrowUp aria-hidden="true" size={16} /> 올리기
+          올리기
         </button>
       )}
       <button className="action-secondary" type="button" onClick={onClear}>

@@ -6,6 +6,7 @@ import { emptyJobDraft } from '../job-model'
 import {
   buildClassJobRows,
   buildUnclassifiedJobRows,
+  rowPromotionTargets,
   toggleSelection,
   toggleVisibleSelection,
   visibleSelection,
@@ -113,5 +114,27 @@ describe('table selection', () => {
     expect(toggleVisibleSelection(all, ['a', 'b'])).toEqual(new Set(['elsewhere']))
     expect(toggleSelection(selected, 'a')).toEqual(new Set(['elsewhere']))
     expect(visibleSelection(all, [])).toEqual({ selectedIds: [], all: false, indeterminate: false })
+  })
+})
+
+describe('row promotion targets', () => {
+  const rows = ['100', '110', '111', '112'].map((jobId) => ({
+    jobId,
+    jobName: jobId,
+    hidden: false
+  }))
+
+  it('uses all checked rows in table order when a checked row is clicked', () => {
+    expect(rowPromotionTargets(rows[1], rows, ['112', '100', '110'])).toEqual([
+      rows[0],
+      rows[1],
+      rows[3]
+    ])
+  })
+
+  it('uses only the clicked row for an unchecked row or a single selection', () => {
+    expect(rowPromotionTargets(rows[2], rows, ['112', '100', '110'])).toEqual([rows[2]])
+    expect(rowPromotionTargets(rows[2], rows, ['111'])).toEqual([rows[2]])
+    expect(rowPromotionTargets(rows[2], rows, [])).toEqual([rows[2]])
   })
 })

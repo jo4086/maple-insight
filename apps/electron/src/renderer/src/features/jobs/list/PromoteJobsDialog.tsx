@@ -136,9 +136,7 @@ export function PromoteJobsDialog({
             {jobs.map(({ jobId, jobName }) => (
               <tr className="border-t border-app-border" key={jobId}>
                 <td className="py-2 font-mono">{jobId}</td>
-                <td className="truncate pr-2" title={jobName}>
-                  {jobName}
-                </td>
+                <td className="truncate pr-2">{jobName}</td>
                 <td className="py-1">
                   <select
                     aria-label={`${jobId} 차수`}

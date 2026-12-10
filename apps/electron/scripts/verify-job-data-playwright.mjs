@@ -552,9 +552,32 @@ async function installMock(context) {
             ]
           }
         )
+        const longList = localStorage.getItem('job-playwright-long-list') === 'true'
+        const extraFormal = longList
+          ? Array.from({ length: 43 }, (_, index) => ({
+              jobId: String(20000 + index),
+              jobName: `정식 테스트 직업 ${index + 1}`
+            }))
+          : []
+        const extraUnclassified = longList
+          ? Array.from({ length: 30 }, (_, index) => ({
+              jobId: String(21000 + index),
+              jobName: `미분류 테스트 직업 ${index + 1}`
+            }))
+          : []
         return {
-          jobs,
-          jobGroups: [...taxonomyGroups, ...promotedGroups],
+          jobs: [...jobs, ...extraFormal, ...extraUnclassified],
+          jobGroups: [
+            ...taxonomyGroups,
+            ...promotedGroups,
+            ...extraFormal.map(({ jobId, jobName }) => ({
+              source: 'taxonomy',
+              classKey: `test-${jobId}`,
+              representativeJobId: jobId,
+              representativeName: jobName,
+              advancements: [advancement(4, jobId, jobName)]
+            }))
+          ],
           weaponTypes,
           drafts: editorAvailable ? readStore()[version] || [] : [],
           changeSetId: editorAvailable ? changeSetIds[version] : null,
@@ -774,7 +797,7 @@ async function setTheme(page, theme) {
 }
 
 async function verifyRepresentativeStageAccent(page, size, theme) {
-  const representatives = page.getByRole('region', { name: '정식 직업' })
+  const representatives = jobListPanel(page, 'formal')
   await representatives.getByRole('button', { name: /미하일\s*5112/ }).click()
   await page.getByRole('heading', { name: '미하일', level: 1 }).waitFor()
   await page.getByRole('tab', { name: '전직 정보' }).click()
@@ -811,18 +834,146 @@ async function verifyRepresentativeStageAccent(page, size, theme) {
   )
 }
 
+function jobListPanel(page, tab) {
+  return page.getByRole('tabpanel', { name: tab === 'formal' ? /^정식 직업/ : /^미분류/ })
+}
+
+function jobListTab(page, tab) {
+  return page.getByRole('tab', { name: tab === 'formal' ? /^정식 직업/ : /^미분류/ })
+}
+
+async function showJobListTab(page, tab) {
+  const button = jobListTab(page, tab)
+  if ((await button.getAttribute('aria-selected')) !== 'true') await button.click()
+  await jobListPanel(page, tab).getByRole('table').waitFor()
+}
+
 async function openHeroDetail(page) {
-  await page
-    .getByRole('region', { name: '정식 직업' })
+  await jobListPanel(page, 'formal')
     .getByRole('button', { name: '히어로 112', exact: true })
     .click()
+}
+
+async function verifyJobListTabs(page) {
+  await page.setViewportSize({ width: 1480, height: 920 })
+  await page.evaluate(() => localStorage.setItem('job-playwright-long-list', 'true'))
+  await navigate(page, '직업 정보')
+
+  const formalTab = jobListTab(page, 'formal')
+  const unclassifiedTab = jobListTab(page, 'unclassified')
+  const formal = jobListPanel(page, 'formal')
+  const unclassified = jobListPanel(page, 'unclassified')
+  const tabList = page.getByRole('tablist', { name: '직업 분류' })
+  const search = page.getByRole('textbox', { name: '직업 검색' })
+  const screenshot = (name) => page.screenshot({ path: path.join(outputDirectory, name) })
+  const assertTableWithoutTitles = async (panel) => {
+    const table = panel.getByRole('table')
+    await table.waitFor()
+    assert(
+      (await table.locator('tbody [title], tbody[title]').count()) === 0,
+      'List table has a native tooltip.'
+    )
+    assert(
+      (await page.locator('[role="tabpanel"] table').count()) === 1,
+      'Both list tables mounted.'
+    )
+  }
+
+  await formal.getByRole('button', { name: '정식 테스트 직업 43 20042', exact: true }).waitFor()
+  assert((await formalTab.innerText()) === '정식 직업 (50)', 'Unexpected formal count.')
+  await assertTableWithoutTitles(formal)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await screenshot('job-list-tabs-formal.png')
+
+  await unclassifiedTab.click()
+  await unclassified.getByRole('table').waitFor()
+  await assertTableWithoutTitles(unclassified)
+  await search.fill('미분류 테스트 직업')
+  assert(
+    (await unclassifiedTab.innerText()) === '미분류 (30)',
+    'Unclassified count ignored search.'
+  )
+  await page.getByRole('button', { name: '초기화' }).click()
+  await unclassifiedTab.press('ArrowLeft')
+  await formal.getByRole('table').waitFor()
+  assert(await formalTab.evaluate((tab) => tab === document.activeElement), 'Arrow key lost focus.')
+  await formalTab.press('ArrowRight')
+  await unclassified.getByRole('table').waitFor()
+  assert(
+    (await unclassifiedTab.getAttribute('aria-selected')) === 'true',
+    'Arrow key did not select the tab.'
+  )
+
+  const row = (id) =>
+    unclassified.getByRole('row').filter({
+      has: page.getByRole('cell', { name: id, exact: true })
+    })
+  const selectedIds = ['21000', '21001', '21002']
+  for (const id of selectedIds) await row(id).getByRole('checkbox').check()
+  await showJobListTab(page, 'formal')
+  await jobListPanel(page, 'formal').getByRole('table').waitFor()
+  assert(
+    (await page.getByText('3개 선택', { exact: true }).count()) === 0,
+    'Selection leaked tabs.'
+  )
+  await showJobListTab(page, 'unclassified')
+  for (const id of selectedIds) {
+    assert(await row(id).getByRole('checkbox').isChecked(), `Tab switch cleared ${id}.`)
+  }
+  const dialog = page.getByRole('dialog', { name: '새 정식 직업' })
+  const promote = async (id, expectedIds) => {
+    const button = row(id).getByRole('button', { name: /올리기$/ })
+    assert((await button.innerText()) === '올리기', 'Row promotion must show a text label.')
+    await button.click()
+    await dialog.waitFor()
+    const ids = await dialog
+      .locator('tbody tr')
+      .evaluateAll((rows) =>
+        rows.map((row) => row.querySelector('select').getAttribute('aria-label').split(' ')[0])
+      )
+    assert(ids.join(',') === expectedIds.join(','), `Unexpected promotion jobIDs: ${ids}`)
+    await dialog.getByRole('button', { name: '취소', exact: true }).click()
+  }
+  await promote('21000', selectedIds)
+  await promote('21003', ['21003'])
+  const scrollToBottom = async () => {
+    await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight))
+    await page.waitForFunction(() => window.scrollY > 500)
+  }
+  await scrollToBottom()
+  for (const [label, locator] of [
+    ['toolbar', search],
+    ['tab bar', tabList]
+  ]) {
+    const box = await locator.boundingBox()
+    assert(box && box.y >= 0 && box.y < 200, `Scrolled ${label} is outside the top 200px.`)
+  }
+  const bulkBox = await page.getByRole('button', { name: '선택 해제' }).boundingBox()
+  assert(bulkBox && bulkBox.y >= 0 && bulkBox.y < 260, 'Bulk controls did not stay pinned.')
+  await screenshot('job-list-tabs-unclassified-scrolled.png')
+
+  await showJobListTab(page, 'formal')
+  await scrollToBottom()
+  await formal.getByRole('button', { name: '정식 테스트 직업 43 20042', exact: true }).click()
+  const detail = page.getByRole('complementary', { name: '직업 상세' })
+  await detail.getByRole('heading', { name: '정식 테스트 직업 43' }).waitFor()
+  const box = await detail.boundingBox()
+  assert(
+    box && Math.abs(box.y - 65) < 1 && box.y + box.height <= 920,
+    'Detail is outside the viewport below the header.'
+  )
+  assert((await page.evaluate(() => window.scrollY)) > 500, 'Opening the detail scrolled to top.')
+  await screenshot('job-list-detail-scrolled.png')
+
+  await navigate(page, '대시보드')
+  await page.evaluate(() => localStorage.removeItem('job-playwright-long-list'))
 }
 
 async function verifyListManagement(page) {
   await page.setViewportSize({ width: 1440, height: 900 })
   await navigate(page, '직업 정보')
-  const formal = page.getByRole('region', { name: '정식 직업' })
-  const unclassified = page.getByRole('region', { name: '미분류' })
+  const formal = jobListPanel(page, 'formal')
+  const unclassified = jobListPanel(page, 'unclassified')
   const byId = (id) =>
     unclassified.getByRole('row').filter({
       has: page.getByRole('cell', { name: id, exact: true })
@@ -832,11 +983,10 @@ async function verifyListManagement(page) {
   const showHidden = page.getByRole('checkbox', { name: /숨김 항목 보기/ })
   const screenshot = (name) => page.screenshot({ path: path.join(outputDirectory, name) })
   await hero.waitFor()
-  await byId('400').waitFor()
   assert((await detail.count()) === 0, 'Detail should start closed.')
   assert(await showHidden.isChecked(), 'Hidden jobs should be shown by default.')
   assert(
-    (await formal.getByTitle('패키지 직업은 내릴 수 없습니다').count()) === 7,
+    (await formal.getByRole('button', { name: /내리기$/, disabled: true }).count()) === 7,
     'Package rows must all show a lock.'
   )
   const heroRow = formal
@@ -861,6 +1011,7 @@ async function verifyListManagement(page) {
   await detail.getByRole('button', { name: '상세 닫기' }).click()
   await detail.waitFor({ state: 'detached' })
 
+  await showJobListTab(page, 'unclassified')
   const nightLord = byId('400')
   await nightLord.getByRole('button', { name: '나이트로드 숨기기' }).click()
   await nightLord.getByRole('button', { name: '나이트로드 보이기' }).waitFor()
@@ -893,6 +1044,7 @@ async function verifyListManagement(page) {
   await page.getByRole('button', { name: '되돌리기' }).click()
   await editorFirst.waitFor()
   await navigate(page, '직업 정보')
+  await showJobListTab(page, 'unclassified')
   await nightLord.getByRole('button', { name: '나이트로드 보이기' }).waitFor()
 
   await showHidden.uncheck()
@@ -907,6 +1059,7 @@ async function verifyListManagement(page) {
   await first.waitFor()
   await showHidden.check()
 
+  await showJobListTab(page, 'formal')
   const formalHeader = formal.getByRole('checkbox', { name: '정식 직업 전체 선택' })
   await formal.getByRole('checkbox', { name: '히어로 112 선택' }).check()
   assert(
@@ -914,15 +1067,16 @@ async function verifyListManagement(page) {
     'Formal header was not indeterminate.'
   )
   await formalHeader.check()
-  await formal.getByText('7개 선택').waitFor()
+  await page.getByText('7개 선택').waitFor()
   await formalHeader.uncheck()
-  await formal.getByRole('button', { name: '선택 해제' }).waitFor({ state: 'detached' })
+  await page.getByRole('button', { name: '선택 해제' }).waitFor({ state: 'detached' })
   assert((await detail.count()) === 0, 'Table selection unexpectedly opened the detail panel.')
 
+  await showJobListTab(page, 'unclassified')
   await first.getByRole('checkbox').check()
   await byId('1001').getByRole('checkbox').check()
-  const bulkHide = unclassified.getByRole('button', { name: '숨기기', exact: true })
-  await unclassified.getByText('2개 선택').waitFor()
+  const bulkHide = page.getByRole('button', { name: '숨기기', exact: true })
+  await page.getByText('2개 선택').waitFor()
   await bulkHide.scrollIntoViewIfNeeded()
   await screenshot('job-list-bulk.png')
   await bulkHide.click()
@@ -930,7 +1084,7 @@ async function verifyListManagement(page) {
   await byId('1001')
     .getByRole('button', { name: /보이기/ })
     .waitFor()
-  await unclassified.getByRole('button', { name: '보이기', exact: true }).click()
+  await page.getByRole('button', { name: '보이기', exact: true }).click()
   await first.getByRole('button', { name: /숨기기/ }).waitFor()
   await byId('1001')
     .getByRole('button', { name: /숨기기/ })
@@ -950,8 +1104,10 @@ async function verifyListManagement(page) {
   await navigate(page, '에디터')
   await editorShowNightLord.click()
   await navigate(page, '직업 정보')
+  await showJobListTab(page, 'unclassified')
   await nightLord.getByRole('button', { name: '나이트로드 숨기기' }).waitFor()
 
+  await showJobListTab(page, 'formal')
   await page.setViewportSize({ width: 1480, height: 920 })
   await openHeroDetail(page)
   const classTable = formal.getByRole('table')
@@ -962,9 +1118,10 @@ async function verifyListManagement(page) {
   await detail.getByRole('button', { name: '상세 닫기' }).click()
   await detail.waitFor({ state: 'detached' })
 
+  await showJobListTab(page, 'unclassified')
   const leteIds = ['19000', '19100', '19110', '19111', '19112']
   for (const id of leteIds) await byId(id).getByRole('checkbox').check()
-  await unclassified.getByRole('button', { name: '올리기', exact: true }).click()
+  await page.getByRole('button', { name: '올리기', exact: true }).click()
   const promoteDialog = page.getByRole('dialog', { name: '새 정식 직업' })
   const submit = promoteDialog.getByRole('button', { name: '올리기', exact: true })
   await promoteDialog.getByText('4차 jobID가 필요합니다.', { exact: true }).waitFor()
@@ -983,6 +1140,7 @@ async function verifyListManagement(page) {
   await screenshot('job-list-promote-dialog.png')
   await submit.click()
   await promoteDialog.waitFor({ state: 'detached' })
+  await showJobListTab(page, 'formal')
   const promotedRow = formal.getByRole('row').filter({
     has: page.getByRole('button', { name: '레테 19112', exact: true })
   })
@@ -993,7 +1151,10 @@ async function verifyListManagement(page) {
     (await promotedRow.locator('code').allTextContents()).join(' ') === leteIds.join(' '),
     'Promoted row must show all five linked IDs in stage order.'
   )
+  await showJobListTab(page, 'unclassified')
+  await unclassified.getByRole('table').waitFor()
   for (const id of leteIds) await byId(id).waitFor({ state: 'detached' })
+  await showJobListTab(page, 'formal')
   await promotedRow.scrollIntoViewIfNeeded()
   await screenshot('job-list-promoted.png')
 
@@ -1009,13 +1170,17 @@ async function verifyListManagement(page) {
   await navigate(page, '직업 정보')
   await demote.click()
   await promotedRow.waitFor({ state: 'detached' })
+  await showJobListTab(page, 'unclassified')
   for (const id of leteIds) await byId(id).waitFor()
   await page.getByRole('button', { name: '되돌리기' }).click()
+  await showJobListTab(page, 'formal')
   await demote.waitFor()
   await demote.click()
   await promotedRow.waitFor({ state: 'detached' })
+  await showJobListTab(page, 'unclassified')
   for (const id of leteIds) await byId(id).waitFor()
 
+  await showJobListTab(page, 'formal')
   await page.setViewportSize({ width: 390, height: 844 })
   await hero.scrollIntoViewIfNeeded()
   await page.evaluate(() => window.scrollTo(0, 0))
@@ -1037,8 +1202,8 @@ async function verifyJobFlow(page) {
   await openHeroDetail(page)
   await page.getByRole('heading', { name: '히어로', level: 1 }).waitFor()
 
-  const representatives = page.getByRole('region', { name: '정식 직업' })
-  const fallback = page.getByRole('region', { name: '미분류' })
+  const representatives = jobListPanel(page, 'formal')
+  const fallback = jobListPanel(page, 'unclassified')
   const representativeLabels = await representatives
     .locator('tbody tr')
     .evaluateAll((rows) =>
@@ -1068,9 +1233,11 @@ async function verifyJobFlow(page) {
       `${name} appeared as a separate primary button.`
     )
   }
+  await showJobListTab(page, 'unclassified')
   await fallback.getByRole('button', { name: /레거시 히어로 초안\s*100/ }).waitFor()
   await fallback.getByRole('button', { name: /레거시 아크메이지 초안\s*200/ }).waitFor()
   await fallback.getByRole('button', { name: /나이트로드\s*400/ }).waitFor()
+  await showJobListTab(page, 'formal')
   assert(
     (await representatives.getByRole('button', { name: /배틀메이지\s*3212/ }).count()) === 1,
     'Canonical Battle Mage name missing from representative list.'
@@ -1171,7 +1338,6 @@ async function verifyJobFlow(page) {
   await page.getByRole('button', { name: '초기화' }).click()
   assert(!(await mageFilter.isChecked()) && !(await adventurerFilter.isChecked()), 'Reset failed.')
   await representatives.getByRole('button', { name: /히어로\s*112/ }).waitFor()
-  await fallback.getByRole('button', { name: /나이트로드\s*400/ }).waitFor()
   await page.getByPlaceholder('직업명 검색...').fill('fire poison')
   await representatives.getByRole('button', { name: /아크메이지\(불,독\)\s*212/ }).click()
   await page.getByRole('heading', { name: '아크메이지(불,독)', level: 1 }).waitFor()
@@ -1988,7 +2154,7 @@ async function verifyFullEditorSaveGuards(page) {
 async function verifyInlineContextGuards(page) {
   await page.setViewportSize({ width: 1480, height: 920 })
   await navigate(page, '직업 정보')
-  const representatives = page.getByRole('region', { name: '정식 직업' })
+  const representatives = jobListPanel(page, 'formal')
   await representatives.getByRole('button', { name: /히어로\s*112/ }).click()
   await page.getByRole('button', { name: '기본 정보 수정' }).click()
   const delayedHeroName = 'Hero Delayed Inline Context'
@@ -2221,8 +2387,9 @@ async function assertWorkbenchSaveRequests(page) {
 }
 
 async function verifyAdjacentWeaponRoutes(page) {
+  await page.setViewportSize({ width: 1480, height: 920 })
   await navigate(page, '직업 정보')
-  const representatives = page.getByRole('region', { name: '정식 직업' })
+  const representatives = jobListPanel(page, 'formal')
   await representatives.getByRole('button', { name: /히어로\s*112/ }).click()
   const detailPrimary = await detailValue(page, '주무기').innerText()
   const detailSecondary = await detailValue(page, '보조무기').innerText()
@@ -2289,10 +2456,8 @@ async function verifyScreenshotNotifications(page) {
 }
 
 async function verifyRelatedRoutes(page) {
-  for (const size of [
-    { width: 1480, height: 920 },
-    { width: 390, height: 844 }
-  ]) {
+  // Desktop only: the app is used on a PC (2026-12-10 decision).
+  for (const size of [{ width: 1480, height: 920 }]) {
     await page.setViewportSize(size)
     for (const theme of ['dark', 'light']) {
       await setTheme(page, theme)
@@ -2382,6 +2547,7 @@ async function main() {
     await verifyEditorPicker(page)
     await verifyFullEditorSaveGuards(page)
     await verifyScreenshotNotifications(page)
+    await verifyJobListTabs(page)
     await verifyListManagement(page)
     await verifyJobFlow(page)
     await verifyInlineContextGuards(page)
@@ -2397,24 +2563,11 @@ async function main() {
       path: path.join(outputDirectory, 'job-data-e2e-desktop.png'),
       fullPage: true
     })
-    await page.setViewportSize({ width: 390, height: 844 })
-    await setTheme(page, 'light')
-    await navigate(page, '직업 정보')
-    await openHeroDetail(page)
-    await page.screenshot({
-      path: path.join(outputDirectory, 'job-data-e2e-mobile.png'),
-      fullPage: true
-    })
     for (const { size, theme, filename } of [
       {
         size: { width: 1480, height: 920 },
         theme: 'dark',
         filename: 'job-editor-e2e-desktop.png'
-      },
-      {
-        size: { width: 390, height: 844 },
-        theme: 'light',
-        filename: 'job-editor-e2e-mobile.png'
       }
     ]) {
       await page.setViewportSize(size)
@@ -2429,7 +2582,7 @@ async function main() {
       await page.screenshot({ path: path.join(outputDirectory, filename), fullPage: true })
     }
     console.log(
-      'verified mocked job renderer stat and weapon pickers, English defaults, stage-4 row, persistence, routes, and screenshots at desktop 1480x920 and mobile 390x844'
+      'verified mocked job renderer stat and weapon pickers, English defaults, stage-4 row, persistence, routes, and screenshots at desktop 1480x920'
     )
   } finally {
     await browser?.close()

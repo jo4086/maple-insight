@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 
 import { isCatalogJobId } from '../../../../shared/job-catalog'
 import type { JobDataSnapshot, JobSummary } from '../../../../shared/job-data'
@@ -15,6 +15,7 @@ import {
   filterJobs,
   jobEditPath
 } from './job-model'
+import { JobDataTabs, type JobDataTab } from './JobDataTabs'
 import { BulkActionBar } from './list/BulkActionBar'
 import { ClassJobTable } from './list/ClassJobTable'
 import {
@@ -37,6 +38,15 @@ export function JobDataView({
   versions: string[]
 }): React.JSX.Element {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tab = searchParams.get('tab') === 'unclassified' ? 'unclassified' : 'formal'
+  const changeTab = (nextTab: JobDataTab): void => {
+    if (tab === nextTab) return
+    const next = new URLSearchParams(searchParams)
+    if (nextTab === 'formal') next.delete('tab')
+    else next.set('tab', nextTab)
+    setSearchParams(next)
+  }
   const [snapshot, setSnapshot] = useState<JobDataSnapshot | null>(null)
   const [selectedId, setSelectedId] = useState('')
   const [filters, setFilters] = useState(emptyJobFilters)
@@ -139,13 +149,6 @@ export function JobDataView({
       className={`grid min-h-[calc(100vh-65px)] grid-cols-1 ${selectedJob ? 'min-[1101px]:grid-cols-[minmax(0,1fr)_420px]' : ''}`}
     >
       <div className="min-w-0 px-4 pt-4 pb-8 max-[767px]:px-3">
-        <JobListToolbar
-          filters={filters}
-          hiddenCount={hiddenCount}
-          showHidden={showHidden}
-          onFiltersChange={setFilters}
-          onShowHiddenChange={setShowHidden}
-        />
         <JobNotices version={version} versions={versions} />
         {[error, catalog.error].filter(Boolean).map((message, index) => (
           <p
@@ -169,31 +172,26 @@ export function JobDataView({
         {version && !snapshot && !error && (
           <p className="text-small text-app-muted">직업 데이터를 불러오는 중입니다.</p>
         )}
-        {snapshot && (
-          <>
-            <section aria-labelledby="grouped-job-heading" className="mt-4">
-              <h2 className="section-title mb-2" id="grouped-job-heading">
-                정식 직업
-              </h2>
+        <div className="sticky top-[65px] z-2 border-b max-[767px]:static border-app-border bg-app-bg pt-3">
+          <JobListToolbar
+            filters={filters}
+            hiddenCount={hiddenCount}
+            showHidden={showHidden}
+            onFiltersChange={setFilters}
+            onShowHiddenChange={setShowHidden}
+          />
+          <JobDataTabs
+            active={tab}
+            counts={{ formal: classRows.length, unclassified: visibleRows.length }}
+            onChange={changeTab}
+          />
+          {snapshot &&
+            (tab === 'formal' ? (
               <BulkActionBar
                 count={classSelection.selectedIds.length}
                 onClear={classSelection.clear}
               />
-              <ClassJobTable
-                canDemote={catalog.canSetHidden}
-                onDemote={catalog.demote}
-                canEdit={(id) => editableIds.has(id)}
-                rows={classRows}
-                selectedId={selectedId}
-                selection={classSelection}
-                onEdit={({ jobId }) => openEditor(jobId)}
-                onOpen={openRow}
-              />
-            </section>
-            <section aria-labelledby="fallback-job-heading" className="mt-6">
-              <h2 className="section-title mb-2" id="fallback-job-heading">
-                미분류
-              </h2>
+            ) : (
               <BulkActionBar
                 count={unclassifiedSelection.selectedIds.length}
                 hiddenActions={{
@@ -209,10 +207,45 @@ export function JobDataView({
                 }}
                 onClear={unclassifiedSelection.clear}
               />
+            ))}
+        </div>
+        <section
+          aria-labelledby="job-data-tab-formal"
+          className="pt-2"
+          hidden={tab !== 'formal'}
+          id="job-data-panel-formal"
+          role="tabpanel"
+          tabIndex={0}
+        >
+          {snapshot && tab === 'formal' && (
+            <ClassJobTable
+              headingId="job-data-tab-formal"
+              canDemote={catalog.canSetHidden}
+              onDemote={catalog.demote}
+              canEdit={(id) => editableIds.has(id)}
+              rows={classRows}
+              selectedId={selectedId}
+              selection={classSelection}
+              onEdit={({ jobId }) => openEditor(jobId)}
+              onOpen={openRow}
+            />
+          )}
+        </section>
+        <section
+          aria-labelledby="job-data-tab-unclassified"
+          className="pt-2"
+          hidden={tab !== 'unclassified'}
+          id="job-data-panel-unclassified"
+          role="tabpanel"
+          tabIndex={0}
+        >
+          {snapshot && tab === 'unclassified' && (
+            <>
               <UnclassifiedJobTable
+                headingId="job-data-tab-unclassified"
                 canSetHidden={catalog.canSetHidden}
                 canPromote={() => catalog.canSetHidden}
-                onPromote={(row) => setPromoting([row])}
+                onPromote={setPromoting}
                 rows={visibleRows}
                 selectedId={selectedId}
                 selection={unclassifiedSelection}
@@ -224,9 +257,9 @@ export function JobDataView({
               {!visibleRows.length && (
                 <p className="py-4 text-small text-app-muted">표시할 미분류 직업이 없습니다.</p>
               )}
-            </section>
-          </>
-        )}
+            </>
+          )}
+        </section>
       </div>
       {selectedJob && snapshot && (
         <JobDetailPanel

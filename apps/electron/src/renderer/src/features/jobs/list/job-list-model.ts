@@ -80,3 +80,13 @@ export function toggleVisibleSelection(
   }
   return next
 }
+
+export function rowPromotionTargets(
+  clickedRow: UnclassifiedJobRow,
+  visibleRows: UnclassifiedJobRow[],
+  selectedIds: readonly string[]
+): UnclassifiedJobRow[] {
+  if (selectedIds.length < 2 || !selectedIds.includes(clickedRow.jobId)) return [clickedRow]
+  const selected = new Set(selectedIds)
+  return visibleRows.filter(({ jobId }) => selected.has(jobId))
+}

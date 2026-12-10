@@ -19,7 +19,6 @@ type Props = {
   onDemote: (classKey: string) => void
 }
 
-const lockedTitle = '패키지 직업은 내릴 수 없습니다'
 const headers = [
   'jobID',
   '최종직업명',
@@ -112,9 +111,7 @@ export function ClassJobTable({
                     onChange={() => selection.toggle(jobId)}
                   />
                 </td>
-                <td className="px-2 py-2 font-mono" title={jobId}>
-                  {jobId}
-                </td>
+                <td className="px-2 py-2 font-mono">{jobId}</td>
                 <td className="px-2 py-2">
                   <JobRowName
                     disabled={!canOpen}
@@ -124,22 +121,12 @@ export function ClassJobTable({
                     labels={rowLabels?.get(jobId)}
                   />
                 </td>
-                <td className="truncate px-2 py-2 text-app-muted" title={affiliation}>
-                  {affiliation}
-                </td>
-                <td className="truncate px-2 py-2 text-app-muted" title={classGroup}>
-                  {classGroup}
-                </td>
-                <td className="truncate px-2 py-2 text-app-muted" title={row.mainStat}>
-                  {row.mainStat}
-                </td>
-                <td className="truncate px-2 py-2 text-app-muted" title={row.subStat}>
-                  {row.subStat}
-                </td>
-                <td className="truncate px-2 py-2 text-app-muted" title={row.primaryWeapon}>
-                  {row.primaryWeapon}
-                </td>
-                <td className="px-2 py-2" title={linkedJobIds.join(' ')}>
+                <td className="truncate px-2 py-2 text-app-muted">{affiliation}</td>
+                <td className="truncate px-2 py-2 text-app-muted">{classGroup}</td>
+                <td className="truncate px-2 py-2 text-app-muted">{row.mainStat}</td>
+                <td className="truncate px-2 py-2 text-app-muted">{row.subStat}</td>
+                <td className="truncate px-2 py-2 text-app-muted">{row.primaryWeapon}</td>
+                <td className="px-2 py-2">
                   <div className="flex flex-wrap gap-1">
                     {linkedJobIds.slice(0, 6).map((id) => (
                       <code
@@ -154,18 +141,16 @@ export function ClassJobTable({
                   </div>
                 </td>
                 <td className="text-center">
-                  <span title={demotable ? demoteLabel : lockedTitle}>
-                    <button
-                      aria-label={demoteLabel}
-                      data-row-action
-                      className="inline-grid size-8 place-items-center rounded text-app-muted enabled:hover:bg-app-surface-hover enabled:hover:text-app-accent disabled:opacity-60"
-                      disabled={!demotable || !canDemote}
-                      type="button"
-                      onClick={() => onDemote(row.classKey)}
-                    >
-                      <DemoteIcon aria-hidden="true" size={16} strokeWidth={1.75} />
-                    </button>
-                  </span>
+                  <button
+                    aria-label={demoteLabel}
+                    data-row-action
+                    className="inline-grid size-8 place-items-center rounded text-app-muted enabled:hover:bg-app-surface-hover enabled:hover:text-app-accent disabled:opacity-60"
+                    disabled={!demotable || !canDemote}
+                    type="button"
+                    onClick={() => onDemote(row.classKey)}
+                  >
+                    <DemoteIcon aria-hidden="true" size={16} strokeWidth={1.75} />
+                  </button>
                 </td>
                 <td className="text-center">
                   <button
@@ -173,7 +158,6 @@ export function ClassJobTable({
                     className="inline-grid size-8 place-items-center rounded text-app-muted hover:bg-app-surface-hover hover:text-app-accent disabled:opacity-40"
                     data-row-action
                     disabled={!editable}
-                    title={editable ? `${jobName} 편집` : '편집 작업본을 사용할 수 없습니다'}
                     type="button"
                     onClick={() => onEdit(row)}
                   >

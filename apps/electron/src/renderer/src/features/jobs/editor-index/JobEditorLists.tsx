@@ -161,7 +161,7 @@ export function JobEditorLists({
                 canOpen={canOpen}
                 canSetHidden={canSetHidden}
                 canPromote={canPromote}
-                onPromote={(row) => setPromoting([row])}
+                onPromote={setPromoting}
                 headingId="fallback-jobs-heading"
                 rowLabels={entries?.labels}
                 rows={fallback}
