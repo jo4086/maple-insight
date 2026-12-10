@@ -1,9 +1,14 @@
 import { Search } from 'lucide-react'
 
-import { affiliations, classGroups, emptyJobFilters, type JobFilters } from '../job-model'
+import {
+  builtInAffiliations,
+  type CustomTaxonomyOption
+} from '../../../../../shared/job-taxonomy-options'
+import { classGroups, emptyJobFilters, type JobFilters } from '../job-model'
 
 type Props = {
   filters: JobFilters
+  customAffiliations?: CustomTaxonomyOption[]
   onFiltersChange: (filters: JobFilters) => void
   searchOnly?: boolean
   searchPlaceholder?: string
@@ -14,6 +19,7 @@ type Props = {
 
 export function JobListToolbar({
   filters,
+  customAffiliations = [],
   onFiltersChange,
   searchOnly = false,
   searchPlaceholder = '직업명 검색...',
@@ -61,7 +67,11 @@ export function JobListToolbar({
         (
           [
             ['직업군', 'classGroups', classGroups],
-            ['소속', 'affiliations', affiliations]
+            [
+              '소속',
+              'affiliations',
+              [...builtInAffiliations, ...customAffiliations].map(({ label }) => label)
+            ]
           ] as const
         ).map(([label, key, options]) => (
           <div

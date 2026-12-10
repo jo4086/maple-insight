@@ -1,21 +1,31 @@
 import {
   isCatalogJobId,
+  validateAttachment,
   validatePromotion,
+  type AttachJobsRequest,
   type PromoteJobsRequest,
   type SetJobsHiddenRequest
 } from '../../shared/job-catalog'
 import {
+  addAffiliation,
+  addRace,
+  addPendingWeaponType,
+  attachJobs,
   demoteClass,
   promoteJobs,
   readJobCatalog,
   setJobsHidden
 } from '../services/jobs/job-catalog'
-import { listTaxonomyJobGroups } from '../services/jobs/job-data'
+import { listDatabaseWeaponTypes, listTaxonomyJobGroups } from '../services/jobs/job-data'
 import { groupedJobIds } from '../services/jobs/promoted-job-groups'
 
 import { isVersion } from './job-data'
 import type { MainIpcContext } from './register'
 
+const ADD_AFFILIATION_CHANNEL = 'job-catalog:add-affiliation'
+const ADD_RACE_CHANNEL = 'job-catalog:add-race'
+const ATTACH_CHANNEL = 'job-catalog:attach'
+const ADD_WEAPON_CHANNEL = 'job-catalog:add-pending-weapon-type'
 const GET_CHANNEL = 'job-catalog:get'
 const PROMOTE_CHANNEL = 'job-catalog:promote'
 const DEMOTE_CHANNEL = 'job-catalog:demote'
@@ -42,6 +52,18 @@ export function registerJobCatalogHandlers({
   MainIpcContext,
   'ipcMain' | 'resolveManagedDataRoot' | 'resolveValidationEnvironment'
 >): string[] {
+  async function assertUnclassified(
+    dataRoot: string,
+    version: string,
+    stages: PromoteJobsRequest['stages']
+  ): Promise<void> {
+    const environment = await resolveValidationEnvironment(version)
+    const taxonomyIds = groupedJobIds(
+      await listTaxonomyJobGroups({ dataRoot, environment, version })
+    )
+    if (stages.some(({ jobId }) => taxonomyIds.has(jobId))) throw new Error('already-classified')
+  }
+
   ipcMain.handle(GET_CHANNEL, () => readJobCatalog(resolveManagedDataRoot()))
   ipcMain.handle(SET_HIDDEN_CHANNEL, (_, request: unknown) => {
     if (!isRequest(request)) throw new Error('Invalid job catalog set-hidden request')
@@ -53,18 +75,41 @@ export function registerJobCatalogHandlers({
     if (errors.length) throw new Error(errors.join(', '))
     const input = request as PromoteJobsRequest
     const dataRoot = resolveManagedDataRoot()
-    const environment = await resolveValidationEnvironment(version)
-    const taxonomyIds = groupedJobIds(
-      await listTaxonomyJobGroups({ dataRoot, environment, version })
-    )
-    if (input.stages.some(({ jobId }) => taxonomyIds.has(jobId)))
-      throw new Error('already-classified')
-
+    await assertUnclassified(dataRoot, version, input.stages)
     return promoteJobs(dataRoot, input)
+  })
+  ipcMain.handle(ATTACH_CHANNEL, async (_, version: unknown, request: unknown) => {
+    if (!isVersion(version)) throw new Error('Invalid job data version')
+    const dataRoot = resolveManagedDataRoot()
+    const catalog = await readJobCatalog(dataRoot)
+    const errors = validateAttachment(request, catalog.promotedClasses)
+    if (errors.length) throw new Error(errors.join(', '))
+    const input = request as AttachJobsRequest
+    await assertUnclassified(dataRoot, version, input.stages)
+    return attachJobs(dataRoot, input)
+  })
+  ipcMain.handle(ADD_WEAPON_CHANNEL, async (_, request: unknown) => {
+    const dataRoot = resolveManagedDataRoot()
+    return addPendingWeaponType(dataRoot, request, await listDatabaseWeaponTypes())
   })
   ipcMain.handle(DEMOTE_CHANNEL, (_, classKey: unknown) => {
     if (typeof classKey !== 'string') throw new Error('unknown-class-key')
     return demoteClass(resolveManagedDataRoot(), classKey)
   })
-  return [GET_CHANNEL, SET_HIDDEN_CHANNEL, PROMOTE_CHANNEL, DEMOTE_CHANNEL]
+  ipcMain.handle(ADD_AFFILIATION_CHANNEL, (_, request: unknown) =>
+    addAffiliation(resolveManagedDataRoot(), request)
+  )
+  ipcMain.handle(ADD_RACE_CHANNEL, (_, request: unknown) =>
+    addRace(resolveManagedDataRoot(), request)
+  )
+  return [
+    GET_CHANNEL,
+    SET_HIDDEN_CHANNEL,
+    PROMOTE_CHANNEL,
+    ATTACH_CHANNEL,
+    ADD_WEAPON_CHANNEL,
+    DEMOTE_CHANNEL,
+    ADD_AFFILIATION_CHANNEL,
+    ADD_RACE_CHANNEL
+  ]
 }

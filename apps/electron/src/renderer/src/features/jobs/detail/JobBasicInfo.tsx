@@ -2,13 +2,15 @@ import { ChevronDown } from 'lucide-react'
 import type { Dispatch, SetStateAction } from 'react'
 
 import type { JobDraft, JobSummary, WeaponTypeOption } from '../../../../../shared/job-data'
-import { affiliations, classGroups, weaponOptionLabel } from '../job-model'
+import { classGroups, weaponOptionLabel } from '../job-model'
 import { JobStatPicker } from '../JobStatPicker'
+import { JobTaxonomySelect, type JobTaxonomyCatalog } from '../list/JobTaxonomySelect'
 
 const inlineFields: { key: keyof JobDraft; label: string }[] = [
   { key: 'englishName', label: '영문 이름' },
   { key: 'classGroup', label: '직업군' },
   { key: 'affiliation', label: '소속' },
+  { key: 'race', label: '종족' },
   { key: 'mainStat', label: '주스탯' },
   { key: 'subStat', label: '부스탯' }
 ]
@@ -33,6 +35,9 @@ function weaponLabels(keys: string[], options: WeaponTypeOption[]): string {
 
 type Props = {
   selectedJob: JobSummary
+  taxonomy: JobTaxonomyCatalog
+  raceLabel: string
+  fallbackRaceLabel: string
   isClass: boolean
   currentDraft: JobDraft
   weaponTypes: WeaponTypeOption[]
@@ -45,6 +50,9 @@ type Props = {
 
 export function JobBasicInfo({
   selectedJob,
+  taxonomy,
+  raceLabel,
+  fallbackRaceLabel,
   isClass,
   currentDraft,
   weaponTypes,
@@ -84,10 +92,20 @@ export function JobBasicInfo({
                     }
                   />
                 ) : editing ? (
-                  key === 'classGroup' || key === 'affiliation' ? (
-                    <div
-                      className={`relative w-full ${key === 'classGroup' ? 'max-w-[180px]' : 'max-w-[220px]'}`}
-                    >
+                  key === 'race' || key === 'affiliation' ? (
+                    <JobTaxonomySelect
+                      field={key}
+                      taxonomy={taxonomy}
+                      value={editing[key] ?? ''}
+                      placeholder={key === 'race' ? fallbackRaceLabel : '선택'}
+                      className="w-full max-w-[220px]"
+                      disabled={saving}
+                      onChange={(value) =>
+                        setEditing((current) => (current ? { ...current, [key]: value } : current))
+                      }
+                    />
+                  ) : key === 'classGroup' ? (
+                    <div className="relative w-full max-w-[180px]">
                       <select
                         aria-label={label}
                         className="h-8 w-full appearance-none rounded-md border border-app-border-strong bg-app-input pr-9 pl-3 text-body"
@@ -96,7 +114,7 @@ export function JobBasicInfo({
                         onChange={(event) => setEditing({ ...editing, [key]: event.target.value })}
                       >
                         <option value="">선택</option>
-                        {(key === 'classGroup' ? classGroups : affiliations).map((option) => (
+                        {classGroups.map((option) => (
                           <option key={option}>{option}</option>
                         ))}
                       </select>
@@ -117,16 +135,12 @@ export function JobBasicInfo({
                     />
                   )
                 ) : (
-                  <span>{String(currentDraft[key]) || '미입력'}</span>
+                  <span>{key === 'race' ? raceLabel : String(currentDraft[key]) || '미입력'}</span>
                 )}
               </dd>
             </div>
           )
         })}
-        <div className="grid min-h-11 grid-cols-[105px_minmax(0,1fr)] items-center py-1">
-          <dt className="text-app-muted">종족</dt>
-          <dd className="m-0 min-w-0">미등록</dd>
-        </div>
         <div className="grid min-h-11 grid-cols-[105px_minmax(0,1fr)] items-center py-1">
           <dt className="text-app-muted">주무기</dt>
           <dd className="m-0 min-w-0 break-words">

@@ -18,6 +18,7 @@ const promoted: PromotedClass = {
   createdAt: '2026-12-10T00:00:00.000Z',
   displayName: '레테',
   affiliation: '노바',
+  race: 'nova',
   classGroup: '전사',
   stages: [
     { jobId: '19112', stage: 4 },
@@ -38,6 +39,7 @@ describe('mergePromotedJobGroups', () => {
         representativeJobId: final.jobId,
         representativeName: '레테',
         affiliation: '노바',
+        race: 'nova',
         classGroup: '전사',
         advancements: [
           { ...base, stage: 0, requiresReview: false },

@@ -3,10 +3,12 @@ import { useEffect, useRef, useState } from 'react'
 import {
   compareJobIds,
   isCatalogJobId,
+  type AttachJobsRequest,
   type JobCatalog,
   type PromoteJobsRequest
 } from '../../../../../shared/job-catalog'
-import type { JobDataSnapshot } from '../../../../../shared/job-data'
+import type { JobDataSnapshot, NewWeaponType } from '../../../../../shared/job-data'
+import type { TaxonomyField, TaxonomyOption } from '../../../../../shared/job-taxonomy-options'
 import { getErrorMessage } from '../../../shared/lib/error-message'
 
 // A newly mounted job screen waits for writes started by the previous screen.
@@ -18,7 +20,7 @@ export function loadJobDataAfterCatalogWrites(version: string): Promise<JobDataS
 
 type UndoAction = { message: string; run: () => void }
 
-export function useJobCatalog(version: string, onGroupsChanged: () => void) {
+export function useJobCatalog(version: string, onGroupsChanged?: () => void) {
   const [catalog, setCatalog] = useState<JobCatalog | null>(null)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -116,7 +118,7 @@ export function useJobCatalog(version: string, onGroupsChanged: () => void) {
       const next = await update
       setCatalog(next)
       if (makeUndo) setUndo(makeUndo(next))
-      onGroupsChanged()
+      onGroupsChanged?.()
       return true
     } catch (caught) {
       const message = getErrorMessage(caught)
@@ -132,8 +134,33 @@ export function useJobCatalog(version: string, onGroupsChanged: () => void) {
     }
   }
 
-  const promote = (request: PromoteJobsRequest): Promise<boolean> =>
-    changeGroups(
+  const addCatalogEntry = async (persist: () => Promise<JobCatalog>): Promise<void> => {
+    if (!catalog || busy.current) throw new Error('카탈로그를 사용할 수 없습니다.')
+    busy.current = true
+    const update = persist()
+    pendingCatalogWrite = update.then(
+      () => {},
+      () => {}
+    )
+    try {
+      setCatalog(await update)
+    } finally {
+      busy.current = false
+    }
+  }
+
+  const addOption = (field: TaxonomyField, option: TaxonomyOption): Promise<void> =>
+    addCatalogEntry(() =>
+      field === 'race' ? window.api.addRace(option) : window.api.addAffiliation(option)
+    )
+
+  const addPendingWeapon = (request: NewWeaponType): Promise<void> =>
+    addCatalogEntry(() => window.api.addPendingWeaponType(request))
+
+  const promote = (request: PromoteJobsRequest | AttachJobsRequest): Promise<boolean> => {
+    if ('classKey' in request) return changeGroups(() => window.api.attachJobs(version, request))
+
+    return changeGroups(
       () => window.api.promoteJobs(version, request),
       (next) => {
         const promoted = next.promotedClasses.find((item) =>
@@ -147,18 +174,19 @@ export function useJobCatalog(version: string, onGroupsChanged: () => void) {
         }
       }
     )
+  }
 
   const demote = (classKey: string): void => {
     const item = catalog?.promotedClasses.find((entry) => entry.classKey === classKey)
     if (!item) return
-    const { displayName, affiliation, classGroup, stages } = item
+    const { displayName, affiliation, race, classGroup, stages } = item
     void changeGroups(
       () => window.api.demoteClass(classKey),
       () => ({
         message: '미분류로 내림',
         run: () =>
           void changeGroups(() =>
-            window.api.promoteJobs(version, { displayName, affiliation, classGroup, stages })
+            window.api.promoteJobs(version, { displayName, affiliation, race, classGroup, stages })
           )
       })
     )
@@ -171,6 +199,8 @@ export function useJobCatalog(version: string, onGroupsChanged: () => void) {
     canSetHidden: Boolean(catalog) && !saving,
     setHidden,
     promote,
+    addOption,
+    addPendingWeapon,
     demote,
     undo
   }

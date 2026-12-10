@@ -2,15 +2,20 @@ import { useEffect, useId, useRef, useState } from 'react'
 
 import {
   promotionStages,
+  validateAttachment,
   validatePromotion,
+  type AttachmentError,
+  type AttachJobsRequest,
   type PromotedClass,
   type PromoteJobsRequest,
   type PromotionError
 } from '../../../../../shared/job-catalog'
 import type { JobSummary } from '../../../../../shared/job-data'
-import { affiliations, classGroups } from '../job-model'
+import { classGroups, occupiedAttachmentStages } from '../job-model'
 
-const messages: Record<PromotionError, string> = {
+import { JobTaxonomySelect, type JobTaxonomyCatalog } from './JobTaxonomySelect'
+
+const messages: Record<PromotionError | AttachmentError, string> = {
   'invalid-request': '올리기 입력을 확인하세요.',
   'missing-display-name': '직업명을 입력하세요.',
   'missing-stage-4': '4차 jobID가 필요합니다.',
@@ -18,16 +23,19 @@ const messages: Record<PromotionError, string> = {
   'invalid-stage': '모든 jobID에 허용된 차수를 선택하세요.',
   'invalid-job-id': 'jobID는 숫자 1~5자리여야 합니다.',
   'duplicate-job-id': '같은 jobID를 여러 번 선택할 수 없습니다.',
+  'unknown-class': '기존 직업을 선택하세요.',
+  'stage-taken': '기존 직업에 이미 연결된 차수가 있습니다.',
   'already-promoted': '이미 올린 직업에 연결된 jobID가 있습니다.'
 }
 
 type Props = {
   jobs: JobSummary[]
+  taxonomy: JobTaxonomyCatalog
   promotedClasses: PromotedClass[]
   saving: boolean
   error: string
   onClose: () => void
-  onPromote: (request: PromoteJobsRequest) => Promise<boolean>
+  onPromote: (request: PromoteJobsRequest | AttachJobsRequest) => Promise<boolean>
 }
 
 const fieldClass =
@@ -35,6 +43,7 @@ const fieldClass =
 
 export function PromoteJobsDialog({
   jobs,
+  taxonomy,
   promotedClasses,
   saving,
   error,
@@ -45,17 +54,25 @@ export function PromoteJobsDialog({
   const nameInput = useRef<HTMLInputElement>(null)
   const titleId = useId()
   const errorsId = useId()
+  const [attaching, setAttaching] = useState(false)
+  const [classKey, setClassKey] = useState('')
   const [displayName, setDisplayName] = useState('')
   const [affiliation, setAffiliation] = useState('')
+  const [race, setRace] = useState('')
   const [classGroup, setClassGroup] = useState('')
   const [stages, setStages] = useState<Record<string, string>>({})
-  const request = {
+  const promotion = {
     displayName,
     affiliation,
+    race,
     classGroup,
     stages: jobs.map(({ jobId }) => ({ jobId, stage: Number(stages[jobId] || NaN) }))
   }
-  const errors = validatePromotion(request, promotedClasses)
+  const attachment = { classKey, stages: promotion.stages }
+  const errors = attaching
+    ? validateAttachment(attachment, promotedClasses)
+    : validatePromotion(promotion, promotedClasses)
+  const occupiedStages = occupiedAttachmentStages(attaching ? classKey : '', promotedClasses)
 
   useEffect(() => {
     const element = dialog.current
@@ -82,44 +99,110 @@ export function PromoteJobsDialog({
       }}
     >
       <h2 className="section-title mb-4" id={titleId}>
-        새 정식 직업
+        {attaching ? '기존 직업에 추가' : '새 정식 직업'}
       </h2>
       <form
         onSubmit={async (event) => {
           event.preventDefault()
-          if (!saving && !errors.length && (await onPromote(request)) && dialog.current) onClose()
+          if (
+            !saving &&
+            !errors.length &&
+            (await onPromote(attaching ? attachment : promotion)) &&
+            dialog.current
+          )
+            onClose()
         }}
       >
-        <div className="grid gap-3 text-small sm:grid-cols-3">
-          <label>
-            직업명
-            <input
-              ref={nameInput}
+        {promotedClasses.length > 0 && (
+          <div className="mb-4 flex gap-2" role="group" aria-label="올리기 방식">
+            <button
+              type="button"
+              className={attaching ? 'action-secondary' : 'action-primary'}
+              aria-pressed={!attaching}
+              disabled={saving}
+              onClick={() => setAttaching(false)}
+            >
+              새 정식 직업
+            </button>
+            <button
+              type="button"
+              className={attaching ? 'action-primary' : 'action-secondary'}
+              aria-pressed={attaching}
+              disabled={saving}
+              onClick={() => setAttaching(true)}
+            >
+              기존 직업에 추가
+            </button>
+          </div>
+        )}
+        {attaching ? (
+          <label className="block text-small">
+            기존 직업
+            <select
+              aria-label="기존 직업"
               className={fieldClass}
-              value={displayName}
-              onChange={(event) => setDisplayName(event.target.value)}
-            />
+              value={classKey}
+              disabled={saving}
+              onChange={(event) => setClassKey(event.target.value)}
+            >
+              <option value="">선택</option>
+              {promotedClasses.map((item) => (
+                <option key={item.classKey} value={item.classKey}>
+                  {item.displayName} ({item.stages.find(({ stage }) => stage === 4)?.jobId})
+                </option>
+              ))}
+            </select>
           </label>
-          {[
-            { label: '소속군', options: affiliations, value: affiliation, set: setAffiliation },
-            { label: '직군', options: classGroups, value: classGroup, set: setClassGroup }
-          ].map(({ label, options, value, set }) => (
-            <label key={label}>
-              {label}
-              <select
-                aria-label={label}
+        ) : (
+          <div className="grid gap-3 text-small grid-cols-4">
+            <label>
+              직업명
+              <input
+                ref={nameInput}
                 className={fieldClass}
-                value={value}
-                onChange={(event) => set(event.target.value)}
+                value={displayName}
+                onChange={(event) => setDisplayName(event.target.value)}
+              />
+            </label>
+            <label>
+              소속군
+              <JobTaxonomySelect
+                field="affiliation"
+                label="소속군"
+                taxonomy={taxonomy}
+                className="w-full"
+                value={affiliation}
+                disabled={saving}
+                onChange={setAffiliation}
+              />
+            </label>
+            <label>
+              종족
+              <JobTaxonomySelect
+                field="race"
+                taxonomy={taxonomy}
+                className="w-full"
+                value={race}
+                disabled={saving}
+                onChange={setRace}
+              />
+            </label>
+            <label>
+              직군
+              <select
+                aria-label="직군"
+                className={fieldClass}
+                value={classGroup}
+                onChange={(event) => setClassGroup(event.target.value)}
               >
                 <option value="">선택 안 함</option>
-                {options.map((option) => (
+                {classGroups.map((option) => (
                   <option key={option}>{option}</option>
                 ))}
               </select>
             </label>
-          ))}
-        </div>
+          </div>
+        )}
         <table className="mt-4 w-full table-fixed text-left text-small">
           <thead className="text-app-muted">
             <tr>
@@ -146,7 +229,7 @@ export function PromoteJobsDialog({
                   >
                     <option value="">선택</option>
                     {promotionStages.map((stage) => (
-                      <option key={stage} value={stage}>
+                      <option key={stage} value={stage} disabled={occupiedStages.has(stage)}>
                         {stage}차
                       </option>
                     ))}
@@ -167,7 +250,7 @@ export function PromoteJobsDialog({
             취소
           </button>
           <button className="action-primary" type="submit" disabled={saving || errors.length > 0}>
-            올리기
+            {attaching ? '추가' : '올리기'}
           </button>
         </div>
       </form>

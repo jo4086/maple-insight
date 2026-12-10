@@ -6,13 +6,14 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import type { JobDraft } from '../../../shared/job-data'
+import { pendingWeaponId } from '../../../shared/job-weapons'
 import {
   openOrCreateEditWorkbench,
   readJobMetadataRecords,
   saveJobMetadataRecord
 } from '../workbench/edit-workbench'
 
-import { demoteClass, promoteJobs } from './job-catalog'
+import { addPendingWeaponType, demoteClass, promoteJobs } from './job-catalog'
 import {
   copySelectedJobDraftRecovery,
   listJobData,
@@ -955,11 +956,69 @@ describe('job data workbench editor', () => {
 
     const saved = await saveJobDraft(
       options,
-      saveRequest(options, snapshot.changeSetId!, draft({ englishName: 'Workbench' }))
+      saveRequest(
+        options,
+        snapshot.changeSetId!,
+        draft({ race: 'generoid', englishName: 'Workbench' })
+      )
     )
-    expect(saved).toMatchObject({ englishName: 'Workbench', revision: 1, jobName: '검사' })
+    expect(saved).toMatchObject({
+      englishName: 'Workbench',
+      revision: 1,
+      jobName: '검사',
+      race: 'generoid'
+    })
     await expect(listJobData(options)).resolves.toMatchObject({ drafts: [saved] })
     await expect(readFile(legacyPath, 'utf8')).resolves.toBe(source)
+  })
+
+  it('saves and reopens a pending weapon only in its registered category', async () => {
+    const options = await createOptions()
+    const snapshot = await readyEditor(options)
+    const key = '550e8400-e29b-41d4-a716-446655440000'
+    const weapon = {
+      key,
+      category: 'subWeapon',
+      part: '새 방패',
+      englishName: 'New Shield',
+      classGroupKeys: ['warrior'],
+      handType: null,
+      weaponConstant: null
+    }
+    const pending = pendingWeaponId(key)
+    const save = (patch: Partial<JobDraft>) =>
+      saveJobDraft(options, saveRequest(options, snapshot.changeSetId!, draft(patch)))
+    await expect(save({ secondaryWeapons: [pending] })).rejects.toThrow('Secondary weapons')
+    await addPendingWeaponType(options.dataRoot, weapon, snapshot.weaponTypes)
+    await expect(save({ primaryWeapons: [pending] })).rejects.toThrow('Primary weapons')
+    await expect(save({ secondaryWeapons: [key] })).rejects.toThrow('Secondary weapons')
+    const saved = await save({ primaryWeapons: ['12'], secondaryWeapons: [pending, '13'] })
+    const next = await listJobData(options)
+    expect(next.drafts).toEqual([saved])
+    expect(saved.secondaryWeapons).toEqual([pending, '13'])
+    expect(next.weaponTypes).toContainEqual(
+      expect.objectContaining({
+        key: pending,
+        category: 'subWeapon',
+        part: '새 방패'
+      })
+    )
+  })
+
+  it('rejects an unknown race and defaults older workbench records to an empty race', async () => {
+    const options = await createOptions()
+    const snapshot = await readyEditor(options)
+    const request = saveRequest(options, snapshot.changeSetId!, draft())
+    await expect(
+      saveJobDraft(options, {
+        ...request,
+        draft: { ...request.draft, race: 'not-registered' }
+      })
+    ).rejects.toThrow('Unknown race key')
+    await saveJobDraft(options, request)
+    await expect(listJobData(options)).resolves.toMatchObject({
+      drafts: [{ race: '', revision: 1 }]
+    })
   })
 
   it('rejects blank required metadata without changing history or legacy recovery', async () => {

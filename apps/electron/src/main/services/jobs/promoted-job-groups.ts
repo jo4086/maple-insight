@@ -38,6 +38,7 @@ export function mergePromotedJobGroups(
       representativeJobId: representative.jobId,
       representativeName: item.displayName,
       affiliation: item.affiliation,
+      race: item.race,
       classGroup: item.classGroup,
       advancements: advancements.sort((a, b) => a.stage - b.stage)
     })

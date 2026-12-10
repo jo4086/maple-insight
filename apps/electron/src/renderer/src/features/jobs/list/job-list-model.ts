@@ -30,7 +30,9 @@ export function buildClassJobRows(
       jobId: group.representativeJobId,
       jobName: group.representativeName,
       affiliation:
-        (group.source === 'catalog' ? group.affiliation.trim() : draft?.affiliation.trim()) || '—',
+        draft?.affiliation.trim() ||
+        (group.source === 'catalog' && group.affiliation.trim()) ||
+        '—',
       classGroup:
         (group.source === 'catalog' ? group.classGroup.trim() : draft?.classGroup.trim()) || '—',
       linkedJobIds: [...new Set(group.advancements.map(({ jobId }) => jobId))]

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { JobGroup } from '../../../../../shared/job-data'
+import { pendingWeaponOption } from '../../../../../shared/job-weapons'
 import { emptyJobDraft } from '../job-model'
 
 import {
@@ -73,7 +74,35 @@ describe('job list rows', () => {
         [{ ...group, source: 'catalog', affiliation: '노바', classGroup: '마법사' }],
         [draft]
       )[0]
-    ).toMatchObject({ affiliation: '노바', classGroup: '마법사', mainStat: 'STR', subStat: 'DEX' })
+    ).toMatchObject({
+      affiliation: '모험가',
+      classGroup: '마법사',
+      mainStat: 'STR',
+      subStat: 'DEX'
+    })
+  })
+
+  it('shows a pending primary weapon by name in the class row', () => {
+    const job = { jobId: '112', jobName: '검성' }
+    const group: JobGroup = {
+      source: 'taxonomy',
+      classKey: 'hero',
+      representativeJobId: job.jobId,
+      representativeName: '히어로',
+      advancements: []
+    }
+    const pending = pendingWeaponOption({
+      key: '550e8400-e29b-41d4-a716-446655440000',
+      category: 'weapon',
+      part: '새 검',
+      englishName: 'New Sword',
+      classGroupKeys: ['warrior'],
+      handType: 'oneHanded',
+      weaponConstant: '1.2',
+      createdAt: '2026-12-10T00:00:00.000Z'
+    })
+    const draft = { ...emptyJobDraft(job), primaryWeapons: [pending.key] }
+    expect(buildClassJobRows([group], [draft], [pending])[0].primaryWeapon).toBe('새 검')
   })
 
   it('marks hidden rows and filters them only when requested', () => {

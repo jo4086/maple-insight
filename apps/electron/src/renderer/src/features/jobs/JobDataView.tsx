@@ -174,6 +174,7 @@ export function JobDataView({
         )}
         <div className="sticky top-[65px] z-2 border-b max-[767px]:static border-app-border bg-app-bg pt-3">
           <JobListToolbar
+            customAffiliations={catalog.catalog?.customAffiliations}
             filters={filters}
             hiddenCount={hiddenCount}
             showHidden={showHidden}
@@ -264,6 +265,7 @@ export function JobDataView({
       {selectedJob && snapshot && (
         <JobDetailPanel
           edit={edit}
+          taxonomy={catalog}
           canOpenEditor={editableIds.has(selectedJob.jobId)}
           editorAvailable={snapshot.editorAvailable}
           selectedGroup={selectedGroup}
@@ -276,6 +278,7 @@ export function JobDataView({
       {promoting.length > 0 && catalog.catalog && (
         <PromoteJobsDialog
           jobs={promoting}
+          taxonomy={catalog}
           promotedClasses={catalog.catalog.promotedClasses}
           saving={catalog.saving}
           error={catalog.error}

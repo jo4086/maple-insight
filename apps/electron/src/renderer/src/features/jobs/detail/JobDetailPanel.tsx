@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 
 import type { JobGroup, JobSummary, WeaponTypeOption } from '../../../../../shared/job-data'
+import { effectiveRaceLabel } from '../job-race-model'
+import type { JobTaxonomyCatalog } from '../list/JobTaxonomySelect'
 
 import { JobBasicInfo } from './JobBasicInfo'
 import type { useInlineJobEdit } from './use-inline-job-edit'
@@ -12,6 +14,7 @@ type DetailTab = (typeof detailTabs)[number]
 
 type Props = {
   selectedJob: JobSummary
+  taxonomy: JobTaxonomyCatalog
   selectedGroup: JobGroup | null
   weaponTypes: WeaponTypeOption[]
   editorAvailable: boolean
@@ -23,6 +26,7 @@ type Props = {
 
 export function JobDetailPanel({
   selectedJob,
+  taxonomy,
   selectedGroup,
   weaponTypes,
   editorAvailable,
@@ -140,6 +144,9 @@ export function JobDetailPanel({
         {activeTab === '기본 정보' && (
           <JobBasicInfo
             beginInlineEdit={beginInlineEdit}
+            taxonomy={taxonomy}
+            raceLabel={effectiveRaceLabel(currentDraft.race, selectedGroup, taxonomy.catalog)}
+            fallbackRaceLabel={effectiveRaceLabel('', selectedGroup, taxonomy.catalog)}
             currentDraft={currentDraft}
             editing={editing}
             editorAvailable={editorAvailable}

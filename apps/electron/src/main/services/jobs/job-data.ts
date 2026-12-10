@@ -19,10 +19,17 @@ import {
   type JobDraftRecoveryPreview,
   type JobGroup,
   type JobSummary,
-  type NewWeaponType,
   type SaveJobDraftRequest,
   type WeaponTypeOption
 } from '../../../shared/job-data'
+import { isTaxonomyKey, taxonomyOptions } from '../../../shared/job-taxonomy-options'
+import {
+  assertString,
+  assertStringArray,
+  pendingWeaponOption,
+  validateNewWeaponType,
+  weaponIdentity
+} from '../../../shared/job-weapons'
 import {
   listJobMetadataRecords,
   openOrCreateEditWorkbench,
@@ -79,17 +86,7 @@ const DRAFT_FIELDS = [
   'newWeaponTypes',
   'revision'
 ] as const
-const OPTIONAL_DRAFT_FIELDS = ['advancementJobIds'] as const
-const NEW_WEAPON_TYPE_FIELDS = [
-  'key',
-  'category',
-  'part',
-  'englishName',
-  'classGroupKeys',
-  'handType',
-  'weaponConstant'
-] as const
-
+const OPTIONAL_DRAFT_FIELDS = ['advancementJobIds', 'race'] as const
 function isObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
@@ -214,93 +211,6 @@ async function readDrafts(dataRoot: string, path: string): Promise<ReadDraftsRes
   }
 }
 
-function assertString(value: unknown, field: string, maximum: number, required = false): string {
-  if (
-    typeof value !== 'string' ||
-    value.length > maximum ||
-    (required && value.trim().length === 0)
-  )
-    throw new Error(`Invalid job draft field: ${field}`)
-  return value
-}
-
-function assertStringArray(value: unknown, field: string, maximumItems = 20): string[] {
-  if (!Array.isArray(value) || value.length > maximumItems)
-    throw new Error(`Invalid job draft field: ${field}`)
-  const values = value.map((item) => assertString(item, field, 100, true))
-  if (new Set(values).size !== values.length) throw new Error(`Duplicate job draft value: ${field}`)
-  return values
-}
-
-const CLASS_GROUP_KEYS = new Set(['warrior', 'mage', 'archer', 'thief', 'pirate'])
-
-function normalizedPart(part: string): string {
-  return part.replace(/\s+/gu, '')
-}
-
-function validateNewWeaponType(value: unknown): NewWeaponType {
-  if (!isObject(value) || !hasExactFields(value, NEW_WEAPON_TYPE_FIELDS))
-    throw new Error('Invalid new weapon type fields')
-  const key = assertString(value.key, 'newWeaponTypes.key', 36, true)
-  if (!UUID_PATTERN.test(key)) throw new Error('New weapon type key must be a UUID')
-  if (value.category !== 'weapon' && value.category !== 'subWeapon')
-    throw new Error('Invalid new weapon type category')
-
-  const category = value.category
-  const part = assertString(value.part, 'newWeaponTypes.part', 100, true)
-  const englishName = assertString(value.englishName, 'newWeaponTypes.englishName', 100, true)
-  const classGroupKeys = assertStringArray(value.classGroupKeys, 'newWeaponTypes.classGroupKeys', 2)
-  if (classGroupKeys.some((classGroupKey) => !CLASS_GROUP_KEYS.has(classGroupKey)))
-    throw new Error('Invalid new weapon type class group key')
-  const energySword =
-    normalizedPart(part) === '에너지소드' ||
-    normalizedPart(englishName).toLowerCase() === 'energysword'
-  if (
-    (energySword &&
-      (classGroupKeys.length !== 2 ||
-        !classGroupKeys.includes('thief') ||
-        !classGroupKeys.includes('pirate'))) ||
-    (!energySword && classGroupKeys.length !== 1)
-  )
-    throw new Error('Invalid new weapon type class group selection')
-
-  const handType =
-    value.handType === null
-      ? null
-      : assertString(value.handType, 'newWeaponTypes.handType', 9, true)
-  const weaponConstant =
-    value.weaponConstant === null
-      ? null
-      : assertString(value.weaponConstant, 'newWeaponTypes.weaponConstant', 9, true)
-  if (category === 'weapon') {
-    if (handType !== 'oneHanded' && handType !== 'twoHanded')
-      throw new Error('Primary weapon handType must be oneHanded or twoHanded')
-    if (
-      weaponConstant === null ||
-      !/^\d+(?:\.\d{1,4})?$/.test(weaponConstant) ||
-      Number(weaponConstant) <= 0 ||
-      Number(weaponConstant) > 9999.9999
-    )
-      throw new Error('Invalid primary weapon constant')
-  } else if (handType !== null || weaponConstant !== null) {
-    throw new Error('Secondary weapon handType and weaponConstant must be null')
-  }
-
-  return {
-    key,
-    category,
-    part,
-    englishName,
-    classGroupKeys,
-    handType,
-    weaponConstant
-  }
-}
-
-function weaponIdentity(category: string, part: string): string {
-  return `${category}:${normalizedPart(part)}`
-}
-
 function validateAdvancementJobIds(value: unknown): string[] {
   const jobIds = assertStringArray(value, 'advancementJobIds', 20)
   for (const jobId of jobIds) {
@@ -323,6 +233,8 @@ function validateDraft(
   options: { allowCatalogCandidateConflict?: boolean; validateStats?: boolean } = {}
 ): JobDraft {
   if (!isObject(value) || !hasDraftFields(value)) throw new Error('Invalid job draft fields')
+  if (Object.hasOwn(value, 'race') && value.race !== '' && !isTaxonomyKey(value.race))
+    throw new Error('Invalid job draft field: race')
   const jobId = assertString(value.jobId, 'jobId', 20, true)
   if (!/^\d+$/.test(jobId)) throw new Error('Job ID must be numeric')
   if (Number(jobId) >= 800000) throw new Error('System job drafts are excluded')
@@ -378,6 +290,7 @@ function validateDraft(
     englishName: assertString(value.englishName, 'englishName', 100),
     classGroup: assertString(value.classGroup, 'classGroup', 100),
     affiliation: assertString(value.affiliation, 'affiliation', 100),
+    ...(typeof value.race === 'string' ? { race: value.race } : {}),
     mainStat: parsedMainStat === undefined ? mainStat : formatJobStats(parsedMainStat),
     subStat: parsedSubStat === undefined ? subStat : formatJobStats(parsedSubStat),
     primaryWeapons,
@@ -407,6 +320,11 @@ function mapWeaponTypes(rows: DatabaseWeaponType[]): WeaponTypeOption[] {
 
 async function repository(options: JobDataOptions): Promise<JobDataRepository> {
   return options.repository ?? (await import('@maple/db'))
+}
+
+export async function listDatabaseWeaponTypes(): Promise<WeaponTypeOption[]> {
+  const source = await import('@maple/db')
+  return mapWeaponTypes(await source.findGlobalWeaponTypes())
 }
 
 async function loadJobs(options: JobDataOptions, source: JobDataRepository): Promise<JobSummary[]> {
@@ -562,6 +480,7 @@ function metadataDraft(job: JobSummary, record: JobMetadataRecord): JobDraft {
     jobId: job.jobId,
     jobName: job.jobName,
     ...record.after,
+    race: record.after.race ?? '',
     newWeaponTypes: [],
     revision: record.revision
   }
@@ -579,7 +498,7 @@ export async function listJobData(options: JobDataOptions): Promise<JobDataSnaps
   const snapshot = {
     jobs,
     jobGroups: mergePromotedJobGroups(jobs, groupJobs(jobs), catalog.promotedClasses),
-    weaponTypes
+    weaponTypes: [...weaponTypes, ...catalog.pendingWeaponTypes.map(pendingWeaponOption)]
   }
   if (!(await validationWorkspaceExists(options)))
     return { ...snapshot, drafts: [], changeSetId: null, editorAvailable: false }
@@ -656,15 +575,7 @@ export async function previewJobDraftRecovery(
           jobId: draft.jobId,
           jobName: draft.jobName,
           revision: draft.revision,
-          proposedAfter: {
-            englishName: draft.englishName,
-            classGroup: draft.classGroup,
-            affiliation: draft.affiliation,
-            mainStat: draft.mainStat,
-            subStat: draft.subStat,
-            primaryWeapons: draft.primaryWeapons,
-            secondaryWeapons: draft.secondaryWeapons
-          },
+          proposedAfter: metadataAfter(draft),
           excluded: {
             jobName: draft.jobName,
             newWeaponTypes: draft.newWeaponTypes,
@@ -825,6 +736,7 @@ function metadataAfter(draft: JobDraft): JobMetadataAfter {
     englishName: draft.englishName,
     classGroup: draft.classGroup,
     affiliation: draft.affiliation,
+    ...(draft.race !== undefined ? { race: draft.race } : {}),
     mainStat: draft.mainStat,
     subStat: draft.subStat,
     primaryWeapons: draft.primaryWeapons,
@@ -847,7 +759,14 @@ export async function saveJobDraft(
   if (request.version !== options.version) throw new Error('Job draft version mismatch')
 
   const { jobs, weaponTypes } = await loadData(options)
-  const requested = validateDraft(request.draft, weaponTypes, { validateStats: true })
+  const catalog = await readJobCatalog(options.dataRoot)
+  const requested = validateDraft(
+    request.draft,
+    [...weaponTypes, ...catalog.pendingWeaponTypes.map(pendingWeaponOption)],
+    { validateStats: true }
+  )
+  if (requested.race && !taxonomyOptions('race', catalog).some(({ key }) => key === requested.race))
+    throw new Error('Unknown race key')
   for (const field of ['englishName', 'classGroup', 'affiliation'] as const) {
     if (requested[field].trim().length === 0) throw new Error(`Invalid job draft field: ${field}`)
   }

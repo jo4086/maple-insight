@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import type { PromotedClass } from '../../../../shared/job-catalog'
 import type { JobDraft, JobGroup, NewWeaponType } from '../../../../shared/job-data'
+import { validateNewWeaponType, pendingWeaponOption } from '../../../../shared/job-weapons'
 import type { RawDataComparison } from '../../../../shared/raw-data-diff'
 
 import {
@@ -19,7 +21,7 @@ import {
   prefillEnglishName,
   shouldConfirmInlineNavigation,
   validateJobDraft,
-  validateNewWeaponType,
+  occupiedAttachmentStages,
   weaponCandidates,
   weaponOptionLabel,
   withPersistedRevision
@@ -343,22 +345,46 @@ describe('job model', () => {
       handType: 'oneHanded',
       weaponConstant: '1.2'
     }
-    expect(validateNewWeaponType(weapon, [], [])).toContain(
-      '에너지소드를 제외한 무기 직업군은 하나만 선택할 수 있습니다.'
+    expect(() => validateNewWeaponType(weapon)).toThrow(
+      'Invalid new weapon type class group selection'
     )
-    expect(
-      validateNewWeaponType(
-        {
-          ...weapon,
-          key: '650e8400-e29b-41d4-a716-446655440000',
-          part: '에너지소드',
-          englishName: 'Energy Sword',
-          classGroupKeys: ['thief', 'pirate']
-        },
-        [],
-        []
-      )
-    ).toEqual([])
+    const energySword = {
+      ...weapon,
+      part: '에너지소드',
+      englishName: 'Energy Sword',
+      classGroupKeys: ['thief', 'pirate']
+    }
+    expect(validateNewWeaponType(energySword)).toEqual(energySword)
+    const pending = pendingWeaponOption({ ...energySword, createdAt: '2026-12-10T00:00:00.000Z' })
+    expect(weaponCandidates([pending], 'weapon', '도적', false)).toEqual([pending])
+    expect(weaponCandidates([pending], 'subWeapon', '도적', false)).toEqual([])
+    expect(weaponOptionLabel(pending)).toBe('에너지소드')
+  })
+
+  it('disables only stages occupied by the selected app class', () => {
+    const lete: PromotedClass = {
+      classKey: 'app-lete',
+      displayName: '레테',
+      affiliation: '',
+      classGroup: '',
+      race: '',
+      stages: [
+        { jobId: '19000', stage: 0 },
+        { jobId: '19112', stage: 4 }
+      ],
+      createdAt: '2026-12-10T00:00:00.000Z'
+    }
+    const other = {
+      ...lete,
+      classKey: 'app-other',
+      stages: [
+        { jobId: '19912', stage: 4 },
+        { jobId: '19913', stage: 6 }
+      ]
+    }
+    expect(occupiedAttachmentStages(lete.classKey, [lete, other])).toEqual(new Set([0, 4]))
+    expect(occupiedAttachmentStages(other.classKey, [lete, other])).toEqual(new Set([4, 6]))
+    expect(occupiedAttachmentStages('', [lete, other]).size).toBe(0)
   })
 
   it('reads only well-formed added jobs from saved raw comparison', () => {

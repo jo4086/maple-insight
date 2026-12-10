@@ -40,6 +40,7 @@ export function JobEditorLists({
     setHidden,
     undo,
     promote,
+    addOption,
     demote,
     saving
   } = useJobCatalog(version, onGroupsChanged)
@@ -179,6 +180,7 @@ export function JobEditorLists({
         <PromoteJobsDialog
           jobs={promoting}
           promotedClasses={catalog.promotedClasses}
+          taxonomy={{ catalog, addOption }}
           saving={saving}
           error={catalogError}
           onClose={() => setPromoting([])}

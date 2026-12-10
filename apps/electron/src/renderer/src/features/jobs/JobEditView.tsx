@@ -1,15 +1,12 @@
-import { ChevronDown, Plus, Search, X } from 'lucide-react'
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 
-import type {
-  JobDataSnapshot,
-  JobDraft,
-  SaveJobDraftRequest,
-  WeaponTypeOption
-} from '../../../../shared/job-data'
+import type { JobDataSnapshot, JobDraft, SaveJobDraftRequest } from '../../../../shared/job-data'
+import { pendingWeaponOption } from '../../../../shared/job-weapons'
 import { getErrorMessage } from '../../shared/lib/error-message'
 
+import { WeaponPicker } from './editor/WeaponPicker'
 import {
   decodeJobId,
   emptyJobDraft,
@@ -18,11 +15,12 @@ import {
   jobDraftForSave,
   mergeSavedDraft,
   validateJobDraft,
-  withPersistedRevision,
-  weaponCandidates,
-  weaponOptionLabel
+  withPersistedRevision
 } from './job-model'
+import { effectiveRaceLabel } from './job-race-model'
 import { JobStatPicker } from './JobStatPicker'
+import { JobTaxonomySelect } from './list/JobTaxonomySelect'
+import { useJobCatalog } from './list/use-job-catalog'
 import { useNavigationWarning } from './use-navigation-warning'
 
 type JobApi = typeof window.api & {
@@ -32,7 +30,6 @@ type JobApi = typeof window.api & {
 
 const jobApi = (): JobApi => window.api as JobApi
 const classGroups = ['전사', '마법사', '궁수', '도적', '해적']
-const affiliations = ['모험가', '시그너스 기사단', '영웅', '레지스탕스', '노바', '레프', '아니마']
 
 function LabeledField({
   label,
@@ -86,185 +83,6 @@ function SelectControl({
   )
 }
 
-function WeaponPicker({
-  label,
-  category,
-  selected,
-  options,
-  classGroup,
-  disabled,
-  onChange
-}: {
-  label: string
-  category: 'weapon' | 'subWeapon'
-  selected: string[]
-  options: WeaponTypeOption[]
-  classGroup: string
-  disabled: boolean
-  onChange: (keys: string[]) => void
-}): React.JSX.Element {
-  const listboxId = useId()
-  const inputRef = useRef<HTMLInputElement>(null)
-  const addButtonRef = useRef<HTMLButtonElement>(null)
-  const [query, setQuery] = useState('')
-  const [chooserOpen, setChooserOpen] = useState(false)
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [showAllGroups, setShowAllGroups] = useState(false)
-  const available = weaponCandidates(options, category, classGroup, showAllGroups).filter(
-    (option) =>
-      !selected.includes(option.key) &&
-      `${option.key} ${option.part}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())
-  )
-  const activeOption = available[activeIndex]
-
-  const closeChooser = (): void => {
-    setChooserOpen(false)
-    setShowAllGroups(false)
-    setQuery('')
-    setActiveIndex(0)
-    requestAnimationFrame(() => addButtonRef.current?.focus())
-  }
-
-  const choose = (option: WeaponTypeOption): void => {
-    onChange([...selected, option.key])
-    closeChooser()
-  }
-
-  return (
-    <section className="border-t border-app-border pt-5">
-      <h3 className="mb-3 text-body font-bold">{label}</h3>
-      <div className="mb-3 flex flex-wrap items-start gap-2">
-        {selected.map((key) => (
-          <span
-            className="flex h-9 items-center gap-1 rounded-sm bg-app-accent-bg px-3 text-small text-app-accent"
-            key={key}
-          >
-            {weaponOptionLabel(
-              options.find((option) => option.key === key) ?? {
-                key,
-                part: key,
-                category,
-                classGroupKeys: [],
-                handType: null,
-                weaponConstant: null
-              }
-            )}
-            <button
-              aria-label={`${key} 제거`}
-              className="border-0 bg-transparent text-inherit disabled:opacity-50"
-              disabled={disabled}
-              type="button"
-              onClick={() => onChange(selected.filter((value) => value !== key))}
-            >
-              <X size={12} />
-            </button>
-          </span>
-        ))}
-        {chooserOpen ? (
-          <div className="relative w-80 max-w-full">
-            <label className="sr-only" htmlFor={`${listboxId}-input`}>
-              {label} 추가
-            </label>
-            <input
-              ref={inputRef}
-              aria-activedescendant={activeOption ? `${listboxId}-${activeIndex}` : undefined}
-              aria-autocomplete="list"
-              aria-controls={listboxId}
-              aria-expanded="true"
-              className="h-9 w-full rounded-sm border border-app-accent bg-app-input pr-9 pl-3 text-body outline-none"
-              id={`${listboxId}-input`}
-              placeholder="무기 검색"
-              role="combobox"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value)
-                setActiveIndex(0)
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') {
-                  event.preventDefault()
-                  closeChooser()
-                } else if (event.key === 'ArrowDown' && available.length) {
-                  event.preventDefault()
-                  setActiveIndex((index) => Math.min(index + 1, available.length - 1))
-                } else if (event.key === 'ArrowUp' && available.length) {
-                  event.preventDefault()
-                  setActiveIndex((index) => Math.max(index - 1, 0))
-                } else if (event.key === 'Enter' && activeOption) {
-                  event.preventDefault()
-                  choose(activeOption)
-                }
-              }}
-            />
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute top-2.5 right-3 text-app-muted"
-              size={15}
-            />
-            <div
-              className="absolute z-20 mt-1 max-h-44 w-full overflow-y-auto rounded-sm border border-app-border bg-app-input p-1 shadow-lg"
-              id={listboxId}
-              role="listbox"
-            >
-              {available.length ? (
-                available.map((option, index) => (
-                  <button
-                    aria-selected={index === activeIndex}
-                    className={`block w-full rounded px-3 py-2 text-left text-small ${index === activeIndex ? 'bg-app-accent-bg text-app-accent' : 'hover:bg-app-surface-hover'}`}
-                    id={`${listboxId}-${index}`}
-                    key={option.key}
-                    role="option"
-                    type="button"
-                    onClick={() => choose(option)}
-                    onMouseEnter={() => setActiveIndex(index)}
-                  >
-                    {weaponOptionLabel(option)}
-                  </button>
-                ))
-              ) : (
-                <div className="m-2 grid gap-2 text-small text-app-muted">
-                  <p className="m-0">
-                    {query ? '검색 결과가 없습니다.' : '추가할 무기가 없습니다.'} 목록에 없는 무기는
-                    DB 무기 카탈로그에 먼저 등록해야 합니다.
-                  </p>
-                  {!showAllGroups && classGroup && (
-                    <button
-                      className="justify-self-start text-app-accent hover:underline"
-                      type="button"
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => {
-                        setShowAllGroups(true)
-                        setActiveIndex(0)
-                        inputRef.current?.focus()
-                      }}
-                    >
-                      다른 직업군 무기도 보기
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        ) : (
-          <button
-            ref={addButtonRef}
-            className="flex h-9 items-center gap-1.5 rounded-sm border border-app-border bg-app-input px-3 text-small font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-            disabled={disabled}
-            type="button"
-            onClick={() => {
-              setChooserOpen(true)
-              setActiveIndex(0)
-              requestAnimationFrame(() => inputRef.current?.focus())
-            }}
-          >
-            <Plus aria-hidden="true" size={15} /> 추가하기
-          </button>
-        )}
-      </div>
-    </section>
-  )
-}
-
 export function JobEditView({ version }: { version: string }): React.JSX.Element {
   const navigate = useNavigate()
   const { jobId: encodedJobId } = useParams()
@@ -278,6 +96,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
     }
   }
   const editorGeneration = editorContext.current.generation
+  const taxonomy = useJobCatalog(version)
   const [snapshot, setSnapshot] = useState<JobDataSnapshot | null>(null)
   const [draft, setDraft] = useState<JobDraft | null>(null)
   const [saving, setSaving] = useState(false)
@@ -343,7 +162,15 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
         const representativeGroup = next.jobGroups.find(
           ({ representativeJobId }) => representativeJobId === jobId
         )
-        const loaded = savedDraft ?? emptyJobDraft(job, representativeGroup?.classKey)
+        const loaded = savedDraft ?? {
+          ...emptyJobDraft(job, representativeGroup?.classKey),
+          ...(representativeGroup?.source === 'catalog'
+            ? {
+                affiliation: representativeGroup.affiliation,
+                classGroup: representativeGroup.classGroup
+              }
+            : {})
+        }
         persistedDrafts.current.set(editorGeneration, loaded)
         persistedDraft.current = loaded
         lastQueuedSequence.current = -1
@@ -440,11 +267,11 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
   }, [dirty, draft, error, save, snapshot?.editorAvailable, staleConflict])
 
   const update = <K extends keyof JobDraft>(key: K, value: JobDraft[K]): void => {
-    if (!draft) return
+    if (!draft || editorContext.current.generation !== editorGeneration) return
     editSequence.current += 1
     setMessage('')
     if (!staleConflict) setError('')
-    setDraft({ ...draft, [key]: value })
+    setDraft((current) => (current ? { ...current, [key]: value } : current))
   }
 
   const representativeGroups = useMemo(
@@ -452,10 +279,13 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
       snapshot?.jobGroups.filter(({ representativeJobId }) => representativeJobId === jobId) ?? [],
     [jobId, snapshot]
   )
-  const options = useMemo<WeaponTypeOption[]>(() => {
-    if (!snapshot || !draft) return []
-    return snapshot.weaponTypes
-  }, [draft, snapshot])
+  const snapshotWeapons = snapshot?.weaponTypes ?? []
+  const options = taxonomy.catalog
+    ? [
+        ...snapshotWeapons.filter(({ key }) => !key.startsWith('pending:')),
+        ...taxonomy.catalog.pendingWeaponTypes.map(pendingWeaponOption)
+      ]
+    : snapshotWeapons
 
   const explicitSave = (): void => {
     if (!draft || !dirty || saving) return
@@ -661,18 +491,26 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
             onChange={(value) => update('classGroup', value)}
           />
         </LabeledField>
-        <LabeledField
-          label="소속"
-          className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
-        >
-          <SelectControl
-            label="소속"
-            value={draft.affiliation}
-            options={affiliations}
-            className="w-full max-w-[320px]"
-            onChange={(value) => update('affiliation', value)}
-          />
-        </LabeledField>
+        {(['affiliation', 'race'] as const).map((field) => (
+          <LabeledField
+            key={field}
+            label={field === 'race' ? '종족' : '소속'}
+            className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
+          >
+            <JobTaxonomySelect
+              field={field}
+              taxonomy={taxonomy}
+              value={draft[field] ?? ''}
+              className="w-full max-w-[320px]"
+              placeholder={
+                field === 'race'
+                  ? effectiveRaceLabel('', representativeGroups[0], taxonomy.catalog)
+                  : '선택'
+              }
+              onChange={(value) => update(field, value)}
+            />
+          </LabeledField>
+        ))}
         <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]">
           <span className="field-label">주스탯</span>
           <JobStatPicker
@@ -718,23 +556,26 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
 
       <div className="mt-6 grid gap-4">
         <p className="border-l-2 border-app-warning-border py-1 pl-3 text-small text-app-warning">
-          직업군에 맞는 무기만 목록에 보입니다. 목록에 없는 무기는 DB 무기 카탈로그에 먼저 등록한 뒤
-          고를 수 있습니다.
+          직업군에 맞는 무기가 목록에 표시됩니다.
         </p>
         <WeaponPicker
+          key={`primary:${editorIdentity}`}
           label="주무기"
           category="weapon"
           selected={draft.primaryWeapons}
           options={options}
+          onAddPending={taxonomy.catalog ? taxonomy.addPendingWeapon : undefined}
           classGroup={draft.classGroup}
           disabled={saving || staleConflict}
           onChange={(keys) => update('primaryWeapons', keys)}
         />
         <WeaponPicker
+          key={`secondary:${editorIdentity}`}
           label="보조무기"
           category="subWeapon"
           selected={draft.secondaryWeapons}
           options={options}
+          onAddPending={taxonomy.catalog ? taxonomy.addPendingWeapon : undefined}
           classGroup={draft.classGroup}
           disabled={saving || staleConflict}
           onChange={(keys) => update('secondaryWeapons', keys)}

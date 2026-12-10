@@ -5,12 +5,22 @@ import { join } from 'node:path'
 import {
   compareJobIds,
   isCatalogJobId,
+  validateAttachment,
   validatePromotion,
+  type AttachJobsRequest,
   type PromotedClass,
   type PromoteJobsRequest,
   type JobCatalog,
   type SetJobsHiddenRequest
 } from '../../../shared/job-catalog'
+import type { WeaponTypeOption } from '../../../shared/job-data'
+import {
+  taxonomyOptions,
+  validateTaxonomyOption,
+  type CustomTaxonomyOption,
+  type TaxonomyField
+} from '../../../shared/job-taxonomy-options'
+import { validatePendingWeaponType, type PendingWeaponType } from '../../../shared/job-weapons'
 
 const catalogDirectory = (dataRoot: string): string => join(dataRoot, '.job-catalog')
 
@@ -19,6 +29,51 @@ function sortJobIds(ids: Iterable<string>): string[] {
 }
 
 const classKeyPattern = /^app-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
+function isTimestamp(value: unknown): boolean {
+  return (
+    typeof value === 'string' &&
+    Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString() === value
+  )
+}
+
+function readOptions(value: unknown, field: TaxonomyField): CustomTaxonomyOption[] {
+  if (!Array.isArray(value)) throw new Error('Invalid job catalog: expected taxonomy options')
+  const existing = taxonomyOptions(field)
+  const options: CustomTaxonomyOption[] = []
+  for (const item of value) {
+    if (!item || typeof item !== 'object' || Array.isArray(item))
+      throw new Error('Invalid job catalog: invalid taxonomy option')
+    const { createdAt, ...option } = item
+    if (
+      !isTimestamp(createdAt) ||
+      typeof option.label !== 'string' ||
+      option.label !== option.label.trim() ||
+      validateTaxonomyOption(option, existing).length
+    )
+      throw new Error('Invalid job catalog: invalid taxonomy option')
+    options.push(item)
+    existing.push(item)
+  }
+  return options
+}
+
+function readPendingWeaponTypes(value: unknown): PendingWeaponType[] {
+  if (!Array.isArray(value)) throw new Error('Invalid job catalog: expected pending weapon types')
+  const weapons: PendingWeaponType[] = []
+  for (const item of value) {
+    if (!item || typeof item !== 'object' || Array.isArray(item) || !isTimestamp(item.createdAt))
+      throw new Error('Invalid job catalog: invalid pending weapon type')
+    const { createdAt, ...input } = item
+    try {
+      weapons.push({ ...validatePendingWeaponType(input, weapons), createdAt })
+    } catch (cause) {
+      throw new Error('Invalid job catalog: invalid pending weapon type', { cause })
+    }
+  }
+  return weapons
+}
 
 function validatePromotedClasses(classes: PromotedClass[]): void {
   const previous: PromotedClass[] = []
@@ -29,9 +84,7 @@ function validatePromotedClasses(classes: PromotedClass[]): void {
       typeof item.classKey !== 'string' ||
       !classKeyPattern.test(item.classKey) ||
       keys.has(item.classKey) ||
-      typeof item.createdAt !== 'string' ||
-      !Number.isFinite(Date.parse(item.createdAt)) ||
-      new Date(item.createdAt).toISOString() !== item.createdAt
+      !isTimestamp(item.createdAt)
     ) {
       throw new Error('Invalid job catalog: invalid promoted class')
     }
@@ -46,29 +99,55 @@ export async function readJobCatalog(dataRoot: string): Promise<JobCatalog> {
     if (error.code === 'ENOENT') return null
     throw error
   })
-  if (contents === null) return { schemaVersion: 1, hiddenJobIds: [], promotedClasses: [] }
+  if (contents === null)
+    return {
+      schemaVersion: 3,
+      hiddenJobIds: [],
+      promotedClasses: [],
+      customAffiliations: [],
+      customRaces: [],
+      pendingWeaponTypes: []
+    }
 
-  let value: Partial<JobCatalog> | null
+  let value: (Partial<Omit<JobCatalog, 'schemaVersion'>> & { schemaVersion?: number }) | null
   try {
     value = JSON.parse(contents)
   } catch (cause) {
     throw new Error('Invalid job catalog: catalog.json contains malformed JSON', { cause })
   }
+  const legacy = value?.schemaVersion === 1
+  const current = value?.schemaVersion === 3
   if (
-    value?.schemaVersion !== 1 ||
-    Object.keys(value).length !== 3 ||
+    !value ||
+    (!legacy && !current && value.schemaVersion !== 2) ||
+    Object.keys(value).length !== (legacy ? 3 : current ? 6 : 5) ||
     !Array.isArray(value.hiddenJobIds) ||
     !value.hiddenJobIds.every(isCatalogJobId) ||
     !Array.isArray(value.promotedClasses)
   ) {
-    throw new Error('Invalid job catalog: expected schema version 1 and valid catalog arrays')
+    throw new Error(
+      'Invalid job catalog: expected schema version 1, 2 or 3 and valid catalog arrays'
+    )
   }
   validatePromotedClasses(value.promotedClasses)
-  return {
-    schemaVersion: 1,
+  const catalog: JobCatalog = {
+    schemaVersion: 3,
     hiddenJobIds: sortJobIds(new Set(value.hiddenJobIds)),
-    promotedClasses: value.promotedClasses
+    promotedClasses: legacy
+      ? value.promotedClasses.map((item) => ({ ...item, race: '' }))
+      : value.promotedClasses,
+    customAffiliations: legacy ? [] : readOptions(value.customAffiliations, 'affiliation'),
+    customRaces: legacy ? [] : readOptions(value.customRaces, 'race'),
+    pendingWeaponTypes: current ? readPendingWeaponTypes(value.pendingWeaponTypes) : []
   }
+  const races = taxonomyOptions('race', catalog)
+  if (
+    catalog.promotedClasses.some(
+      ({ race }) => race !== '' && !races.some(({ key }) => key === race)
+    )
+  )
+    throw new Error('Invalid job catalog: invalid promoted race')
+  return catalog
 }
 
 async function writeJobCatalog(dataRoot: string, catalog: JobCatalog): Promise<void> {
@@ -126,11 +205,14 @@ export function promoteJobs(dataRoot: string, request: PromoteJobsRequest): Prom
     const errors = validatePromotion(request, catalog.promotedClasses)
     if (errors.length) throw new Error(errors.join(', '))
 
-    const { displayName, affiliation, classGroup, stages } = request
+    const { displayName, affiliation, race = '', classGroup, stages } = request
+    if (race && !taxonomyOptions('race', catalog).some(({ key }) => key === race))
+      throw new Error('Unknown race key')
     const promoted: PromotedClass = {
       classKey: `app-${randomUUID()}`,
       displayName: displayName.trim(),
       affiliation,
+      race,
       classGroup,
       stages: stages.map(({ jobId, stage }) => ({ jobId, stage })),
       createdAt: new Date().toISOString()
@@ -144,6 +226,45 @@ export function promoteJobs(dataRoot: string, request: PromoteJobsRequest): Prom
   })
 }
 
+export function attachJobs(dataRoot: string, request: AttachJobsRequest): Promise<JobCatalog> {
+  return updateCatalog(dataRoot, (catalog) => {
+    const errors = validateAttachment(request, catalog.promotedClasses)
+    if (errors.length) throw new Error(errors.join(', '))
+
+    const stages = request.stages.map(({ jobId, stage }) => ({ jobId, stage }))
+    const attachedIds = new Set(stages.map(({ jobId }) => jobId))
+    return {
+      ...catalog,
+      hiddenJobIds: catalog.hiddenJobIds.filter((id) => !attachedIds.has(id)),
+      promotedClasses: catalog.promotedClasses.map((item) =>
+        item.classKey === request.classKey
+          ? { ...item, stages: [...item.stages, ...stages].sort((a, b) => a.stage - b.stage) }
+          : item
+      )
+    }
+  })
+}
+
+export function addPendingWeaponType(
+  dataRoot: string,
+  request: unknown,
+  databaseWeapons: readonly WeaponTypeOption[]
+): Promise<JobCatalog> {
+  return updateCatalog(dataRoot, (catalog) => {
+    const weapon = validatePendingWeaponType(request, [
+      ...databaseWeapons,
+      ...catalog.pendingWeaponTypes
+    ])
+    return {
+      ...catalog,
+      pendingWeaponTypes: [
+        ...catalog.pendingWeaponTypes,
+        { ...weapon, createdAt: new Date().toISOString() }
+      ]
+    }
+  })
+}
+
 export function demoteClass(dataRoot: string, classKey: string): Promise<JobCatalog> {
   return updateCatalog(dataRoot, (catalog) => {
     const promotedClasses = catalog.promotedClasses.filter((item) => item.classKey !== classKey)
@@ -151,4 +272,27 @@ export function demoteClass(dataRoot: string, classKey: string): Promise<JobCata
       throw new Error('unknown-class-key')
     return { ...catalog, promotedClasses }
   })
+}
+
+function addTaxonomyOption(
+  dataRoot: string,
+  field: TaxonomyField,
+  request: unknown
+): Promise<JobCatalog> {
+  return updateCatalog(dataRoot, (catalog) => {
+    const errors = validateTaxonomyOption(request, taxonomyOptions(field, catalog))
+    if (errors.length) throw new Error(errors.join(' '))
+    const { key, label } = request as Pick<CustomTaxonomyOption, 'key' | 'label'>
+    const fieldName = field === 'race' ? 'customRaces' : 'customAffiliations'
+    const option = { key, label: label.trim(), createdAt: new Date().toISOString() }
+    return { ...catalog, [fieldName]: [...catalog[fieldName], option] }
+  })
+}
+
+export function addAffiliation(dataRoot: string, request: unknown): Promise<JobCatalog> {
+  return addTaxonomyOption(dataRoot, 'affiliation', request)
+}
+
+export function addRace(dataRoot: string, request: unknown): Promise<JobCatalog> {
+  return addTaxonomyOption(dataRoot, 'race', request)
 }

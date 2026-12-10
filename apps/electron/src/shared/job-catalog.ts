@@ -1,12 +1,22 @@
+import { isTaxonomyKey, type CustomTaxonomyOption } from './job-taxonomy-options'
+import type { PendingWeaponType } from './job-weapons'
+
 export type PromoteJobsRequest = {
   displayName: string
   affiliation: string
+  race?: string
   classGroup: string
   stages: { jobId: string; stage: number }[]
 }
 
+export type AttachJobsRequest = {
+  classKey: string
+  stages: PromoteJobsRequest['stages']
+}
+
 export type PromotedClass = PromoteJobsRequest & {
   classKey: string
+  race: string
   createdAt: string
 }
 
@@ -17,35 +27,64 @@ export function isPromotionStage(value: unknown): value is PromotionStage {
   return promotionStages.some((stage) => stage === value)
 }
 
+type StageError =
+  'duplicate-stage' | 'invalid-stage' | 'invalid-job-id' | 'duplicate-job-id' | 'already-promoted'
+
 export type PromotionError =
-  | 'invalid-request'
-  | 'missing-display-name'
-  | 'missing-stage-4'
-  | 'duplicate-stage'
-  | 'invalid-stage'
-  | 'invalid-job-id'
-  | 'duplicate-job-id'
-  | 'already-promoted'
+  StageError | 'invalid-request' | 'missing-display-name' | 'missing-stage-4'
+
+export type AttachmentError = StageError | 'invalid-request' | 'unknown-class' | 'stage-taken'
+
+export function validateAttachment(
+  value: unknown,
+  promotedClasses: readonly PromotedClass[]
+): AttachmentError[] {
+  if (!value || typeof value !== 'object') return ['invalid-request']
+  const { classKey, stages } = value as Partial<AttachJobsRequest>
+  if (typeof classKey !== 'string' || !Array.isArray(stages) || !stages.length)
+    return ['invalid-request']
+
+  const target = promotedClasses.find((item) => item.classKey === classKey)
+  if (!target) return ['unknown-class']
+  const errors = new Set<AttachmentError>(validateStages(stages, promotedClasses))
+  const taken = new Set(target.stages.map(({ stage }) => stage))
+  if (stages.some((entry) => taken.has(entry?.stage))) errors.add('stage-taken')
+  return [...errors]
+}
 
 export function validatePromotion(
   value: unknown,
   promotedClasses: readonly PromotedClass[] = []
 ): PromotionError[] {
   if (!value || typeof value !== 'object') return ['invalid-request']
-  const { displayName, affiliation, classGroup, stages } = value as Partial<PromoteJobsRequest>
-  if (typeof affiliation !== 'string' || typeof classGroup !== 'string' || !Array.isArray(stages))
+  const { displayName, affiliation, race, classGroup, stages } =
+    value as Partial<PromoteJobsRequest>
+  if (
+    typeof affiliation !== 'string' ||
+    (Object.hasOwn(value, 'race') && race !== '' && !isTaxonomyKey(race)) ||
+    typeof classGroup !== 'string' ||
+    !Array.isArray(stages)
+  )
     return ['invalid-request']
 
   const errors = new Set<PromotionError>()
   if (typeof displayName !== 'string' || !displayName.trim()) errors.add('missing-display-name')
   if (!stages.some((entry) => entry?.stage === 4)) errors.add('missing-stage-4')
 
+  return [...errors, ...validateStages(stages, promotedClasses)]
+}
+
+function validateStages(
+  stages: PromoteJobsRequest['stages'],
+  promotedClasses: readonly PromotedClass[]
+): StageError[] {
+  const errors = new Set<StageError>()
   const seenIds = new Set<string>()
   const seenStages = new Set<number>()
   const promotedIds = new Set(
     promotedClasses.flatMap((item) => item.stages.map(({ jobId }) => jobId))
   )
-  for (const entry of stages) {
+  for (const entry of Array.from(stages)) {
     if (!isPromotionStage(entry?.stage)) errors.add('invalid-stage')
     else if (seenStages.has(entry.stage)) errors.add('duplicate-stage')
     else seenStages.add(entry.stage)
@@ -61,7 +100,10 @@ export function validatePromotion(
 }
 
 export type JobCatalog = {
-  schemaVersion: 1
+  schemaVersion: 3
+  pendingWeaponTypes: PendingWeaponType[]
+  customAffiliations: CustomTaxonomyOption[]
+  customRaces: CustomTaxonomyOption[]
   hiddenJobIds: string[]
   promotedClasses: PromotedClass[]
 }

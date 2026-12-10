@@ -21,15 +21,22 @@ import type {
   RegisteredDataVersion,
   UpdateDataVersionReleaseDateRequest
 } from '../shared/data-versions'
-import type { JobCatalog, PromoteJobsRequest, SetJobsHiddenRequest } from '../shared/job-catalog'
+import type {
+  AttachJobsRequest,
+  JobCatalog,
+  PromoteJobsRequest,
+  SetJobsHiddenRequest
+} from '../shared/job-catalog'
 import type {
   CopySelectedJobDraftRecoveryRequest,
   CopySelectedJobDraftRecoveryResult,
   JobDataSnapshot,
   JobDraft,
   JobDraftRecoveryPreview,
+  NewWeaponType,
   SaveJobDraftRequest
 } from '../shared/job-data'
+import type { TaxonomyOption } from '../shared/job-taxonomy-options'
 import type {
   CompareRawDataRequest,
   ListComparableFilesRequest,
@@ -104,8 +111,16 @@ const api = {
   getJobCatalog: (): Promise<JobCatalog> => ipcRenderer.invoke('job-catalog:get'),
   setJobsHidden: (request: SetJobsHiddenRequest): Promise<JobCatalog> =>
     ipcRenderer.invoke('job-catalog:set-hidden', request),
+  addAffiliation: (request: TaxonomyOption): Promise<JobCatalog> =>
+    ipcRenderer.invoke('job-catalog:add-affiliation', request),
+  addRace: (request: TaxonomyOption): Promise<JobCatalog> =>
+    ipcRenderer.invoke('job-catalog:add-race', request),
   promoteJobs: (version: string, request: PromoteJobsRequest): Promise<JobCatalog> =>
     ipcRenderer.invoke('job-catalog:promote', version, request),
+  attachJobs: (version: string, request: AttachJobsRequest): Promise<JobCatalog> =>
+    ipcRenderer.invoke('job-catalog:attach', version, request),
+  addPendingWeaponType: (request: NewWeaponType): Promise<JobCatalog> =>
+    ipcRenderer.invoke('job-catalog:add-pending-weapon-type', request),
   demoteClass: (classKey: string): Promise<JobCatalog> =>
     ipcRenderer.invoke('job-catalog:demote', classKey),
   listSkillData: (request: ListSkillDataRequest): Promise<SkillSummary[]> =>

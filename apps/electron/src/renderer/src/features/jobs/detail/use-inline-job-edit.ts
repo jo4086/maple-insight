@@ -13,12 +13,18 @@ import { useNavigationWarning } from '../use-navigation-warning'
 
 function savedDraft(snapshot: JobDataSnapshot, job: JobSummary): JobDraft {
   const sourceJob = snapshot.jobs.find((candidate) => candidate.jobId === job.jobId) ?? job
-  const classKey = snapshot.jobGroups.find(
+  const group = snapshot.jobGroups.find(
     ({ representativeJobId }) => representativeJobId === job.jobId
-  )?.classKey
-  return (
-    snapshot.drafts.find((draft) => draft.jobId === job.jobId) ?? emptyJobDraft(sourceJob, classKey)
   )
+  const draft =
+    snapshot.drafts.find((draft) => draft.jobId === job.jobId) ??
+    emptyJobDraft(sourceJob, group?.classKey)
+  return {
+    ...draft,
+    race: draft.race ?? '',
+    affiliation: draft.affiliation || (group?.source === 'catalog' ? group.affiliation : ''),
+    classGroup: draft.classGroup || (group?.source === 'catalog' ? group.classGroup : '')
+  }
 }
 
 export function useInlineJobEdit(
