@@ -195,3 +195,12 @@ jobID   jobName          차수
 - 스크린샷: `job-list-promote-dialog`, `job-list-promoted`.
 - 미검증: 실제 Electron(Windows)에서 올리기·내리기 저장과 재시작 후 유지, 실제 레테 jobID.
 - 남은 점: 제논처럼 스탯이 3개면 좁은 열에서 `STR, L…`로 잘린다(`title` 툴팁으로 전체 표시).
+
+### 사용성 개선 — 자동 검증 (2026-12-10)
+
+- 사용자 실제 데이터 확인 뒤 요청: 툴팁 제거, 스크롤 중 상세 패널 고정, `올리기` 한 줄 버튼, 체크된 행의 `올리기`는 체크된 전부를 묶어 올리기, 직업 정보 안의 `정식 직업`·`미분류` 탭, 검색·필터·탭·일괄 작업 줄 상단 고정.
+- 상세 패널이 고정되지 않던 원인은 `body { overflow-x: hidden }`이 sticky 기준을 바꾼 것이다. `overflow-x: clip`으로 바꿨다.
+- 탭은 라우터 search param으로 앱 안 이동에서만 유지한다. 새로고침하면 정식 직업 탭으로 돌아간다.
+- 표 제목 줄 고정과 별도 아코디언은 하지 않았다. 아코디언은 탭으로 대신한다.
+- 데스크톱 전용으로 검증한다(사용자 결정). Playwright의 390px 검사와 스크린샷을 뺐다.
+- 검증: `pnpm typecheck`, `npx eslint src`, `npx vitest run` 347개, `node scripts/verify-job-data-playwright.mjs` 모두 통과.
