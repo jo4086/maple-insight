@@ -7,6 +7,7 @@ import type { RawDataComparison } from '../../../../shared/raw-data-diff'
 
 import {
   emptyJobDraft,
+  jobDraftChanged,
   emptyJobFilters,
   fallbackJobs,
   filterJobGroups,
@@ -523,5 +524,29 @@ describe('weaponCandidates', () => {
     expect(keys(weaponCandidates(options, 'weapon', '전사', true))).toHaveLength(4)
     expect(keys(weaponCandidates(options, 'weapon', '', false))).toHaveLength(4)
     expect(keys(weaponCandidates(options, 'subWeapon', '전사', false))).toEqual(['medal'])
+  })
+})
+
+describe('jobDraftChanged', () => {
+  it('ignores key order and a missing optional race from a first-time draft', () => {
+    const local = emptyJobDraft({ jobId: '19212', jobName: '레테' })
+    const edited: JobDraft = { ...local, englishName: 'Lete', race: 'demon' }
+    const saved: JobDraft = {
+      jobId: '19212',
+      jobName: '레테',
+      race: 'demon',
+      englishName: 'Lete',
+      classGroup: '',
+      affiliation: '',
+      mainStat: '',
+      subStat: '',
+      primaryWeapons: [],
+      secondaryWeapons: [],
+      newWeaponTypes: [],
+      revision: 0
+    }
+    expect(jobDraftChanged(saved, edited)).toBe(false)
+    expect(jobDraftChanged(local, { ...local, race: '' })).toBe(false)
+    expect(jobDraftChanged(saved, { ...edited, mainStat: 'INT' })).toBe(true)
   })
 })

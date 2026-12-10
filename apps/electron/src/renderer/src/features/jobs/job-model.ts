@@ -58,8 +58,26 @@ export function jobsWithDrafts(jobs: JobSummary[], drafts: JobDraft[]): JobSumma
   return [...byId.values()]
 }
 
+// Compares editable values only: drafts built in the renderer and drafts returned by
+// main differ in key order and optional fields, so whole-object JSON is not stable.
+function comparableDraft(draft: JobDraft): unknown[] {
+  return [
+    draft.jobId,
+    draft.englishName,
+    draft.classGroup,
+    draft.affiliation,
+    draft.race ?? '',
+    draft.mainStat,
+    draft.subStat,
+    draft.primaryWeapons,
+    draft.secondaryWeapons,
+    draft.newWeaponTypes,
+    draft.revision
+  ]
+}
+
 export function jobDraftChanged(before: JobDraft, after: JobDraft): boolean {
-  return JSON.stringify(before) !== JSON.stringify(after)
+  return JSON.stringify(comparableDraft(before)) !== JSON.stringify(comparableDraft(after))
 }
 
 export function shouldConfirmInlineNavigation(changed: boolean, saving: boolean): boolean {
