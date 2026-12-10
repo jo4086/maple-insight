@@ -204,3 +204,13 @@ jobID   jobName          차수
 - 표 제목 줄 고정과 별도 아코디언은 하지 않았다. 아코디언은 탭으로 대신한다.
 - 데스크톱 전용으로 검증한다(사용자 결정). Playwright의 390px 검사와 스크린샷을 뺐다.
 - 검증: `pnpm typecheck`, `npx eslint src`, `npx vitest run` 347개, `node scripts/verify-job-data-playwright.mjs` 모두 통과.
+
+### 소속·종족, 기존 직업 편입, 새 무기 등록 — 자동 검증 (2026-12-10)
+
+- 소속·종족: 선택 칸 끝 `+ 새 소속 추가…`·`+ 새 종족 추가…`로 카탈로그에 추가한다. 종족 기본값은 사용자가 준 목록이고 마족은 시험용으로 빼 두었다. 렌 classKey는 패키지 기준 `len`이다.
+- 기존 직업 편입: 올리기 창의 `기존 직업에 추가`로 앱 직업에 jobID를 붙인다. 4차는 요구하지 않고 이미 쓰인 차수는 막는다. 패키지 직업에 붙이기는 REQ003 범위다.
+- 새 무기 등록: 주무기·보조무기 선택에서 추가하고 `pending:<key>`로 고르며 `DB 반영 대기`로 표시한다. DB 반영은 REQ003에서 한다.
+- 카탈로그 schemaVersion 3. v1·v2 파일은 읽을 때 기본값으로 올린다.
+- 처음 저장한 직업이 `저장 안 됨`으로 남아 목록 이동 때 경고가 뜨던 문제를 고쳤다. 원인은 작업본 객체 전체를 JSON으로 비교해 키 순서·`race` 유무 차이를 변경으로 본 것이다.
+- 사용자의 시험 설정은 `data/.backup/2026-12-10-lete-test/`로 옮겼다(원위치는 같은 폴더 README).
+- 검증: `pnpm typecheck`, `npx eslint src`, `npx vitest run` 396개, `node scripts/verify-job-data-playwright.mjs`(편입·새 보조무기·첫 저장 흐름 포함) 모두 통과.
