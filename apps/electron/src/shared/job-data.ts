@@ -1,3 +1,12 @@
+import {
+  classGroupStatMetaMap,
+  specialStatClassMetaMap,
+  type SpecialStatClassName,
+  type ClassGroup
+} from '@maple/data-core'
+
+import type { TaxonomyOption } from './job-taxonomy-options'
+
 export type JobSummary = {
   jobId: string
   jobName: string
@@ -13,13 +22,27 @@ export type JobGroup = {
   classKey: string
   representativeJobId: string
   representativeName: string
+  representativeUnavailable?: boolean
   advancements: JobAdvancement[]
+  databaseMetadata?: Pick<
+    JobDraft,
+    | 'englishName'
+    | 'classGroup'
+    | 'affiliation'
+    | 'race'
+    | 'mainStat'
+    | 'subStat'
+    | 'primaryWeapons'
+    | 'secondaryWeapons'
+  >
+  appClass?: boolean
+  attachmentStages?: { jobId: string; stage: number }[]
 } & (
   | { source: 'taxonomy' }
-  | { source: 'catalog'; affiliation: string; classGroup: string; race?: string }
+  | { source: 'catalog' | 'database'; affiliation: string; classGroup: string[]; race?: string }
 )
 
-export const jobStats = ['STR', 'LUK', 'INT', 'DEX'] as const
+export const jobStats = ['STR', 'LUK', 'INT', 'DEX', 'HP'] as const
 
 export type JobStat = (typeof jobStats)[number]
 
@@ -37,11 +60,27 @@ export function formatJobStats(stats: readonly JobStat[]): string {
   return stats.join(', ')
 }
 
+export function defaultJobStats(name: string, groups: readonly string[]) {
+  const special = Object.hasOwn(specialStatClassMetaMap, name)
+    ? specialStatClassMetaMap[name as SpecialStatClassName]
+    : undefined
+  if (special)
+    return { mainStat: formatJobStats(special.mainStat), subStat: formatJobStats(special.subStat) }
+  const defaults = groups.flatMap((group) =>
+    Object.hasOwn(classGroupStatMetaMap, group) ? [classGroupStatMetaMap[group as ClassGroup]] : []
+  )
+  return {
+    mainStat: formatJobStats([...new Set(defaults.map(({ mainStat }) => mainStat))]),
+    subStat: formatJobStats([...new Set(defaults.map(({ subStat }) => subStat))])
+  }
+}
+
 export type WeaponTypeOption = {
   key: string
   category: 'weapon' | 'subWeapon'
   part: string
   classGroupKeys: string[]
+  allowedJobIds?: string[]
   handType: string | null
   weaponConstant: string | null
 }
@@ -51,16 +90,22 @@ export type NewWeaponType = {
   category: 'weapon' | 'subWeapon'
   part: string
   englishName: string
+  attackSpeed?: number | null
   classGroupKeys: string[]
+  allowedJobIds?: string[]
   handType: string | null
   weaponConstant: string | null
+}
+
+export function migrateClassGroups(value: string | string[]): string[] {
+  return typeof value === 'string' ? (value ? [value] : []) : value
 }
 
 export type JobDraft = {
   jobId: string
   jobName: string
   englishName: string
-  classGroup: string
+  classGroup: string[]
   affiliation: string
   race?: string
   mainStat: string
@@ -70,6 +115,7 @@ export type JobDraft = {
   newWeaponTypes: NewWeaponType[]
   advancementJobIds?: string[]
   revision: number
+  pendingDbEdit?: boolean
 }
 
 export type JobDataSnapshot = {
@@ -79,6 +125,8 @@ export type JobDataSnapshot = {
   drafts: JobDraft[]
   changeSetId: string | null
   editorAvailable: boolean
+  databaseFallback?: boolean
+  taxonomy?: Record<'affiliation' | 'race', TaxonomyOption[]>
 }
 
 export type SaveJobDraftRequest = {
@@ -109,7 +157,7 @@ export type JobDraftRecoveryPreview = {
     revision: number
     proposedAfter: {
       englishName: string
-      classGroup: string
+      classGroup: string[]
       affiliation: string
       race?: string
       mainStat: string

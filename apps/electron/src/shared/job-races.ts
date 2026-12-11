@@ -1,5 +1,3 @@
-import type { FinalClassNameKey } from '@maple/data-core'
-
 export const builtInRaces = [
   { key: 'human', label: '인간' },
   { key: 'generoid', label: '제네로이드' },
@@ -16,32 +14,3 @@ export const builtInRaces = [
   { key: 'sheep-anima', label: '양 아니마' },
   { key: 'white-tiger-anima', label: '백호 아니마' }
 ] as const
-
-type BuiltInRaceKey = (typeof builtInRaces)[number]['key']
-
-const defaultRaces: Partial<Record<FinalClassNameKey, BuiltInRaceKey>> = {
-  xenon: 'generoid',
-  eunwol: 'spirit',
-  mercedes: 'elf',
-  luminous: 'unknown',
-  'demon-slayer': 'half-demon',
-  'demon-avenger': 'half-demon',
-  kaiser: 'nova',
-  'angelic-buster': 'nova',
-  cadena: 'nova',
-  kain: 'nova',
-  zero: 'transcendent',
-  adele: 'high-lef',
-  khali: 'high-lef',
-  illium: 'wooden-lef',
-  ark: 'half-specter',
-  len: 'rabbit-anima',
-  lara: 'sheep-anima',
-  hoyoung: 'white-tiger-anima'
-}
-
-export function defaultRace(classKey: string): BuiltInRaceKey {
-  return Object.hasOwn(defaultRaces, classKey)
-    ? (defaultRaces[classKey as FinalClassNameKey] ?? 'human')
-    : 'human'
-}

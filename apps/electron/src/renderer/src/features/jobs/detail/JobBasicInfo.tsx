@@ -1,8 +1,8 @@
-import { ChevronDown } from 'lucide-react'
 import type { Dispatch, SetStateAction } from 'react'
 
 import type { JobDraft, JobSummary, WeaponTypeOption } from '../../../../../shared/job-data'
-import { classGroups, weaponOptionLabel } from '../job-model'
+import { ClassGroupPicker } from '../ClassGroupPicker'
+import { weaponOptionLabel } from '../job-model'
 import { JobStatPicker } from '../JobStatPicker'
 import { JobTaxonomySelect, type JobTaxonomyCatalog } from '../list/JobTaxonomySelect'
 
@@ -37,7 +37,6 @@ type Props = {
   selectedJob: JobSummary
   taxonomy: JobTaxonomyCatalog
   raceLabel: string
-  fallbackRaceLabel: string
   isClass: boolean
   currentDraft: JobDraft
   weaponTypes: WeaponTypeOption[]
@@ -52,7 +51,6 @@ export function JobBasicInfo({
   selectedJob,
   taxonomy,
   raceLabel,
-  fallbackRaceLabel,
   isClass,
   currentDraft,
   weaponTypes,
@@ -84,6 +82,7 @@ export function JobBasicInfo({
               <dd className="m-0 min-w-0">
                 {statField ? (
                   <JobStatPicker
+                    compact
                     disabled={!editing || saving}
                     label={label}
                     value={String(currentDraft[key])}
@@ -97,7 +96,7 @@ export function JobBasicInfo({
                       field={key}
                       taxonomy={taxonomy}
                       value={editing[key] ?? ''}
-                      placeholder={key === 'race' ? fallbackRaceLabel : '선택'}
+                      placeholder="선택 안 함"
                       className="w-full max-w-[220px]"
                       disabled={saving}
                       onChange={(value) =>
@@ -105,26 +104,12 @@ export function JobBasicInfo({
                       }
                     />
                   ) : key === 'classGroup' ? (
-                    <div className="relative w-full max-w-[180px]">
-                      <select
-                        aria-label={label}
-                        className="h-8 w-full appearance-none rounded-md border border-app-border-strong bg-app-input pr-9 pl-3 text-body"
-                        disabled={saving}
-                        value={String(editing[key])}
-                        onChange={(event) => setEditing({ ...editing, [key]: event.target.value })}
-                      >
-                        <option value="">선택</option>
-                        {classGroups.map((option) => (
-                          <option key={option}>{option}</option>
-                        ))}
-                      </select>
-                      <ChevronDown
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-app-muted"
-                        size={16}
-                        strokeWidth={1.75}
-                      />
-                    </div>
+                    <ClassGroupPicker
+                      disabled={saving}
+                      compact
+                      value={editing.classGroup}
+                      onChange={(classGroup) => setEditing({ ...editing, classGroup })}
+                    />
                   ) : (
                     <input
                       aria-label={label}
@@ -135,7 +120,13 @@ export function JobBasicInfo({
                     />
                   )
                 ) : (
-                  <span>{key === 'race' ? raceLabel : String(currentDraft[key]) || '미입력'}</span>
+                  <span>
+                    {key === 'race'
+                      ? raceLabel
+                      : (key === 'classGroup'
+                          ? currentDraft.classGroup.join(', ')
+                          : String(currentDraft[key])) || '미입력'}
+                  </span>
                 )}
               </dd>
             </div>

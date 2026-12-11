@@ -44,14 +44,30 @@ export function assertStringArray(value: unknown, field: string, maximumItems = 
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
-const CLASS_GROUP_KEYS = new Set(['warrior', 'mage', 'archer', 'thief', 'pirate'])
+export const weaponClassGroups = [
+  { key: 'warrior', label: '전사' },
+  { key: 'mage', label: '마법사' },
+  { key: 'archer', label: '궁수' },
+  { key: 'thief', label: '도적' },
+  { key: 'pirate', label: '해적' }
+] as const
+
+const CLASS_GROUP_KEYS = new Set<string>(weaponClassGroups.map(({ key }) => key))
 
 function normalizedPart(part: string): string {
   return part.replace(/\s+/gu, '')
 }
 
-export function validateNewWeaponType(value: unknown): NewWeaponType {
-  if (!isObject(value) || !hasExactFields(value, NEW_WEAPON_TYPE_FIELDS))
+export function validateNewWeaponType(value: unknown, allowAvailability = false): NewWeaponType {
+  if (
+    !isObject(value) ||
+    !hasExactFields(value, [
+      ...NEW_WEAPON_TYPE_FIELDS,
+      ...(allowAvailability
+        ? ['allowedJobIds', 'attackSpeed'].filter((field) => Object.hasOwn(value, field))
+        : [])
+    ])
+  )
     throw new Error('Invalid new weapon type fields')
   const key = assertString(value.key, 'newWeaponTypes.key', 36, true)
   if (!UUID_PATTERN.test(key)) throw new Error('New weapon type key must be a UUID')
@@ -64,15 +80,36 @@ export function validateNewWeaponType(value: unknown): NewWeaponType {
   const classGroupKeys = assertStringArray(value.classGroupKeys, 'newWeaponTypes.classGroupKeys', 2)
   if (classGroupKeys.some((classGroupKey) => !CLASS_GROUP_KEYS.has(classGroupKey)))
     throw new Error('Invalid new weapon type class group key')
+  const allowedJobIds =
+    value.allowedJobIds === undefined
+      ? []
+      : assertStringArray(value.allowedJobIds, 'newWeaponTypes.allowedJobIds', 100)
+  if (
+    allowedJobIds.some((key) => !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(key)) ||
+    (allowedJobIds.length && classGroupKeys.length)
+  )
+    throw new Error('직업군 또는 유효한 직업 key 하나 이상의 이용 범위를 지정하세요.')
+  const attackSpeed = value.attackSpeed
+  if (
+    attackSpeed !== undefined &&
+    attackSpeed !== null &&
+    (category !== 'weapon' ||
+      typeof attackSpeed !== 'number' ||
+      !Number.isInteger(attackSpeed) ||
+      attackSpeed < 1 ||
+      attackSpeed > 8)
+  )
+    throw new Error('공격속도는 1~8 사이의 정수로 입력하세요.')
   const energySword =
     normalizedPart(part) === '에너지소드' ||
     normalizedPart(englishName).toLowerCase() === 'energysword'
   if (
-    (energySword &&
+    !allowedJobIds.length &&
+    ((energySword &&
       (classGroupKeys.length !== 2 ||
         !classGroupKeys.includes('thief') ||
         !classGroupKeys.includes('pirate'))) ||
-    (!energySword && classGroupKeys.length !== 1)
+      (!energySword && classGroupKeys.length !== 1))
   )
     throw new Error('Invalid new weapon type class group selection')
 
@@ -104,6 +141,8 @@ export function validateNewWeaponType(value: unknown): NewWeaponType {
     part,
     englishName,
     classGroupKeys,
+    ...(allowedJobIds.length ? { allowedJobIds } : {}),
+    ...(typeof attackSpeed === 'number' ? { attackSpeed } : {}),
     handType,
     weaponConstant
   }
@@ -120,15 +159,23 @@ export function pendingWeaponId(key: string): string {
 }
 
 export function pendingWeaponOption(weapon: PendingWeaponType): WeaponTypeOption {
-  const { key, category, part, classGroupKeys, handType, weaponConstant } = weapon
-  return { key: pendingWeaponId(key), category, part, classGroupKeys, handType, weaponConstant }
+  const { key, category, part, classGroupKeys, allowedJobIds, handType, weaponConstant } = weapon
+  return {
+    key: pendingWeaponId(key),
+    category,
+    part,
+    classGroupKeys,
+    ...(allowedJobIds ? { allowedJobIds } : {}),
+    handType,
+    weaponConstant
+  }
 }
 
 export function validatePendingWeaponType(
   value: unknown,
   existing: readonly Pick<WeaponTypeOption, 'key' | 'category' | 'part'>[]
 ): NewWeaponType {
-  const weapon = validateNewWeaponType(value)
+  const weapon = validateNewWeaponType(value, true)
   if (existing.some(({ key }) => key.toLowerCase() === weapon.key.toLowerCase()))
     throw new Error('이미 사용 중인 무기 키입니다.')
   const identity = weaponIdentity(weapon.category, weapon.part)

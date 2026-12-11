@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { JobDraft } from '../../../shared/job-data'
 import { pendingWeaponId } from '../../../shared/job-weapons'
@@ -21,6 +21,8 @@ import {
   saveJobDraft,
   type JobDataRepository
 } from './job-data'
+import { applyJobDb, previewJobDb } from './job-db-apply'
+import type { DatabaseJobClass, JobClassRepository } from './job-db-repository'
 
 const roots: string[] = []
 const repository = {
@@ -73,7 +75,7 @@ function draft(overrides: Partial<JobDraft> = {}): JobDraft {
     jobId: '100',
     jobName: '검사',
     englishName: 'Swordman',
-    classGroup: 'warrior',
+    classGroup: ['warrior'],
     affiliation: 'adventurer',
     mainStat: 'STR',
     subStat: 'DEX',
@@ -329,7 +331,7 @@ describe('job data grouping', () => {
     } = await promoteJobs(options.dataRoot, {
       displayName: '레테',
       affiliation: '노바',
-      classGroup: '전사',
+      classGroup: ['전사'],
       stages: [
         { jobId: '19000', stage: 0 },
         { jobId: '19112', stage: 4 }
@@ -428,7 +430,7 @@ describe('job draft recovery preview', () => {
         jobId: '200',
         jobName: '마법사',
         englishName: 'Magician',
-        classGroup: 'mage',
+        classGroup: ['mage'],
         mainStat: 'INT',
         subStat: 'LUK',
         primaryWeapons: ['12'],
@@ -447,7 +449,7 @@ describe('job draft recovery preview', () => {
           revision: 7,
           proposedAfter: {
             englishName: 'Swordman',
-            classGroup: 'warrior',
+            classGroup: ['warrior'],
             affiliation: 'adventurer',
             mainStat: 'STR',
             subStat: 'DEX',
@@ -468,7 +470,7 @@ describe('job draft recovery preview', () => {
           revision: 8,
           proposedAfter: {
             englishName: 'Magician',
-            classGroup: 'mage',
+            classGroup: ['mage'],
             affiliation: 'adventurer',
             mainStat: 'INT',
             subStat: 'LUK',
@@ -522,7 +524,7 @@ describe('job draft recovery preview', () => {
     )
 
     const invalidOptions = await createOptions()
-    await writeRecovery(invalidOptions, JSON.stringify([draft({ mainStat: 'HP' })]))
+    await writeRecovery(invalidOptions, JSON.stringify([draft({ mainStat: 'MP' })]))
     await expect(previewJobDraftRecovery(invalidOptions)).rejects.toThrow(
       'Invalid job draft field: mainStat'
     )
@@ -1168,7 +1170,7 @@ describe('job data workbench editor', () => {
       saveJobDraft(options, { ...valid, draft: { ...draft(), unexpected: true } as JobDraft })
     ).rejects.toThrow('Invalid job draft fields')
     await expect(
-      saveJobDraft(options, saveRequest(options, snapshot.changeSetId!, draft({ mainStat: 'HP' })))
+      saveJobDraft(options, saveRequest(options, snapshot.changeSetId!, draft({ mainStat: 'MP' })))
     ).rejects.toThrow('Invalid job draft field: mainStat')
     await expect(
       saveJobDraft(
@@ -1177,4 +1179,87 @@ describe('job data workbench editor', () => {
       )
     ).rejects.toThrow('Primary weapons must reference weapon category keys')
   })
+})
+
+it('records an applied workbench revision and uses fresh DB values after application', async () => {
+  const base = await createOptions()
+  const row: DatabaseJobClass = {
+    key: 'hero',
+    source: 'taxonomy',
+    displayName: '히어로',
+    englishName: 'Before',
+    classGroupKeys: ['warrior'],
+    affiliationKey: 'adventurer',
+    raceKey: 'human',
+    mainStats: ['STR'],
+    subStats: ['DEX'],
+    active: true,
+    revision: 2,
+    advancements: [{ jobId: '100', stage: 4 }],
+    weapons: [{ weaponTypeId: 12n, slot: 'primary', sortOrder: 0 }]
+  }
+  const apply = vi.fn<JobClassRepository['apply']>().mockImplementation(async () => {
+    row.englishName = 'After'
+    row.revision += 1
+    return [row]
+  })
+  const classRepository: JobClassRepository = {
+    read: async () => ({
+      classes: [row],
+      affiliations: [{ key: 'adventurer', label: '모험가', sortOrder: 0 }],
+      races: [{ key: 'human', label: '인간', sortOrder: 0 }]
+    }),
+    apply
+  }
+  const options = { ...base, classRepository }
+  await createReadyValidationWorkspace(options)
+  const snapshot = await listJobData(options)
+  const target = {
+    ...base,
+    creatorLocalId: 'test-operator',
+    changeSetId: snapshot.changeSetId!,
+    jobID: '100'
+  }
+  await saveJobMetadataRecord({
+    ...target,
+    expectedRevision: 0,
+    after: {
+      englishName: 'After',
+      classGroup: '전사',
+      affiliation: '모험가',
+      mainStat: 'STR',
+      subStat: 'DEX',
+      primaryWeapons: ['12'],
+      secondaryWeapons: []
+    }
+  })
+  const before = await listJobData(options)
+  expect(before.drafts[0]).toMatchObject({
+    classGroup: ['전사'],
+    race: 'human',
+    englishName: 'After',
+    pendingDbEdit: true
+  })
+  const applyOptions = { dataRoot: options.dataRoot, repository: classRepository }
+  const preview = await previewJobDb(applyOptions)
+  expect(preview.changes).toEqual([
+    {
+      kind: 'fields',
+      name: '히어로',
+      details: [{ field: '영문명', before: 'Before', after: 'After' }]
+    }
+  ])
+  await expect(applyJobDb(applyOptions, preview.hash)).resolves.toEqual({ count: 1 })
+  const { history } = await readJobMetadataRecords(target)
+  expect(history.map(({ reviewStatus, revision }) => [reviewStatus, revision])).toEqual([
+    ['pending', 1],
+    ['applied', 2]
+  ])
+  row.englishName = 'Later DB edit'
+  expect((await listJobData(options)).drafts[0]).toMatchObject({
+    englishName: 'Later DB edit',
+    revision: 2,
+    pendingDbEdit: false
+  })
+  expect((await previewJobDb(applyOptions)).changes).toEqual([])
 })

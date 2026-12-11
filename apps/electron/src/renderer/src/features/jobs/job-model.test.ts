@@ -32,7 +32,7 @@ const draft: JobDraft = {
   jobId: '0100',
   jobName: '히어로',
   englishName: 'Hero',
-  classGroup: '전사',
+  classGroup: ['전사'],
   affiliation: '모험가',
   mainStat: 'STR',
   subStat: 'DEX',
@@ -69,14 +69,14 @@ describe('job model', () => {
         jobId: '0200',
         jobName: '아크메이지',
         englishName: 'Arch Mage',
-        classGroup: '마법사'
+        classGroup: ['마법사']
       },
       {
         ...draft,
         jobId: '0300',
         jobName: '윈드브레이커',
         englishName: 'Wind Breaker',
-        classGroup: '궁수',
+        classGroup: ['궁수'],
         affiliation: '시그너스 기사단'
       },
       {
@@ -84,7 +84,7 @@ describe('job model', () => {
         jobId: '0400',
         jobName: '카이저',
         englishName: 'Kaiser',
-        classGroup: '전사',
+        classGroup: ['전사'],
         affiliation: '노바'
       }
     ]
@@ -183,7 +183,7 @@ describe('job model', () => {
     const overriddenHero = {
       ...draft,
       jobId: heroGroup.representativeJobId,
-      classGroup: '마법사',
+      classGroup: ['마법사'],
       affiliation: '노바'
     }
     expect(
@@ -304,11 +304,12 @@ describe('job model', () => {
       })
     ).toEqual([])
     expect(validateJobDraft({ ...draft, mainStat: 'DEX', subStat: 'STR' })).toEqual([])
-    expect(validateJobDraft({ ...draft, mainStat: '' })).toContain('주스탯을 입력하세요.')
+    expect(validateJobDraft({ ...draft, mainStat: '' })).toEqual(['주스탯을 입력하세요.'])
+    expect(validateJobDraft({ ...draft, mainStat: 'HP' })).toEqual([])
   })
 
   it.each([
-    ['unknown stat', { mainStat: 'HP' }],
+    ['unknown stat', { mainStat: 'MP' }],
     ['duplicate stat', { mainStat: 'STR, STR' }],
     ['malformed stat', { subStat: 'DEX,,STR' }]
   ])('rejects %s tokens', (_label, overrides) => {
@@ -357,8 +358,8 @@ describe('job model', () => {
     }
     expect(validateNewWeaponType(energySword)).toEqual(energySword)
     const pending = pendingWeaponOption({ ...energySword, createdAt: '2026-12-10T00:00:00.000Z' })
-    expect(weaponCandidates([pending], 'weapon', '도적', false)).toEqual([pending])
-    expect(weaponCandidates([pending], 'subWeapon', '도적', false)).toEqual([])
+    expect(weaponCandidates([pending], 'weapon', ['도적'], false)).toEqual([pending])
+    expect(weaponCandidates([pending], 'subWeapon', ['도적'], false)).toEqual([])
     expect(weaponOptionLabel(pending)).toBe('에너지소드')
   })
 
@@ -367,7 +368,7 @@ describe('job model', () => {
       classKey: 'app-lete',
       displayName: '레테',
       affiliation: '',
-      classGroup: '',
+      classGroup: [],
       race: '',
       stages: [
         { jobId: '19000', stage: 0 },
@@ -513,17 +514,22 @@ describe('weaponCandidates', () => {
   const keys = (list: { key: string }[]) => list.map(({ key }) => key)
 
   it('keeps only weapons for the job class group plus unrestricted ones', () => {
-    expect(keys(weaponCandidates(options, 'weapon', '전사', false))).toEqual(['sword', 'shared'])
-    expect(keys(weaponCandidates(options, 'weapon', '해적', false))).toEqual([
+    expect(keys(weaponCandidates(options, 'weapon', ['전사'], false))).toEqual(['sword', 'shared'])
+    expect(keys(weaponCandidates(options, 'weapon', ['해적'], false))).toEqual([
       'energy-sword',
       'shared'
     ])
   })
 
   it('shows every weapon of the category when asked or when no class group is set', () => {
-    expect(keys(weaponCandidates(options, 'weapon', '전사', true))).toHaveLength(4)
-    expect(keys(weaponCandidates(options, 'weapon', '', false))).toHaveLength(4)
-    expect(keys(weaponCandidates(options, 'subWeapon', '전사', false))).toEqual(['medal'])
+    expect(keys(weaponCandidates(options, 'weapon', ['전사', '해적'], false))).toEqual([
+      'sword',
+      'energy-sword',
+      'shared'
+    ])
+    expect(keys(weaponCandidates(options, 'weapon', ['전사'], true))).toHaveLength(4)
+    expect(keys(weaponCandidates(options, 'weapon', [], false))).toHaveLength(4)
+    expect(keys(weaponCandidates(options, 'subWeapon', ['전사'], false))).toEqual(['medal'])
   })
 })
 
@@ -536,7 +542,7 @@ describe('jobDraftChanged', () => {
       jobName: '레테',
       race: 'demon',
       englishName: 'Lete',
-      classGroup: '',
+      classGroup: [],
       affiliation: '',
       mainStat: '',
       subStat: '',

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 
 import { isCatalogJobId } from '../../../../../shared/job-catalog'
 import type { JobDataSnapshot, JobSummary } from '../../../../../shared/job-data'
-import { emptyJobFilters, jobEditPath } from '../job-model'
+import { attachmentTargets, emptyJobFilters, jobEditPath } from '../job-model'
 import { BulkActionBar } from '../list/BulkActionBar'
 import { ClassJobTable } from '../list/ClassJobTable'
 import { buildUnclassifiedJobRows, visibleUnclassifiedRows } from '../list/job-list-model'
@@ -35,6 +35,7 @@ export function JobEditorLists({
   const [promoting, setPromoting] = useState<JobSummary[]>([])
   const {
     catalog,
+    databaseTaxonomy,
     error: catalogError,
     canSetHidden,
     setHidden,
@@ -43,7 +44,7 @@ export function JobEditorLists({
     addOption,
     demote,
     saving
-  } = useJobCatalog(version, onGroupsChanged)
+  } = useJobCatalog(version, onGroupsChanged, snapshot?.taxonomy)
   useEffect(() => {
     setPromoting([])
   }, [version])
@@ -73,8 +74,9 @@ export function JobEditorLists({
   const canPromote = (id: string): boolean => canSetHidden && !entries?.linkedIds.has(id)
   const selectedPromotionRows = fallback.filter(({ jobId }) => selectedIds.includes(jobId))
   const canOpen = Boolean(snapshot?.editorAvailable)
+  const editable = new Set(snapshot?.editorAvailable ? snapshot.jobs.map(({ jobId }) => jobId) : [])
   const openEditor = (jobId: string): void => {
-    if (canOpen) navigate(jobEditPath(jobId))
+    if (editable.has(jobId)) navigate(jobEditPath(jobId))
   }
 
   return (
@@ -123,7 +125,7 @@ export function JobEditorLists({
               <ClassJobTable
                 canDemote={canSetHidden}
                 onDemote={demote}
-                canEdit={() => canOpen}
+                canEdit={(jobId) => editable.has(jobId)}
                 canOpen={canOpen}
                 headingId="representative-jobs-heading"
                 rowLabels={entries?.labels}
@@ -179,8 +181,10 @@ export function JobEditorLists({
       {promoting.length > 0 && catalog && (
         <PromoteJobsDialog
           jobs={promoting}
+          availableJobs={snapshot?.jobs}
           promotedClasses={catalog.promotedClasses}
-          taxonomy={{ catalog, addOption }}
+          taxonomy={{ catalog, addOption, databaseTaxonomy }}
+          databaseClasses={attachmentTargets(snapshot?.jobGroups ?? [])}
           saving={saving}
           error={catalogError}
           onClose={() => setPromoting([])}

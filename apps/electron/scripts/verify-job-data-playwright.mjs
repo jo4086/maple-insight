@@ -206,7 +206,7 @@ async function installMock(context) {
         jobId: '112',
         jobName: '검성',
         englishName: 'Hero',
-        classGroup: '전사',
+        classGroup: ['전사'],
         affiliation: '모험가',
         mainStat: 'STR',
         subStat: 'DEX',
@@ -219,7 +219,7 @@ async function installMock(context) {
         jobId: '100',
         jobName: '레거시 히어로 초안',
         englishName: 'Legacy Hero',
-        classGroup: '전사',
+        classGroup: ['전사'],
         affiliation: '모험가',
         mainStat: 'STR',
         subStat: 'DEX',
@@ -232,7 +232,7 @@ async function installMock(context) {
         jobId: '212',
         jobName: '대마도사(불,독)',
         englishName: 'Arch Mage Fire Poison',
-        classGroup: '마법사',
+        classGroup: ['마법사'],
         affiliation: '모험가',
         mainStat: 'INT',
         subStat: 'LUK',
@@ -245,7 +245,7 @@ async function installMock(context) {
         jobId: '200',
         jobName: '레거시 아크메이지 초안',
         englishName: 'Legacy Arch Mage',
-        classGroup: '마법사',
+        classGroup: ['마법사'],
         affiliation: '모험가',
         mainStat: 'INT',
         subStat: 'LUK',
@@ -258,8 +258,8 @@ async function installMock(context) {
         jobId: '5112',
         jobName: '미하일',
         englishName: 'Mikhail',
-        classGroup: '전사',
-        affiliation: '노바',
+        classGroup: ['전사'],
+        affiliation: '시그너스 기사단',
         mainStat: 'STR',
         subStat: 'DEX',
         primaryWeapons: ['sword'],
@@ -271,7 +271,7 @@ async function installMock(context) {
         jobId: '3212',
         jobName: '최상급 흑마법',
         englishName: 'Battle Mage',
-        classGroup: '마법사',
+        classGroup: ['마법사'],
         affiliation: '레지스탕스',
         mainStat: 'INT',
         subStat: 'LUK',
@@ -284,7 +284,7 @@ async function installMock(context) {
         jobId: '3612',
         jobName: '제논',
         englishName: 'Xenon',
-        classGroup: '도적',
+        classGroup: ['도적', '해적'],
         affiliation: '레지스탕스',
         mainStat: 'STR, DEX, LUK',
         subStat: '',
@@ -297,7 +297,7 @@ async function installMock(context) {
         jobId: '400',
         jobName: '나이트로드',
         englishName: 'Night Lord',
-        classGroup: '도적',
+        classGroup: ['도적'],
         affiliation: '모험가',
         mainStat: 'LUK',
         subStat: 'DEX',
@@ -352,7 +352,7 @@ async function installMock(context) {
           revision: 7,
           proposedAfter: {
             englishName: 'Recovered Hero',
-            classGroup: '전사',
+            classGroup: ['전사'],
             affiliation: '모험가',
             mainStat: 'STR',
             subStat: 'DEX',
@@ -373,7 +373,7 @@ async function installMock(context) {
           revision: 8,
           proposedAfter: {
             englishName: 'Recovered Arch Mage',
-            classGroup: '마법사',
+            classGroup: ['마법사'],
             affiliation: '모험가',
             mainStat: 'INT',
             subStat: 'LUK',
@@ -399,6 +399,56 @@ async function installMock(context) {
         }
       ]
     }
+    const databaseAffiliations = [
+      { key: 'adventurer', label: '모험가' },
+      { key: 'cygnus', label: '시그너스 기사단' },
+      { key: 'resistance', label: '레지스탕스' }
+    ]
+    const databaseRaces = [
+      { key: 'human', label: '인간' },
+      { key: 'generoid', label: '제네로이드' },
+      { key: 'elf', label: '엘프' }
+    ]
+    const dbGroups = taxonomyGroups.map((group) => {
+      const {
+        englishName,
+        classGroup,
+        affiliation,
+        mainStat,
+        subStat,
+        primaryWeapons,
+        secondaryWeapons
+      } = initialDrafts.find(({ jobId }) => jobId === group.representativeJobId) ?? {
+        englishName: group.classKey === 'paladin' ? 'Paladin' : 'Dark Knight',
+        classGroup: ['전사'],
+        affiliation: '모험가',
+        mainStat: 'STR',
+        subStat: 'DEX',
+        primaryWeapons: [],
+        secondaryWeapons: []
+      }
+      const race = group.classKey === 'xenon' ? 'generoid' : 'human'
+      return {
+        ...group,
+        source: 'database',
+        classGroup,
+        affiliation,
+        race,
+        databaseMetadata: {
+          englishName,
+          classGroup,
+          affiliation,
+          race,
+          mainStat,
+          subStat,
+          primaryWeapons,
+          secondaryWeapons
+        }
+      }
+    })
+    const appliedClasses = []
+    const appliedAffiliations = []
+    const appliedRaces = []
     const control = (window.__jobMock = {
       failVersion: '',
       failNextSave: false,
@@ -460,7 +510,9 @@ async function installMock(context) {
         throw new Error('Mock WCR2 update unavailable')
       },
       getJobCatalog: async () => ({
-        schemaVersion: 3,
+        schemaVersion: 4,
+        pendingAttachments: [],
+        pendingDeactivations: [],
         pendingWeaponTypes: JSON.parse(
           localStorage.getItem('job-playwright-pending-weapons') ?? '[]'
         ),
@@ -469,6 +521,49 @@ async function installMock(context) {
         hiddenJobIds: JSON.parse(localStorage.getItem('job-playwright-hidden') ?? '[]'),
         promotedClasses: JSON.parse(localStorage.getItem('job-playwright-promoted') ?? '[]')
       }),
+      previewJobDb: async () => {
+        const { promotedClasses, customAffiliations, customRaces, pendingWeaponTypes } =
+          await window.api.getJobCatalog()
+        const changes = [
+          ...promotedClasses.map(({ displayName, affiliation, race, classGroup }) => ({
+            kind: 'class',
+            name: displayName,
+            details: [
+              { field: '소속', after: affiliation },
+              {
+                field: '종족',
+                after:
+                  [...databaseRaces, ...customRaces].find(({ key }) => key === race)?.label ?? ''
+              },
+              { field: '직업군', after: classGroup.join(', ') }
+            ]
+          })),
+          ...customAffiliations.map(({ label }) => ({
+            kind: 'affiliation',
+            name: label,
+            details: []
+          })),
+          ...customRaces.map(({ label }) => ({ kind: 'race', name: label, details: [] })),
+          ...pendingWeaponTypes.map(({ part }) => ({ kind: 'weapon', name: part, details: [] }))
+        ]
+        const bytes = new TextEncoder().encode(JSON.stringify(changes))
+        const digest = await crypto.subtle.digest('SHA-256', bytes)
+        const hash = Array.from(new Uint8Array(digest), (byte) =>
+          byte.toString(16).padStart(2, '0')
+        ).join('')
+        return { hash, changes, expectedRevisions: {} }
+      },
+      applyJobDb: async (hash) => {
+        const preview = await window.api.previewJobDb()
+        if (hash !== preview.hash) throw new Error('Mock preview changed')
+        const catalog = await window.api.getJobCatalog()
+        appliedClasses.push(...catalog.promotedClasses)
+        appliedAffiliations.push(...catalog.customAffiliations)
+        appliedRaces.push(...catalog.customRaces)
+        for (const key of ['promoted', 'affiliations', 'races', 'pending-weapons'])
+          localStorage.removeItem(`job-playwright-${key}`)
+        return { count: preview.changes.length }
+      },
       addAffiliation: async (option) => {
         const catalog = await window.api.getJobCatalog()
         catalog.customAffiliations.push({ ...option, createdAt: new Date().toISOString() })
@@ -583,7 +678,7 @@ async function installMock(context) {
         const taxonomyIds = new Set(
           taxonomyGroups.flatMap(({ advancements }) => advancements.map(({ jobId }) => jobId))
         )
-        const promotedGroups = promotedClasses.flatMap(
+        const promotedGroups = [...promotedClasses, ...appliedClasses].flatMap(
           ({ classKey, displayName, affiliation, race, classGroup, stages }) => {
             const representative = stages.find(({ stage }) => stage === 4)
             if (
@@ -594,7 +689,10 @@ async function installMock(context) {
               return []
             return [
               {
-                source: 'catalog',
+                source: appliedClasses.some((item) => item.classKey === classKey)
+                  ? 'database'
+                  : 'catalog',
+                appClass: true,
                 classKey,
                 representativeJobId: representative.jobId,
                 representativeName: displayName,
@@ -627,7 +725,7 @@ async function installMock(context) {
         return {
           jobs: [...jobs, ...extraFormal, ...extraUnclassified],
           jobGroups: [
-            ...taxonomyGroups,
+            ...dbGroups,
             ...promotedGroups,
             ...extraFormal.map(({ jobId, jobName }) => ({
               source: 'taxonomy',
@@ -644,7 +742,19 @@ async function installMock(context) {
               key: `pending:${key}`
             }))
           ],
-          drafts: editorAvailable ? readStore()[version] || [] : [],
+          taxonomy: {
+            affiliation: [...databaseAffiliations, ...appliedAffiliations],
+            race: [...databaseRaces, ...appliedRaces]
+          },
+          drafts: editorAvailable
+            ? (readStore()[version] || []).map((draft) => ({
+                ...draft,
+                race:
+                  draft.race ??
+                  dbGroups.find(({ representativeJobId }) => representativeJobId === draft.jobId)
+                    ?.race
+              }))
+            : [],
           changeSetId: editorAvailable ? changeSetIds[version] : null,
           editorAvailable
         }
@@ -700,13 +810,9 @@ async function installMock(context) {
         control.saveCallCount += 1
         control.saveRequests.push(structuredClone({ version, expectedChangeSetId, draft }))
         if (
-          ![
-            draft.jobName,
-            draft.englishName,
-            draft.classGroup,
-            draft.affiliation,
-            draft.mainStat
-          ].every((value) => typeof value === 'string' && value.trim())
+          ![draft.jobName, draft.englishName, draft.affiliation, draft.mainStat].every(
+            (value) => typeof value === 'string' && value.trim()
+          )
         ) {
           throw new Error('Mock invalid job draft')
         }
@@ -828,7 +934,7 @@ async function selectedStats(group) {
   return Promise.all(
     buttons.map(
       async (button) =>
-        (await button.getAttribute('aria-label')).match(/ (STR|LUK|INT|DEX) 제거$/)[1]
+        (await button.getAttribute('aria-label')).match(/ (STR|LUK|INT|DEX|HP) 제거$/)[1]
     )
   )
 }
@@ -1230,7 +1336,7 @@ async function verifyListManagement(page) {
     await addDialog.waitFor({ state: 'detached' })
     assert((await select.inputValue()) === value, `New ${field} was not selected.`)
   }
-  await promoteDialog.getByLabel('직군', { exact: true }).selectOption('전사')
+  await promoteDialog.getByRole('checkbox', { name: '전사', exact: true }).check()
   for (const [stage, id] of leteIds.entries()) {
     await promoteDialog.getByRole('combobox', { name: `${id} 차수` }).selectOption(String(stage))
   }
@@ -1331,6 +1437,62 @@ async function verifyListManagement(page) {
   await detail.waitFor({ state: 'detached' })
   await page.setViewportSize({ width: 1480, height: 920 })
   await navigate(page, '대시보드')
+}
+
+async function verifyJobDbApply(page) {
+  await navigate(page, '직업 정보')
+  const formal = jobListPanel(page, 'formal')
+  await formal.getByRole('button', { name: '제논 3612', exact: true }).click()
+  await detailValue(page, '직업군').getByText('도적, 해적', { exact: true }).waitFor()
+  await page.getByRole('button', { name: '상세 닫기' }).click()
+
+  await showJobListTab(page, 'unclassified')
+  const leteRow = jobListPanel(page, 'unclassified')
+    .getByRole('row')
+    .filter({
+      has: page.getByRole('cell', { name: '19112', exact: true })
+    })
+  await leteRow.getByRole('button', { name: /올리기/ }).click()
+  const promotion = page.getByRole('dialog', { name: '새 정식 직업' })
+  await promotion.getByLabel('직업명', { exact: true }).fill('레테')
+  for (const [field, selectLabel, label, key] of [
+    ['소속', '소속군', '데몬', 'demon'],
+    ['종족', '종족', '마족', 'demon-race']
+  ]) {
+    await promotion
+      .getByRole('combobox', { name: selectLabel, exact: true })
+      .selectOption({ label: `+ 새 ${field} 추가…` })
+    const addDialog = page.getByRole('dialog', { name: `새 ${field} 추가`, exact: true })
+    await addDialog.getByLabel('표시명', { exact: true }).fill(label)
+    await addDialog.getByLabel('key', { exact: true }).fill(key)
+    await addDialog.getByRole('button', { name: '추가', exact: true }).click()
+    await addDialog.waitFor({ state: 'detached' })
+  }
+  await promotion.getByRole('checkbox', { name: '전사', exact: true }).check()
+  await promotion.getByRole('combobox', { name: '19112 차수' }).selectOption('4')
+  await promotion.getByRole('button', { name: '올리기', exact: true }).click()
+  await promotion.waitFor({ state: 'detached' })
+  await showJobListTab(page, 'formal')
+  await formal.getByRole('button', { name: '레테 19112', exact: true }).waitFor()
+
+  await page.getByText('DB 반영 대기 3건', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'DB 반영', exact: true }).click()
+  const preview = page.getByRole('dialog', { name: 'DB 반영 미리보기' })
+  const newClass = preview.getByRole('listitem').filter({ hasText: '새 직업 · 레테' })
+  await newClass.getByText('데몬', { exact: true }).waitFor()
+  await newClass.getByText('마족', { exact: true }).waitFor()
+  await page.screenshot({ path: path.join(outputDirectory, 'job-db-preview.png') })
+  await preview.getByRole('button', { name: '반영 확인' }).click()
+  await preview.waitFor({ state: 'detached' })
+  await page.getByText(/DB 반영 대기 \d+건/).waitFor({ state: 'detached' })
+  await page.getByText('DB에 3건을 반영했습니다.', { exact: true }).waitFor()
+  assert(
+    (await page.getByRole('button', { name: '되돌리기', exact: true }).count()) === 0,
+    'The local undo toast stayed after the DB apply.'
+  )
+  await formal.getByRole('button', { name: '레테 19112', exact: true }).click()
+  await detailValue(page, '종족').getByText('마족', { exact: true }).waitFor()
+  await page.screenshot({ path: path.join(outputDirectory, 'job-db-applied.png') })
 }
 
 async function verifyJobFlow(page) {
@@ -1495,16 +1657,17 @@ async function verifyJobFlow(page) {
   )
   await page.getByRole('button', { name: '기본 정보 수정' }).click()
   assert(
-    (await detail.getByLabel('직업군').boundingBox()).width <= 200 &&
+    (await detail.getByRole('group', { name: '직업군' }).boundingBox()).width <=
+      (await detail.boundingBox()).width &&
       (await detail.getByLabel('소속').boundingBox()).width <= 240,
-    'Inline dropdowns stretched beyond their content widths.'
+    'Inline controls overflowed their content widths.'
   )
   const afterHeights = await detail
     .locator('dl > div')
     .evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().height))
   assert(
     JSON.stringify(afterHeights) === JSON.stringify(beforeHeights),
-    'Inline edit shifted rows.'
+    `Inline edit shifted rows: ${beforeHeights.join(',')} -> ${afterHeights.join(',')}`
   )
   await page.getByRole('button', { name: '편집 취소' }).click()
 
@@ -1554,8 +1717,9 @@ async function verifyJobFlow(page) {
   const inlineSubStat = page.getByRole('group', { name: '부스탯' })
   await assertStats(inlineMainStat, ['STR'], 'Inline main stat did not load.')
   await assertStats(inlineSubStat, ['DEX'], 'Inline secondary stat did not load.')
-  await inlineMainStat.getByRole('button', { name: 'DEX 추가' }).click()
-  await inlineSubStat.getByRole('button', { name: 'STR 추가' }).click()
+  // The narrow detail panel uses one add dropdown per stat field.
+  await inlineMainStat.getByRole('combobox', { name: '주스탯 추가' }).selectOption('DEX')
+  await inlineSubStat.getByRole('combobox', { name: '부스탯 추가' }).selectOption('STR')
   await assertStats(inlineMainStat, ['STR', 'DEX'], 'Inline multi-main selection failed.')
   await assertStats(inlineSubStat, ['DEX', 'STR'], 'Inline multi-secondary selection failed.')
   await page.getByRole('button', { name: '작업본에 적용' }).click()
@@ -1722,12 +1886,17 @@ async function verifyFirstSaveNavigation(page) {
     }, version),
     'The first-save regression requires a job with no saved draft.'
   )
-  await page.getByRole('combobox', { name: '직업군', exact: true }).selectOption('전사')
+  await page
+    .getByRole('group', { name: '직업군', exact: true })
+    .getByRole('checkbox', { name: '전사', exact: true })
+    .check()
   await page.getByRole('combobox', { name: '소속', exact: true }).selectOption('모험가')
   // This last field makes the new draft valid and triggers its first autosave.
+  // DB metadata may already prefill a main stat, so add whichever stat is still available.
   await page
     .getByRole('group', { name: '주스탯' })
-    .getByRole('button', { name: 'STR 추가' })
+    .getByRole('button', { name: / 추가$/ })
+    .first()
     .click()
   await page.getByText('저장됨 · revision 1', { exact: true }).waitFor()
 
@@ -2065,10 +2234,10 @@ async function verifyEditorPicker(page) {
   }
   await representatives.getByRole('button', { name: '배틀메이지 3212', exact: true }).click()
   await page.getByRole('heading', { name: '배틀메이지', level: 1 }).waitFor()
-  for (const [label, maximumWidth] of [
-    ['직업군', 320],
-    ['소속', 320]
-  ]) {
+  for (const group of ['전사', '마법사', '궁수', '도적', '해적']) {
+    await page.getByRole('checkbox', { name: group, exact: true }).first().waitFor()
+  }
+  for (const [label, maximumWidth] of [['소속', 320]]) {
     const select = page.getByLabel(label)
     const selectBox = await select.boundingBox()
     const arrowBox = await select.locator('..').locator('svg').boundingBox()
@@ -2474,9 +2643,11 @@ async function verifyWorkbenchGuardPaths(page) {
     })
     await representatives.getByRole('button', { name: '팔라딘 122', exact: true }).click()
     const fullEditorName = page.getByLabel('직업 영문명')
-    const classGroup = page.getByLabel('직업군')
+    const classGroup = page
+      .getByRole('group', { name: '직업군' })
+      .getByRole('checkbox', { name: '전사' })
     const affiliation = page.getByLabel('소속')
-    if (!(await classGroup.inputValue())) await classGroup.selectOption({ label: '전사' })
+    if (!(await classGroup.isChecked())) await classGroup.check()
     if (!(await affiliation.inputValue())) await affiliation.selectOption({ label: '모험가' })
     const mainStat = page.getByRole('group', { name: '주스탯' })
     const addStrength = mainStat.getByRole('button', { name: 'STR 추가' })
@@ -2702,22 +2873,13 @@ async function verifyRelatedRoutes(page) {
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
         `Editor overflowed at ${size.width}px.`
       )
-      const classGroupSelect = page.getByLabel('직업군')
-      const classGroupBox = await classGroupSelect.boundingBox()
-      const classGroupArrowBox = await classGroupSelect.locator('..').locator('svg').boundingBox()
+      const classGroupBox = await page.getByRole('group', { name: '직업군' }).boundingBox()
       assert(
         classGroupBox &&
-          classGroupBox.width <= 320 &&
+          classGroupBox.width <= (await page.locator('main').boundingBox()).width &&
           (await page.getByRole('group', { name: '주스탯' }).boundingBox()).width <=
             (await page.locator('main').boundingBox()).width,
-        `Editor stat picker expanded beyond its container at ${size.width}px.`
-      )
-      assert(
-        classGroupBox &&
-          classGroupArrowBox &&
-          classGroupBox.x + classGroupBox.width - classGroupArrowBox.x >= 20 &&
-          classGroupBox.x + classGroupBox.width - classGroupArrowBox.x <= 32,
-        `Editor select chevron was not inset at ${size.width}px.`
+        `Editor pickers expanded beyond their container at ${size.width}px.`
       )
       await page
         .getByText('전직 연결은 DB 전직 트리를 그대로 보여 주며 여기서 바꿀 수 없습니다.', {
@@ -2819,6 +2981,12 @@ async function main() {
     await verifyPendingSubWeapon(followUpPage)
     await verifyFirstSaveNavigation(followUpPage)
     await followUpContext.close()
+    const jobDbContext = await browser.newContext({ viewport: { width: 1480, height: 920 } })
+    await installMock(jobDbContext)
+    const jobDbPage = await jobDbContext.newPage()
+    await jobDbPage.goto(url)
+    await verifyJobDbApply(jobDbPage)
+    await jobDbContext.close()
     console.log(
       'verified mocked job renderer stat and weapon pickers, English defaults, stage-4 row, persistence, routes, and screenshots at desktop 1480x920'
     )

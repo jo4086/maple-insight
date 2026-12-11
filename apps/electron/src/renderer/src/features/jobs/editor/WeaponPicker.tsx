@@ -17,6 +17,7 @@ export function WeaponPicker({
   selected,
   options,
   classGroup,
+  classKey,
   disabled,
   onChange,
   onAddPending
@@ -25,7 +26,8 @@ export function WeaponPicker({
   category: 'weapon' | 'subWeapon'
   selected: string[]
   options: WeaponTypeOption[]
-  classGroup: string
+  classGroup: string[]
+  classKey?: string
   disabled: boolean
   onChange: (keys: string[]) => void
   onAddPending?: (weapon: NewWeaponType) => Promise<void>
@@ -38,7 +40,7 @@ export function WeaponPicker({
   const [chooserOpen, setChooserOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const [showAllGroups, setShowAllGroups] = useState(false)
-  const available = weaponCandidates(options, category, classGroup, showAllGroups).filter(
+  const available = weaponCandidates(options, category, classGroup, showAllGroups, classKey).filter(
     (option) =>
       !selected.includes(option.key) &&
       `${option.key} ${option.part}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())
@@ -153,7 +155,7 @@ export function WeaponPicker({
                     <p className="m-0">
                       {query ? '검색 결과가 없습니다.' : '추가할 무기가 없습니다.'}
                     </p>
-                    {!showAllGroups && classGroup && (
+                    {!showAllGroups && classGroup.length > 0 && (
                       <button
                         className="justify-self-start text-app-accent hover:underline"
                         type="button"

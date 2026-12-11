@@ -6,11 +6,14 @@ export function JobStatPicker({
   label,
   value,
   disabled = false,
+  compact = false,
   onChange
 }: {
   label: string
   value: string
   disabled?: boolean
+  // One add dropdown instead of a button per stat, for the narrow detail panel.
+  compact?: boolean
   onChange: (value: string) => void
 }): React.JSX.Element {
   const parsed = parseJobStats(value)
@@ -61,7 +64,23 @@ export function JobStatPicker({
               )}
             </span>
           ))}
+          {!disabled && compact && available.length > 0 && (
+            <select
+              aria-label={`${label} 추가`}
+              className="h-8 rounded-sm border border-app-border bg-app-input px-2 text-small text-app-muted"
+              value=""
+              onChange={(event) => update([...selected, event.target.value as JobStat])}
+            >
+              <option value="">+ 추가</option>
+              {available.map((stat) => (
+                <option key={stat} value={stat}>
+                  {stat}
+                </option>
+              ))}
+            </select>
+          )}
           {!disabled &&
+            !compact &&
             available.map((stat) => (
               <button
                 aria-label={`${label} ${stat} 추가`}

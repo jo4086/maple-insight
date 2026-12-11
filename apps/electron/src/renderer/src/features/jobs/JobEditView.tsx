@@ -1,4 +1,3 @@
-import { ChevronDown } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 
@@ -6,10 +5,11 @@ import type { JobDataSnapshot, JobDraft, SaveJobDraftRequest } from '../../../..
 import { pendingWeaponOption } from '../../../../shared/job-weapons'
 import { getErrorMessage } from '../../shared/lib/error-message'
 
+import { ClassGroupPicker } from './ClassGroupPicker'
 import { WeaponPicker } from './editor/WeaponPicker'
 import {
   decodeJobId,
-  emptyJobDraft,
+  draftForGroup,
   isStaleJobDraftError,
   jobDraftChanged,
   jobDraftForSave,
@@ -17,7 +17,6 @@ import {
   validateJobDraft,
   withPersistedRevision
 } from './job-model'
-import { effectiveRaceLabel } from './job-race-model'
 import { JobStatPicker } from './JobStatPicker'
 import { JobTaxonomySelect } from './list/JobTaxonomySelect'
 import { useJobCatalog } from './list/use-job-catalog'
@@ -29,7 +28,6 @@ type JobApi = typeof window.api & {
 }
 
 const jobApi = (): JobApi => window.api as JobApi
-const classGroups = ['전사', '마법사', '궁수', '도적', '해적']
 
 function LabeledField({
   label,
@@ -48,41 +46,6 @@ function LabeledField({
   )
 }
 
-function SelectControl({
-  label,
-  value,
-  options,
-  className,
-  onChange
-}: {
-  label: string
-  value: string
-  options: string[]
-  className: string
-  onChange: (value: string) => void
-}): React.JSX.Element {
-  return (
-    <span className={`group relative block ${className}`}>
-      <select
-        aria-label={label}
-        className="h-8 w-full appearance-none rounded-sm border border-app-border bg-app-input pr-9 pl-3 text-body"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <option value="">선택</option>
-        {options.map((option) => (
-          <option key={option}>{option}</option>
-        ))}
-      </select>
-      <ChevronDown
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-app-muted group-hover:text-app-text group-focus-within:text-app-text"
-        size={15}
-      />
-    </span>
-  )
-}
-
 export function JobEditView({ version }: { version: string }): React.JSX.Element {
   const navigate = useNavigate()
   const { jobId: encodedJobId } = useParams()
@@ -96,8 +59,8 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
     }
   }
   const editorGeneration = editorContext.current.generation
-  const taxonomy = useJobCatalog(version)
   const [snapshot, setSnapshot] = useState<JobDataSnapshot | null>(null)
+  const taxonomy = useJobCatalog(version, undefined, snapshot?.taxonomy)
   const [draft, setDraft] = useState<JobDraft | null>(null)
   const [saving, setSaving] = useState(false)
   const [staleConflict, setStaleConflict] = useState(false)
@@ -162,15 +125,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
         const representativeGroup = next.jobGroups.find(
           ({ representativeJobId }) => representativeJobId === jobId
         )
-        const loaded = savedDraft ?? {
-          ...emptyJobDraft(job, representativeGroup?.classKey),
-          ...(representativeGroup?.source === 'catalog'
-            ? {
-                affiliation: representativeGroup.affiliation,
-                classGroup: representativeGroup.classGroup
-              }
-            : {})
-        }
+        const loaded = savedDraft ?? draftForGroup(job, representativeGroup)
         persistedDrafts.current.set(editorGeneration, loaded)
         persistedDraft.current = loaded
         lastQueuedSequence.current = -1
@@ -312,9 +267,9 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
       if (!isCurrentEditor()) return
       const latest =
         next.drafts.find(({ jobId: candidateId }) => candidateId === jobId) ??
-        emptyJobDraft(
+        draftForGroup(
           next.jobs.find(({ jobId: candidateId }) => candidateId === jobId)!,
-          representativeGroups[0]?.classKey
+          next.jobGroups.find(({ representativeJobId }) => representativeJobId === jobId)
         )
       if (!next.editorAvailable || !next.changeSetId)
         throw new Error('현재 버전의 편집 작업본을 사용할 수 없습니다.')
@@ -479,18 +434,13 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
             onChange={(event) => update('englishName', event.target.value)}
           />
         </LabeledField>
-        <LabeledField
-          label="직업군"
-          className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
-        >
-          <SelectControl
-            label="직업군"
+        <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]">
+          <span className="field-label">직업군</span>
+          <ClassGroupPicker
             value={draft.classGroup}
-            options={classGroups}
-            className="w-full max-w-[320px]"
             onChange={(value) => update('classGroup', value)}
           />
-        </LabeledField>
+        </div>
         {(['affiliation', 'race'] as const).map((field) => (
           <LabeledField
             key={field}
@@ -502,11 +452,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
               taxonomy={taxonomy}
               value={draft[field] ?? ''}
               className="w-full max-w-[320px]"
-              placeholder={
-                field === 'race'
-                  ? effectiveRaceLabel('', representativeGroups[0], taxonomy.catalog)
-                  : '선택'
-              }
+              placeholder="선택 안 함"
               onChange={(value) => update(field, value)}
             />
           </LabeledField>
@@ -566,6 +512,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
           options={options}
           onAddPending={taxonomy.catalog ? taxonomy.addPendingWeapon : undefined}
           classGroup={draft.classGroup}
+          classKey={representativeGroups[0]?.classKey}
           disabled={saving || staleConflict}
           onChange={(keys) => update('primaryWeapons', keys)}
         />
@@ -577,6 +524,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
           options={options}
           onAddPending={taxonomy.catalog ? taxonomy.addPendingWeapon : undefined}
           classGroup={draft.classGroup}
+          classKey={representativeGroups[0]?.classKey}
           disabled={saving || staleConflict}
           onChange={(keys) => update('secondaryWeapons', keys)}
         />

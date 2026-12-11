@@ -46,13 +46,24 @@ export function AddWeaponTypeDialog({
     handType: null,
     weaponConstant: null
   }))
+  const [jobIds, setJobIds] = useState('')
+  const [byJob, setByJob] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const input = {
     ...weapon,
     part: weapon.part.trim(),
     englishName: weapon.englishName.trim(),
-    key: weapon.key.trim()
+    key: weapon.key.trim(),
+    ...(byJob
+      ? {
+          classGroupKeys: [],
+          allowedJobIds: jobIds
+            .split(',')
+            .map((key) => key.trim())
+            .filter(Boolean)
+        }
+      : {})
   }
   const validationError = weaponValidationError(input, options)
 
@@ -131,25 +142,47 @@ export function AddWeaponTypeDialog({
               onChange={(event) => update({ key: event.target.value })}
             />
           </label>
-          <fieldset className="flex flex-wrap gap-2">
-            <legend className="mb-1">직업군</legend>
-            {weaponClassGroups.map(({ key, label }) => (
-              <label className="flex items-center gap-1" key={key}>
-                <input
-                  type="checkbox"
-                  checked={weapon.classGroupKeys.includes(key)}
-                  onChange={(event) =>
-                    update({
-                      classGroupKeys: event.target.checked
-                        ? [...weapon.classGroupKeys, key]
-                        : weapon.classGroupKeys.filter((group) => group !== key)
-                    })
-                  }
-                />
-                {label}
-              </label>
-            ))}
-          </fieldset>
+          <label>
+            이용 범위
+            <select
+              className={fieldClass}
+              value={byJob ? 'job' : 'group'}
+              onChange={(event) => setByJob(event.target.value === 'job')}
+            >
+              <option value="group">직업군</option>
+              <option value="job">직업 key</option>
+            </select>
+          </label>
+          {byJob ? (
+            <label>
+              직업 key (쉼표로 구분)
+              <input
+                className={fieldClass}
+                value={jobIds}
+                onChange={(event) => setJobIds(event.target.value)}
+              />
+            </label>
+          ) : (
+            <fieldset className="flex flex-wrap gap-2">
+              <legend className="mb-1">직업군</legend>
+              {weaponClassGroups.map(({ key, label }) => (
+                <label className="flex items-center gap-1" key={key}>
+                  <input
+                    type="checkbox"
+                    checked={weapon.classGroupKeys.includes(key)}
+                    onChange={(event) =>
+                      update({
+                        classGroupKeys: event.target.checked
+                          ? [...weapon.classGroupKeys, key]
+                          : weapon.classGroupKeys.filter((group) => group !== key)
+                      })
+                    }
+                  />
+                  {label}
+                </label>
+              ))}
+            </fieldset>
+          )}
           {category === 'weapon' && (
             <>
               <label>
@@ -163,6 +196,19 @@ export function AddWeaponTypeDialog({
                   <option value="oneHanded">한손</option>
                   <option value="twoHanded">두손</option>
                 </select>
+              </label>
+              <label>
+                공격속도
+                <input
+                  className={fieldClass}
+                  type="number"
+                  min={1}
+                  max={8}
+                  value={weapon.attackSpeed ?? ''}
+                  onChange={(event) =>
+                    update({ attackSpeed: event.target.value ? Number(event.target.value) : null })
+                  }
+                />
               </label>
               <label>
                 무기 상수

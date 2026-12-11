@@ -42,12 +42,12 @@ describe('editorEntries', () => {
         jobId: '112',
         source: 'taxonomy',
         classKey: 'hero',
-        mainStat: '—',
-        subStat: '—',
+        mainStat: 'STR',
+        subStat: 'DEX',
         primaryWeapon: '—',
         jobName: '히어로',
-        affiliation: '—',
-        classGroup: '—',
+        affiliation: '모험가',
+        classGroup: '전사',
         linkedJobIds: ['110', '112']
       }
     ])
@@ -81,7 +81,7 @@ describe('editorEntries', () => {
       ...snapshot.jobGroups[0],
       source: 'catalog' as const,
       affiliation: '노바',
-      classGroup: '전사'
+      classGroup: ['전사']
     }
     const promoted = { ...snapshot, jobGroups: [group], drafts: [draft(linked, 'Fighter', 1)] }
     expect(editorEntries(promoted).fallback).toEqual([unlinked])

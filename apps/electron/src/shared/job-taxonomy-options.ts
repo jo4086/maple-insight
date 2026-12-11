@@ -14,20 +14,26 @@ export const builtInAffiliations = Object.entries(affiliationKeyMap).map(([label
 
 export function taxonomyOptions(
   field: TaxonomyField,
-  catalog?: JobCatalog | null
+  catalog?: JobCatalog | null,
+  databaseOptions?: readonly TaxonomyOption[]
 ): TaxonomyOption[] {
   return field === 'race'
-    ? [...builtInRaces, ...(catalog?.customRaces ?? [])]
-    : [...builtInAffiliations, ...(catalog?.customAffiliations ?? [])]
+    ? [...(databaseOptions ?? builtInRaces), ...(catalog?.customRaces ?? [])]
+    : [...(databaseOptions ?? builtInAffiliations), ...(catalog?.customAffiliations ?? [])]
 }
 
 export function isTaxonomyKey(value: unknown): value is string {
-  return typeof value === 'string' && /^[a-z0-9-]{1,40}$/.test(value) && value === value.trim()
+  return typeof value === 'string' && /^[a-z]+(-[a-z]+)*$/.test(value) && value === value.trim()
 }
+
+export const isStoredTaxonomyKey = (value: unknown): value is string =>
+  isTaxonomyKey(value) ||
+  (typeof value === 'string' && value === value.trim() && /^[a-z0-9-]{1,40}$/.test(value))
 
 export function validateTaxonomyOption(
   value: unknown,
-  existing: readonly TaxonomyOption[]
+  existing: readonly TaxonomyOption[],
+  validKey = isTaxonomyKey
 ): string[] {
   if (
     !value ||
@@ -41,7 +47,8 @@ export function validateTaxonomyOption(
 
   const { key, label } = value as Partial<TaxonomyOption>
   const errors: string[] = []
-  if (!isTaxonomyKey(key)) errors.push('key는 영문 소문자, 숫자, 하이픈 1~40자로 입력하세요.')
+  if (!validKey(key))
+    errors.push('key는 영문 소문자로 입력하고 단어 사이는 하이픈 하나로 연결하세요.')
   else if (existing.some((option) => option.key === key)) errors.push('이미 사용 중인 key입니다.')
   const trimmedLabel = typeof label === 'string' ? label.trim() : ''
   const characters = [...trimmedLabel]

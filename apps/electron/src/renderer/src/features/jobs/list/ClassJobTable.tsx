@@ -89,7 +89,8 @@ export function ClassJobTable({
         <tbody>
           {rows.map((row) => {
             const { jobId, jobName, affiliation, classGroup, linkedJobIds } = row
-            const demotable = row.source === 'catalog'
+            const visibleId = row.representativeUnavailable ? '' : jobId
+            const demotable = row.source === 'catalog' || row.appClass
             const DemoteIcon = demotable ? ArrowDown : Lock
             const demoteLabel = `${jobName} 내리기`
             const editable = canEdit(jobId)
@@ -107,16 +108,16 @@ export function ClassJobTable({
                 <td className="text-center">
                   <RowCheckbox
                     checked={selection.ids.has(jobId)}
-                    label={`${jobName} ${jobId} 선택`}
+                    label={`${jobName} ${visibleId} 선택`}
                     onChange={() => selection.toggle(jobId)}
                   />
                 </td>
-                <td className="px-2 py-2 font-mono">{jobId}</td>
+                <td className="px-2 py-2 font-mono">{visibleId || '—'}</td>
                 <td className="px-2 py-2">
                   <JobRowName
                     disabled={!canOpen}
                     expanded={selectedId === undefined ? undefined : active}
-                    jobId={jobId}
+                    jobId={visibleId}
                     jobName={jobName}
                     labels={rowLabels?.get(jobId)}
                   />

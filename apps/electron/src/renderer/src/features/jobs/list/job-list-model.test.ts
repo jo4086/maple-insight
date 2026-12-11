@@ -29,7 +29,7 @@ describe('job list rows', () => {
     const draft = {
       ...emptyJobDraft(group.advancements[1]),
       affiliation: '모험가',
-      classGroup: '',
+      classGroup: [],
       mainStat: 'STR',
       subStat: 'DEX',
       primaryWeapons: ['sword', 'axe']
@@ -64,19 +64,19 @@ describe('job list rows', () => {
       }
     ])
     expect(buildClassJobRows([group], [])[0]).toMatchObject({
-      affiliation: '—',
-      mainStat: '—',
-      subStat: '—',
+      affiliation: '모험가',
+      mainStat: 'STR',
+      subStat: 'DEX',
       primaryWeapon: '—'
     })
     expect(
       buildClassJobRows(
-        [{ ...group, source: 'catalog', affiliation: '노바', classGroup: '마법사' }],
+        [{ ...group, source: 'catalog', affiliation: '노바', classGroup: ['마법사'] }],
         [draft]
       )[0]
     ).toMatchObject({
       affiliation: '모험가',
-      classGroup: '마법사',
+      classGroup: '—',
       mainStat: 'STR',
       subStat: 'DEX'
     })

@@ -19,7 +19,7 @@ const promoted: PromotedClass = {
   displayName: '레테',
   affiliation: '노바',
   race: 'nova',
-  classGroup: '전사',
+  classGroup: ['전사'],
   stages: [
     { jobId: '19112', stage: 4 },
     { jobId: '19100', stage: 1 },
@@ -40,7 +40,7 @@ describe('mergePromotedJobGroups', () => {
         representativeName: '레테',
         affiliation: '노바',
         race: 'nova',
-        classGroup: '전사',
+        classGroup: ['전사'],
         advancements: [
           { ...base, stage: 0, requiresReview: false },
           { ...final, stage: 4, requiresReview: false }

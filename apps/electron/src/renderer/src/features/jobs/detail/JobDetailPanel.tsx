@@ -145,14 +145,22 @@ export function JobDetailPanel({
           <JobBasicInfo
             beginInlineEdit={beginInlineEdit}
             taxonomy={taxonomy}
-            raceLabel={effectiveRaceLabel(currentDraft.race, selectedGroup, taxonomy.catalog)}
-            fallbackRaceLabel={effectiveRaceLabel('', selectedGroup, taxonomy.catalog)}
+            raceLabel={effectiveRaceLabel(
+              currentDraft.race,
+              selectedGroup,
+              taxonomy.catalog,
+              taxonomy.databaseTaxonomy?.race
+            )}
             currentDraft={currentDraft}
             editing={editing}
-            editorAvailable={editorAvailable}
+            editorAvailable={editorAvailable && canOpenEditor}
             isClass={Boolean(selectedGroup)}
             saving={saving}
-            selectedJob={selectedJob}
+            selectedJob={
+              selectedGroup?.representativeUnavailable
+                ? { ...selectedJob, jobId: '—' }
+                : selectedJob
+            }
             setEditing={setEditing}
             weaponTypes={weaponTypes}
           />

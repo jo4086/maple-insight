@@ -17,11 +17,13 @@ const promoted: JobGroup = {
   source: 'catalog',
   classKey: 'app-example',
   affiliation: '데몬',
-  classGroup: '전사',
+  classGroup: ['전사'],
   race: 'demon-race'
 }
 const catalog: JobCatalog = {
-  schemaVersion: 3,
+  schemaVersion: 4,
+  pendingAttachments: [],
+  pendingDeactivations: [],
   pendingWeaponTypes: [],
   customAffiliations: [],
   hiddenJobIds: [],
@@ -30,28 +32,13 @@ const catalog: JobCatalog = {
 }
 
 describe('effectiveRaceLabel', () => {
-  it.each([
-    ['hero', '인간'],
-    ['xenon', '제네로이드'],
-    ['eunwol', '정령'],
-    ['mercedes', '엘프'],
-    ['luminous', '불명'],
-    ['demon-slayer', '혼혈 마족'],
-    ['demon-avenger', '혼혈 마족'],
-    ['kaiser', '노바'],
-    ['angelic-buster', '노바'],
-    ['cadena', '노바'],
-    ['kain', '노바'],
-    ['zero', '초월자'],
-    ['adele', '하이레프'],
-    ['khali', '하이레프'],
-    ['illium', '우든레프'],
-    ['ark', '하프 스펙터'],
-    ['len', '토끼 아니마'],
-    ['lara', '양 아니마'],
-    ['hoyoung', '백호 아니마']
-  ])('shows the default for %s', (classKey, label) => {
-    expect(effectiveRaceLabel('', { ...taxonomy, classKey })).toBe(label)
+  it('reads the database race key and its DB label', () => {
+    const xenon: JobGroup = { ...promoted, source: 'database', classKey: 'xenon', race: 'db-race' }
+    expect(
+      effectiveRaceLabel(undefined, xenon, catalog, [{ key: 'db-race', label: 'DB 종족' }])
+    ).toBe('DB 종족')
+    expect(effectiveRaceLabel('', xenon, catalog)).toBe('미등록')
+    expect(effectiveRaceLabel(undefined, taxonomy, catalog)).toBe('미등록')
   })
 
   it('prioritizes the draft race over promotion or taxonomy', () => {

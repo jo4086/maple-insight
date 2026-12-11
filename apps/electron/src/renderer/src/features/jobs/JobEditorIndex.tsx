@@ -387,7 +387,7 @@ export function JobEditorIndex(): React.JSX.Element {
                             </dd>
                             <dt className="text-app-muted">제안 직업군</dt>
                             <dd className="m-0 break-words text-app-text">
-                              {draft.proposedAfter.classGroup || '(없음)'}
+                              {draft.proposedAfter.classGroup.join(', ') || '(없음)'}
                             </dd>
                             <dt className="text-app-muted">제안 소속</dt>
                             <dd className="m-0 break-words text-app-text">

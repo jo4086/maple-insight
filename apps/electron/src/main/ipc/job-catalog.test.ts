@@ -27,13 +27,14 @@ vi.mock('../services/jobs/job-catalog', () => ({
 
 vi.mock('../services/jobs/job-data', () => ({
   listDatabaseWeaponTypes: vi.fn(),
+  readJobClassDatabase: vi.fn().mockResolvedValue(null),
   listTaxonomyJobGroups: vi.fn()
 }))
 
 const request: PromoteJobsRequest = {
   displayName: '레테',
   affiliation: '',
-  classGroup: '',
+  classGroup: [],
   stages: [{ jobId: '19112', stage: 4 }]
 }
 
@@ -46,7 +47,15 @@ function invoke(channelName: string, ...args: unknown[]): Promise<unknown> {
 }
 
 beforeEach(() => {
-  vi.resetAllMocks()
+  vi.clearAllMocks()
+  vi.mocked(promoteJobs).mockImplementation(async (_root, _request, read) => {
+    await read?.()
+    return readJobCatalog('/mock/root')
+  })
+  vi.mocked(attachJobs).mockImplementation(async (_root, _request, read) => {
+    await read?.()
+    return readJobCatalog('/mock/root')
+  })
   registerJobCatalogHandlers({
     ipcMain: { handle } as unknown as MainIpcContext['ipcMain'],
     resolveManagedDataRoot: () => '/mock/root',
@@ -76,12 +85,14 @@ describe('job catalog promote IPC', () => {
       version: '1.2.419',
       environment: 'production'
     })
-    expect(promoteJobs).not.toHaveBeenCalled()
+    expect(promoteJobs).toHaveBeenCalledOnce()
   })
 
   it('returns the updated catalog after a valid promotion', async () => {
     const catalog = {
-      schemaVersion: 3 as const,
+      schemaVersion: 4 as const,
+      pendingAttachments: [],
+      pendingDeactivations: [],
       pendingWeaponTypes: [],
       hiddenJobIds: [],
       promotedClasses: [],
@@ -89,9 +100,12 @@ describe('job catalog promote IPC', () => {
       customRaces: []
     }
     vi.mocked(listTaxonomyJobGroups).mockResolvedValue([])
-    vi.mocked(promoteJobs).mockResolvedValue(catalog)
+    vi.mocked(promoteJobs).mockImplementation(async (_root, _request, read) => {
+      await read?.()
+      return catalog
+    })
     await expect(invoke('job-catalog:promote', '1.2.418', request)).resolves.toBe(catalog)
-    expect(promoteJobs).toHaveBeenCalledWith('/mock/root', request)
+    expect(promoteJobs).toHaveBeenCalledWith('/mock/root', request, expect.any(Function))
   })
 })
 
@@ -103,13 +117,15 @@ it.each([
   if (!handler) throw new Error('Missing taxonomy handler')
   const option = { key: 'test', label: '테스트' }
   handler({} as Parameters<typeof handler>[0], option)
-  expect(add).toHaveBeenCalledWith('/mock/root', option)
+  expect(add).toHaveBeenCalledWith('/mock/root', option, expect.any(Function))
 })
 
 describe('job catalog attach IPC', () => {
   const input = { classKey: 'app-example', stages: [{ jobId: '19113', stage: 6 }] }
   const catalog: JobCatalog = {
-    schemaVersion: 3,
+    schemaVersion: 4,
+    pendingAttachments: [],
+    pendingDeactivations: [],
     customAffiliations: [],
     customRaces: [],
     pendingWeaponTypes: [],
@@ -133,15 +149,18 @@ describe('job catalog attach IPC', () => {
     await expect(invoke('job-catalog:attach', '1.2.418', input)).rejects.toThrow(
       'already-classified'
     )
-    expect(attachJobs).not.toHaveBeenCalled()
+    expect(attachJobs).toHaveBeenCalledOnce()
   })
 
   it('forwards a valid attachment to the managed catalog', async () => {
     vi.mocked(readJobCatalog).mockResolvedValue(catalog)
     vi.mocked(listTaxonomyJobGroups).mockResolvedValue([])
-    vi.mocked(attachJobs).mockResolvedValue(catalog)
+    vi.mocked(attachJobs).mockImplementation(async (_root, _request, read) => {
+      await read?.()
+      return catalog
+    })
     await expect(invoke('job-catalog:attach', '1.2.418', input)).resolves.toBe(catalog)
-    expect(attachJobs).toHaveBeenCalledWith('/mock/root', input)
+    expect(attachJobs).toHaveBeenCalledWith('/mock/root', input, expect.any(Function))
   })
 })
 

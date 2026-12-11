@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 
 import type { JobDataSnapshot, JobDraft, JobSummary } from '../../../../../shared/job-data'
 import { getErrorMessage } from '../../../shared/lib/error-message'
 import {
-  emptyJobDraft,
+  draftForGroup,
   isStaleJobDraftError,
   jobDraftChanged,
   jobDraftForSave,
@@ -16,15 +16,9 @@ function savedDraft(snapshot: JobDataSnapshot, job: JobSummary): JobDraft {
   const group = snapshot.jobGroups.find(
     ({ representativeJobId }) => representativeJobId === job.jobId
   )
-  const draft =
-    snapshot.drafts.find((draft) => draft.jobId === job.jobId) ??
-    emptyJobDraft(sourceJob, group?.classKey)
-  return {
-    ...draft,
-    race: draft.race ?? '',
-    affiliation: draft.affiliation || (group?.source === 'catalog' ? group.affiliation : ''),
-    classGroup: draft.classGroup || (group?.source === 'catalog' ? group.classGroup : '')
-  }
+  return (
+    snapshot.drafts.find((draft) => draft.jobId === job.jobId) ?? draftForGroup(sourceJob, group)
+  )
 }
 
 export function useInlineJobEdit(

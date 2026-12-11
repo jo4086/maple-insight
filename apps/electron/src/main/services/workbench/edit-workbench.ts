@@ -5,7 +5,7 @@ import type { FileHandle } from 'node:fs/promises'
 import { lstat, mkdir, open, readdir, rename, rmdir, unlink } from 'node:fs/promises'
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
-import { isTaxonomyKey } from '../../../shared/job-taxonomy-options'
+import { isStoredTaxonomyKey } from '../../../shared/job-taxonomy-options'
 
 export type EditWorkbenchManifest = {
   schemaVersion: 1
@@ -37,7 +37,7 @@ export type EditWorkbench = {
 
 export type JobMetadataAfter = {
   englishName: string
-  classGroup: string
+  classGroup: string | string[]
   affiliation: string
   race?: string
   mainStat: string
@@ -85,7 +85,7 @@ export type JobMetadataRecord = {
   after: JobMetadataAfter
   recoveryCopy?: RecoveryCopyProvenance
   revision: number
-  reviewStatus: 'pending'
+  reviewStatus: 'pending' | 'applied'
   createdAt: string
   updatedAt: string
 }
@@ -106,6 +106,7 @@ export type JobMetadataRecordOptions = ListJobMetadataRecordsOptions & {
 export type SaveJobMetadataRecordOptions = JobMetadataRecordOptions & {
   expectedRevision: number
   after: JobMetadataAfter
+  applied?: boolean
 }
 
 export type SaveRecoveredJobMetadataFirstRevisionOptions = JobMetadataRecordOptions & {
@@ -925,10 +926,15 @@ function assertJobMetadataAfter(value: unknown): asserts value is JobMetadataAft
     )
   )
     throw new Error('Unsupported job metadata after fields')
-  if (Object.hasOwn(value, 'race') && value.race !== '' && !isTaxonomyKey(value.race))
+  if (Object.hasOwn(value, 'race') && value.race !== '' && !isStoredTaxonomyKey(value.race))
     throw new Error('Invalid job metadata after field: race')
-  for (const field of ['englishName', 'classGroup', 'affiliation', 'mainStat', 'subStat'] as const)
+  for (const field of ['englishName', 'affiliation', 'mainStat', 'subStat'] as const)
     assertJobMetadataString(value[field], field)
+  if (Array.isArray(value.classGroup)) {
+    if (value.classGroup.length > 5 || new Set(value.classGroup).size !== value.classGroup.length)
+      throw new Error('Invalid job metadata after field: classGroup')
+    for (const label of value.classGroup) assertJobMetadataString(label, 'classGroup')
+  } else assertJobMetadataString(value.classGroup, 'classGroup')
   for (const field of ['primaryWeapons', 'secondaryWeapons'] as const) {
     const entries = value[field]
     if (!Array.isArray(entries) || entries.length > 100)
@@ -941,6 +947,7 @@ function snapshotJobMetadataAfter(value: JobMetadataAfter): unknown {
   if (!isObject(value)) return value
   return {
     ...value,
+    classGroup: Array.isArray(value.classGroup) ? [...value.classGroup] : value.classGroup,
     primaryWeapons: Array.isArray(value.primaryWeapons)
       ? [...value.primaryWeapons]
       : value.primaryWeapons,
@@ -1154,7 +1161,7 @@ function parseJobMetadataRecord(
     !JOB_ID_PATTERN.test(value.rawIdentity.jobID) ||
     value.beforeSha256 !== (previous ? afterSha256(previous.after) : null) ||
     value.revision !== revision ||
-    value.reviewStatus !== 'pending' ||
+    (value.reviewStatus !== 'pending' && (revision === 1 || value.reviewStatus !== 'applied')) ||
     !isIsoTimestamp(value.createdAt) ||
     !isIsoTimestamp(value.updatedAt) ||
     value.updatedAt < value.createdAt ||
@@ -1501,6 +1508,26 @@ async function readJobMetadataRecordMap(
   })
 }
 
+export async function readCurrentJobMetadata(options: OpenOrCreateEditWorkbenchOptions) {
+  assertOptions(options)
+  const dataRoot = resolve(options.dataRoot)
+  const root = join(dataRoot, '.edit-workbenches', options.environment, options.version)
+  const workspaceDirectory = join(dataRoot, '.workspaces', options.environment, options.version)
+  await assertNoSymlinks(dataRoot, root, true)
+  const { draft } = await readHistory(dataRoot, root, options)
+  if (!draft) return null
+  const workspace = await readWorkspaceSnapshot(dataRoot, workspaceDirectory, options, 'reuse')
+  if (draft.manifest.rawInputSha256 !== workspace.rawInputSha256) return null
+  const records = await readAllJobMetadataRecords(dataRoot, draft.directory)
+  const unchanged = await readWorkspaceSnapshot(dataRoot, workspaceDirectory, options, 'reuse')
+  if (!sameWorkspace(unchanged, workspace))
+    throw new Error('Validation workspace changed while reading job metadata')
+  return {
+    changeSetId: draft.manifest.changeSetId,
+    records: [...records.values()].map((history) => history.at(-1)!)
+  }
+}
+
 export async function listJobMetadataRecords(
   options: ListJobMetadataRecordsOptions
 ): Promise<JobMetadataRecord[]> {
@@ -1643,6 +1670,8 @@ export async function saveJobMetadataRecord(
   assertJobMetadataOptions(options)
   if (!Number.isSafeInteger(options.expectedRevision) || options.expectedRevision < 0)
     throw new Error('Invalid job metadata expectedRevision')
+  if (options.applied && options.expectedRevision === 0)
+    throw new Error('Applied job metadata requires an existing revision')
   assertJobMetadataAfter(after)
   const dataRoot = resolve(options.dataRoot)
   await assertDirectory(dataRoot, dataRoot)
@@ -1671,7 +1700,7 @@ export async function saveJobMetadataRecord(
       beforeSha256: previous ? afterSha256(previous.after) : null,
       after,
       revision: options.expectedRevision + 1,
-      reviewStatus: 'pending',
+      reviewStatus: options.applied ? 'applied' : 'pending',
       createdAt: previous?.createdAt ?? now,
       updatedAt: now
     }

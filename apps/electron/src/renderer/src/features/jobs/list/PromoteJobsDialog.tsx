@@ -11,7 +11,8 @@ import {
   type PromotionError
 } from '../../../../../shared/job-catalog'
 import type { JobSummary } from '../../../../../shared/job-data'
-import { classGroups, occupiedAttachmentStages } from '../job-model'
+import { ClassGroupPicker } from '../ClassGroupPicker'
+import { occupiedAttachmentStages } from '../job-model'
 
 import { JobTaxonomySelect, type JobTaxonomyCatalog } from './JobTaxonomySelect'
 
@@ -30,8 +31,13 @@ const messages: Record<PromotionError | AttachmentError, string> = {
 
 type Props = {
   jobs: JobSummary[]
+  availableJobs?: JobSummary[]
+  startWithAttachment?: boolean
   taxonomy: JobTaxonomyCatalog
   promotedClasses: PromotedClass[]
+  databaseClasses: (Pick<PromotedClass, 'classKey' | 'displayName' | 'stages'> & {
+    appClass?: boolean
+  })[]
   saving: boolean
   error: string
   onClose: () => void
@@ -43,8 +49,11 @@ const fieldClass =
 
 export function PromoteJobsDialog({
   jobs,
+  availableJobs = [],
+  startWithAttachment = false,
   taxonomy,
   promotedClasses,
+  databaseClasses,
   saving,
   error,
   onClose,
@@ -54,12 +63,13 @@ export function PromoteJobsDialog({
   const nameInput = useRef<HTMLInputElement>(null)
   const titleId = useId()
   const errorsId = useId()
-  const [attaching, setAttaching] = useState(false)
+  const [attaching, setAttaching] = useState(startWithAttachment)
+  const [extraJobs, setExtraJobs] = useState<JobSummary[]>([])
   const [classKey, setClassKey] = useState('')
   const [displayName, setDisplayName] = useState('')
   const [affiliation, setAffiliation] = useState('')
   const [race, setRace] = useState('')
-  const [classGroup, setClassGroup] = useState('')
+  const [classGroup, setClassGroup] = useState<string[]>([])
   const [stages, setStages] = useState<Record<string, string>>({})
   const promotion = {
     displayName,
@@ -68,11 +78,21 @@ export function PromoteJobsDialog({
     classGroup,
     stages: jobs.map(({ jobId }) => ({ jobId, stage: Number(stages[jobId] || NaN) }))
   }
-  const attachment = { classKey, stages: promotion.stages }
+  const attachmentJobs = [...jobs, ...extraJobs]
+  const attachment = {
+    classKey,
+    stages: attachmentJobs.map(({ jobId }) => ({ jobId, stage: Number(stages[jobId] || NaN) }))
+  }
+  const targets = [...promotedClasses, ...databaseClasses]
+  const target = databaseClasses.find((item) => item.classKey === classKey)
+  const exclusive =
+    target && !target.appClass
+      ? [...promotedClasses, ...databaseClasses.filter(({ appClass }) => appClass)]
+      : targets
   const errors = attaching
-    ? validateAttachment(attachment, promotedClasses)
-    : validatePromotion(promotion, promotedClasses)
-  const occupiedStages = occupiedAttachmentStages(attaching ? classKey : '', promotedClasses)
+    ? validateAttachment(attachment, targets, exclusive)
+    : validatePromotion(promotion, targets)
+  const occupiedStages = occupiedAttachmentStages(attaching ? classKey : '', targets)
 
   useEffect(() => {
     const element = dialog.current
@@ -113,7 +133,7 @@ export function PromoteJobsDialog({
             onClose()
         }}
       >
-        {promotedClasses.length > 0 && (
+        {targets.length > 0 && !startWithAttachment && (
           <div className="mb-4 flex gap-2" role="group" aria-label="올리기 방식">
             <button
               type="button"
@@ -146,7 +166,7 @@ export function PromoteJobsDialog({
               onChange={(event) => setClassKey(event.target.value)}
             >
               <option value="">선택</option>
-              {promotedClasses.map((item) => (
+              {targets.map((item) => (
                 <option key={item.classKey} value={item.classKey}>
                   {item.displayName} ({item.stages.find(({ stage }) => stage === 4)?.jobId})
                 </option>
@@ -187,21 +207,34 @@ export function PromoteJobsDialog({
                 onChange={setRace}
               />
             </label>
-            <label>
-              직군
-              <select
-                aria-label="직군"
-                className={fieldClass}
-                value={classGroup}
-                onChange={(event) => setClassGroup(event.target.value)}
-              >
-                <option value="">선택 안 함</option>
-                {classGroups.map((option) => (
-                  <option key={option}>{option}</option>
-                ))}
-              </select>
-            </label>
+            <div className="col-span-4">
+              직업군
+              <ClassGroupPicker value={classGroup} onChange={setClassGroup} disabled={saving} />
+            </div>
           </div>
+        )}
+        {attaching && availableJobs.length > 0 && (
+          <label className="mt-3 block text-small">
+            편입할 직업 추가
+            <select
+              className={fieldClass}
+              value=""
+              disabled={saving}
+              onChange={({ target }) => {
+                const job = availableJobs.find(({ jobId }) => jobId === target.value)
+                if (job) setExtraJobs((current) => [...current, job])
+              }}
+            >
+              <option value="">jobID 선택</option>
+              {availableJobs
+                .filter(({ jobId }) => !attachmentJobs.some((job) => job.jobId === jobId))
+                .map(({ jobId, jobName }) => (
+                  <option key={jobId} value={jobId}>
+                    {jobId} · {jobName}
+                  </option>
+                ))}
+            </select>
+          </label>
         )}
         <table className="mt-4 w-full table-fixed text-left text-small">
           <thead className="text-app-muted">
@@ -216,10 +249,24 @@ export function PromoteJobsDialog({
             </tr>
           </thead>
           <tbody>
-            {jobs.map(({ jobId, jobName }) => (
+            {(attaching ? attachmentJobs : jobs).map(({ jobId, jobName }) => (
               <tr className="border-t border-app-border" key={jobId}>
                 <td className="py-2 font-mono">{jobId}</td>
-                <td className="truncate pr-2">{jobName}</td>
+                <td className="truncate pr-2">
+                  {jobName}
+                  {attaching && extraJobs.some((job) => job.jobId === jobId) && (
+                    <button
+                      type="button"
+                      className="ml-2 text-app-muted"
+                      onClick={() =>
+                        setExtraJobs((current) => current.filter((job) => job.jobId !== jobId))
+                      }
+                      aria-label={`${jobId} 제외`}
+                    >
+                      제외
+                    </button>
+                  )}
+                </td>
                 <td className="py-1">
                   <select
                     aria-label={`${jobId} 차수`}

@@ -36,7 +36,7 @@ import {
 const request: PromoteJobsRequest = {
   displayName: '레테',
   affiliation: '노바',
-  classGroup: '전사',
+  classGroup: ['전사'],
   stages: [
     { jobId: '19000', stage: 0 },
     { jobId: '19112', stage: 4 }
@@ -64,7 +64,9 @@ afterEach(async () => {
 describe('job catalog', () => {
   it('returns an empty catalog without creating a file', async () => {
     expect(await readJobCatalog(root)).toEqual({
-      schemaVersion: 3,
+      schemaVersion: 4,
+      pendingAttachments: [],
+      pendingDeactivations: [],
       pendingWeaponTypes: [],
       customAffiliations: [],
       customRaces: [],
@@ -98,6 +100,7 @@ describe('job catalog', () => {
       promotedClasses: [
         {
           ...request,
+          classGroup: '전사',
           classKey: 'app-00000000-0000-4000-8000-000000000000',
           createdAt: '2026-12-10T00:00:00.000Z'
         }
@@ -106,15 +109,50 @@ describe('job catalog', () => {
     await writeFile(filename, contents)
     const catalog = await readJobCatalog(root)
     expect(catalog).toMatchObject({
-      schemaVersion: 3,
+      schemaVersion: 4,
+      pendingAttachments: [],
+      pendingDeactivations: [],
       pendingWeaponTypes: [],
       customAffiliations: [],
       customRaces: [],
-      promotedClasses: [{ race: '' }]
+      promotedClasses: [{ race: '', classGroup: ['전사'] }]
     })
     expect(await readFile(filename, 'utf8')).toBe(contents)
     const next = await addRace(root, { key: 'demon-race', label: '마족' })
     expect(JSON.parse(await readFile(filename, 'utf8'))).toEqual(next)
+  })
+
+  it('migrates v3 promoted classes with empty and single groups into the pending create queue', async () => {
+    await mkdir(directory)
+    const legacy = {
+      schemaVersion: 3,
+      hiddenJobIds: [],
+      promotedClasses: [
+        {
+          ...request,
+          classGroup: '전사',
+          race: '',
+          classKey: 'app-00000000-0000-4000-8000-000000000001',
+          createdAt: '2026-12-10T00:00:00.000Z'
+        },
+        {
+          ...request,
+          classGroup: '',
+          race: '',
+          classKey: 'app-00000000-0000-4000-8000-000000000002',
+          createdAt: '2026-12-10T00:00:00.000Z',
+          stages: [{ jobId: '19212', stage: 4 }]
+        }
+      ],
+      customAffiliations: [],
+      customRaces: [],
+      pendingWeaponTypes: []
+    }
+    await writeFile(filename, JSON.stringify(legacy))
+    const current = await readJobCatalog(root)
+    expect(current.schemaVersion).toBe(4)
+    expect(current.promotedClasses.map(({ classGroup }) => classGroup)).toEqual([['전사'], []])
+    expect(JSON.parse(await readFile(filename, 'utf8'))).toEqual(legacy)
   })
 
   it('serializes taxonomy additions with promotion and rejects concurrent duplicates', async () => {
@@ -142,7 +180,7 @@ describe('job catalog', () => {
     { key: 'adventurer', label: '다른 소속' },
     { key: 'other-nova', label: ' 노바 ' },
     { key: 'Bad_Key', label: '소속' },
-    { key: 'a'.repeat(41), label: '소속' },
+    { key: 'invalid-2', label: '소속' },
     { key: 'test', label: ' ' },
     { key: 'test', label: '가'.repeat(21) },
     { key: 'test', label: '테스트', createdAt: 'invalid' }
@@ -182,7 +220,9 @@ describe('job catalog', () => {
       hidden: true
     })
     expect(await readFile(filename, 'utf8')).toBe(`{
-  "schemaVersion": 3,
+  "schemaVersion": 4,
+  "pendingAttachments": [],
+  "pendingDeactivations": [],
   "hiddenJobIds": [
     "00",
     "000",
@@ -416,7 +456,7 @@ describe('attachment', () => {
 })
 
 describe('pending weapons', () => {
-  it('reads v2 as v3 and persists registration on the next write', async () => {
+  it('reads v2 as v4 and persists registration on the next write', async () => {
     await mkdir(directory)
     const contents = JSON.stringify({
       schemaVersion: 2,
@@ -427,7 +467,12 @@ describe('pending weapons', () => {
     })
     await writeFile(filename, contents)
     const legacy = await readJobCatalog(root)
-    expect(legacy).toMatchObject({ schemaVersion: 3, pendingWeaponTypes: [] })
+    expect(legacy).toMatchObject({
+      schemaVersion: 4,
+      pendingAttachments: [],
+      pendingDeactivations: [],
+      pendingWeaponTypes: []
+    })
     expect(await readFile(filename, 'utf8')).toBe(contents)
     const updated = await addPendingWeaponType(root, subWeapon, [])
     expect(await readJobCatalog(root)).toEqual(updated)

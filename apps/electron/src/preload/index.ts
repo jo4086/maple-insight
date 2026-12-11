@@ -36,6 +36,7 @@ import type {
   NewWeaponType,
   SaveJobDraftRequest
 } from '../shared/job-data'
+import type { JobDbApplyResult, JobDbPreview } from '../shared/job-db'
 import type { TaxonomyOption } from '../shared/job-taxonomy-options'
 import type {
   CompareRawDataRequest,
@@ -108,6 +109,8 @@ const api = {
   listDataVersions: (): Promise<string[]> => ipcRenderer.invoke('data-version:list'),
   listJobData: (version: string): Promise<JobDataSnapshot> =>
     ipcRenderer.invoke('job-data:list', version),
+  previewJobDb: (): Promise<JobDbPreview> => ipcRenderer.invoke('job-db:preview'),
+  applyJobDb: (hash: string): Promise<JobDbApplyResult> => ipcRenderer.invoke('job-db:apply', hash),
   getJobCatalog: (): Promise<JobCatalog> => ipcRenderer.invoke('job-catalog:get'),
   setJobsHidden: (request: SetJobsHiddenRequest): Promise<JobCatalog> =>
     ipcRenderer.invoke('job-catalog:set-hidden', request),

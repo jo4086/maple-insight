@@ -1,6 +1,5 @@
 import {
   isCatalogJobId,
-  validateAttachment,
   validatePromotion,
   type AttachJobsRequest,
   type PromoteJobsRequest,
@@ -16,7 +15,11 @@ import {
   readJobCatalog,
   setJobsHidden
 } from '../services/jobs/job-catalog'
-import { listDatabaseWeaponTypes, listTaxonomyJobGroups } from '../services/jobs/job-data'
+import {
+  listDatabaseWeaponTypes,
+  listTaxonomyJobGroups,
+  readJobClassDatabase
+} from '../services/jobs/job-data'
 import { groupedJobIds } from '../services/jobs/promoted-job-groups'
 
 import { isVersion } from './job-data'
@@ -75,18 +78,23 @@ export function registerJobCatalogHandlers({
     if (errors.length) throw new Error(errors.join(', '))
     const input = request as PromoteJobsRequest
     const dataRoot = resolveManagedDataRoot()
-    await assertUnclassified(dataRoot, version, input.stages)
-    return promoteJobs(dataRoot, input)
+    return promoteJobs(dataRoot, input, async () => {
+      const database = await readJobClassDatabase()
+      if (!database?.classes.some(({ active }) => active))
+        await assertUnclassified(dataRoot, version, input.stages)
+      return database
+    })
   })
   ipcMain.handle(ATTACH_CHANNEL, async (_, version: unknown, request: unknown) => {
     if (!isVersion(version)) throw new Error('Invalid job data version')
     const dataRoot = resolveManagedDataRoot()
-    const catalog = await readJobCatalog(dataRoot)
-    const errors = validateAttachment(request, catalog.promotedClasses)
-    if (errors.length) throw new Error(errors.join(', '))
     const input = request as AttachJobsRequest
-    await assertUnclassified(dataRoot, version, input.stages)
-    return attachJobs(dataRoot, input)
+    return attachJobs(dataRoot, input, async () => {
+      const database = await readJobClassDatabase()
+      if (!database?.classes.some(({ active }) => active) && Array.isArray(input?.stages))
+        await assertUnclassified(dataRoot, version, input.stages)
+      return database
+    })
   })
   ipcMain.handle(ADD_WEAPON_CHANNEL, async (_, request: unknown) => {
     const dataRoot = resolveManagedDataRoot()
@@ -94,13 +102,13 @@ export function registerJobCatalogHandlers({
   })
   ipcMain.handle(DEMOTE_CHANNEL, (_, classKey: unknown) => {
     if (typeof classKey !== 'string') throw new Error('unknown-class-key')
-    return demoteClass(resolveManagedDataRoot(), classKey)
+    return demoteClass(resolveManagedDataRoot(), classKey, readJobClassDatabase)
   })
   ipcMain.handle(ADD_AFFILIATION_CHANNEL, (_, request: unknown) =>
-    addAffiliation(resolveManagedDataRoot(), request)
+    addAffiliation(resolveManagedDataRoot(), request, readJobClassDatabase)
   )
   ipcMain.handle(ADD_RACE_CHANNEL, (_, request: unknown) =>
-    addRace(resolveManagedDataRoot(), request)
+    addRace(resolveManagedDataRoot(), request, readJobClassDatabase)
   )
   return [
     GET_CHANNEL,
