@@ -64,4 +64,4 @@ Production `1.2.419` import, weapon 199개 catalog 연결, dedicated override 10
 | `REQ003-P01`                             | 설계 검토와 승인                                                       | 2026-12-11 사용자 결정 | 완료 (2026-12-11, D1~D8 승인)                 |
 | [`REQ003-P02`](./GOAL/REQ003/Phase02.md) | 스키마·migration 파일, repository, 멱등 seed, 단위 테스트              | `REQ003-P01`           | 구현·검증 (임시 DB 통합 검증, 개발 DB 미적용) |
 | `REQ003-P03`                             | 별도 승인 후 migration 적용과 seed 실행, 실제 DB 검증                  | `REQ003-P02` 검증      | 완료 (2026-12-11, 개발 DB 적용)               |
-| `REQ003-P04`                             | Electron DB 반영(미리보기 → 확인 → 한 transaction), 로컬 카탈로그 이관 | `REQ003-P03`           | 완료 (2026-12-11, 개발 DB 적용)               |
+| `REQ003-P04`                             | Electron DB 반영(미리보기 → 확인 → 한 transaction), 로컬 카탈로그 이관 | `REQ003-P03`           | 대기                                          |
