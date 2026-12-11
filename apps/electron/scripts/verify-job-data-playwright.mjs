@@ -1249,6 +1249,22 @@ async function verifyJobListTabs(page) {
   await page.evaluate(() => localStorage.removeItem('job-playwright-long-list'))
 }
 
+async function verifyShowHiddenPersistence(page) {
+  await navigate(page, '직업 정보')
+  const showHidden = page.getByRole('checkbox', { name: /숨김 항목 보기/ })
+  assert(await showHidden.isChecked(), 'Hidden jobs should be shown by default.')
+  await showHidden.uncheck()
+
+  await navigate(page, '대시보드')
+  await navigate(page, '직업 정보')
+  assert(!(await showHidden.isChecked()), 'Show-hidden preference reset after navigation.')
+
+  await page.reload()
+  await navigate(page, '직업 정보')
+  assert(!(await showHidden.isChecked()), 'Show-hidden preference reset after reload.')
+  await showHidden.check()
+}
+
 async function verifyListManagement(page) {
   await page.setViewportSize({ width: 1440, height: 900 })
   await navigate(page, '직업 정보')
@@ -1377,28 +1393,6 @@ async function verifyListManagement(page) {
   )
   assert((await detail.count()) === 0, 'Hide toggle unexpectedly opened the detail panel.')
 
-  await navigate(page, '에디터')
-  const editorFallback = page.getByRole('region', { name: '미분류 · 기존 작업본' })
-  const editorShowNightLord = editorFallback.getByRole('button', { name: '나이트로드 보이기' })
-  await editorShowNightLord.waitFor()
-  assert(
-    await page.getByRole('checkbox', { name: '숨김 항목 보기 (1)', exact: true }).isChecked(),
-    'The editor index did not load the shared hidden count.'
-  )
-  await showHidden.uncheck()
-  await editorShowNightLord.waitFor({ state: 'detached' })
-  const editorFirst = editorFallback.getByRole('row').filter({
-    has: page.getByRole('cell', { name: '1000', exact: true })
-  })
-  await editorFirst.getByRole('checkbox').check()
-  await editorFallback.getByRole('button', { name: '숨기기', exact: true }).click()
-  await editorFirst.waitFor({ state: 'detached' })
-  await page.getByRole('button', { name: '되돌리기' }).click()
-  await editorFirst.waitFor()
-  await navigate(page, '직업 정보')
-  await showJobListTab(page, 'unclassified')
-  await nightLord.getByRole('button', { name: '나이트로드 보이기' }).waitFor()
-
   await showHidden.uncheck()
   await nightLord.waitFor({ state: 'detached' })
   const first = byId('1000')
@@ -1453,10 +1447,7 @@ async function verifyListManagement(page) {
   await first.getByRole('button', { name: /숨기기/ }).click()
   await page.getByRole('alert').filter({ hasText: 'Mock job catalog write failure' }).waitFor()
   await first.getByRole('button', { name: /숨기기/ }).waitFor()
-  await navigate(page, '에디터')
-  await editorShowNightLord.click()
-  await navigate(page, '직업 정보')
-  await showJobListTab(page, 'unclassified')
+  await nightLord.getByRole('button', { name: '나이트로드 보이기' }).click()
   await nightLord.getByRole('button', { name: '나이트로드 숨기기' }).waitFor()
 
   await showJobListTab(page, 'formal')
@@ -1574,16 +1565,6 @@ async function verifyListManagement(page) {
   await promotedRow.scrollIntoViewIfNeeded()
   await screenshot('job-list-attach.png')
 
-  await navigate(page, '에디터')
-  const editorFormal = page.getByRole('region', { name: /최종 전직 대표/ })
-  const editorHero = editorFormal.getByRole('row').filter({
-    has: page.getByRole('cell', { name: '112', exact: true })
-  })
-  await editorHero.getByRole('cell', { name: 'STR', exact: true }).waitFor()
-  await editorHero.getByRole('cell', { name: 'DEX', exact: true }).waitFor()
-  await editorHero.getByRole('cell', { name: '한손검', exact: true }).waitFor()
-  await editorFormal.getByRole('button', { name: '레테 내리기' }).waitFor()
-  await navigate(page, '직업 정보')
   await demote.click()
   await promotedRow.waitFor({ state: 'detached' })
   await showJobListTab(page, 'unclassified')
@@ -1669,10 +1650,7 @@ async function verifyJobDbApply(page) {
   await page.screenshot({ path: path.join(outputDirectory, 'job-db-applied.png') })
 
   await navigate(page, '에디터')
-  await page
-    .getByRole('region', { name: '1.2.420 최종 전직 대표' })
-    .getByRole('button', { name: '히어로 112', exact: true })
-    .click()
+  await loadEditorJob(page, '112')
   await page.getByLabel('직업 영문명').fill('Hero Catalog Edit')
   await page.getByText('저장됨 · revision 1', { exact: true }).waitFor()
   await page.getByRole('button', { name: '목록으로', exact: true }).click()
@@ -2068,11 +2046,43 @@ async function verifyPendingSubWeapon(page) {
   )
 }
 
+async function openJobLoadDialog(page) {
+  await page.getByRole('button', { name: '불러오기', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: '직업 불러오기', exact: true })
+  await dialog.waitFor()
+  return dialog
+}
+
+async function assertLoadedJob(page, jobId) {
+  const field = page.getByLabel('jobID', { exact: true })
+  await page.waitForFunction(({ element, jobId }) => element.value === jobId, {
+    element: await field.elementHandle(),
+    jobId
+  })
+}
+
+async function loadEditorJob(page, jobId) {
+  const dialog = await openJobLoadDialog(page)
+  await dialog
+    .getByRole('option')
+    .filter({ has: page.getByText(jobId, { exact: true }) })
+    .dblclick()
+  await dialog.waitFor({ state: 'detached' })
+  await assertLoadedJob(page, jobId)
+}
+
+async function assertEditorJobCount(page, count) {
+  const dialog = await openJobLoadDialog(page)
+  const rows = dialog.getByRole('option')
+  await rows.nth(count - 1).waitFor()
+  assert((await rows.count()) === count, 'Unexpected loadable job count.')
+  await dialog.getByRole('button', { name: '취소', exact: true }).click()
+}
+
 async function verifyFirstSaveNavigation(page) {
   await navigate(page, '에디터')
   const documentUrl = page.url()
-  await page.getByRole('button', { name: /팔라딘\s*122/ }).click()
-  await page.getByRole('heading', { name: '팔라딘', level: 1 }).waitFor()
+  await loadEditorJob(page, '122')
   const version = await page.getByLabel('현재 버전').first().inputValue()
   assert(
     await page.evaluate(async (version) => {
@@ -2235,12 +2245,6 @@ async function verifyRecoveryCopyFlow(page, recovery, size) {
   page.off('dialog', acceptSuccess)
   await recovery.getByText('11111111-1111-4111-8111-111111111111', { exact: true }).waitFor()
   await recovery.getByText('22222222-2222-4222-8222-222222222222', { exact: true }).waitFor()
-  await page
-    .getByRole('region', { name: '1.2.420 최종 전직 대표' })
-    .getByRole('row')
-    .filter({ has: page.getByRole('button', { name: '히어로 112', exact: true }) })
-    .getByText('Recovered Hero · revision 1', { exact: true })
-    .waitFor()
   const copyState = await page.evaluate(() => ({
     calls: window.__jobMock.copyCallCount,
     requests: window.__jobMock.copyRequests,
@@ -2271,12 +2275,7 @@ async function verifyRecoveryCopyFlow(page, recovery, size) {
 
   await page.getByLabel('현재 버전').first().selectOption('1.2.419')
   await page.getByRole('heading', { name: '직업 에디터', level: 1 }).waitFor()
-  const olderRows = page.getByRole('region', { name: '1.2.419 최종 전직 대표' }).locator('tbody tr')
-  await olderRows.nth(6).waitFor()
-  assert(
-    (await olderRows.count()) === 7,
-    `Version navigation changed editor list at ${size.width}px.`
-  )
+  await assertEditorJobCount(page, 7)
   assert(
     (await page.getByText('11111111-1111-4111-8111-111111111111', { exact: true }).count()) === 0,
     `Version navigation retained stale copy result at ${size.width}px.`
@@ -2286,14 +2285,13 @@ async function verifyRecoveryCopyFlow(page, recovery, size) {
   })
   await page.getByLabel('현재 버전').first().selectOption('1.2.420')
   await page.getByRole('heading', { name: '직업 에디터', level: 1 }).waitFor()
-  const restoredRows = page
-    .getByRole('region', { name: '1.2.420 최종 전직 대표' })
-    .locator('tbody tr')
-  await restoredRows.nth(6).waitFor()
+  await assertEditorJobCount(page, 7)
+  await loadEditorJob(page, '112')
   assert(
-    (await restoredRows.count()) === 7,
-    `Returning from version route changed editor list at ${size.width}px.`
+    (await page.getByLabel('직업 영문명').inputValue()) === 'Recovered Hero',
+    'The editor did not load the copied recovery draft.'
   )
+  await navigate(page, '에디터')
   await openRecoveryPreview(page)
 }
 
@@ -2356,19 +2354,9 @@ async function verifyRecoveryPreview(page) {
   await page.getByLabel('현재 버전').first().selectOption('1.2.420')
   await page.getByRole('heading', { name: '직업 에디터', level: 1 }).waitFor()
 
-  const representatives = page.getByRole('region', { name: '1.2.420 최종 전직 대표' })
-  await representatives.getByRole('button', { name: '히어로 112', exact: true }).click()
-  await page.getByRole('heading', { name: '히어로', level: 1 }).waitFor()
+  await loadEditorJob(page, '112')
   await navigate(page, '에디터')
-  await page.getByRole('heading', { name: '직업 에디터', level: 1 }).waitFor()
-  const returnedRows = page
-    .getByRole('region', { name: '1.2.420 최종 전직 대표' })
-    .locator('tbody tr')
-  await returnedRows.nth(6).waitFor()
-  assert(
-    (await returnedRows.count()) === 7,
-    'Editor list changed after opening job details and returning.'
-  )
+  await assertEditorJobCount(page, 7)
   recovery = await openRecoveryPreview(page)
   await assertRecoveryPreview(recovery, { width: 1480, height: 920 })
   assert(
@@ -2381,54 +2369,64 @@ async function verifyEditorPicker(page) {
   await page.setViewportSize({ width: 1480, height: 920 })
   await navigate(page, '에디터')
   await page.getByRole('heading', { name: '직업 에디터', level: 1 }).waitFor()
-  const representatives = page.getByRole('region', { name: '1.2.420 최종 전직 대표' })
-  const fallback = page.getByRole('region', { name: '미분류 · 기존 작업본' })
-  const representativeRows = representatives.locator('tbody tr')
-  await representativeRows.last().waitFor()
-  const representativeLabels = await representativeRows.evaluateAll((rows) =>
-    rows.map((row) => {
-      const [name, classKey, draft] = Array.from(
-        row.cells[2].querySelectorAll('button > span'),
-        (label) => label.textContent.trim()
-      )
-      return [name, classKey, row.cells[1].textContent.trim(), draft].filter(Boolean).join(' ')
-    })
-  )
+  await page.getByText('불러오기로 편집할 직업을 고르세요.', { exact: true }).waitFor()
   assert(
-    JSON.stringify(representativeLabels) ===
+    (await page.getByRole('heading', { name: '히어로', exact: true }).count()) === 0 &&
+      (await page.getByLabel('jobID', { exact: true }).count()) === 0 &&
+      (await page.locator('main footer').count()) === 0,
+    'The empty editor rendered loaded-job content.'
+  )
+  await page.screenshot({ path: path.join(outputDirectory, 'job-editor-empty.png') })
+  const dialog = await openJobLoadDialog(page)
+  const rows = dialog.getByRole('option')
+  const search = dialog.getByRole('searchbox', { name: 'jobID 또는 직업명 검색' })
+  await rows.nth(6).waitFor()
+  assert(
+    JSON.stringify(await rows.allTextContents()) ===
       JSON.stringify([
-        '히어로 hero 112 Recovered Hero · revision 1',
-        '팔라딘 paladin 122',
-        '다크나이트 dark-knight 132',
-        '아크메이지(불,독) arch-mage-fire-poison 212 Arch Mage Fire Poison · revision 1',
-        '미하일 mikhail 5112 Mikhail · revision 1',
-        '배틀메이지 battle-mage 3212 Battle Mage · revision 1',
-        '제논 xenon 3612 Xenon · revision 1'
+        '112히어로',
+        '122팔라딘',
+        '132다크나이트',
+        '212아크메이지(불,독)',
+        '5112미하일',
+        '3212배틀메이지',
+        '3612제논'
       ]),
-    `Unexpected editor representatives: ${representativeLabels.join(', ')}`
+    'The load dialog did not show editable representatives in snapshot order.'
   )
-  await fallback.getByRole('table').waitFor()
-  await page.screenshot({
-    path: path.join(outputDirectory, 'job-editor-index.png'),
-    fullPage: true
-  })
-  const editorSearch = page.getByPlaceholder('대표 직업 ID 또는 이름 검색')
-  const editorSearchBox = await editorSearch.boundingBox()
-  assert(editorSearchBox && editorSearchBox.width <= 560, 'Editor search was not width bounded.')
-  await editorSearch.fill('battle-mage')
+  await page.screenshot({ path: path.join(outputDirectory, 'job-editor-load-dialog.png') })
+  assert(await search.evaluate((input) => input === document.activeElement), 'Search lacked focus.')
+  const confirm = dialog.getByRole('button', { name: '확인', exact: true })
+  assert(await confirm.isDisabled(), 'Confirm was enabled without a selection.')
+  await search.fill('112')
   assert(
-    (await representativeRows.count()) === 1,
-    'Editor class-key search did not filter representatives.'
+    JSON.stringify(await rows.allTextContents()) === JSON.stringify(['112히어로', '5112미하일']),
+    'Job ID substring search returned unexpected rows.'
   )
-  await editorSearch.fill('')
-  for (const name of ['초보자', '검사', '파이터', '크루세이더', '매지션']) {
-    assert(
-      (await representatives.getByRole('button', { name: new RegExp(name) }).count()) === 0,
-      `${name} appeared as a representative editor button.`
-    )
-  }
-  await representatives.getByRole('button', { name: '배틀메이지 3212', exact: true }).click()
-  await page.getByRole('heading', { name: '배틀메이지', level: 1 }).waitFor()
+  const hero = rows.filter({ hasText: '히어로' })
+  await hero.click()
+  assert((await hero.getAttribute('aria-selected')) === 'true', 'Hero was not selected.')
+  await confirm.click()
+  await assertLoadedJob(page, '112')
+  assert(
+    (await page
+      .getByRole('navigation', { name: '주 탐색' })
+      .getByRole('button', { name: '에디터', exact: true })
+      .getAttribute('aria-current')) === 'page',
+    'The editor sidebar item lost its active state after loading a job.'
+  )
+  await openJobLoadDialog(page)
+  await search.fill('히어')
+  assert(
+    (await rows.count()) === 1 && (await hero.getAttribute('aria-selected')) === 'true',
+    'Name search or current-job preselection failed.'
+  )
+  await search.fill('없는 직업')
+  await dialog.getByText('검색 결과가 없습니다.', { exact: true }).waitFor()
+  await dialog.getByRole('button', { name: '취소', exact: true }).click()
+  await dialog.waitFor({ state: 'detached' })
+  await assertLoadedJob(page, '112')
+  await loadEditorJob(page, '3212')
   for (const group of ['전사', '마법사', '궁수', '도적', '해적']) {
     await page.getByRole('checkbox', { name: group, exact: true }).first().waitFor()
   }
@@ -2513,7 +2511,7 @@ async function verifyEditorPicker(page) {
   }))
   assert(await saveButton.isDisabled(), 'Initial unchanged save button was enabled.')
   await navigate(page, '에디터')
-  await representatives.getByRole('button', { name: '배틀메이지 3212', exact: true }).click()
+  await loadEditorJob(page, '3212')
   assert(await saveButton.isDisabled(), 'Reopened unchanged save button was enabled.')
   await englishBattleMageName.fill('Battle Mage Reverted')
   assert(await saveButton.isEnabled(), 'Edited draft did not enable save button.')
@@ -2575,16 +2573,14 @@ async function verifyEditorPicker(page) {
   assert(await saveButton.isDisabled(), 'Retry success did not disable save button.')
 
   await navigate(page, '에디터')
-  await representatives.getByRole('button', { name: '팔라딘 122', exact: true }).click()
-  await page.getByRole('heading', { name: '팔라딘', level: 1 }).waitFor()
+  await loadEditorJob(page, '122')
   assert(
     (await page.getByLabel('직업 영문명').inputValue()) === 'Paladin',
     'Unsaved representative did not derive English from its class key.'
   )
 
   await navigate(page, '에디터')
-  await representatives.getByRole('button', { name: '제논 3612', exact: true }).click()
-  await page.getByRole('heading', { name: '제논', level: 1 }).waitFor()
+  await loadEditorJob(page, '3612')
   const xenonMainStat = page.getByRole('group', { name: '주스탯' })
   const xenonSubStat = page.getByRole('group', { name: '부스탯' })
   await assertStats(
@@ -2598,11 +2594,7 @@ async function verifyEditorPicker(page) {
   await page.getByRole('status').filter({ hasText: '작업본을 저장했습니다.' }).waitFor()
   await page.reload()
   await navigate(page, '에디터')
-  await page
-    .getByRole('region', { name: '1.2.420 최종 전직 대표' })
-    .getByRole('button', { name: '제논 3612', exact: true })
-    .click()
-  await page.getByRole('heading', { name: '제논', level: 1 }).waitFor()
+  await loadEditorJob(page, '3612')
   const persistedMainStat = page.getByRole('group', { name: '주스탯' })
   const persistedSubStat = page.getByRole('group', { name: '부스탯' })
   await assertStats(
@@ -2620,20 +2612,7 @@ async function verifyEditorPicker(page) {
   await page.getByRole('button', { name: '저장하기' }).click()
   await page.getByRole('status').filter({ hasText: '작업본을 저장했습니다.' }).waitFor()
   await navigate(page, '에디터')
-  await fallback.getByRole('button', { name: /검사\s*100/ }).waitFor()
-  await fallback.getByRole('button', { name: /매지션\s*200/ }).waitFor()
-  await fallback.getByRole('button', { name: /나이트로드\s*400/ }).waitFor()
-  await fallback
-    .getByRole('row')
-    .filter({ has: page.getByRole('button', { name: '검사 100', exact: true }) })
-    .getByText('Legacy Hero · revision 1', { exact: true })
-    .waitFor()
-  await navigate(page, '에디터')
-
-  await page
-    .getByRole('region', { name: '1.2.420 최종 전직 대표' })
-    .getByRole('button', { name: '히어로 112', exact: true })
-    .click()
+  await loadEditorJob(page, '112')
   await page
     .getByText('전직 연결은 DB 전직 트리를 그대로 보여 주며 여기서 바꿀 수 없습니다.', {
       exact: false
@@ -2651,11 +2630,7 @@ async function verifyEditorPicker(page) {
 
 async function verifyFullEditorSaveGuards(page) {
   await navigate(page, '에디터')
-  const representatives = page.getByRole('region', {
-    name: '1.2.420 최종 전직 대표'
-  })
-  await representatives.getByRole('button', { name: '히어로 112', exact: true }).click()
-  await page.getByRole('heading', { name: '히어로', level: 1 }).waitFor()
+  await loadEditorJob(page, '112')
   const callsBeforeDelayedSave = await page.evaluate(() => window.__jobMock.saveCallCount)
   await page.evaluate(() => {
     window.__jobMock.nextSaveDelay = 1_200
@@ -2688,8 +2663,7 @@ async function verifyFullEditorSaveGuards(page) {
       delayedSaveState.englishName !== 'Hero Delayed Route Save',
     `Hero save did not remain pending before opening Paladin: ${JSON.stringify(delayedSaveState)}`
   )
-  await representatives.getByRole('button', { name: '팔라딘 122', exact: true }).click()
-  await page.getByRole('heading', { name: '팔라딘', level: 1 }).waitFor()
+  await loadEditorJob(page, '122')
   const paladinName = page.getByLabel('직업 영문명')
   const baseline = await page.evaluate(() => ({
     calls: window.__jobMock.saveCallCount,
@@ -2826,10 +2800,7 @@ async function verifyPendingEditGuardPaths(page) {
       })
     })
     await navigate(page, '에디터')
-    const representatives = page.getByRole('region', {
-      name: '1.2.420 최종 전직 대표'
-    })
-    await representatives.getByRole('button', { name: '팔라딘 122', exact: true }).click()
+    await loadEditorJob(page, '122')
     const fullEditorName = page.getByLabel('직업 영문명')
     const classGroup = page
       .getByRole('group', { name: '직업군' })
@@ -2864,6 +2835,21 @@ async function verifyPendingEditGuardPaths(page) {
     assert(
       (await fullEditorName.inputValue()) === staleFullValue,
       `Full editor lost stale local input at ${size.width}px.`
+    )
+    const loadDialog = await openJobLoadDialog(page)
+    const hero = loadDialog.getByRole('option').filter({
+      has: page.getByText('112', { exact: true })
+    })
+    await hero.click()
+    page.once('dialog', (dialog) => dialog.dismiss())
+    await hero.press('Enter')
+    await loadDialog.waitFor()
+    await page.keyboard.press('Escape')
+    await loadDialog.waitFor({ state: 'detached' })
+    await assertLoadedJob(page, '122')
+    assert(
+      (await fullEditorName.inputValue()) === staleFullValue,
+      'Canceling a job switch discarded the unsaved edit.'
     )
     const callsAfterFullStale = await page.evaluate(() => window.__jobMock.saveCallCount)
     await page.waitForTimeout(900)
@@ -3010,8 +2996,7 @@ async function verifyRelatedRoutes(page) {
       await verifyRepresentativeStageAccent(page, size, theme)
       await navigate(page, '에디터')
       await page.getByRole('heading', { name: '직업 에디터', level: 1 }).waitFor()
-      await page.getByRole('button', { name: '히어로 112', exact: true }).click()
-      await page.getByRole('heading', { name: '히어로', level: 1 }).waitFor()
+      await loadEditorJob(page, '112')
       assert(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
         `Editor overflowed at ${size.width}px.`
@@ -3079,6 +3064,7 @@ async function main() {
         `Renderer shell missing at ${page.url()}: ${(await page.locator('body').innerText()).slice(0, 500)}`
       )
     }
+    await verifyShowHiddenPersistence(page)
     await verifyRecoveryPreview(page)
     await verifyEditorPicker(page)
     await verifyFullEditorSaveGuards(page)
@@ -3109,8 +3095,7 @@ async function main() {
       await page.setViewportSize(size)
       await setTheme(page, theme)
       await navigate(page, '에디터')
-      await page.getByRole('button', { name: '제논 3612', exact: true }).click()
-      await page.getByRole('heading', { name: '제논', level: 1 }).waitFor()
+      await loadEditorJob(page, '3612')
       assert(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
         `Editor screenshot overflowed at ${size.width}px.`

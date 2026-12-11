@@ -1,6 +1,5 @@
 import { Navigate, useRoutes, type RouteObject } from 'react-router'
 
-import { JobEditorIndex } from '../features/jobs/JobEditorIndex'
 import { WorkspaceLayout } from '../layouts/WorkspaceLayout'
 import {
   DashboardPage,
@@ -24,7 +23,7 @@ const routes: RouteObject[] = [
       { path: 'compare-results', element: <Navigate replace to="/compare" /> },
       { path: 'equipment', element: <VersionedDataPage kind="equipment" /> },
       { path: 'class', element: <JobDataPage /> },
-      { path: 'class/editor', element: <JobEditorIndex /> },
+      { path: 'class/editor', element: <JobEditPage /> },
       { path: 'class/edit/:jobId', element: <JobEditPage /> },
       { path: 'skill', element: <SkillListPage /> },
       { path: 'skill/editor', element: null },

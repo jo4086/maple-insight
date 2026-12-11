@@ -6,6 +6,8 @@ import { pendingWeaponOption } from '../../../../shared/job-weapons'
 import { getErrorMessage } from '../../shared/lib/error-message'
 
 import { ClassGroupPicker } from './ClassGroupPicker'
+import { DraftRecoveryReview } from './editor/DraftRecoveryReview'
+import { JobLoadDialog } from './editor/JobLoadDialog'
 import { WeaponPicker } from './editor/WeaponPicker'
 import {
   decodeJobId,
@@ -14,6 +16,7 @@ import {
   isStaleJobDraftError,
   jobDraftChanged,
   jobDraftForSave,
+  jobEditPath,
   mergeSavedDraft,
   rebaseJobDraft,
   validateJobDraft,
@@ -21,7 +24,7 @@ import {
 } from './job-model'
 import { JobStatPicker } from './JobStatPicker'
 import { JobTaxonomySelect } from './list/JobTaxonomySelect'
-import { useJobCatalog } from './list/use-job-catalog'
+import { loadJobDataAfterCatalogWrites, useJobCatalog } from './list/use-job-catalog'
 import { useNavigationWarning } from './use-navigation-warning'
 
 function LabeledField({
@@ -55,6 +58,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
   }
   const editorGeneration = editorContext.current.generation
   const [snapshot, setSnapshot] = useState<JobDataSnapshot | null>(null)
+  const [loadOpen, setLoadOpen] = useState(false)
   const taxonomy = useJobCatalog(version, undefined, snapshot?.taxonomy)
   const [draft, setDraft] = useState<JobDraft | null>(null)
   const [saving, setSaving] = useState(false)
@@ -101,10 +105,13 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
     setMessage('')
     setError('')
     if (!version) return
-    void window.api
-      .listJobData(version)
+    void loadJobDataAfterCatalogWrites(version)
       .then((next) => {
         if (!isCurrentEditor()) return
+        if (!jobId) {
+          setSnapshot(next)
+          return
+        }
         const savedDraft = next.drafts.find((candidate) => candidate.jobId === jobId)
         const job = next.jobs.find((candidate) => candidate.jobId === jobId) ?? null
         const representativeGroup = editableJobGroup(next, jobId)
@@ -292,22 +299,14 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
     }
   }
 
-  const cancelNavigation = (): void => {
-    if (
-      (dirty || saving) &&
-      !window.confirm('자동 저장이 끝나지 않았습니다. 변경사항을 버리고 목록으로 돌아갈까요?')
-    ) {
-      return
-    }
-    navigate('/class')
-  }
+  const confirmNavigation = (message: string): boolean => !warning || window.confirm(message)
 
-  if (!draft) {
-    return (
-      <div className="px-[42px] pt-[42px] text-body text-app-muted max-[1200px]:px-7 max-[767px]:px-4 max-[767px]:pt-6">
-        {error || '직업 정보를 불러오는 중입니다.'}
-      </div>
-    )
+  const loadJob = (nextJobId: string): void => {
+    if (nextJobId !== jobId) {
+      if (!confirmNavigation(warning)) return
+      navigate(jobEditPath(nextJobId))
+    }
+    setLoadOpen(false)
   }
 
   return (
@@ -317,21 +316,40 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
           <p className="m-0 text-caption font-bold tracking-eyebrow text-app-accent">
             JOB EDITOR · {version}
           </p>
-          <h1 className="my-2 text-page-title font-bold tracking-page-title">
-            {representativeGroups[0]?.representativeName ?? draft.jobName}
-          </h1>
+          <h1 className="my-2 text-page-title font-bold tracking-page-title">직업 에디터</h1>
           <p className="m-0 text-small text-app-muted">
             변경사항은 DB 반영 대기 목록에 자동 저장됩니다.
           </p>
         </div>
-        <span className={`text-small ${dirty || saving ? 'text-app-warning' : 'text-app-accent'}`}>
-          {saving
-            ? '자동 저장 중...'
-            : dirty
-              ? '자동 저장 대기'
-              : `저장됨 · revision ${draft.revision}`}
-        </span>
+        <div className="flex items-center gap-3">
+          {draft && draft.jobId === jobId && (
+            <span
+              className={`text-small ${dirty || saving ? 'text-app-warning' : 'text-app-accent'}`}
+            >
+              {saving
+                ? '자동 저장 중...'
+                : dirty
+                  ? '자동 저장 대기'
+                  : `저장됨 · revision ${draft.revision}`}
+            </span>
+          )}
+          <button className="action-secondary" type="button" onClick={() => setLoadOpen(true)}>
+            불러오기
+          </button>
+        </div>
       </header>
+
+      {loadOpen && (
+        <JobLoadDialog
+          key={editorIdentity}
+          snapshot={snapshot}
+          loading={!snapshot && Boolean(version) && !error}
+          error={snapshot ? '' : error}
+          currentJobId={jobId}
+          onClose={() => setLoadOpen(false)}
+          onConfirm={loadJob}
+        />
+      )}
 
       {error && (
         <div
@@ -341,200 +359,226 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
           {error}
         </div>
       )}
-      {staleConflict && (
-        <div
-          className="mb-4 flex flex-wrap items-center gap-2 rounded-sm border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning"
-          role="status"
-        >
-          <span>현재 입력을 유지했습니다.</span>
-          <button
-            className="action-secondary"
-            disabled={saving}
-            type="button"
-            onClick={() => void refreshLatest(false)}
-          >
-            최신 작업본 불러오기
-          </button>
-          <button
-            className="action-primary"
-            disabled={saving}
-            type="button"
-            onClick={() => void refreshLatest(true)}
-          >
-            최신 기준으로 재시도
-          </button>
-        </div>
+      {!jobId && (
+        <>
+          <p className="m-0 text-body text-app-muted">불러오기로 편집할 직업을 고르세요.</p>
+          {!!snapshot?.skippedWorkbenchEdits?.length && (
+            <p className="my-3 text-small text-app-warning" role="status">
+              대기 편집이 있어 기존 작업본을 옮기지 않은 직업:{' '}
+              {snapshot.skippedWorkbenchEdits.join(', ')}
+            </p>
+          )}
+          <DraftRecoveryReview version={version} onSnapshot={setSnapshot} />
+        </>
       )}
-      {message && (
-        <div
-          className="mb-4 rounded-sm border border-app-accent-border bg-app-accent-bg p-3 text-small text-app-accent"
-          role="status"
-        >
-          {message}
-        </div>
+      {jobId && draft?.jobId !== jobId && !error && (
+        <p className="m-0 text-body text-app-muted">직업 정보를 불러오는 중입니다.</p>
       )}
+      {draft && draft.jobId === jobId && (
+        <>
+          {staleConflict && (
+            <div
+              className="mb-4 flex flex-wrap items-center gap-2 rounded-sm border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning"
+              role="status"
+            >
+              <span>현재 입력을 유지했습니다.</span>
+              <button
+                className="action-secondary"
+                disabled={saving}
+                type="button"
+                onClick={() => void refreshLatest(false)}
+              >
+                최신 작업본 불러오기
+              </button>
+              <button
+                className="action-primary"
+                disabled={saving}
+                type="button"
+                onClick={() => void refreshLatest(true)}
+              >
+                최신 기준으로 재시도
+              </button>
+            </div>
+          )}
+          {message && (
+            <div
+              className="mb-4 rounded-sm border border-app-accent-border bg-app-accent-bg p-3 text-small text-app-accent"
+              role="status"
+            >
+              {message}
+            </div>
+          )}
 
-      <section className="grid gap-3">
-        <LabeledField
-          label="jobID"
-          className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
-        >
-          <input
-            className="h-8 w-full max-w-[320px] rounded-sm border border-app-border bg-app-input px-3 font-mono text-body"
-            readOnly
-            value={draft.jobId}
-          />
-        </LabeledField>
-        <LabeledField
-          label="직업명"
-          className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
-        >
-          <input
-            className="h-8 w-full max-w-[320px] rounded-sm border border-app-border bg-app-surface px-3 text-body text-app-muted"
-            readOnly
-            value={representativeGroups[0]?.representativeName ?? draft.jobName}
-          />
-        </LabeledField>
-        <LabeledField
-          label="원본 직업명"
-          className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
-        >
-          <input
-            className="h-8 w-full max-w-[320px] min-w-0 rounded-sm border border-app-border bg-app-surface px-3 text-body text-app-muted"
-            readOnly
-            title="DB 원본 직업명은 편집 대상에서 제외됩니다"
-            value={draft.jobName}
-          />
-        </LabeledField>
-        <LabeledField
-          label="직업 영문명"
-          className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
-        >
-          <input
-            className="h-8 w-full max-w-[320px] min-w-0 rounded-sm border border-app-border bg-app-input px-3 text-body"
-            value={draft.englishName}
-            onChange={(event) => update('englishName', event.target.value)}
-          />
-        </LabeledField>
-        <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]">
-          <span className="field-label">직업군</span>
-          <ClassGroupPicker
-            value={draft.classGroup}
-            onChange={(value) => update('classGroup', value)}
-          />
-        </div>
-        {(['affiliation', 'race'] as const).map((field) => (
-          <LabeledField
-            key={field}
-            label={field === 'race' ? '종족' : '소속'}
-            className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
-          >
-            <JobTaxonomySelect
-              field={field}
-              taxonomy={taxonomy}
-              value={draft[field] ?? ''}
-              className="w-full max-w-[320px]"
-              placeholder="선택 안 함"
-              onChange={(value) => update(field, value)}
+          <section className="grid gap-3">
+            <LabeledField
+              label="jobID"
+              className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
+            >
+              <input
+                className="h-8 w-full max-w-[320px] rounded-sm border border-app-border bg-app-input px-3 font-mono text-body"
+                readOnly
+                value={draft.jobId}
+              />
+            </LabeledField>
+            <LabeledField
+              label="직업명"
+              className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
+            >
+              <input
+                className="h-8 w-full max-w-[320px] rounded-sm border border-app-border bg-app-surface px-3 text-body text-app-muted"
+                readOnly
+                value={representativeGroups[0]?.representativeName ?? draft.jobName}
+              />
+            </LabeledField>
+            <LabeledField
+              label="원본 직업명"
+              className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
+            >
+              <input
+                className="h-8 w-full max-w-[320px] min-w-0 rounded-sm border border-app-border bg-app-surface px-3 text-body text-app-muted"
+                readOnly
+                title="DB 원본 직업명은 편집 대상에서 제외됩니다"
+                value={draft.jobName}
+              />
+            </LabeledField>
+            <LabeledField
+              label="직업 영문명"
+              className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
+            >
+              <input
+                className="h-8 w-full max-w-[320px] min-w-0 rounded-sm border border-app-border bg-app-input px-3 text-body"
+                value={draft.englishName}
+                onChange={(event) => update('englishName', event.target.value)}
+              />
+            </LabeledField>
+            <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]">
+              <span className="field-label">직업군</span>
+              <ClassGroupPicker
+                value={draft.classGroup}
+                onChange={(value) => update('classGroup', value)}
+              />
+            </div>
+            {(['affiliation', 'race'] as const).map((field) => (
+              <LabeledField
+                key={field}
+                label={field === 'race' ? '종족' : '소속'}
+                className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
+              >
+                <JobTaxonomySelect
+                  field={field}
+                  taxonomy={taxonomy}
+                  value={draft[field] ?? ''}
+                  className="w-full max-w-[320px]"
+                  placeholder="선택 안 함"
+                  onChange={(value) => update(field, value)}
+                />
+              </LabeledField>
+            ))}
+            <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]">
+              <span className="field-label">주스탯</span>
+              <JobStatPicker
+                label="주스탯"
+                value={draft.mainStat}
+                onChange={(value) => update('mainStat', value)}
+              />
+            </div>
+            <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]">
+              <span className="field-label">부스탯</span>
+              <JobStatPicker
+                label="부스탯"
+                value={draft.subStat}
+                onChange={(value) => update('subStat', value)}
+              />
+            </div>
+          </section>
+
+          <section className="mt-6 border-t border-app-border pt-5">
+            <h2 className="section-title">전직 ID 연결</h2>
+            <p className="mb-4 border-l-2 border-app-warning-border py-1 pl-3 text-small text-app-warning">
+              전직 연결은 DB 전직 트리를 그대로 보여 주며 여기서 바꿀 수 없습니다.
+            </p>
+            {representativeGroups.length > 0 ? (
+              <div className="divide-y divide-app-border">
+                {representativeGroups
+                  .flatMap((group) => group.advancements)
+                  .map((advancement) => (
+                    <div
+                      className="grid grid-cols-[70px_100px_minmax(0,1fr)] gap-3 px-1 py-3 text-small"
+                      key={`${advancement.stage}-${advancement.jobId}`}
+                    >
+                      <span>{advancement.stage}차</span>
+                      <code>{advancement.jobId}</code>
+                      <span>{advancement.jobName}</span>
+                    </div>
+                  ))}
+              </div>
+            ) : (
+              <p className="m-0 text-small text-app-muted">연결된 DB 전직 정보가 없습니다.</p>
+            )}
+          </section>
+
+          <div className="mt-6 grid gap-4">
+            <p className="border-l-2 border-app-warning-border py-1 pl-3 text-small text-app-warning">
+              직업군에 맞는 무기가 목록에 표시됩니다.
+            </p>
+            <WeaponPicker
+              key={`primary:${editorIdentity}`}
+              label="주무기"
+              category="weapon"
+              selected={draft.primaryWeapons}
+              options={options}
+              onAddPending={taxonomy.catalog ? taxonomy.addPendingWeapon : undefined}
+              classGroup={draft.classGroup}
+              classKey={representativeGroups[0]?.classKey}
+              disabled={saving || staleConflict}
+              onChange={(keys) => update('primaryWeapons', keys)}
             />
-          </LabeledField>
-        ))}
-        <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]">
-          <span className="field-label">주스탯</span>
-          <JobStatPicker
-            label="주스탯"
-            value={draft.mainStat}
-            onChange={(value) => update('mainStat', value)}
-          />
-        </div>
-        <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]">
-          <span className="field-label">부스탯</span>
-          <JobStatPicker
-            label="부스탯"
-            value={draft.subStat}
-            onChange={(value) => update('subStat', value)}
-          />
-        </div>
-      </section>
-
-      <section className="mt-6 border-t border-app-border pt-5">
-        <h2 className="section-title">전직 ID 연결</h2>
-        <p className="mb-4 border-l-2 border-app-warning-border py-1 pl-3 text-small text-app-warning">
-          전직 연결은 DB 전직 트리를 그대로 보여 주며 여기서 바꿀 수 없습니다.
-        </p>
-        {representativeGroups.length > 0 ? (
-          <div className="divide-y divide-app-border">
-            {representativeGroups
-              .flatMap((group) => group.advancements)
-              .map((advancement) => (
-                <div
-                  className="grid grid-cols-[70px_100px_minmax(0,1fr)] gap-3 px-1 py-3 text-small"
-                  key={`${advancement.stage}-${advancement.jobId}`}
-                >
-                  <span>{advancement.stage}차</span>
-                  <code>{advancement.jobId}</code>
-                  <span>{advancement.jobName}</span>
-                </div>
-              ))}
+            <WeaponPicker
+              key={`secondary:${editorIdentity}`}
+              label="보조무기"
+              category="subWeapon"
+              selected={draft.secondaryWeapons}
+              options={options}
+              onAddPending={taxonomy.catalog ? taxonomy.addPendingWeapon : undefined}
+              classGroup={draft.classGroup}
+              classKey={representativeGroups[0]?.classKey}
+              disabled={saving || staleConflict}
+              onChange={(keys) => update('secondaryWeapons', keys)}
+            />
           </div>
-        ) : (
-          <p className="m-0 text-small text-app-muted">연결된 DB 전직 정보가 없습니다.</p>
-        )}
-      </section>
 
-      <div className="mt-6 grid gap-4">
-        <p className="border-l-2 border-app-warning-border py-1 pl-3 text-small text-app-warning">
-          직업군에 맞는 무기가 목록에 표시됩니다.
-        </p>
-        <WeaponPicker
-          key={`primary:${editorIdentity}`}
-          label="주무기"
-          category="weapon"
-          selected={draft.primaryWeapons}
-          options={options}
-          onAddPending={taxonomy.catalog ? taxonomy.addPendingWeapon : undefined}
-          classGroup={draft.classGroup}
-          classKey={representativeGroups[0]?.classKey}
-          disabled={saving || staleConflict}
-          onChange={(keys) => update('primaryWeapons', keys)}
-        />
-        <WeaponPicker
-          key={`secondary:${editorIdentity}`}
-          label="보조무기"
-          category="subWeapon"
-          selected={draft.secondaryWeapons}
-          options={options}
-          onAddPending={taxonomy.catalog ? taxonomy.addPendingWeapon : undefined}
-          classGroup={draft.classGroup}
-          classKey={representativeGroups[0]?.classKey}
-          disabled={saving || staleConflict}
-          onChange={(keys) => update('secondaryWeapons', keys)}
-        />
-      </div>
+          <section className="mt-6 border-t border-app-border pt-5" aria-label="스킬 정보">
+            <h2 className="section-title">스킬 정보</h2>
+            <div className="h-28" />
+          </section>
 
-      <section className="mt-6 border-t border-app-border pt-5" aria-label="스킬 정보">
-        <h2 className="section-title">스킬 정보</h2>
-        <div className="h-28" />
-      </section>
-
-      <footer className="fixed right-0 bottom-0 left-[244px] z-20 flex items-center justify-end gap-2 border-t border-app-border bg-app-header px-7 py-3 backdrop-blur-xl max-[767px]:left-0">
-        <button
-          className="action-secondary"
-          disabled={saving}
-          type="button"
-          onClick={cancelNavigation}
-        >
-          목록으로
-        </button>
-        <button
-          className="action-primary"
-          disabled={!dirty || saving || staleConflict}
-          type="button"
-          onClick={explicitSave}
-        >
-          {saving ? '저장 중...' : '저장하기'}
-        </button>
-      </footer>
+          <footer className="fixed right-0 bottom-0 left-[244px] z-20 flex items-center justify-end gap-2 border-t border-app-border bg-app-header px-7 py-3 backdrop-blur-xl max-[767px]:left-0">
+            <button
+              className="action-secondary"
+              disabled={saving}
+              type="button"
+              onClick={() => {
+                if (
+                  confirmNavigation(
+                    '자동 저장이 끝나지 않았습니다. 변경사항을 버리고 목록으로 돌아갈까요?'
+                  )
+                )
+                  navigate('/class')
+              }}
+            >
+              목록으로
+            </button>
+            <button
+              className="action-primary"
+              disabled={!dirty || saving || staleConflict}
+              type="button"
+              onClick={explicitSave}
+            >
+              {saving ? '저장 중...' : '저장하기'}
+            </button>
+          </footer>
+        </>
+      )}
     </div>
   )
 }
