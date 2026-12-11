@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 
-import { deactivateJobClass, JobClassConflictError, listJobClassRevisions, listJobClasses, saveJobClass, type JobClassInput } from './job-class.repo';
+import { applyJobClassChanges, deactivateJobClass, JobClassConflictError, listJobClassRevisions, listJobClasses, saveJobClass, type JobClassInput } from './job-class.repo';
 
 import { prisma } from '@/lib/prisma';
 
@@ -43,7 +43,24 @@ test('saves, revises and deactivates an app class with complete history', async 
   assert.deepEqual(updated.classGroupKeys, classGroupKeys);
   assert.equal(updated.revision, 2);
   await assert.rejects(saveJobClass({ jobClass, expectedRevision: 1 }), JobClassConflictError);
-  const inactive = await deactivateJobClass({ key: jobClass.key, expectedRevision: 2 });
+  const companion = { ...jobClass, key: `app-${randomUUID()}`, displayName: 'Second scratch class' };
+  await assert.rejects(
+    applyJobClassChanges({
+      classes: [{ jobClass: companion, expectedRevision: 0 }],
+      deactivations: [{ key: jobClass.key, expectedRevision: 1 }],
+    }),
+    JobClassConflictError,
+  );
+  assert.equal(
+    (await listJobClasses({ includeInactive: true })).some(({ key }) => key === companion.key),
+    false,
+  );
+  const [created, inactive] = await applyJobClassChanges({
+    classes: [{ jobClass: companion, expectedRevision: 0 }],
+    deactivations: [{ key: jobClass.key, expectedRevision: 2, reason: 'scratch batch' }],
+  });
+  assert.equal(created.revision, 1);
+  assert.equal((await deactivateJobClass({ key: jobClass.key, expectedRevision: 3 })).revision, 3);
   assert.equal(inactive.active, false);
   assert.equal(inactive.revision, 3);
   assert.equal(
