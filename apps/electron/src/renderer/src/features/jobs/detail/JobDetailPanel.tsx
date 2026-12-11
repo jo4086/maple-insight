@@ -58,7 +58,7 @@ export function JobDetailPanel({
   return (
     <aside
       aria-label="직업 상세"
-      className="sticky top-[65px] flex h-[calc(100dvh-65px)] min-w-0 flex-col self-start border-l border-app-border bg-app-surface max-[1100px]:fixed max-[1100px]:top-auto max-[1100px]:right-0 max-[1100px]:bottom-0 max-[1100px]:z-20 max-[1100px]:h-auto max-[1100px]:max-h-[75dvh] max-[1100px]:w-[min(420px,100vw)] max-[1100px]:border-t max-[1100px]:shadow-2xl"
+      className="flex h-full min-w-0 flex-col self-start border-l border-app-border bg-app-surface max-[1100px]:fixed max-[1100px]:top-auto max-[1100px]:right-0 max-[1100px]:bottom-0 max-[1100px]:z-20 max-[1100px]:h-auto max-[1100px]:max-h-[75dvh] max-[1100px]:w-[min(420px,100vw)] max-[1100px]:border-t max-[1100px]:shadow-2xl"
     >
       <div className="flex items-start justify-between gap-1 px-4 pt-4">
         <header className="mb-3 min-w-0 flex items-center gap-3">

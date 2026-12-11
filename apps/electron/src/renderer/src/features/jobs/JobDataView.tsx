@@ -166,9 +166,9 @@ export function JobDataView({
 
   return (
     <div
-      className={`grid min-h-[calc(100vh-65px)] grid-cols-1 ${selectedJob ? 'min-[1101px]:grid-cols-[minmax(0,1fr)_420px]' : ''}`}
+      className={`grid h-[calc(100vh-65px)] grid-cols-1 overflow-hidden ${selectedJob ? 'min-[1101px]:grid-cols-[minmax(0,1fr)_420px]' : ''}`}
     >
-      <div className="min-w-0 px-4 pt-4 pb-8 max-[767px]:px-3">
+      <div className="flex min-h-0 min-w-0 flex-col px-4 pt-4 max-[767px]:px-3">
         {snapshot && (
           <JobDbChanges
             dataRevision={snapshot}
@@ -208,7 +208,7 @@ export function JobDataView({
         {version && !snapshot && !error && (
           <p className="text-small text-app-muted">직업 데이터를 불러오는 중입니다.</p>
         )}
-        <div className="sticky top-[65px] z-2 border-b max-[767px]:static border-app-border bg-app-bg pt-3">
+        <div className="shrink-0 border-b border-app-border bg-app-bg pt-3">
           <JobListToolbar
             affiliationOptions={taxonomyOptions(
               'affiliation',
@@ -221,7 +221,7 @@ export function JobDataView({
             onFiltersChange={setFilters}
             onShowHiddenChange={setShowHidden}
           />
-          {tab === 'formal' && groups.some(({ source }) => source === 'database') && (
+          {tab === 'unclassified' && groups.some(({ source }) => source === 'database') && (
             <button
               className="action-secondary my-2"
               type="button"
@@ -260,57 +260,60 @@ export function JobDataView({
               />
             ))}
         </div>
-        <section
-          aria-labelledby="job-data-tab-formal"
-          className="pt-2"
-          hidden={tab !== 'formal'}
-          id="job-data-panel-formal"
-          role="tabpanel"
-          tabIndex={0}
-        >
-          {snapshot && tab === 'formal' && (
-            <ClassJobTable
-              headingId="job-data-tab-formal"
-              canDemote={catalog.canSetHidden}
-              onDemote={catalog.demote}
-              canEdit={(id) => editableIds.has(id)}
-              rows={classRows}
-              selectedId={selectedId}
-              selection={classSelection}
-              onEdit={({ jobId }) => openEditor(jobId)}
-              onOpen={openRow}
-            />
-          )}
-        </section>
-        <section
-          aria-labelledby="job-data-tab-unclassified"
-          className="pt-2"
-          hidden={tab !== 'unclassified'}
-          id="job-data-panel-unclassified"
-          role="tabpanel"
-          tabIndex={0}
-        >
-          {snapshot && tab === 'unclassified' && (
-            <>
-              <UnclassifiedJobTable
-                headingId="job-data-tab-unclassified"
-                canSetHidden={catalog.canSetHidden}
-                canPromote={() => catalog.canSetHidden}
-                onPromote={setPromoting}
-                rows={visibleRows}
+        {/* Only the list scrolls; the toolbar, tabs and bulk bar above stay in place. */}
+        <div className="scrollbar-hidden min-h-0 flex-1 overflow-y-auto pb-8">
+          <section
+            aria-labelledby="job-data-tab-formal"
+            className="pt-2"
+            hidden={tab !== 'formal'}
+            id="job-data-panel-formal"
+            role="tabpanel"
+            tabIndex={0}
+          >
+            {snapshot && tab === 'formal' && (
+              <ClassJobTable
+                headingId="job-data-tab-formal"
+                canDemote={catalog.canSetHidden}
+                onDemote={catalog.demote}
+                canEdit={(id) => editableIds.has(id)}
+                rows={classRows}
                 selectedId={selectedId}
-                selection={unclassifiedSelection}
+                selection={classSelection}
+                onEdit={({ jobId }) => openEditor(jobId)}
                 onOpen={openRow}
-                onToggleHidden={({ jobId, hidden }) =>
-                  void catalog.setHidden([jobId], !hidden, !hidden && !showHidden)
-                }
               />
-              {!visibleRows.length && (
-                <p className="py-4 text-small text-app-muted">표시할 미분류 직업이 없습니다.</p>
-              )}
-            </>
-          )}
-        </section>
+            )}
+          </section>
+          <section
+            aria-labelledby="job-data-tab-unclassified"
+            className="pt-2"
+            hidden={tab !== 'unclassified'}
+            id="job-data-panel-unclassified"
+            role="tabpanel"
+            tabIndex={0}
+          >
+            {snapshot && tab === 'unclassified' && (
+              <>
+                <UnclassifiedJobTable
+                  headingId="job-data-tab-unclassified"
+                  canSetHidden={catalog.canSetHidden}
+                  canPromote={() => catalog.canSetHidden}
+                  onPromote={setPromoting}
+                  rows={visibleRows}
+                  selectedId={selectedId}
+                  selection={unclassifiedSelection}
+                  onOpen={openRow}
+                  onToggleHidden={({ jobId, hidden }) =>
+                    void catalog.setHidden([jobId], !hidden, !hidden && !showHidden)
+                  }
+                />
+                {!visibleRows.length && (
+                  <p className="py-4 text-small text-app-muted">표시할 미분류 직업이 없습니다.</p>
+                )}
+              </>
+            )}
+          </section>
+        </div>
       </div>
       {selectedJob && snapshot && (
         <JobDetailPanel

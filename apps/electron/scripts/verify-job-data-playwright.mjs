@@ -1189,20 +1189,41 @@ async function verifyJobListTabs(page) {
   }
   await promote('21000', selectedIds)
   await promote('21003', ['21003'])
+  // Only the list area scrolls (scrollbar hidden); the window itself must not scroll.
+  const listScroller = () => document.querySelector('[role="tabpanel"]:not([hidden])').parentElement
   const scrollToBottom = async () => {
-    await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight))
-    await page.waitForFunction(() => window.scrollY > 500)
+    await page.evaluate((findScroller) => {
+      const scroller = new Function(`return (${findScroller})()`)()
+      scroller.scrollTo(0, scroller.scrollHeight)
+    }, listScroller.toString())
+    await page.waitForFunction(
+      (findScroller) => new Function(`return (${findScroller})()`)().scrollTop > 500,
+      listScroller.toString()
+    )
+    assert(
+      (await page.evaluate(() => window.scrollY)) === 0,
+      'The window scrolled instead of the list.'
+    )
+    const scrollbar = await page.evaluate((findScroller) => {
+      const scroller = new Function(`return (${findScroller})()`)()
+      return scroller.offsetWidth - scroller.clientWidth
+    }, listScroller.toString())
+    assert(scrollbar === 0, `The list scrollbar is visible (${scrollbar}px).`)
   }
-  await scrollToBottom()
-  for (const [label, locator] of [
+  const pinned = [
     ['toolbar', search],
-    ['tab bar', tabList]
-  ]) {
+    ['tab bar', tabList],
+    ['bulk controls', page.getByRole('button', { name: '선택 해제' })]
+  ]
+  const before = await Promise.all(pinned.map(([, locator]) => locator.boundingBox()))
+  await scrollToBottom()
+  for (const [index, [label, locator]] of pinned.entries()) {
     const box = await locator.boundingBox()
-    assert(box && box.y >= 0 && box.y < 200, `Scrolled ${label} is outside the top 200px.`)
+    assert(
+      box && before[index] && Math.abs(box.y - before[index].y) < 1 && box.y + box.height <= 920,
+      `Scrolling the list moved the ${label}.`
+    )
   }
-  const bulkBox = await page.getByRole('button', { name: '선택 해제' }).boundingBox()
-  assert(bulkBox && bulkBox.y >= 0 && bulkBox.y < 260, 'Bulk controls did not stay pinned.')
   await screenshot('job-list-tabs-unclassified-scrolled.png')
 
   await showJobListTab(page, 'formal')
@@ -1215,7 +1236,13 @@ async function verifyJobListTabs(page) {
     box && Math.abs(box.y - 65) < 1 && box.y + box.height <= 920,
     'Detail is outside the viewport below the header.'
   )
-  assert((await page.evaluate(() => window.scrollY)) > 500, 'Opening the detail scrolled to top.')
+  assert(
+    await page.evaluate(
+      (findScroller) => new Function(`return (${findScroller})()`)().scrollTop > 500,
+      listScroller.toString()
+    ),
+    'Opening the detail scrolled the list to top.'
+  )
   await screenshot('job-list-detail-scrolled.png')
 
   await navigate(page, '대시보드')
