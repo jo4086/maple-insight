@@ -1,6 +1,6 @@
 # 직업 정보 DB 연동 (REQ003-P04)
 
-- **상태:** 설계 (2026-12-11). 구현 전이다.
+- **상태:** 구현·자동 검증 (2026-12-11). 개발 DB 실제 반영과 native 확인 전이다.
 - **DB 설계:** [`REQ003`](../../../../packages/database/db/docs/REQUESTS/REQ003/job-class-metadata.md). 개발 DB 적용 완료(P03, 2026-12-11).
 - **앞선 요청:** [직업 목록 리스트형 관리](./job-list-management.md). 로컬 카탈로그와 편집 작업본은 그 요청의 저장 경계를 따른다.
 
@@ -54,3 +54,11 @@ Electron 직업 정보가 직업 목록을 DB `game_rule.job_*`에서 읽고, �
 - 버전별 원본(`game_jobs`)과 스킬 연결
 - 직업별 무기 상수 예외
 - 패키지 상수 제거(DB와 동등성 확인 뒤 따로 정한다)
+
+## REVIEW — 자동 검증 (2026-12-11)
+
+- 구현: main은 DB 읽기·그룹 구성·미리보기·반영을 서비스별로 나눴다. 카탈로그 schemaVersion 4(올린 직업 → 새 앱 직업 대기, 편입·비활성 대기 추가, v1~v3 읽을 때 변환). IPC `job-db:preview`·`job-db:apply(hash)`. 반영 성공 시 작업본 기록마다 `applied` revision을 덧붙이고 반영 직전 카탈로그를 `.job-catalog/backups/`에 남긴다.
+- DB 패키지: `applyJobClassChanges`가 비활성(`deactivations`)도 같은 transaction에서 처리한다(D5). `deactivateJobClass`는 같은 코드를 쓴다.
+- 검토 중 고친 것: 작업본 필수 항목 검사(영문 이름·직업군·소속·주스탯)가 보고 없이 빠져 있어 되살렸다. 주스탯에 HP가 더해져 상세 패널 인라인 편집에서 스탯 추가 버튼이 두 줄로 넘어가 행 높이가 바뀌었다. 상세 패널은 `+ 추가` 선택 하나로 줄였다(에디터는 버튼 유지). DB 반영 뒤에도 남던 `되돌리기` 알림을 지운다.
+- 검증: Electron `pnpm typecheck`, `npx eslint src`, `npx vitest run` 387개, Playwright 데스크톱(레테 올리기 → 대기 3건 → 미리보기 → 반영 → 대기 표시와 되돌리기 사라짐, 제논 도적·해적) 통과. DB 패키지 typecheck, 단위 테스트 14개, 임시 DB scratch 테스트 2개(일괄 비활성 포함) 통과. 임시 DB는 지웠다.
+- 남은 것: 개발 DB에 실제 반영해 보기, native 앱 확인. DB 커밋 뒤 로컬 파일 정리가 실패하면 따로 알리지만 로컬 정리가 덜 끝난 상태가 남을 수 있다.
