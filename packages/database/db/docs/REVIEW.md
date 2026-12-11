@@ -1,5 +1,10 @@
 # Database Review
 
+## 2026-12-11: REQ003-P03 개발 DB 적용
+
+- 사용자가 직접 `prisma migrate deploy`(대기 migration은 `20261211000000_add_game_rule_job_class_metadata` 하나)와 `seed:job-classes` 2회를 실행했다. 2회째 결과는 직업 47·소속 9·종족 14 모두 `unchanged`, 충돌·미매칭 0.
+- 사후 확인(읽기 전용): `migrate status` 최신, 직업 47·전직 284·주무기 연결 17·보조무기 연결 47·소속 9·종족 14·이력 47(모두 `create`, `before` NULL). 제논 `{thief,pirate}`. `equipment.weapon_types` 36·41행 변화 없음.
+
 ## 2026-12-11: REQ003-P02 직업 메타데이터 구현과 임시 DB 검증
 
 개발 DB(`maple_ingestor`)에는 migration·seed를 적용하지 않았다. 같은 서버에 임시 DB `maple_job_class_scratch`를 만들어 전체 migration을 적용하고, 개발 DB의 `equipment.weapon_types` 77행(주무기 36, 보조무기 41)만 읽기 전용으로 복사해 검증했다.
