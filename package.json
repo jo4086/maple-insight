@@ -20,7 +20,10 @@
     "bootstrap:core-taxonomy": "pnpm --filter @maple/bootstrap run generate:core-taxonomy",
     "generate": "pnpm --filter @maple/generator run generate",
     "convert:csv-json": "node scripts/convert-csv-to-json.mjs",
-    "sync:package-entrypoints": "node scripts/sync-package-entrypoints.mjs"
+    "sync:package-entrypoints": "node scripts/sync-package-entrypoints.mjs",
+    "db:status": "pnpm --filter @maple/db exec prisma migrate status",
+    "db:deploy": "pnpm --filter @maple/db exec prisma migrate deploy",
+    "db:generate": "pnpm --filter @maple/db run prisma:generate"
   },
   "author": "jo4086",
   "license": "MIT",
