@@ -480,7 +480,7 @@ exports.Prisma.JobClassScalarFieldEnum = {
   source: 'source',
   displayName: 'displayName',
   englishName: 'englishName',
-  classGroupKey: 'classGroupKey',
+  classGroupKeys: 'classGroupKeys',
   affiliationKey: 'affiliationKey',
   raceKey: 'raceKey',
   mainStats: 'mainStats',

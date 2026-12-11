@@ -32,7 +32,7 @@ CREATE TABLE "game_rule"."job_classes" (
     "source" TEXT NOT NULL,
     "display_name" TEXT NOT NULL,
     "english_name" TEXT,
-    "class_group_key" TEXT,
+    "class_group_keys" TEXT[] NOT NULL DEFAULT ARRAY[]::text[],
     "affiliation_key" TEXT REFERENCES "game_rule"."job_affiliations"("key") ON DELETE RESTRICT ON UPDATE CASCADE,
     "race_key" TEXT REFERENCES "game_rule"."job_races"("key") ON DELETE RESTRICT ON UPDATE CASCADE,
     "main_stats" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
@@ -46,7 +46,11 @@ CREATE TABLE "game_rule"."job_classes" (
         ("source" = 'taxonomy' AND "key" ~ '^[a-z][a-z0-9]*(-[a-z0-9]+)*$' AND "key" NOT LIKE 'app-%')
         OR ("source" = 'app' AND "key" ~ '^app-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
     ),
-    CONSTRAINT "job_classes_class_group_check" CHECK ("class_group_key" IN ('warrior', 'mage', 'archer', 'thief', 'pirate')),
+    CONSTRAINT "job_classes_class_group_keys_check"
+        CHECK (
+            "class_group_keys" <@ ARRAY['warrior', 'archer', 'mage', 'thief', 'pirate']::TEXT[]
+            AND array_position("class_group_keys", NULL) IS NULL
+        ),
     CONSTRAINT "job_classes_stats_check" CHECK (
         "main_stats" <@ ARRAY['STR', 'DEX', 'INT', 'LUK', 'HP']
         AND "sub_stats" <@ ARRAY['STR', 'DEX', 'INT', 'LUK', 'HP']

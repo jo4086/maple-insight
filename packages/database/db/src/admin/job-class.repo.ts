@@ -23,7 +23,7 @@ export type JobClassInput = {
   source: 'taxonomy' | 'app';
   displayName: string;
   englishName: string | null;
-  classGroupKey: string | null;
+  classGroupKeys: string[];
   affiliationKey: string | null;
   raceKey: string | null;
   mainStats: string[];
@@ -100,13 +100,14 @@ function validateCatalog(input: JobClassCatalogInput): JobClassCatalogInput {
 }
 
 export function validateJobClassInput(input: JobClassInput): JobClassInput {
-  const { key, source, displayName, englishName, classGroupKey, affiliationKey, raceKey, mainStats, subStats, advancements, weapons } = input;
+  const { key, source, displayName, englishName, classGroupKeys, affiliationKey, raceKey, mainStats, subStats, advancements, weapons } = input;
   const validKey = source === 'app' ? appKeyPattern.test(key) : source === 'taxonomy' && classKeyPattern.test(key) && !key.startsWith('app-');
   if (!validKey) throw new Error(`Invalid job class source or key: ${key}`);
   if (!displayName.trim()) throw new Error(`Job class ${key} requires a display name`);
-  if (classGroupKey !== null && !WEAPON_CLASS_GROUP_KEYS.some((group) => group === classGroupKey)) {
+  if (!Array.isArray(classGroupKeys) || [...classGroupKeys].some((key) => !WEAPON_CLASS_GROUP_KEYS.some((group) => group === key))) {
     throw new Error(`Invalid class group for ${key}`);
   }
+  assertUnique(classGroupKeys, `class groups for ${key}`);
   if ([affiliationKey, raceKey].some((value) => value !== null && !catalogKeyPattern.test(value))) {
     throw new Error(`Invalid affiliation or race key for ${key}`);
   }
@@ -138,7 +139,7 @@ export function validateJobClassInput(input: JobClassInput): JobClassInput {
     source,
     displayName: displayName.trim(),
     englishName: englishName?.trim() || null,
-    classGroupKey,
+    classGroupKeys,
     affiliationKey,
     raceKey,
     mainStats,
@@ -158,8 +159,8 @@ type ResolvedWeapon = WeaponLink & { weaponTypeId: bigint };
 type ClassData = Omit<JobClassInput, 'advancements' | 'weapons'>;
 
 function classData(row: ClassData): ClassData {
-  const { key, source, displayName, englishName, classGroupKey, affiliationKey, raceKey, mainStats, subStats } = row;
-  return { key, source, displayName, englishName, classGroupKey, affiliationKey, raceKey, mainStats, subStats };
+  const { key, source, displayName, englishName, classGroupKeys, affiliationKey, raceKey, mainStats, subStats } = row;
+  return { key, source, displayName, englishName, classGroupKeys, affiliationKey, raceKey, mainStats, subStats };
 }
 
 function snapshot(data: ClassData, active: boolean, advancements: Advancement[], weapons: ResolvedWeapon[]) {

@@ -28,7 +28,7 @@ test('saves, revises and deactivates an app class with complete history', async 
     source: 'app',
     displayName: '테스트 직업',
     englishName: null,
-    classGroupKey: null,
+    classGroupKeys: [],
     affiliationKey: null,
     raceKey: null,
     mainStats: [],
@@ -38,7 +38,9 @@ test('saves, revises and deactivates an app class with complete history', async 
   };
   assert.equal((await saveJobClass({ jobClass, expectedRevision: 0 })).revision, 1);
   assert.equal((await saveJobClass({ jobClass, expectedRevision: 1 })).revision, 1);
-  const updated = await saveJobClass({ jobClass: { ...jobClass, englishName: 'Scratch Class' }, expectedRevision: 1 });
+  const classGroupKeys = ['thief', 'pirate'];
+  const updated = await saveJobClass({ jobClass: { ...jobClass, englishName: 'Scratch Class', classGroupKeys }, expectedRevision: 1 });
+  assert.deepEqual(updated.classGroupKeys, classGroupKeys);
   assert.equal(updated.revision, 2);
   await assert.rejects(saveJobClass({ jobClass, expectedRevision: 1 }), JobClassConflictError);
   const inactive = await deactivateJobClass({ key: jobClass.key, expectedRevision: 2 });
@@ -59,6 +61,8 @@ test('saves, revises and deactivates an app class with complete history', async 
   );
   assert.equal(history[1].before && (history[1].before as { englishName: string | null }).englishName, null);
   assert.equal((history[1].after as { englishName: string }).englishName, 'Scratch Class');
+  assert.deepEqual((history[1].before as { classGroupKeys: string[] }).classGroupKeys, []);
+  assert.deepEqual((history[1].after as { classGroupKeys: string[] }).classGroupKeys, classGroupKeys);
 });
 
 test('allows shared taxonomy advancements and preserves exclusive app advancements', async (t) => {
@@ -72,7 +76,7 @@ test('allows shared taxonomy advancements and preserves exclusive app advancemen
     source: 'taxonomy',
     displayName: 'Shared scratch class',
     englishName: null,
-    classGroupKey: null,
+    classGroupKeys: [],
     affiliationKey: null,
     raceKey: null,
     mainStats: [],

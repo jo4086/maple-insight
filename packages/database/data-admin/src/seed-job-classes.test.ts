@@ -31,7 +31,10 @@ test('converts package job metadata with shared advancements', () => {
     classes.find(({ key }) => key === 'dual-blader')?.advancements.map(({ stage }) => stage),
     [0, 1, 1.5, 2, 2.5, 3, 4, 6],
   );
-  assert.deepEqual(classes.find(({ key }) => key === 'xenon')?.mainStats, ['STR', 'DEX', 'LUK']);
+  const xenon = classes.find(({ key }) => key === 'xenon');
+  assert.deepEqual(xenon?.classGroupKeys, ['thief', 'pirate']);
+  assert.deepEqual(xenon?.mainStats, ['STR', 'DEX', 'LUK']);
+  assert.deepEqual(xenon?.subStats, []);
   assert.deepEqual(classes.find(({ key }) => key === 'demon-avenger')?.subStats, []);
   assert.deepEqual(classes.find(({ key }) => key === 'shadower')?.subStats, ['DEX', 'STR']);
   assert.equal(classes.find(({ key }) => key === 'len')?.raceKey, 'rabbit-anima');

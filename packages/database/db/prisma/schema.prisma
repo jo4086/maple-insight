@@ -668,7 +668,7 @@ model JobClass {
   source         String
   displayName    String                @map("display_name")
   englishName    String?               @map("english_name")
-  classGroupKey  String?               @map("class_group_key")
+  classGroupKeys String[]              @default([]) @map("class_group_keys")
   affiliationKey String?              @map("affiliation_key")
   raceKey        String?               @map("race_key")
   mainStats      String[]              @default([]) @map("main_stats")

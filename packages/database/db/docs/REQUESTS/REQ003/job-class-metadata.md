@@ -25,21 +25,21 @@
 
 ### `job_classes`
 
-| 컬럼                       | 타입                         | 내용                                                                        |
-| -------------------------- | ---------------------------- | --------------------------------------------------------------------------- |
-| `id`                       | BigInt PK                    |                                                                             |
-| `key`                      | String unique                | taxonomy `FinalClassNameKey`(예: `hero`) 또는 앱에서 올린 직업 `app-<uuid>` |
-| `source`                   | String                       | `taxonomy` 또는 `app`                                                       |
-| `display_name`             | String                       | 최종 직업명(예: 히어로)                                                     |
-| `english_name`             | String?                      |                                                                             |
-| `class_group_key`          | String?                      | `warrior`·`mage`·`archer`·`thief`·`pirate`                                  |
-| `affiliation_key`          | FK? → `job_affiliations.key` | 소속                                                                        |
-| `race_key`                 | FK? → `job_races.key`        | 종족                                                                        |
-| `main_stats`               | String[]                     | `STR`·`DEX`·`INT`·`LUK`·`HP`. 제논처럼 여러 개 가능                         |
-| `sub_stats`                | String[]                     | 시프 계열처럼 두 개 가능, 데몬어벤져처럼 빈 값 가능                         |
-| `active`                   | Boolean                      | 내리기(앱 직업)는 삭제 대신 `false`                                         |
-| `revision`                 | Int                          | 낙관적 잠금                                                                 |
-| `created_at`, `updated_at` | Timestamptz                  |                                                                             |
+| 컬럼                       | 타입                         | 내용                                                                                                                  |
+| -------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `id`                       | BigInt PK                    |                                                                                                                       |
+| `key`                      | String unique                | taxonomy `FinalClassNameKey`(예: `hero`) 또는 앱에서 올린 직업 `app-<uuid>`                                           |
+| `source`                   | String                       | `taxonomy` 또는 `app`                                                                                                 |
+| `display_name`             | String                       | 최종 직업명(예: 히어로)                                                                                               |
+| `english_name`             | String?                      |                                                                                                                       |
+| `class_group_keys`         | String[]                     | `warrior`·`mage`·`archer`·`thief`·`pirate`. 제논처럼 둘 이상 가능(패키지 `tree.ts` 기준), 앱 직업은 비어 있을 수 있음 |
+| `affiliation_key`          | FK? → `job_affiliations.key` | 소속                                                                                                                  |
+| `race_key`                 | FK? → `job_races.key`        | 종족                                                                                                                  |
+| `main_stats`               | String[]                     | `STR`·`DEX`·`INT`·`LUK`·`HP`. 제논처럼 여러 개 가능                                                                   |
+| `sub_stats`                | String[]                     | 시프 계열처럼 두 개 가능, 데몬어벤져처럼 빈 값 가능                                                                   |
+| `active`                   | Boolean                      | 내리기(앱 직업)는 삭제 대신 `false`                                                                                   |
+| `revision`                 | Int                          | 낙관적 잠금                                                                                                           |
+| `created_at`, `updated_at` | Timestamptz                  |                                                                                                                       |
 
 ### `job_class_advancements`
 

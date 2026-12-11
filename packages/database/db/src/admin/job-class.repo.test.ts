@@ -20,7 +20,7 @@ const hero: JobClassInput = {
   source: 'taxonomy',
   displayName: '히어로',
   englishName: null,
-  classGroupKey: 'warrior',
+  classGroupKeys: ['warrior'],
   affiliationKey: null,
   raceKey: null,
   mainStats: ['STR'],
@@ -54,10 +54,17 @@ test('validates class metadata and keeps the original job ID', () => {
   assert.equal(validateJobClassInput(hero).advancements[0].jobId, '000');
   assert.throws(() => validateJobClassInput({ ...hero, key: 'Hero' }), /source or key/);
   assert.throws(() => validateJobClassInput({ ...hero, source: 'app' }), /source or key/);
-  assert.throws(() => validateJobClassInput({ ...hero, classGroupKey: 'unknown' }), /class group/);
   assert.throws(() => validateJobClassInput({ ...hero, mainStats: ['MP'] }), /stats/);
   assert.throws(() => validateJobClassInput({ ...hero, advancements: [{ jobId: 'invalid', stage: 0 }] }), /advancement/);
   assert.throws(() => validateJobClassInput({ ...hero, advancements: [...hero.advancements, { jobId: '001', stage: 0 }] }), /Duplicate stages/);
+});
+
+test('validates class group arrays and preserves their order', () => {
+  assert.deepEqual(validateJobClassInput({ ...hero, classGroupKeys: [] }).classGroupKeys, []);
+  const xenon = { ...hero, key: 'xenon', classGroupKeys: ['thief', 'pirate'] };
+  assert.deepEqual(validateJobClassInput(xenon).classGroupKeys, ['thief', 'pirate']);
+  assert.throws(() => validateJobClassInput({ ...hero, classGroupKeys: ['warrior', 'unknown'] }), /Invalid class group/);
+  assert.throws(() => validateJobClassInput({ ...hero, classGroupKeys: ['warrior', 'warrior'] }), /Duplicate class groups/);
 });
 
 test('reports the revision conflict before replacing children', async (t) => {

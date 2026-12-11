@@ -10,7 +10,8 @@
 - seed 1회: 소속 9, 종족 14, 직업 47, 전직 284, 주무기 연결 17, 보조무기 연결 47, 이력 47. 재실행은 모두 `unchanged`, 충돌·미매칭 0.
 - 확인 표본: 제논 `thief`·레지스탕스·제네로이드·주스탯 STR·DEX·LUK, 데몬어벤져 혼혈 마족·HP, 렌 토끼 아니마, 마도서 → 아크메이지(불,독)·아크메이지(썬,콜)·비숍.
 - `job-class.repo.scratch.test.ts`(임시 DB): 2개 통과(앱 직업 저장·수정·비활성과 이력, 공용 패키지 jobID 허용과 앱 jobID 독점).
-- 남은 사항: 제논은 직업군 칸이 하나라 `thief`로 둔다. 소속·종족 key는 영문 소문자·하이픈만 허용한다(`friendsWorld` → `friends-world`). Electron `shared/job-races.ts`의 종족 중복은 P04에서 패키지 상수로 바꾼다.
+- 직업군 정정(사용자 확인): 제논은 도적·해적이라 `class_group_key`를 `class_group_keys` 배열로 바꿨다. 임시 DB를 다시 만들어 전체 migration·seed 2회·scratch 테스트를 재실행했다(제논 `{thief,pirate}`, 전직 284, 2회째 모두 `unchanged`, scratch 2개 통과).
+- 남은 사항: 소속·종족 key는 영문 소문자·하이픈만 허용한다(`friendsWorld` → `friends-world`). Electron `shared/job-races.ts`의 종족 중복은 P04에서 패키지 상수로 바꾼다.
 
 ## 2026-12-09: REQ002-P03 개발 DB 적용
 

@@ -35272,7 +35272,6 @@ export namespace Prisma {
     source: string | null
     displayName: string | null
     englishName: string | null
-    classGroupKey: string | null
     affiliationKey: string | null
     raceKey: string | null
     active: boolean | null
@@ -35287,7 +35286,6 @@ export namespace Prisma {
     source: string | null
     displayName: string | null
     englishName: string | null
-    classGroupKey: string | null
     affiliationKey: string | null
     raceKey: string | null
     active: boolean | null
@@ -35302,7 +35300,7 @@ export namespace Prisma {
     source: number
     displayName: number
     englishName: number
-    classGroupKey: number
+    classGroupKeys: number
     affiliationKey: number
     raceKey: number
     mainStats: number
@@ -35331,7 +35329,6 @@ export namespace Prisma {
     source?: true
     displayName?: true
     englishName?: true
-    classGroupKey?: true
     affiliationKey?: true
     raceKey?: true
     active?: true
@@ -35346,7 +35343,6 @@ export namespace Prisma {
     source?: true
     displayName?: true
     englishName?: true
-    classGroupKey?: true
     affiliationKey?: true
     raceKey?: true
     active?: true
@@ -35361,7 +35357,7 @@ export namespace Prisma {
     source?: true
     displayName?: true
     englishName?: true
-    classGroupKey?: true
+    classGroupKeys?: true
     affiliationKey?: true
     raceKey?: true
     mainStats?: true
@@ -35465,7 +35461,7 @@ export namespace Prisma {
     source: string
     displayName: string
     englishName: string | null
-    classGroupKey: string | null
+    classGroupKeys: string[]
     affiliationKey: string | null
     raceKey: string | null
     mainStats: string[]
@@ -35501,7 +35497,7 @@ export namespace Prisma {
     source?: boolean
     displayName?: boolean
     englishName?: boolean
-    classGroupKey?: boolean
+    classGroupKeys?: boolean
     affiliationKey?: boolean
     raceKey?: boolean
     mainStats?: boolean
@@ -35523,7 +35519,7 @@ export namespace Prisma {
     source?: boolean
     displayName?: boolean
     englishName?: boolean
-    classGroupKey?: boolean
+    classGroupKeys?: boolean
     affiliationKey?: boolean
     raceKey?: boolean
     mainStats?: boolean
@@ -35542,7 +35538,7 @@ export namespace Prisma {
     source?: boolean
     displayName?: boolean
     englishName?: boolean
-    classGroupKey?: boolean
+    classGroupKeys?: boolean
     affiliationKey?: boolean
     raceKey?: boolean
     mainStats?: boolean
@@ -35561,7 +35557,7 @@ export namespace Prisma {
     source?: boolean
     displayName?: boolean
     englishName?: boolean
-    classGroupKey?: boolean
+    classGroupKeys?: boolean
     affiliationKey?: boolean
     raceKey?: boolean
     mainStats?: boolean
@@ -35572,7 +35568,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type JobClassOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "source" | "displayName" | "englishName" | "classGroupKey" | "affiliationKey" | "raceKey" | "mainStats" | "subStats" | "active" | "revision" | "createdAt" | "updatedAt", ExtArgs["result"]["jobClass"]>
+  export type JobClassOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "source" | "displayName" | "englishName" | "classGroupKeys" | "affiliationKey" | "raceKey" | "mainStats" | "subStats" | "active" | "revision" | "createdAt" | "updatedAt", ExtArgs["result"]["jobClass"]>
   export type JobClassInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     affiliation?: boolean | JobClass$affiliationArgs<ExtArgs>
     race?: boolean | JobClass$raceArgs<ExtArgs>
@@ -35603,7 +35599,7 @@ export namespace Prisma {
       source: string
       displayName: string
       englishName: string | null
-      classGroupKey: string | null
+      classGroupKeys: string[]
       affiliationKey: string | null
       raceKey: string | null
       mainStats: string[]
@@ -36044,7 +36040,7 @@ export namespace Prisma {
     readonly source: FieldRef<"JobClass", 'String'>
     readonly displayName: FieldRef<"JobClass", 'String'>
     readonly englishName: FieldRef<"JobClass", 'String'>
-    readonly classGroupKey: FieldRef<"JobClass", 'String'>
+    readonly classGroupKeys: FieldRef<"JobClass", 'String[]'>
     readonly affiliationKey: FieldRef<"JobClass", 'String'>
     readonly raceKey: FieldRef<"JobClass", 'String'>
     readonly mainStats: FieldRef<"JobClass", 'String[]'>
@@ -42441,7 +42437,7 @@ export namespace Prisma {
     source: 'source',
     displayName: 'displayName',
     englishName: 'englishName',
-    classGroupKey: 'classGroupKey',
+    classGroupKeys: 'classGroupKeys',
     affiliationKey: 'affiliationKey',
     raceKey: 'raceKey',
     mainStats: 'mainStats',
@@ -44955,7 +44951,7 @@ export namespace Prisma {
     source?: StringFilter<"JobClass"> | string
     displayName?: StringFilter<"JobClass"> | string
     englishName?: StringNullableFilter<"JobClass"> | string | null
-    classGroupKey?: StringNullableFilter<"JobClass"> | string | null
+    classGroupKeys?: StringNullableListFilter<"JobClass">
     affiliationKey?: StringNullableFilter<"JobClass"> | string | null
     raceKey?: StringNullableFilter<"JobClass"> | string | null
     mainStats?: StringNullableListFilter<"JobClass">
@@ -44976,7 +44972,7 @@ export namespace Prisma {
     source?: SortOrder
     displayName?: SortOrder
     englishName?: SortOrderInput | SortOrder
-    classGroupKey?: SortOrderInput | SortOrder
+    classGroupKeys?: SortOrder
     affiliationKey?: SortOrderInput | SortOrder
     raceKey?: SortOrderInput | SortOrder
     mainStats?: SortOrder
@@ -45000,7 +44996,7 @@ export namespace Prisma {
     source?: StringFilter<"JobClass"> | string
     displayName?: StringFilter<"JobClass"> | string
     englishName?: StringNullableFilter<"JobClass"> | string | null
-    classGroupKey?: StringNullableFilter<"JobClass"> | string | null
+    classGroupKeys?: StringNullableListFilter<"JobClass">
     affiliationKey?: StringNullableFilter<"JobClass"> | string | null
     raceKey?: StringNullableFilter<"JobClass"> | string | null
     mainStats?: StringNullableListFilter<"JobClass">
@@ -45021,7 +45017,7 @@ export namespace Prisma {
     source?: SortOrder
     displayName?: SortOrder
     englishName?: SortOrderInput | SortOrder
-    classGroupKey?: SortOrderInput | SortOrder
+    classGroupKeys?: SortOrder
     affiliationKey?: SortOrderInput | SortOrder
     raceKey?: SortOrderInput | SortOrder
     mainStats?: SortOrder
@@ -45046,7 +45042,7 @@ export namespace Prisma {
     source?: StringWithAggregatesFilter<"JobClass"> | string
     displayName?: StringWithAggregatesFilter<"JobClass"> | string
     englishName?: StringNullableWithAggregatesFilter<"JobClass"> | string | null
-    classGroupKey?: StringNullableWithAggregatesFilter<"JobClass"> | string | null
+    classGroupKeys?: StringNullableListFilter<"JobClass">
     affiliationKey?: StringNullableWithAggregatesFilter<"JobClass"> | string | null
     raceKey?: StringNullableWithAggregatesFilter<"JobClass"> | string | null
     mainStats?: StringNullableListFilter<"JobClass">
@@ -47878,7 +47874,7 @@ export namespace Prisma {
     source: string
     displayName: string
     englishName?: string | null
-    classGroupKey?: string | null
+    classGroupKeys?: JobClassCreateclassGroupKeysInput | string[]
     mainStats?: JobClassCreatemainStatsInput | string[]
     subStats?: JobClassCreatesubStatsInput | string[]
     active?: boolean
@@ -47897,7 +47893,7 @@ export namespace Prisma {
     source: string
     displayName: string
     englishName?: string | null
-    classGroupKey?: string | null
+    classGroupKeys?: JobClassCreateclassGroupKeysInput | string[]
     affiliationKey?: string | null
     raceKey?: string | null
     mainStats?: JobClassCreatemainStatsInput | string[]
@@ -47916,7 +47912,7 @@ export namespace Prisma {
     source?: StringFieldUpdateOperationsInput | string
     displayName?: StringFieldUpdateOperationsInput | string
     englishName?: NullableStringFieldUpdateOperationsInput | string | null
-    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKeys?: JobClassUpdateclassGroupKeysInput | string[]
     mainStats?: JobClassUpdatemainStatsInput | string[]
     subStats?: JobClassUpdatesubStatsInput | string[]
     active?: BoolFieldUpdateOperationsInput | boolean
@@ -47935,7 +47931,7 @@ export namespace Prisma {
     source?: StringFieldUpdateOperationsInput | string
     displayName?: StringFieldUpdateOperationsInput | string
     englishName?: NullableStringFieldUpdateOperationsInput | string | null
-    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKeys?: JobClassUpdateclassGroupKeysInput | string[]
     affiliationKey?: NullableStringFieldUpdateOperationsInput | string | null
     raceKey?: NullableStringFieldUpdateOperationsInput | string | null
     mainStats?: JobClassUpdatemainStatsInput | string[]
@@ -47954,7 +47950,7 @@ export namespace Prisma {
     source: string
     displayName: string
     englishName?: string | null
-    classGroupKey?: string | null
+    classGroupKeys?: JobClassCreateclassGroupKeysInput | string[]
     affiliationKey?: string | null
     raceKey?: string | null
     mainStats?: JobClassCreatemainStatsInput | string[]
@@ -47971,7 +47967,7 @@ export namespace Prisma {
     source?: StringFieldUpdateOperationsInput | string
     displayName?: StringFieldUpdateOperationsInput | string
     englishName?: NullableStringFieldUpdateOperationsInput | string | null
-    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKeys?: JobClassUpdateclassGroupKeysInput | string[]
     mainStats?: JobClassUpdatemainStatsInput | string[]
     subStats?: JobClassUpdatesubStatsInput | string[]
     active?: BoolFieldUpdateOperationsInput | boolean
@@ -47986,7 +47982,7 @@ export namespace Prisma {
     source?: StringFieldUpdateOperationsInput | string
     displayName?: StringFieldUpdateOperationsInput | string
     englishName?: NullableStringFieldUpdateOperationsInput | string | null
-    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKeys?: JobClassUpdateclassGroupKeysInput | string[]
     affiliationKey?: NullableStringFieldUpdateOperationsInput | string | null
     raceKey?: NullableStringFieldUpdateOperationsInput | string | null
     mainStats?: JobClassUpdatemainStatsInput | string[]
@@ -50441,7 +50437,7 @@ export namespace Prisma {
     source?: SortOrder
     displayName?: SortOrder
     englishName?: SortOrder
-    classGroupKey?: SortOrder
+    classGroupKeys?: SortOrder
     affiliationKey?: SortOrder
     raceKey?: SortOrder
     mainStats?: SortOrder
@@ -50463,7 +50459,6 @@ export namespace Prisma {
     source?: SortOrder
     displayName?: SortOrder
     englishName?: SortOrder
-    classGroupKey?: SortOrder
     affiliationKey?: SortOrder
     raceKey?: SortOrder
     active?: SortOrder
@@ -50478,7 +50473,6 @@ export namespace Prisma {
     source?: SortOrder
     displayName?: SortOrder
     englishName?: SortOrder
-    classGroupKey?: SortOrder
     affiliationKey?: SortOrder
     raceKey?: SortOrder
     active?: SortOrder
@@ -52101,6 +52095,10 @@ export namespace Prisma {
     update?: XOR<XOR<SkillInjectionRuleUpdateToOneWithWhereWithoutSkillsInput, SkillInjectionRuleUpdateWithoutSkillsInput>, SkillInjectionRuleUncheckedUpdateWithoutSkillsInput>
   }
 
+  export type JobClassCreateclassGroupKeysInput = {
+    set: string[]
+  }
+
   export type JobClassCreatemainStatsInput = {
     set: string[]
   }
@@ -52147,6 +52145,11 @@ export namespace Prisma {
     connectOrCreate?: JobClassWeaponCreateOrConnectWithoutJobClassInput | JobClassWeaponCreateOrConnectWithoutJobClassInput[]
     createMany?: JobClassWeaponCreateManyJobClassInputEnvelope
     connect?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+  }
+
+  export type JobClassUpdateclassGroupKeysInput = {
+    set?: string[]
+    push?: string | string[]
   }
 
   export type JobClassUpdatemainStatsInput = {
@@ -56229,7 +56232,7 @@ export namespace Prisma {
     source: string
     displayName: string
     englishName?: string | null
-    classGroupKey?: string | null
+    classGroupKeys?: JobClassCreateclassGroupKeysInput | string[]
     mainStats?: JobClassCreatemainStatsInput | string[]
     subStats?: JobClassCreatesubStatsInput | string[]
     active?: boolean
@@ -56247,7 +56250,7 @@ export namespace Prisma {
     source: string
     displayName: string
     englishName?: string | null
-    classGroupKey?: string | null
+    classGroupKeys?: JobClassCreateclassGroupKeysInput | string[]
     affiliationKey?: string | null
     raceKey?: string | null
     mainStats?: JobClassCreatemainStatsInput | string[]
@@ -56281,7 +56284,7 @@ export namespace Prisma {
     source?: StringFieldUpdateOperationsInput | string
     displayName?: StringFieldUpdateOperationsInput | string
     englishName?: NullableStringFieldUpdateOperationsInput | string | null
-    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKeys?: JobClassUpdateclassGroupKeysInput | string[]
     mainStats?: JobClassUpdatemainStatsInput | string[]
     subStats?: JobClassUpdatesubStatsInput | string[]
     active?: BoolFieldUpdateOperationsInput | boolean
@@ -56299,7 +56302,7 @@ export namespace Prisma {
     source?: StringFieldUpdateOperationsInput | string
     displayName?: StringFieldUpdateOperationsInput | string
     englishName?: NullableStringFieldUpdateOperationsInput | string | null
-    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKeys?: JobClassUpdateclassGroupKeysInput | string[]
     affiliationKey?: NullableStringFieldUpdateOperationsInput | string | null
     raceKey?: NullableStringFieldUpdateOperationsInput | string | null
     mainStats?: JobClassUpdatemainStatsInput | string[]
@@ -56317,7 +56320,7 @@ export namespace Prisma {
     source: string
     displayName: string
     englishName?: string | null
-    classGroupKey?: string | null
+    classGroupKeys?: JobClassCreateclassGroupKeysInput | string[]
     mainStats?: JobClassCreatemainStatsInput | string[]
     subStats?: JobClassCreatesubStatsInput | string[]
     active?: boolean
@@ -56335,7 +56338,7 @@ export namespace Prisma {
     source: string
     displayName: string
     englishName?: string | null
-    classGroupKey?: string | null
+    classGroupKeys?: JobClassCreateclassGroupKeysInput | string[]
     affiliationKey?: string | null
     raceKey?: string | null
     mainStats?: JobClassCreatemainStatsInput | string[]
@@ -56410,7 +56413,7 @@ export namespace Prisma {
     source?: StringFieldUpdateOperationsInput | string
     displayName?: StringFieldUpdateOperationsInput | string
     englishName?: NullableStringFieldUpdateOperationsInput | string | null
-    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKeys?: JobClassUpdateclassGroupKeysInput | string[]
     mainStats?: JobClassUpdatemainStatsInput | string[]
     subStats?: JobClassUpdatesubStatsInput | string[]
     active?: BoolFieldUpdateOperationsInput | boolean
@@ -56428,7 +56431,7 @@ export namespace Prisma {
     source?: StringFieldUpdateOperationsInput | string
     displayName?: StringFieldUpdateOperationsInput | string
     englishName?: NullableStringFieldUpdateOperationsInput | string | null
-    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKeys?: JobClassUpdateclassGroupKeysInput | string[]
     affiliationKey?: NullableStringFieldUpdateOperationsInput | string | null
     raceKey?: NullableStringFieldUpdateOperationsInput | string | null
     mainStats?: JobClassUpdatemainStatsInput | string[]
@@ -56493,7 +56496,7 @@ export namespace Prisma {
     source: string
     displayName: string
     englishName?: string | null
-    classGroupKey?: string | null
+    classGroupKeys?: JobClassCreateclassGroupKeysInput | string[]
     mainStats?: JobClassCreatemainStatsInput | string[]
     subStats?: JobClassCreatesubStatsInput | string[]
     active?: boolean
@@ -56511,7 +56514,7 @@ export namespace Prisma {
     source: string
     displayName: string
     englishName?: string | null
-    classGroupKey?: string | null
+    classGroupKeys?: JobClassCreateclassGroupKeysInput | string[]
     raceKey?: string | null
     mainStats?: JobClassCreatemainStatsInput | string[]
     subStats?: JobClassCreatesubStatsInput | string[]
@@ -56558,7 +56561,7 @@ export namespace Prisma {
     source?: StringFilter<"JobClass"> | string
     displayName?: StringFilter<"JobClass"> | string
     englishName?: StringNullableFilter<"JobClass"> | string | null
-    classGroupKey?: StringNullableFilter<"JobClass"> | string | null
+    classGroupKeys?: StringNullableListFilter<"JobClass">
     affiliationKey?: StringNullableFilter<"JobClass"> | string | null
     raceKey?: StringNullableFilter<"JobClass"> | string | null
     mainStats?: StringNullableListFilter<"JobClass">
@@ -56575,7 +56578,7 @@ export namespace Prisma {
     source: string
     displayName: string
     englishName?: string | null
-    classGroupKey?: string | null
+    classGroupKeys?: JobClassCreateclassGroupKeysInput | string[]
     mainStats?: JobClassCreatemainStatsInput | string[]
     subStats?: JobClassCreatesubStatsInput | string[]
     active?: boolean
@@ -56593,7 +56596,7 @@ export namespace Prisma {
     source: string
     displayName: string
     englishName?: string | null
-    classGroupKey?: string | null
+    classGroupKeys?: JobClassCreateclassGroupKeysInput | string[]
     affiliationKey?: string | null
     mainStats?: JobClassCreatemainStatsInput | string[]
     subStats?: JobClassCreatesubStatsInput | string[]
@@ -57859,7 +57862,7 @@ export namespace Prisma {
     source: string
     displayName: string
     englishName?: string | null
-    classGroupKey?: string | null
+    classGroupKeys?: JobClassCreateclassGroupKeysInput | string[]
     raceKey?: string | null
     mainStats?: JobClassCreatemainStatsInput | string[]
     subStats?: JobClassCreatesubStatsInput | string[]
@@ -57875,7 +57878,7 @@ export namespace Prisma {
     source?: StringFieldUpdateOperationsInput | string
     displayName?: StringFieldUpdateOperationsInput | string
     englishName?: NullableStringFieldUpdateOperationsInput | string | null
-    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKeys?: JobClassUpdateclassGroupKeysInput | string[]
     mainStats?: JobClassUpdatemainStatsInput | string[]
     subStats?: JobClassUpdatesubStatsInput | string[]
     active?: BoolFieldUpdateOperationsInput | boolean
@@ -57893,7 +57896,7 @@ export namespace Prisma {
     source?: StringFieldUpdateOperationsInput | string
     displayName?: StringFieldUpdateOperationsInput | string
     englishName?: NullableStringFieldUpdateOperationsInput | string | null
-    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKeys?: JobClassUpdateclassGroupKeysInput | string[]
     raceKey?: NullableStringFieldUpdateOperationsInput | string | null
     mainStats?: JobClassUpdatemainStatsInput | string[]
     subStats?: JobClassUpdatesubStatsInput | string[]
@@ -57911,7 +57914,7 @@ export namespace Prisma {
     source?: StringFieldUpdateOperationsInput | string
     displayName?: StringFieldUpdateOperationsInput | string
     englishName?: NullableStringFieldUpdateOperationsInput | string | null
-    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKeys?: JobClassUpdateclassGroupKeysInput | string[]
     raceKey?: NullableStringFieldUpdateOperationsInput | string | null
     mainStats?: JobClassUpdatemainStatsInput | string[]
     subStats?: JobClassUpdatesubStatsInput | string[]
@@ -57927,7 +57930,7 @@ export namespace Prisma {
     source: string
     displayName: string
     englishName?: string | null
-    classGroupKey?: string | null
+    classGroupKeys?: JobClassCreateclassGroupKeysInput | string[]
     affiliationKey?: string | null
     mainStats?: JobClassCreatemainStatsInput | string[]
     subStats?: JobClassCreatesubStatsInput | string[]
@@ -57943,7 +57946,7 @@ export namespace Prisma {
     source?: StringFieldUpdateOperationsInput | string
     displayName?: StringFieldUpdateOperationsInput | string
     englishName?: NullableStringFieldUpdateOperationsInput | string | null
-    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKeys?: JobClassUpdateclassGroupKeysInput | string[]
     mainStats?: JobClassUpdatemainStatsInput | string[]
     subStats?: JobClassUpdatesubStatsInput | string[]
     active?: BoolFieldUpdateOperationsInput | boolean
@@ -57961,7 +57964,7 @@ export namespace Prisma {
     source?: StringFieldUpdateOperationsInput | string
     displayName?: StringFieldUpdateOperationsInput | string
     englishName?: NullableStringFieldUpdateOperationsInput | string | null
-    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKeys?: JobClassUpdateclassGroupKeysInput | string[]
     affiliationKey?: NullableStringFieldUpdateOperationsInput | string | null
     mainStats?: JobClassUpdatemainStatsInput | string[]
     subStats?: JobClassUpdatesubStatsInput | string[]
@@ -57979,7 +57982,7 @@ export namespace Prisma {
     source?: StringFieldUpdateOperationsInput | string
     displayName?: StringFieldUpdateOperationsInput | string
     englishName?: NullableStringFieldUpdateOperationsInput | string | null
-    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKeys?: JobClassUpdateclassGroupKeysInput | string[]
     affiliationKey?: NullableStringFieldUpdateOperationsInput | string | null
     mainStats?: JobClassUpdatemainStatsInput | string[]
     subStats?: JobClassUpdatesubStatsInput | string[]

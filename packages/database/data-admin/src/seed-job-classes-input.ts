@@ -38,20 +38,20 @@ export function buildJobClassSeedInput() {
   const classes: JobClassSeedInput['classes'] = (Object.keys(finalClassNameMap) as FinalClassName[]).map((name) => {
     const key = finalClassNameMap[name];
     const entry = metadata.get(name);
-    // The catalog has one group column. For Xenon, use the first group in tree order.
-    const group = entry?.groups[0];
+    const groups = entry?.groups ?? [];
+    const defaultGroup = groups[0];
     const ids: readonly string[] | undefined = finalClassJobIdMap[name];
-    if (!group || !ids || ![6, 8].includes(ids.length)) unmatchedClasses.add(key);
+    if (!defaultGroup || !ids || ![6, 8].includes(ids.length)) unmatchedClasses.add(key);
 
     const special = Object.hasOwn(specialStatClassMetaMap, name) ? specialStatClassMetaMap[name as keyof typeof specialStatClassMetaMap] : undefined;
-    const defaults = group && classGroupStatMetaMap[group];
+    const defaults = defaultGroup && classGroupStatMetaMap[defaultGroup];
     const stages = ids?.length === 8 ? ([0, 1, 1.5, 2, 2.5, 3, 4, 6] as const) : ([0, 1, 2, 3, 4, 6] as const);
     return {
       key,
       source: 'taxonomy',
       displayName: name,
       englishName: null,
-      classGroupKey: group ? classGroupKeyMap[group] : null,
+      classGroupKeys: groups.map((group) => classGroupKeyMap[group]),
       affiliationKey: entry?.affiliationKey ?? null,
       raceKey: getFinalClassRaceKey(key),
       mainStats: special ? [...special.mainStat] : defaults ? [defaults.mainStat] : [],
