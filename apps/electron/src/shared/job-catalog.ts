@@ -1,3 +1,4 @@
+import type { JobMetadataFields } from './job-data'
 import { isTaxonomyKey, type CustomTaxonomyOption } from './job-taxonomy-options'
 import type { PendingWeaponType } from './job-weapons'
 
@@ -18,6 +19,7 @@ export type PromotedClass = PromoteJobsRequest & {
   classKey: string
   race: string
   createdAt: string
+  pendingFields?: Partial<JobMetadataFields>
 }
 
 export const promotionStages = [0, 1, 1.5, 2, 2.5, 3, 4, 6] as const
@@ -107,8 +109,15 @@ function validateStages(
   return [...errors]
 }
 
+export type PendingJobEdit = {
+  expectedRevision: number
+  fields: Partial<JobMetadataFields>
+}
+
 export type JobCatalog = {
-  schemaVersion: 4
+  schemaVersion: 5
+  pendingEdits: Record<string, PendingJobEdit>
+  migratedJobRecords: { id: string; skippedClassName?: string }[]
   pendingAttachments: AttachJobsRequest[]
   pendingDeactivations: string[]
   pendingWeaponTypes: PendingWeaponType[]

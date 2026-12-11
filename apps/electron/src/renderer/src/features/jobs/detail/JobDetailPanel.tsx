@@ -17,7 +17,6 @@ type Props = {
   taxonomy: JobTaxonomyCatalog
   selectedGroup: JobGroup | null
   weaponTypes: WeaponTypeOption[]
-  editorAvailable: boolean
   canOpenEditor: boolean
   onClose: () => void
   onOpenEditor: () => void
@@ -29,7 +28,6 @@ export function JobDetailPanel({
   taxonomy,
   selectedGroup,
   weaponTypes,
-  editorAvailable,
   canOpenEditor,
   onClose,
   onOpenEditor,
@@ -73,7 +71,9 @@ export function JobDetailPanel({
             aria-label={`${selectedJob.jobName} 전체 편집`}
             className="grid h-8 w-8 shrink-0 place-items-center rounded-md border-0 bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-accent disabled:cursor-not-allowed disabled:opacity-40"
             disabled={!canOpenEditor}
-            title={canOpenEditor ? '전체 편집' : '편집 작업본을 사용할 수 없습니다'}
+            title={
+              canOpenEditor ? '전체 편집' : '현재 버전에서 편집할 대표 직업을 찾을 수 없습니다'
+            }
             type="button"
             onClick={onOpenEditor}
           >
@@ -153,7 +153,7 @@ export function JobDetailPanel({
             )}
             currentDraft={currentDraft}
             editing={editing}
-            editorAvailable={editorAvailable && canOpenEditor}
+            canEdit={canOpenEditor}
             isClass={Boolean(selectedGroup)}
             saving={saving}
             selectedJob={
@@ -263,7 +263,7 @@ export function JobDetailPanel({
             </button>
             <button
               className="action-primary"
-              disabled={saving || !hasInlineChanges || staleConflict || !editorAvailable}
+              disabled={saving || !hasInlineChanges || staleConflict || !canOpenEditor}
               type="button"
               onClick={() => void saveInline()}
             >

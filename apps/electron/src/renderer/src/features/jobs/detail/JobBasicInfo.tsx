@@ -42,7 +42,7 @@ type Props = {
   weaponTypes: WeaponTypeOption[]
   editing: JobDraft | null
   saving: boolean
-  editorAvailable: boolean
+  canEdit: boolean
   setEditing: Dispatch<SetStateAction<JobDraft | null>>
   beginInlineEdit: () => void
 }
@@ -56,7 +56,7 @@ export function JobBasicInfo({
   weaponTypes,
   editing,
   saving,
-  editorAvailable,
+  canEdit,
   setEditing,
   beginInlineEdit
 }: Props): React.JSX.Element {
@@ -153,7 +153,7 @@ export function JobBasicInfo({
       {!editing && (
         <button
           className="action-secondary mt-5"
-          disabled={!editorAvailable}
+          disabled={!canEdit}
           type="button"
           onClick={beginInlineEdit}
         >

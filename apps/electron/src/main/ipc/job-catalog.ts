@@ -5,12 +5,15 @@ import {
   type PromoteJobsRequest,
   type SetJobsHiddenRequest
 } from '../../shared/job-catalog'
+import type { SaveJobDraftRequest } from '../../shared/job-data'
 import {
   addAffiliation,
   addRace,
   addPendingWeaponType,
   attachJobs,
   demoteClass,
+  clearPendingJobEdit,
+  isJobClassKey,
   promoteJobs,
   readJobCatalog,
   setJobsHidden
@@ -18,6 +21,7 @@ import {
 import {
   listDatabaseWeaponTypes,
   listTaxonomyJobGroups,
+  savePendingJobEdit,
   readJobClassDatabase
 } from '../services/jobs/job-data'
 import { groupedJobIds } from '../services/jobs/promoted-job-groups'
@@ -29,6 +33,8 @@ const ADD_AFFILIATION_CHANNEL = 'job-catalog:add-affiliation'
 const ADD_RACE_CHANNEL = 'job-catalog:add-race'
 const ATTACH_CHANNEL = 'job-catalog:attach'
 const ADD_WEAPON_CHANNEL = 'job-catalog:add-pending-weapon-type'
+const SAVE_EDIT_CHANNEL = 'job-catalog:save-edit'
+const CLEAR_EDIT_CHANNEL = 'job-catalog:clear-edit'
 const GET_CHANNEL = 'job-catalog:get'
 const PROMOTE_CHANNEL = 'job-catalog:promote'
 const DEMOTE_CHANNEL = 'job-catalog:demote'
@@ -67,6 +73,15 @@ export function registerJobCatalogHandlers({
     if (stages.some(({ jobId }) => taxonomyIds.has(jobId))) throw new Error('already-classified')
   }
 
+  ipcMain.handle(SAVE_EDIT_CHANNEL, (_, request: unknown) => {
+    const input = request as SaveJobDraftRequest
+    if (!isVersion(input?.version)) throw new Error('Invalid job data version')
+    return savePendingJobEdit({ dataRoot: resolveManagedDataRoot(), version: input.version }, input)
+  })
+  ipcMain.handle(CLEAR_EDIT_CHANNEL, (_, classKey: unknown) => {
+    if (!isJobClassKey(classKey)) throw new Error('Invalid job class key')
+    return clearPendingJobEdit(resolveManagedDataRoot(), classKey)
+  })
   ipcMain.handle(GET_CHANNEL, () => readJobCatalog(resolveManagedDataRoot()))
   ipcMain.handle(SET_HIDDEN_CHANNEL, (_, request: unknown) => {
     if (!isRequest(request)) throw new Error('Invalid job catalog set-hidden request')
@@ -112,6 +127,8 @@ export function registerJobCatalogHandlers({
   )
   return [
     GET_CHANNEL,
+    SAVE_EDIT_CHANNEL,
+    CLEAR_EDIT_CHANNEL,
     SET_HIDDEN_CHANNEL,
     PROMOTE_CHANNEL,
     ATTACH_CHANNEL,

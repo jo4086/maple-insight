@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 
 import { isCatalogJobId } from '../../../../../shared/job-catalog'
 import type { JobDataSnapshot, JobSummary } from '../../../../../shared/job-data'
-import { attachmentTargets, emptyJobFilters, jobEditPath } from '../job-model'
+import { attachmentTargets, editableJobGroup, emptyJobFilters, jobEditPath } from '../job-model'
 import { BulkActionBar } from '../list/BulkActionBar'
 import { ClassJobTable } from '../list/ClassJobTable'
 import { buildUnclassifiedJobRows, visibleUnclassifiedRows } from '../list/job-list-model'
@@ -73,8 +73,12 @@ export function JobEditorLists({
   const selectedIds = fallbackSelection.selectedIds.filter(isCatalogJobId)
   const canPromote = (id: string): boolean => canSetHidden && !entries?.linkedIds.has(id)
   const selectedPromotionRows = fallback.filter(({ jobId }) => selectedIds.includes(jobId))
-  const canOpen = Boolean(snapshot?.editorAvailable)
-  const editable = new Set(snapshot?.editorAvailable ? snapshot.jobs.map(({ jobId }) => jobId) : [])
+  const canOpen = Boolean(snapshot)
+  const editable = new Set(
+    snapshot?.jobs
+      .filter(({ jobId }) => editableJobGroup(snapshot, jobId))
+      .map(({ jobId }) => jobId)
+  )
   const openEditor = (jobId: string): void => {
     if (editable.has(jobId)) navigate(jobEditPath(jobId))
   }
@@ -142,8 +146,7 @@ export function JobEditorLists({
                 미분류 · 기존 작업본
               </h2>
               <p className="mb-3 text-small text-app-muted">
-                전직 그룹이 없거나 기존 ID로 저장된 작업본입니다. 수동 검토를 위해 접근을
-                유지합니다.
+                미분류 직업은 정식 직업으로 올린 뒤 편집할 수 있습니다.
               </p>
               <BulkActionBar
                 count={fallbackSelection.selectedIds.length}
@@ -161,7 +164,7 @@ export function JobEditorLists({
                 onClear={fallbackSelection.clear}
               />
               <UnclassifiedJobTable
-                canOpen={canOpen}
+                canOpen={false}
                 canSetHidden={canSetHidden}
                 canPromote={canPromote}
                 onPromote={setPromoting}

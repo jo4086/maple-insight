@@ -1508,20 +1508,15 @@ async function readJobMetadataRecordMap(
   })
 }
 
-export async function readCurrentJobMetadata(options: OpenOrCreateEditWorkbenchOptions) {
+export async function readCurrentJobMetadataForMigration(
+  options: OpenOrCreateEditWorkbenchOptions
+) {
   assertOptions(options)
   const dataRoot = resolve(options.dataRoot)
   const root = join(dataRoot, '.edit-workbenches', options.environment, options.version)
-  const workspaceDirectory = join(dataRoot, '.workspaces', options.environment, options.version)
-  await assertNoSymlinks(dataRoot, root, true)
   const { draft } = await readHistory(dataRoot, root, options)
   if (!draft) return null
-  const workspace = await readWorkspaceSnapshot(dataRoot, workspaceDirectory, options, 'reuse')
-  if (draft.manifest.rawInputSha256 !== workspace.rawInputSha256) return null
   const records = await readAllJobMetadataRecords(dataRoot, draft.directory)
-  const unchanged = await readWorkspaceSnapshot(dataRoot, workspaceDirectory, options, 'reuse')
-  if (!sameWorkspace(unchanged, workspace))
-    throw new Error('Validation workspace changed while reading job metadata')
   return {
     changeSetId: draft.manifest.changeSetId,
     records: [...records.values()].map((history) => history.at(-1)!)

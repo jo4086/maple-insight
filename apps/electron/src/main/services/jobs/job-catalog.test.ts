@@ -64,7 +64,9 @@ afterEach(async () => {
 describe('job catalog', () => {
   it('returns an empty catalog without creating a file', async () => {
     expect(await readJobCatalog(root)).toEqual({
-      schemaVersion: 4,
+      schemaVersion: 5,
+      pendingEdits: {},
+      migratedJobRecords: [],
       pendingAttachments: [],
       pendingDeactivations: [],
       pendingWeaponTypes: [],
@@ -109,7 +111,9 @@ describe('job catalog', () => {
     await writeFile(filename, contents)
     const catalog = await readJobCatalog(root)
     expect(catalog).toMatchObject({
-      schemaVersion: 4,
+      schemaVersion: 5,
+      pendingEdits: {},
+      migratedJobRecords: [],
       pendingAttachments: [],
       pendingDeactivations: [],
       pendingWeaponTypes: [],
@@ -120,6 +124,45 @@ describe('job catalog', () => {
     expect(await readFile(filename, 'utf8')).toBe(contents)
     const next = await addRace(root, { key: 'demon-race', label: '마족' })
     expect(JSON.parse(await readFile(filename, 'utf8'))).toEqual(next)
+  })
+
+  it('reads v4 as v5 while preserving the existing queues', async () => {
+    await mkdir(directory)
+    const legacy = {
+      schemaVersion: 4,
+      hiddenJobIds: ['100'],
+      promotedClasses: [],
+      pendingAttachments: [{ classKey: 'hero', stages: [{ jobId: '101', stage: 1 }] }],
+      pendingDeactivations: [],
+      customAffiliations: [],
+      customRaces: [],
+      pendingWeaponTypes: []
+    }
+    await writeFile(filename, JSON.stringify(legacy))
+    expect(await readJobCatalog(root)).toEqual({
+      ...legacy,
+      schemaVersion: 5,
+      pendingEdits: {},
+      migratedJobRecords: []
+    })
+    expect(JSON.parse(await readFile(filename, 'utf8'))).toEqual(legacy)
+    await setJobsHidden(root, { jobIds: ['101'], hidden: true })
+    expect(JSON.parse(await readFile(filename, 'utf8'))).toMatchObject({
+      schemaVersion: 5,
+      pendingAttachments: legacy.pendingAttachments,
+      pendingEdits: {}
+    })
+  })
+
+  it.each([
+    { hero: { expectedRevision: 0, fields: { englishName: 'Hero' } } },
+    { hero: { expectedRevision: 1, fields: { jobName: 'Wrong field' } } },
+    { hero: { expectedRevision: 1, fields: { classGroup: '전사' } } }
+  ])('rejects malformed v5 pending edits: %j', async (pendingEdits) => {
+    const catalog = await readJobCatalog(root)
+    await mkdir(directory)
+    await writeFile(filename, JSON.stringify({ ...catalog, pendingEdits }))
+    await expect(readJobCatalog(root)).rejects.toThrow('Invalid pending job')
   })
 
   it('migrates v3 promoted classes with empty and single groups into the pending create queue', async () => {
@@ -150,7 +193,7 @@ describe('job catalog', () => {
     }
     await writeFile(filename, JSON.stringify(legacy))
     const current = await readJobCatalog(root)
-    expect(current.schemaVersion).toBe(4)
+    expect(current.schemaVersion).toBe(5)
     expect(current.promotedClasses.map(({ classGroup }) => classGroup)).toEqual([['전사'], []])
     expect(JSON.parse(await readFile(filename, 'utf8'))).toEqual(legacy)
   })
@@ -220,7 +263,9 @@ describe('job catalog', () => {
       hidden: true
     })
     expect(await readFile(filename, 'utf8')).toBe(`{
-  "schemaVersion": 4,
+  "schemaVersion": 5,
+  "pendingEdits": {},
+  "migratedJobRecords": [],
   "pendingAttachments": [],
   "pendingDeactivations": [],
   "hiddenJobIds": [
@@ -456,7 +501,7 @@ describe('attachment', () => {
 })
 
 describe('pending weapons', () => {
-  it('reads v2 as v4 and persists registration on the next write', async () => {
+  it('reads v2 as v5 and persists registration on the next write', async () => {
     await mkdir(directory)
     const contents = JSON.stringify({
       schemaVersion: 2,
@@ -468,7 +513,9 @@ describe('pending weapons', () => {
     await writeFile(filename, contents)
     const legacy = await readJobCatalog(root)
     expect(legacy).toMatchObject({
-      schemaVersion: 4,
+      schemaVersion: 5,
+      pendingEdits: {},
+      migratedJobRecords: [],
       pendingAttachments: [],
       pendingDeactivations: [],
       pendingWeaponTypes: []

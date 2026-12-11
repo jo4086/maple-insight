@@ -12,6 +12,7 @@ import { useInlineJobEdit } from './detail/use-inline-job-edit'
 import {
   attachmentTargets,
   emptyJobFilters,
+  editableJobGroup,
   fallbackJobs,
   filterJobGroups,
   filterJobs,
@@ -138,7 +139,9 @@ export function JobDataView({
     : (fallback.find(({ jobId }) => jobId === selectedId) ?? null)
   const edit = useInlineJobEdit(version, selectedId, selectedJob, snapshot, setSnapshot)
   const editableIds = new Set(
-    snapshot?.editorAvailable ? snapshot.jobs.map(({ jobId }) => jobId) : []
+    snapshot?.jobs
+      .filter(({ jobId }) => editableJobGroup(snapshot, jobId))
+      .map(({ jobId }) => jobId)
   )
 
   const openRow = (jobId: string): void => {
@@ -195,13 +198,10 @@ export function JobDataView({
             {message}
           </p>
         ))}
-        {snapshot && !snapshot.editorAvailable && (
-          <p
-            className="my-3 rounded-md border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning"
-            role="status"
-          >
-            현재 버전의 편집 작업본을 사용할 수 없습니다. DB 직업 데이터는 볼 수 있지만 저장할 수
-            없습니다.
+        {!!snapshot?.skippedWorkbenchEdits?.length && (
+          <p className="my-3 text-small text-app-warning" role="status">
+            대기 편집이 있어 기존 작업본을 옮기지 않은 직업:{' '}
+            {snapshot.skippedWorkbenchEdits.join(', ')}
           </p>
         )}
         {!version && <p className="text-small text-app-muted">버전을 선택하세요.</p>}
@@ -317,7 +317,6 @@ export function JobDataView({
           edit={edit}
           taxonomy={catalog}
           canOpenEditor={editableIds.has(selectedJob.jobId)}
-          editorAvailable={snapshot.editorAvailable}
           selectedGroup={selectedGroup}
           selectedJob={selectedJob}
           weaponTypes={snapshot.weaponTypes}

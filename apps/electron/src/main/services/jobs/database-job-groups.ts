@@ -64,6 +64,7 @@ export function databaseJobGroups(
         race: metadata.race,
         classGroup: metadata.classGroup,
         databaseMetadata: metadata,
+        databaseRevision: row.revision,
         attachmentStages: stages,
         advancements: stages
           .flatMap(({ jobId, stage }) => {

@@ -1,35 +1,22 @@
 import { createHash } from 'node:crypto'
-import { isDeepStrictEqual } from 'node:util'
 
 import type { JobClassChanges } from '@maple/db/admin'
 
 import type { JobCatalog } from '../../../shared/job-catalog'
-import { defaultJobStats } from '../../../shared/job-data'
 import type { JobDbPreview } from '../../../shared/job-db'
 import { weaponClassGroups } from '../../../shared/job-weapons'
-import type { JobMetadataRecord, ListJobMetadataRecordsOptions } from '../workbench/edit-workbench'
 
 import { databaseJobMetadata } from './database-job-groups'
 import {
   advancementInputs,
   catalogAdds,
   metadataInput,
-  normalizedMetadata,
+  changedJobFields,
+  promotedJobMetadata,
   weaponTypeInput,
   type JobDbMetadata
 } from './job-db-fields'
 import type { JobClassDatabase } from './job-db-repository'
-
-export type WorkbenchJobRecords = {
-  options: ListJobMetadataRecordsOptions
-  records: JobMetadataRecord[]
-}
-
-type WorkbenchUpdate = {
-  options: ListJobMetadataRecordsOptions
-  record: JobMetadataRecord
-  classKey: string
-}
 
 type Change = JobDbPreview['changes'][number]
 
@@ -47,7 +34,6 @@ const fieldLabels: Record<keyof JobDbMetadata, string> = {
 export function buildJobDbPlan(
   database: JobClassDatabase,
   catalog: JobCatalog,
-  workbenches: WorkbenchJobRecords[],
   weaponNames = new Map<string, string>()
 ) {
   const affiliations = catalogAdds(database.affiliations, catalog.customAffiliations)
@@ -75,7 +61,7 @@ export function buildJobDbPlan(
   }
 
   const changes: Change[] = []
-  const updates: WorkbenchUpdate[] = []
+  const conflicts: Record<string, number> = {}
   const batch: JobClassChanges = { classes: [], deactivations, affiliations, races, weaponTypes }
   const describe = (
     field: keyof JobDbMetadata,
@@ -91,53 +77,40 @@ export function buildJobDbPlan(
     return String(value)
   }
 
-  const keys = [...new Set([...classes.keys(), ...newClasses.keys()])].sort()
+  const keys = [
+    ...new Set([...classes.keys(), ...newClasses.keys(), ...Object.keys(catalog.pendingEdits)])
+  ].sort()
   for (const key of keys) {
     const row = classes.get(key)
     const created = newClasses.get(key)
-    if (created && row) throw new Error(`이미 등록된 직업입니다. ${created.displayName}`)
+    const edit = catalog.pendingEdits[key]
+    const displayName = created?.displayName ?? row?.displayName ?? key
+    const expected = created ? 0 : edit?.expectedRevision
+    if ((created && row) || (edit && (!row?.active || row.revision !== expected))) {
+      conflicts[key] = expected!
+      changes.push({
+        kind: 'conflict',
+        name: displayName,
+        details: [
+          {
+            field: 'DB revision',
+            before: String(expected),
+            after: row?.active ? String(row.revision) : '직업을 찾을 수 없습니다'
+          }
+        ]
+      })
+      continue
+    }
     if (row && !row.active) continue
-    const displayName = created?.displayName ?? row!.displayName
     if (deactivated.has(key)) {
       changes.push({ kind: 'deactivation', name: displayName, details: [] })
     }
     const stages = created ? advancementInputs(created.stages) : row!.advancements
     const attached = attachments.get(key) ?? []
-    const representative = [...stages, ...attached].find(({ stage }) => stage === 4)?.jobId
-    const before: JobDbMetadata = row
-      ? databaseJobMetadata(row, database)
-      : {
-          englishName: '',
-          classGroup: created!.classGroup,
-          affiliation: created!.affiliation,
-          race: created!.race,
-          ...defaultJobStats(displayName, created!.classGroup),
-          primaryWeapons: [],
-          secondaryWeapons: []
-        }
-    const after = { ...before }
-    const changed = new Set<keyof JobDbMetadata>()
-    const matching: WorkbenchUpdate[] = []
-    for (const workbench of workbenches) {
-      for (const record of workbench.records) {
-        if (record.reviewStatus !== 'pending' || record.rawIdentity.jobID !== representative)
-          continue
-        const edited = normalizedMetadata(record, before.race ?? '')
-        for (const field of Object.keys(fieldLabels) as (keyof JobDbMetadata)[]) {
-          if (isDeepStrictEqual(before[field], edited[field])) continue
-          if (changed.has(field) && !isDeepStrictEqual(after[field], edited[field])) {
-            throw new Error(
-              `여러 편집 작업본의 값이 다릅니다. ${displayName} · ${fieldLabels[field]}`
-            )
-          }
-          Object.assign(after, { [field]: edited[field] })
-          changed.add(field)
-        }
-        matching.push({ options: workbench.options, record, classKey: key })
-      }
-    }
-
-    if (!created && !attached.length && !changed.size) continue
+    const before = created ? promotedJobMetadata(created) : databaseJobMetadata(row!, database)
+    const after = { ...before, ...(created?.pendingFields ?? edit?.fields) }
+    const changed = Object.keys(changedJobFields(before, after)) as (keyof JobDbMetadata)[]
+    if (!created && !attached.length && !changed.length) continue
     if (created) {
       changes.push({
         kind: 'class',
@@ -160,7 +133,7 @@ export function buildJobDbPlan(
         name: displayName,
         details: attached.map(({ jobId, stage }) => ({ field: `${stage}차`, after: jobId }))
       })
-    if (changed.size) {
+    if (changed.length) {
       changes.push({
         kind: 'fields',
         name: displayName,
@@ -171,9 +144,9 @@ export function buildJobDbPlan(
         }))
       })
     }
-    const metadata = row && !changed.size ? row : metadataInput(after, options, pendingWeapons)
+    const metadata = row && !changed.length ? row : metadataInput(after, options, pendingWeapons)
     batch.classes.push({
-      expectedRevision: row?.revision ?? 0,
+      expectedRevision: expected ?? row?.revision ?? 0,
       jobClass: {
         key,
         source: row?.source ?? 'app',
@@ -185,29 +158,12 @@ export function buildJobDbPlan(
         mainStats: metadata.mainStats,
         subStats: metadata.subStats,
         weapons:
-          row && !changed.has('primaryWeapons') && !changed.has('secondaryWeapons')
+          row && !changed.includes('primaryWeapons') && !changed.includes('secondaryWeapons')
             ? row.weapons
             : metadata.weapons,
         advancements: advancementInputs([...stages, ...attached])
       }
     })
-    updates.push(...matching)
-  }
-  const appliedRecords = new Set(updates.map(({ record }) => record))
-  for (const { records } of workbenches) {
-    const unmatched = records.find(
-      (record) =>
-        record.reviewStatus === 'pending' &&
-        !appliedRecords.has(record) &&
-        [...record.after.primaryWeapons, ...record.after.secondaryWeapons].some((key) =>
-          pendingWeapons.has(key)
-        )
-    )
-    if (unmatched) {
-      throw new Error(
-        `새 무기를 연결한 작업본의 대표 직업을 찾을 수 없습니다. jobID ${unmatched.rawIdentity.jobID}`
-      )
-    }
   }
 
   for (const { key, label } of affiliations)
@@ -241,23 +197,16 @@ export function buildJobDbPlan(
     })
   const expectedRevisions = Object.fromEntries([
     ...batch.classes.map(({ jobClass, expectedRevision }) => [jobClass.key, expectedRevision]),
-    ...deactivations.map(({ key, expectedRevision }) => [key, expectedRevision])
+    ...deactivations.map(({ key, expectedRevision }) => [key, expectedRevision]),
+    ...Object.entries(conflicts)
   ])
-  const identities = updates
-    .map(({ options, record, classKey }) => [
-      options.changeSetId,
-      record.recordId,
-      record.revision,
-      classKey
-    ])
-    .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
   const hash = createHash('sha256')
     .update(
-      JSON.stringify({ batch, changes, identities }, (_, value) =>
+      JSON.stringify({ batch, changes, pendingEdits: catalog.pendingEdits }, (_, value) =>
         typeof value === 'bigint' ? value.toString() : value
       )
     )
     .digest('hex')
   const preview: JobDbPreview = { hash, expectedRevisions, changes }
-  return { batch, preview, updates }
+  return { batch, preview }
 }

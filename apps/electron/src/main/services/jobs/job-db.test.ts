@@ -14,6 +14,8 @@ import {
   demoteClass,
   promoteJobs,
   readJobCatalog,
+  setPendingJobEdit,
+  updateCatalog,
   setJobsHidden
 } from './job-catalog'
 import { listJobData } from './job-data'
@@ -225,7 +227,6 @@ it('applies Xenon multi-group edits, pending weapon references, and the catalog 
   )
   await demoteClass(dataRoot, app.key, async () => database)
   const directory = join(dataRoot, '.job-catalog')
-  const before = await readFile(join(directory, 'catalog.json'))
   const apply = vi.fn<JobClassRepository['apply']>().mockResolvedValue([
     {
       ...xenon,
@@ -234,46 +235,14 @@ it('applies Xenon multi-group edits, pending weapon references, and the catalog 
       weapons: [{ slot: 'primary', weaponTypeId: 99n, sortOrder: 0 }]
     }
   ])
-  const saveRecord = vi.fn()
-  const options = {
-    dataRoot,
-    repository: { read: async () => database, apply },
-    saveRecord,
-    readWorkbenches: async () => [
-      {
-        options: {
-          dataRoot,
-          version: '1.2.420',
-          environment: 'test' as const,
-          creatorLocalId: 'tester',
-          changeSetId: 'change-set'
-        },
-        records: [
-          {
-            recordId: 'record',
-            rawIdentity: { jobID: '3612' },
-            domain: 'job-metadata' as const,
-            operation: 'update' as const,
-            beforeSha256: null,
-            revision: 8,
-            reviewStatus: 'pending' as const,
-            createdAt: '',
-            updatedAt: '',
-            after: {
-              englishName: 'Xenon',
-              classGroup: ['도적', '해적'],
-              affiliation: '레지스탕스',
-              race: 'generoid',
-              mainStat: 'STR, DEX, LUK',
-              subStat: '',
-              primaryWeapons: [`pending:${weapon.key}`],
-              secondaryWeapons: []
-            }
-          }
-        ]
-      }
-    ]
-  }
+  await updateCatalog(dataRoot, (catalog) =>
+    setPendingJobEdit(catalog, 'xenon', {
+      expectedRevision: 4,
+      fields: { englishName: 'Xenon', primaryWeapons: [`pending:${weapon.key}`] }
+    })
+  )
+  const options = { dataRoot, repository: { read: async () => database, apply } }
+  const before = await readFile(join(directory, 'catalog.json'))
   const preview = await previewJobDb(options)
   expect(preview.expectedRevisions).toMatchObject({ xenon: 4, [app.key]: 4 })
   expect(preview.changes).toContainEqual(
@@ -314,16 +283,10 @@ it('applies Xenon multi-group edits, pending weapon references, and the catalog 
       { key: weapon.key, weaponType: { attackSpeed: 4, availabilityMode: 'class_groups' } }
     ]
   })
-  expect(saveRecord).toHaveBeenCalledWith(
-    expect.objectContaining({
-      expectedRevision: 8,
-      applied: true,
-      after: expect.objectContaining({ primaryWeapons: ['99'] })
-    })
-  )
   expect(await readJobCatalog(dataRoot)).toMatchObject({
     hiddenJobIds: ['2222'],
     promotedClasses: [],
+    pendingEdits: {},
     pendingAttachments: [],
     pendingDeactivations: [],
     customAffiliations: [],
@@ -333,4 +296,26 @@ it('applies Xenon multi-group edits, pending weapon references, and the catalog 
   const backups = await readdir(join(directory, 'backups'))
   expect(backups).toHaveLength(1)
   expect(await readFile(join(directory, 'backups', backups[0]))).toEqual(before)
+})
+
+it('shows a revision conflict and prevents applying any queued edits', async () => {
+  await queueJob()
+  await updateCatalog(dataRoot, (catalog) =>
+    setPendingJobEdit(catalog, 'xenon', {
+      expectedRevision: 3,
+      fields: { englishName: 'Xenon' }
+    })
+  )
+  const apply = vi.fn()
+  const options = { dataRoot, repository: { read: async () => database, apply } }
+  const preview = await previewJobDb(options)
+  expect(preview.expectedRevisions.xenon).toBe(3)
+  expect(preview.changes).toContainEqual({
+    kind: 'conflict',
+    name: '제논',
+    details: [{ field: 'DB revision', before: '3', after: '4' }]
+  })
+  await expect(applyJobDb(options, preview.hash)).rejects.toThrow('DB revision')
+  expect(apply).not.toHaveBeenCalled()
+  expect((await readJobCatalog(dataRoot)).pendingEdits.xenon.expectedRevision).toBe(3)
 })

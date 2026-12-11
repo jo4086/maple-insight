@@ -69,7 +69,8 @@ type MapleAdminApi = {
   copySelectedJobDraftRecovery: (
     request: CopySelectedJobDraftRecoveryRequest
   ) => Promise<CopySelectedJobDraftRecoveryResult>
-  saveJobDraft: (request: SaveJobDraftRequest) => Promise<JobDraft>
+  savePendingJobEdit: (request: SaveJobDraftRequest) => Promise<JobDraft>
+  clearPendingJobEdit: (classKey: string) => Promise<JobCatalog>
   listRegisteredDataVersions: () => Promise<RegisteredDataVersion[]>
   updateDataVersionReleaseDate: (request: UpdateDataVersionReleaseDateRequest) => Promise<void>
   copyDataVersion: (request: CopyDataVersionRequest) => Promise<void>

@@ -2,15 +2,12 @@ import type {
   CopySelectedJobDraftRecoveryRequest,
   CopySelectedJobDraftRecoveryResult,
   JobDataSnapshot,
-  JobDraft,
-  JobDraftRecoveryPreview,
-  SaveJobDraftRequest
+  JobDraftRecoveryPreview
 } from '../../shared/job-data'
 import {
   copySelectedJobDraftRecovery,
   listJobData,
-  previewJobDraftRecovery,
-  saveJobDraft
+  previewJobDraftRecovery
 } from '../services/jobs/job-data'
 
 import type { MainIpcContext } from './register'
@@ -18,7 +15,6 @@ import type { MainIpcContext } from './register'
 const LIST_JOB_DATA_CHANNEL = 'job-data:list'
 const PREVIEW_JOB_DRAFT_RECOVERY_CHANNEL = 'job-data:draft-recovery:preview'
 const COPY_SELECTED_JOB_DRAFT_RECOVERY_CHANNEL = 'job-data:draft-recovery:copy-selected'
-const SAVE_JOB_DRAFT_CHANNEL = 'job-data:draft:save'
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const SHA256_PATTERN = /^[a-f0-9]{64}$/
@@ -101,31 +97,9 @@ export function registerJobDataHandlers(context: MainIpcContext): string[] {
     }
   )
 
-  ipcMain.handle(SAVE_JOB_DRAFT_CHANNEL, async (_, request: unknown): Promise<JobDraft> => {
-    if (
-      !isObject(request) ||
-      Object.keys(request).length !== 3 ||
-      !Object.keys(request).every((key) =>
-        ['version', 'expectedChangeSetId', 'draft'].includes(key)
-      ) ||
-      !isVersion(request.version) ||
-      typeof request.expectedChangeSetId !== 'string' ||
-      !UUID_PATTERN.test(request.expectedChangeSetId) ||
-      !isObject(request.draft)
-    )
-      throw new Error('Invalid save job draft request')
-    const input = request as SaveJobDraftRequest
-    const environment = await resolveValidationEnvironment(input.version)
-    return saveJobDraft(
-      { dataRoot: resolveManagedDataRoot(), environment, version: input.version },
-      input
-    )
-  })
-
   return [
     LIST_JOB_DATA_CHANNEL,
     PREVIEW_JOB_DRAFT_RECOVERY_CHANNEL,
-    COPY_SELECTED_JOB_DRAFT_RECOVERY_CHANNEL,
-    SAVE_JOB_DRAFT_CHANNEL
+    COPY_SELECTED_JOB_DRAFT_RECOVERY_CHANNEL
   ]
 }

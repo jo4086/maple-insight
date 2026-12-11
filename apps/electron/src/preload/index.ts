@@ -165,8 +165,10 @@ const api = {
     request: CopySelectedJobDraftRecoveryRequest
   ): Promise<CopySelectedJobDraftRecoveryResult> =>
     ipcRenderer.invoke('job-data:draft-recovery:copy-selected', request),
-  saveJobDraft: (request: SaveJobDraftRequest): Promise<JobDraft> =>
-    ipcRenderer.invoke('job-data:draft:save', request),
+  savePendingJobEdit: (request: SaveJobDraftRequest): Promise<JobDraft> =>
+    ipcRenderer.invoke('job-catalog:save-edit', request),
+  clearPendingJobEdit: (classKey: string): Promise<JobCatalog> =>
+    ipcRenderer.invoke('job-catalog:clear-edit', classKey),
   listRegisteredDataVersions: (): Promise<RegisteredDataVersion[]> =>
     ipcRenderer.invoke('data-version:list-registered'),
   updateDataVersionReleaseDate: (request: UpdateDataVersionReleaseDateRequest): Promise<void> =>

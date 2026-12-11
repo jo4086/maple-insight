@@ -239,14 +239,11 @@ export function JobEditorIndex(): React.JSX.Element {
           <h1 className="page-title">직업 에디터</h1>
           <p className="page-description">최종 전직 대표 직업을 선택하세요.</p>
         </header>
-        {snapshot && !snapshot.editorAvailable && (
-          <div
-            className="mb-6 rounded-lg border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning"
-            role="status"
-          >
-            현재 버전의 편집 작업본을 사용할 수 없습니다. DB 직업 목록은 볼 수 있지만 편집 화면을
-            열거나 저장할 수 없습니다.
-          </div>
+        {!!snapshot?.skippedWorkbenchEdits?.length && (
+          <p className="my-3 text-small text-app-warning" role="status">
+            대기 편집이 있어 기존 작업본을 옮기지 않은 직업:{' '}
+            {snapshot.skippedWorkbenchEdits.join(', ')}
+          </p>
         )}
         <section
           className="mt-8 border-t border-app-border pt-6"
@@ -351,10 +348,7 @@ export function JobEditorIndex(): React.JSX.Element {
                               <button
                                 className="shrink-0 rounded-md border border-app-border-strong bg-app-surface px-3 py-1.5 text-small font-semibold text-app-text hover:border-app-accent disabled:cursor-not-allowed disabled:opacity-60"
                                 type="button"
-                                disabled={
-                                  !snapshot?.editorAvailable ||
-                                  recoveryCopyStatuses[draft.jobId] !== undefined
-                                }
+                                disabled={recoveryCopyStatuses[draft.jobId] !== undefined}
                                 onClick={() =>
                                   copySelectedRecovery(
                                     draft.jobId,

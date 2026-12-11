@@ -19,6 +19,7 @@ import {
   mergeSavedDraft,
   newJobsFromComparison,
   olderVersions,
+  rebaseJobDraft,
   prefillEnglishName,
   shouldConfirmInlineNavigation,
   validateJobDraft,
@@ -422,7 +423,7 @@ describe('job model', () => {
     })
   })
 
-  it('omits excluded fields from every workbench save payload', () => {
+  it('omits excluded fields from every pending edit save payload', () => {
     expect(
       jobDraftForSave(
         {
@@ -458,8 +459,8 @@ describe('job model', () => {
   })
 
   it('recognizes stale change-set and revision failures only', () => {
-    expect(isStaleJobDraftError(new Error('Stale job metadata changeSetId'))).toBe(true)
-    expect(isStaleJobDraftError(new Error('Stale job metadata revision'))).toBe(true)
+    expect(isStaleJobDraftError(new Error('Stale job DB revision'))).toBe(true)
+    expect(isStaleJobDraftError(new Error('Stale job DB revision'))).toBe(true)
     expect(isStaleJobDraftError(new Error('Invalid job draft revision'))).toBe(false)
     expect(isStaleJobDraftError(new Error('Mock draft save failure'))).toBe(false)
   })
@@ -554,5 +555,20 @@ describe('jobDraftChanged', () => {
     expect(jobDraftChanged(saved, edited)).toBe(false)
     expect(jobDraftChanged(local, { ...local, race: '' })).toBe(false)
     expect(jobDraftChanged(saved, { ...edited, mainStat: 'INT' })).toBe(true)
+  })
+})
+
+it('rebases only fields the user changed and uses the latest DB name and revision', () => {
+  const before = emptyJobDraft({ jobId: '112', jobName: '검성' })
+  const latest = {
+    ...before,
+    jobName: '새 이름',
+    englishName: 'New',
+    classGroup: ['전사'],
+    revision: 4
+  }
+  expect(rebaseJobDraft(before, { ...before, englishName: 'My edit' }, latest)).toEqual({
+    ...latest,
+    englishName: 'My edit'
   })
 })

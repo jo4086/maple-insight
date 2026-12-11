@@ -11,9 +11,15 @@ import {
   type PromotedClass,
   type PromoteJobsRequest,
   type JobCatalog,
+  type PendingJobEdit,
   type SetJobsHiddenRequest
 } from '../../../shared/job-catalog'
-import { migrateClassGroups, type WeaponTypeOption } from '../../../shared/job-data'
+import {
+  migrateClassGroups,
+  parseJobStats,
+  type JobMetadataFields,
+  type WeaponTypeOption
+} from '../../../shared/job-data'
 import {
   isStoredTaxonomyKey,
   taxonomyOptions,
@@ -122,7 +128,9 @@ export async function readJobCatalog(dataRoot: string): Promise<JobCatalog> {
   })
   if (contents === null)
     return {
-      schemaVersion: 4,
+      schemaVersion: 5,
+      pendingEdits: {},
+      migratedJobRecords: [],
       pendingAttachments: [],
       pendingDeactivations: [],
       hiddenJobIds: [],
@@ -139,18 +147,19 @@ export async function readJobCatalog(dataRoot: string): Promise<JobCatalog> {
     throw new Error('Invalid job catalog: catalog.json contains malformed JSON', { cause })
   }
   const legacy = value?.schemaVersion === 1
-  const current = value?.schemaVersion === 4
+  const latest = value?.schemaVersion === 5
+  const current = latest || value?.schemaVersion === 4
   const hasWeapons = current || value?.schemaVersion === 3
   if (
     !value ||
     (!legacy && !hasWeapons && value.schemaVersion !== 2) ||
-    Object.keys(value).length !== (legacy ? 3 : current ? 8 : hasWeapons ? 6 : 5) ||
+    Object.keys(value).length !== (legacy ? 3 : latest ? 10 : current ? 8 : hasWeapons ? 6 : 5) ||
     !Array.isArray(value.hiddenJobIds) ||
     !value.hiddenJobIds.every(isCatalogJobId) ||
     !Array.isArray(value.promotedClasses)
   ) {
     throw new Error(
-      'Invalid job catalog: expected schema version 1, 2, 3 or 4 and valid catalog arrays'
+      'Invalid job catalog: expected schema version 1 through 5 and valid catalog arrays'
     )
   }
   const promotedClasses = value.promotedClasses.map((item) => {
@@ -163,6 +172,9 @@ export async function readJobCatalog(dataRoot: string): Promise<JobCatalog> {
     }
   })
   validatePromotedClasses(promotedClasses)
+  for (const item of promotedClasses) {
+    if (item.pendingFields !== undefined) readPendingFields(item.pendingFields)
+  }
   const pendingAttachments = current ? value.pendingAttachments : []
   const pendingDeactivations = current ? value.pendingDeactivations : []
   if (
@@ -180,8 +192,21 @@ export async function readJobCatalog(dataRoot: string): Promise<JobCatalog> {
   )
     throw new Error('Invalid job catalog: invalid pending class changes')
 
+  const migratedJobRecords = latest ? value.migratedJobRecords : []
+  if (
+    !Array.isArray(migratedJobRecords) ||
+    migratedJobRecords.some(
+      (record) =>
+        !record ||
+        typeof record.id !== 'string' ||
+        (record.skippedClassName !== undefined && typeof record.skippedClassName !== 'string')
+    )
+  )
+    throw new Error('Invalid migrated job records')
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
+    migratedJobRecords,
+    pendingEdits: latest ? readPendingEdits(value.pendingEdits) : {},
     hiddenJobIds: sortJobIds(new Set(value.hiddenJobIds)),
     promotedClasses,
     pendingAttachments,
@@ -379,7 +404,7 @@ export function demoteClass(
     if (!target?.active || target.source !== 'app') throw new Error('unknown-class-key')
     return {
       ...catalog,
-      pendingDeactivations: [...catalog.pendingDeactivations, classKey]
+      pendingDeactivations: [...new Set([...catalog.pendingDeactivations, classKey])]
     }
   })
 }
@@ -418,4 +443,97 @@ export function addRace(
   readDatabase?: ReadDatabase
 ): Promise<JobCatalog> {
   return addTaxonomyOption(dataRoot, 'race', request, readDatabase)
+}
+
+export const isJobClassKey = (key: unknown): key is string =>
+  typeof key === 'string' &&
+  /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key) &&
+  !Object.hasOwn(Object.prototype, key)
+
+export function readPendingFields(value: unknown): Partial<JobMetadataFields> {
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new Error('Invalid pending job fields')
+  for (const [key, field] of Object.entries(value)) {
+    switch (key) {
+      case 'classGroup':
+      case 'primaryWeapons':
+      case 'secondaryWeapons':
+        if (
+          Array.isArray(field) &&
+          field.every((item) => typeof item === 'string') &&
+          new Set(field).size === field.length
+        )
+          continue
+        break
+      case 'englishName':
+      case 'affiliation':
+        if (typeof field === 'string' && field.length <= 100) continue
+        break
+      case 'race':
+        if (field === '' || isStoredTaxonomyKey(field)) continue
+        break
+      case 'mainStat':
+      case 'subStat':
+        if (typeof field === 'string' && parseJobStats(field)) continue
+    }
+    throw new Error(`Invalid pending job field: ${key}`)
+  }
+  return value as Partial<JobMetadataFields>
+}
+
+function readPendingEdits(value: unknown): JobCatalog['pendingEdits'] {
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new Error('Invalid pending job edits')
+  const entries = Object.entries(value).map(([key, edit]) => {
+    if (
+      !isJobClassKey(key) ||
+      !edit ||
+      typeof edit !== 'object' ||
+      Object.keys(edit).length !== 2 ||
+      !Number.isSafeInteger(edit.expectedRevision) ||
+      edit.expectedRevision < 1
+    )
+      throw new Error('Invalid pending job edit')
+    const fields = readPendingFields(edit.fields)
+    if (!Object.keys(fields).length) throw new Error('Empty pending job edit')
+    return [key, { expectedRevision: edit.expectedRevision, fields }]
+  })
+  return Object.fromEntries(entries)
+}
+
+function withoutPendingEdit(edits: JobCatalog['pendingEdits'], classKey: string) {
+  const next = { ...edits }
+  delete next[classKey]
+  return next
+}
+
+export function setPendingJobEdit(
+  catalog: JobCatalog,
+  classKey: string,
+  edit?: PendingJobEdit
+): JobCatalog {
+  const promoted = catalog.promotedClasses.find((item) => item.classKey === classKey)
+  if (promoted) {
+    if (edit && edit.expectedRevision !== 0) throw new Error('Stale job DB revision')
+    const { pendingFields: _pendingFields, ...base } = promoted
+    if (!edit && !promoted.pendingFields) return catalog
+    return {
+      ...catalog,
+      promotedClasses: catalog.promotedClasses.map((item) =>
+        item === promoted ? { ...base, ...(edit ? { pendingFields: edit.fields } : {}) } : item
+      )
+    }
+  }
+  if (!edit && !Object.hasOwn(catalog.pendingEdits, classKey)) return catalog
+  return {
+    ...catalog,
+    pendingEdits: edit
+      ? { ...catalog.pendingEdits, [classKey]: edit }
+      : withoutPendingEdit(catalog.pendingEdits, classKey)
+  }
+}
+
+export function clearPendingJobEdit(dataRoot: string, classKey: string) {
+  if (!isJobClassKey(classKey)) throw new Error('Invalid job class key')
+  return updateCatalog(dataRoot, (catalog) => setPendingJobEdit(catalog, classKey))
 }

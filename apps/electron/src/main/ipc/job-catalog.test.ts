@@ -6,15 +6,22 @@ import {
   addPendingWeaponType,
   addRace,
   attachJobs,
+  clearPendingJobEdit,
   promoteJobs,
   readJobCatalog
 } from '../services/jobs/job-catalog'
-import { listDatabaseWeaponTypes, listTaxonomyJobGroups } from '../services/jobs/job-data'
+import {
+  listDatabaseWeaponTypes,
+  listTaxonomyJobGroups,
+  savePendingJobEdit
+} from '../services/jobs/job-data'
 
 import { registerJobCatalogHandlers } from './job-catalog'
 import type { MainIpcContext } from './register'
 
-vi.mock('../services/jobs/job-catalog', () => ({
+vi.mock('../services/jobs/job-catalog', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../services/jobs/job-catalog')>()),
+  clearPendingJobEdit: vi.fn(),
   addAffiliation: vi.fn(),
   addRace: vi.fn(),
   attachJobs: vi.fn(),
@@ -28,7 +35,8 @@ vi.mock('../services/jobs/job-catalog', () => ({
 vi.mock('../services/jobs/job-data', () => ({
   listDatabaseWeaponTypes: vi.fn(),
   readJobClassDatabase: vi.fn().mockResolvedValue(null),
-  listTaxonomyJobGroups: vi.fn()
+  listTaxonomyJobGroups: vi.fn(),
+  savePendingJobEdit: vi.fn()
 }))
 
 const request: PromoteJobsRequest = {
@@ -46,6 +54,10 @@ function invoke(channelName: string, ...args: unknown[]): Promise<unknown> {
   return handler({} as Parameters<typeof handler>[0], ...args)
 }
 
+const resolveValidationEnvironment = vi.fn(async (version: string) =>
+  version === '1.2.419' ? ('production' as const) : ('test' as const)
+)
+
 beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(promoteJobs).mockImplementation(async (_root, _request, read) => {
@@ -59,7 +71,7 @@ beforeEach(() => {
   registerJobCatalogHandlers({
     ipcMain: { handle } as unknown as MainIpcContext['ipcMain'],
     resolveManagedDataRoot: () => '/mock/root',
-    resolveValidationEnvironment: async (version) => (version === '1.2.419' ? 'production' : 'test')
+    resolveValidationEnvironment
   })
 })
 
@@ -90,7 +102,9 @@ describe('job catalog promote IPC', () => {
 
   it('returns the updated catalog after a valid promotion', async () => {
     const catalog = {
-      schemaVersion: 4 as const,
+      schemaVersion: 5 as const,
+      pendingEdits: {},
+      migratedJobRecords: [],
       pendingAttachments: [],
       pendingDeactivations: [],
       pendingWeaponTypes: [],
@@ -123,7 +137,9 @@ it.each([
 describe('job catalog attach IPC', () => {
   const input = { classKey: 'app-example', stages: [{ jobId: '19113', stage: 6 }] }
   const catalog: JobCatalog = {
-    schemaVersion: 4,
+    schemaVersion: 5,
+    pendingEdits: {},
+    migratedJobRecords: [],
     pendingAttachments: [],
     pendingDeactivations: [],
     customAffiliations: [],
@@ -179,4 +195,18 @@ it('checks the database catalog when registering a pending weapon', async () => 
   vi.mocked(listDatabaseWeaponTypes).mockResolvedValue(databaseWeapons)
   await invoke('job-catalog:add-pending-weapon-type', input)
   expect(addPendingWeaponType).toHaveBeenCalledWith('/mock/root', input, databaseWeapons)
+})
+
+it('routes pending edit operations through the catalog IPC without resolving a workspace', async () => {
+  const input = { version: '1.2.419', classKey: 'hero', draft: { jobId: '112', revision: 2 } }
+  await invoke('job-catalog:save-edit', input)
+  await invoke('job-catalog:clear-edit', input.classKey)
+  await invoke('job-catalog:get')
+  expect(savePendingJobEdit).toHaveBeenCalledWith(
+    { dataRoot: '/mock/root', version: input.version },
+    input
+  )
+  expect(clearPendingJobEdit).toHaveBeenCalledWith('/mock/root', 'hero')
+  expect(readJobCatalog).toHaveBeenCalledWith('/mock/root')
+  expect(resolveValidationEnvironment).not.toHaveBeenCalled()
 })

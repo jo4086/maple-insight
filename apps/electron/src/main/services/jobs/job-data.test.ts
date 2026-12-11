@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -13,15 +13,20 @@ import {
   saveJobMetadataRecord
 } from '../workbench/edit-workbench'
 
-import { addPendingWeaponType, demoteClass, promoteJobs } from './job-catalog'
+import {
+  addPendingWeaponType,
+  clearPendingJobEdit,
+  demoteClass,
+  promoteJobs,
+  readJobCatalog
+} from './job-catalog'
 import {
   copySelectedJobDraftRecovery,
   listJobData,
   previewJobDraftRecovery,
-  saveJobDraft,
+  savePendingJobEdit,
   type JobDataRepository
 } from './job-data'
-import { applyJobDb, previewJobDb } from './job-db-apply'
 import type { DatabaseJobClass, JobClassRepository } from './job-db-repository'
 
 const roots: string[] = []
@@ -662,18 +667,17 @@ describe('selected job draft recovery copy', () => {
   })
 
   it('preserves recovery source while copied metadata is saved and keeps copy retries idempotent', async () => {
-    const options = await createOptions()
+    const options = await editorOptions()
     await createReadyValidationWorkspace(options)
     const source = JSON.stringify([draft()])
     const path = await writeRecovery(options, source)
     const request = copyRequest(options, source)
 
     const copied = await copySelectedJobDraftRecovery(options, request)
-    const saved = await saveJobDraft(options, {
-      version: options.version,
-      expectedChangeSetId: copied.changeSetId,
-      draft: draft({ englishName: 'Updated Swordman', revision: 1 })
-    })
+    const saved = await savePendingJobEdit(
+      options,
+      saveRequest(options, editorDraft({ englishName: 'Updated Swordman' }))
+    )
 
     expect(copied.record.after.englishName).toBe('Swordman')
     expect(saved).toMatchObject({ englishName: 'Updated Swordman', revision: 2 })
@@ -815,22 +819,18 @@ describe('selected job draft recovery copy', () => {
         jobName: `직업 ${index}`
       }))
     ]
-    const options = await createOptions({
-      ...repository,
-      findGameJobsByVersion: async () => jobs
-    })
+    const options = await editorOptions({ ...repository, findGameJobsByVersion: async () => jobs })
     await createReadyValidationWorkspace(options)
     const source = JSON.stringify([draft({ englishName: 'Recovered Swordman' })])
     await writeRecovery(options, source)
     await expect(listJobData(options)).resolves.toMatchObject({ drafts: [] })
 
-    const copied = await copySelectedJobDraftRecovery(options, copyRequest(options, source))
+    await copySelectedJobDraftRecovery(options, copyRequest(options, source))
 
     const snapshot = await listJobData(options)
     expect(snapshot.jobs).toHaveLength(401)
     expect(snapshot).toMatchObject({
-      changeSetId: copied.changeSetId,
-      drafts: [{ jobId: '100', englishName: 'Recovered Swordman', revision: 1 }]
+      drafts: [{ jobId: '100', englishName: 'Recovered Swordman', revision: 2 }]
     })
   })
 
@@ -906,77 +906,70 @@ describe('selected job draft recovery copy', () => {
   })
 })
 
-describe('job data workbench editor', () => {
-  async function readyEditor(options: Awaited<ReturnType<typeof createOptions>>) {
-    await createReadyValidationWorkspace(options)
-    const snapshot = await listJobData(options)
-    if (snapshot.changeSetId === null) throw new Error('Expected available editor')
-    return snapshot
-  }
-
-  function saveRequest(
-    options: Awaited<ReturnType<typeof createOptions>>,
-    changeSetId: string,
-    value: JobDraft = draft()
-  ) {
-    return {
-      version: options.version,
-      expectedChangeSetId: changeSetId,
-      draft: value
-    }
-  }
-
-  it('reads copied metadata as editor state with immutable DB name', async () => {
-    const options = await createOptions()
-    await createReadyValidationWorkspace(options)
-    const source = JSON.stringify([draft({ jobName: '복구 이름', englishName: 'Recovered' })])
-    await writeRecovery(options, source)
-    const copied = await copySelectedJobDraftRecovery(options, copyRequest(options, source))
-
-    const snapshot = await listJobData(options)
-    expect(snapshot).toMatchObject({
-      editorAvailable: true,
-      changeSetId: copied.changeSetId,
-      drafts: [
-        {
-          jobId: '100',
-          jobName: '검사',
-          englishName: 'Recovered',
-          newWeaponTypes: [],
-          revision: 1
-        }
-      ]
-    })
+function editorDraft(overrides: Partial<JobDraft> = {}) {
+  return draft({
+    classGroup: ['전사'],
+    affiliation: '모험가',
+    race: 'human',
+    revision: 2,
+    ...overrides
   })
+}
 
-  it('saves and reopens metadata without writing legacy recovery', async () => {
-    const options = await createOptions()
-    const snapshot = await readyEditor(options)
+async function editorOptions(source = repository) {
+  const base = await createOptions(source)
+  const row: DatabaseJobClass = {
+    key: 'hero',
+    source: 'taxonomy',
+    displayName: '히어로',
+    englishName: 'Before',
+    classGroupKeys: ['warrior'],
+    affiliationKey: 'adventurer',
+    raceKey: 'human',
+    mainStats: ['STR'],
+    subStats: ['DEX'],
+    active: true,
+    revision: 2,
+    advancements: [{ jobId: '100', stage: 4 }],
+    weapons: [{ weaponTypeId: 12n, slot: 'primary', sortOrder: 0 }]
+  }
+  const classRepository: JobClassRepository = {
+    read: async () => ({
+      classes: [row],
+      affiliations: [{ key: 'adventurer', label: '모험가', sortOrder: 0 }],
+      races: [{ key: 'human', label: '인간', sortOrder: 0 }]
+    }),
+    apply: vi.fn()
+  }
+  return { ...base, row, classRepository }
+}
+
+function saveRequest(options: { version: string }, value = editorDraft()) {
+  return { version: options.version, classKey: 'hero', draft: value }
+}
+
+describe('job data catalog editor', () => {
+  it('saves the first edit without a validation workspace and shares it across versions', async () => {
+    const options = await editorOptions()
     const source = JSON.stringify([draft({ englishName: 'Legacy' })])
-    const legacyPath = await writeRecovery(options, source)
-    await expect(listJobData(options)).resolves.toMatchObject({ drafts: [] })
-
-    const saved = await saveJobDraft(
-      options,
-      saveRequest(
-        options,
-        snapshot.changeSetId!,
-        draft({ race: 'generoid', englishName: 'Workbench' })
-      )
-    )
-    expect(saved).toMatchObject({
-      englishName: 'Workbench',
-      revision: 1,
-      jobName: '검사',
-      race: 'generoid'
+    const legacy = await writeRecovery(options, source)
+    expect((await listJobData(options)).drafts).toEqual([])
+    const saved = await savePendingJobEdit(options, saveRequest(options))
+    expect(saved).toMatchObject({ englishName: 'Swordman', revision: 2, pendingDbEdit: true })
+    expect((await readJobCatalog(options.dataRoot)).pendingEdits).toEqual({
+      hero: { expectedRevision: 2, fields: { englishName: 'Swordman' } }
     })
-    await expect(listJobData(options)).resolves.toMatchObject({ drafts: [saved] })
-    await expect(readFile(legacyPath, 'utf8')).resolves.toBe(source)
+    expect((await listJobData({ ...options, version: '1.2.420' })).drafts).toEqual([saved])
+    expect(await readdir(options.dataRoot)).not.toContain('.workspaces')
+    expect(await readdir(options.dataRoot)).not.toContain('.edit-workbenches')
+    expect(await readFile(legacy, 'utf8')).toBe(source)
+    await savePendingJobEdit(options, saveRequest(options, editorDraft({ englishName: 'Before' })))
+    expect((await readJobCatalog(options.dataRoot)).pendingEdits).toEqual({})
   })
 
   it('saves and reopens a pending weapon only in its registered category', async () => {
-    const options = await createOptions()
-    const snapshot = await readyEditor(options)
+    const options = await editorOptions()
+    const snapshot = await listJobData(options)
     const key = '550e8400-e29b-41d4-a716-446655440000'
     const weapon = {
       key,
@@ -989,7 +982,7 @@ describe('job data workbench editor', () => {
     }
     const pending = pendingWeaponId(key)
     const save = (patch: Partial<JobDraft>) =>
-      saveJobDraft(options, saveRequest(options, snapshot.changeSetId!, draft(patch)))
+      savePendingJobEdit(options, saveRequest(options, editorDraft(patch)))
     await expect(save({ secondaryWeapons: [pending] })).rejects.toThrow('Secondary weapons')
     await addPendingWeaponType(options.dataRoot, weapon, snapshot.weaponTypes)
     await expect(save({ primaryWeapons: [pending] })).rejects.toThrow('Primary weapons')
@@ -1007,129 +1000,66 @@ describe('job data workbench editor', () => {
     )
   })
 
-  it('rejects an unknown race and defaults older workbench records to an empty race', async () => {
-    const options = await createOptions()
-    const snapshot = await readyEditor(options)
-    const request = saveRequest(options, snapshot.changeSetId!, draft())
-    await expect(
-      saveJobDraft(options, {
-        ...request,
-        draft: { ...request.draft, race: 'not-registered' }
-      })
-    ).rejects.toThrow('Unknown race key')
-    await saveJobDraft(options, request)
-    await expect(listJobData(options)).resolves.toMatchObject({
-      drafts: [{ race: '', revision: 1 }]
-    })
+  it('rejects an unknown race and blank required fields without changing the catalog', async () => {
+    const options = await editorOptions()
+    const saved = await savePendingJobEdit(options, saveRequest(options))
+    const filename = join(options.dataRoot, '.job-catalog', 'catalog.json')
+    const before = await readFile(filename)
+    for (const value of [
+      { ...saved, race: 'not-registered' },
+      { ...saved, englishName: '  ' },
+      { ...saved, classGroup: [] },
+      { ...saved, affiliation: '' },
+      { ...saved, mainStat: '' }
+    ])
+      await expect(savePendingJobEdit(options, saveRequest(options, value))).rejects.toThrow()
+    expect(await readFile(filename)).toEqual(before)
   })
 
-  it('rejects blank required metadata without changing history or legacy recovery', async () => {
-    const options = await createOptions()
-    const snapshot = await readyEditor(options)
-    const source = JSON.stringify([draft({ englishName: 'Legacy' })])
-    const legacyPath = await writeRecovery(options, source)
-    const first = await saveJobDraft(
+  it('rejects a stale DB revision, retains the pending change, and allows explicit rebasing', async () => {
+    const options = await editorOptions()
+    const first = await savePendingJobEdit(options, saveRequest(options))
+    options.row.revision = 3
+    await expect(savePendingJobEdit(options, saveRequest(options, first))).rejects.toThrow(
+      'Stale job DB revision'
+    )
+    expect((await listJobData(options)).drafts).toEqual([first])
+    const rebased = await savePendingJobEdit(
       options,
-      saveRequest(options, snapshot.changeSetId!, draft({ englishName: 'First' }))
+      saveRequest(options, { ...first, revision: 3 })
     )
-    const historyOptions = {
-      dataRoot: options.dataRoot,
-      environment: options.environment,
-      version: options.version,
-      creatorLocalId: 'test-operator',
-      changeSetId: snapshot.changeSetId!,
-      jobID: first.jobId
-    }
-    const beforeHistory = await readJobMetadataRecords(historyOptions)
-
-    for (const field of ['englishName', 'classGroup', 'affiliation'] as const) {
-      await expect(
-        saveJobDraft(
-          options,
-          saveRequest(options, snapshot.changeSetId!, { ...first, [field]: ' \t ' })
-        )
-      ).rejects.toThrow(`Invalid job draft field: ${field}`)
-    }
-
-    await expect(readJobMetadataRecords(historyOptions)).resolves.toEqual(beforeHistory)
-    await expect(readFile(legacyPath, 'utf8')).resolves.toBe(source)
+    expect(rebased.revision).toBe(3)
   })
 
-  it('rejects stale change sets and revisions while preserving history', async () => {
-    const options = await createOptions()
-    const firstSnapshot = await readyEditor(options)
-    const first = await saveJobDraft(
-      options,
-      saveRequest(options, firstSnapshot.changeSetId!, draft({ englishName: 'First' }))
-    )
-
-    await expect(
-      saveJobDraft(
-        options,
-        saveRequest(options, firstSnapshot.changeSetId!, draft({ englishName: 'Stale revision' }))
-      )
-    ).rejects.toThrow('Stale job metadata revision')
-    await expect(listJobData(options)).resolves.toMatchObject({ drafts: [first] })
-
-    await createReadyValidationWorkspace(options, '[{"id":100,"name":"Changed input"}]\n')
-    const secondSnapshot = await listJobData(options)
-    expect(secondSnapshot.changeSetId).not.toBe(firstSnapshot.changeSetId)
-    await expect(
-      saveJobDraft(
-        options,
-        saveRequest(options, firstSnapshot.changeSetId!, { ...first, revision: 1 })
-      )
-    ).rejects.toThrow('Stale job metadata changeSetId')
-  })
-
-  it('returns DB browse data when workspace is missing or not ready', async () => {
-    const missing = await createOptions()
-    await expect(listJobData(missing)).resolves.toMatchObject({
-      jobs: [{ jobId: '100', jobName: '검사' }],
-      drafts: [],
-      changeSetId: null,
-      editorAvailable: false
+  it('keeps new class fields with its pending creation and drops them on demotion', async () => {
+    const options = await editorOptions()
+    const promotion = await promoteJobs(options.dataRoot, {
+      displayName: '앱 직업',
+      classGroup: ['전사'],
+      affiliation: '모험가',
+      race: 'human',
+      stages: [{ jobId: '100', stage: 4 }]
     })
-
-    const notReady = await createOptions()
-    await createReadyValidationWorkspace(notReady)
-    const workspacePath = join(
-      notReady.dataRoot,
-      '.workspaces',
-      notReady.environment,
-      notReady.version,
-      'workspace.json'
-    )
-    const workspace = JSON.parse(await readFile(workspacePath, 'utf8'))
-    workspace.status = 'review'
-    await writeFile(workspacePath, `${JSON.stringify(workspace)}\n`)
-    await expect(listJobData(notReady)).resolves.toMatchObject({
-      drafts: [],
-      changeSetId: null,
-      editorAvailable: false
+    const { classKey } = promotion.promotedClasses[0]
+    options.row.active = false
+    const saved = await savePendingJobEdit(options, {
+      ...saveRequest(options, editorDraft({ revision: 0 })),
+      classKey
     })
-  })
-
-  it('fails closed on corrupt workbench state', async () => {
-    const options = await createOptions()
-    const snapshot = await readyEditor(options)
-    const manifestPath = join(
-      options.dataRoot,
-      '.edit-workbenches',
-      options.environment,
-      options.version,
-      snapshot.changeSetId!,
-      'manifest.json'
-    )
-    await writeFile(manifestPath, '{}\n')
-    await expect(listJobData(options)).rejects.toThrow('Corrupt edit workbench manifest')
+    expect(saved.pendingDbEdit).toBe(false)
+    expect(await readJobCatalog(options.dataRoot)).toMatchObject({
+      pendingEdits: {},
+      promotedClasses: [{ classKey, pendingFields: { englishName: 'Swordman' } }]
+    })
+    await demoteClass(options.dataRoot, classKey)
+    expect((await readJobCatalog(options.dataRoot)).promotedClasses).toEqual([])
   })
 
   it.each([
-    ['jobName', draft({ jobName: '변경 이름' }), 'Job name is immutable'],
+    ['jobName', editorDraft({ jobName: '변경 이름' }), 'Job name is immutable'],
     [
       'newWeaponTypes',
-      draft({
+      editorDraft({
         primaryWeapons: ['123e4567-e89b-42d3-a456-426614174000'],
         newWeaponTypes: [
           {
@@ -1143,88 +1073,50 @@ describe('job data workbench editor', () => {
           }
         ]
       }),
-      'Saving newWeaponTypes'
+      'Only job metadata'
     ],
-    ['advancementJobIds', draft({ advancementJobIds: ['100'] }), 'Saving advancementJobIds'],
-    ['non-DB job', draft({ jobId: '200', jobName: '신규' }), 'existing DB job']
+    ['advancementJobIds', editorDraft({ advancementJobIds: ['100'] }), 'Only job metadata'],
+    ['non-DB job', editorDraft({ jobId: '200', jobName: '신규' }), 'representative DB job']
   ])('rejects excluded %s changes', async (_field, value, message) => {
-    const options = await createOptions()
-    const snapshot = await readyEditor(options)
+    const options = await editorOptions()
     await expect(
-      saveJobDraft(options, saveRequest(options, snapshot.changeSetId!, value as JobDraft))
+      savePendingJobEdit(options, saveRequest(options, value as JobDraft))
     ).rejects.toThrow(message)
   })
 
   it('validates exact request, metadata fields, stats, and weapon categories', async () => {
-    const options = await createOptions()
-    const snapshot = await readyEditor(options)
-    const valid = saveRequest(options, snapshot.changeSetId!)
+    const options = await editorOptions()
+    const valid = saveRequest(options)
 
     await expect(
-      saveJobDraft(options, { version: options.version, draft: draft() } as never)
+      savePendingJobEdit(options, { version: options.version, draft: draft() } as never)
     ).rejects.toThrow('Invalid save job draft request')
-    await expect(saveJobDraft(options, { ...valid, unexpected: true } as never)).rejects.toThrow(
-      'Invalid save job draft request'
-    )
     await expect(
-      saveJobDraft(options, { ...valid, draft: { ...draft(), unexpected: true } as JobDraft })
+      savePendingJobEdit(options, { ...valid, unexpected: true } as never)
+    ).rejects.toThrow('Invalid save job draft request')
+    await expect(
+      savePendingJobEdit(options, { ...valid, draft: { ...draft(), unexpected: true } as JobDraft })
     ).rejects.toThrow('Invalid job draft fields')
     await expect(
-      saveJobDraft(options, saveRequest(options, snapshot.changeSetId!, draft({ mainStat: 'MP' })))
+      savePendingJobEdit(options, saveRequest(options, editorDraft({ mainStat: 'MP' })))
     ).rejects.toThrow('Invalid job draft field: mainStat')
     await expect(
-      saveJobDraft(
-        options,
-        saveRequest(options, snapshot.changeSetId!, draft({ primaryWeapons: ['13'] }))
-      )
+      savePendingJobEdit(options, saveRequest(options, editorDraft({ primaryWeapons: ['13'] })))
     ).rejects.toThrow('Primary weapons must reference weapon category keys')
   })
 })
 
-it('records an applied workbench revision and uses fresh DB values after application', async () => {
-  const base = await createOptions()
-  const row: DatabaseJobClass = {
-    key: 'hero',
-    source: 'taxonomy',
-    displayName: '히어로',
-    englishName: 'Before',
-    classGroupKeys: ['warrior'],
-    affiliationKey: 'adventurer',
-    raceKey: 'human',
-    mainStats: ['STR'],
-    subStats: ['DEX'],
-    active: true,
-    revision: 2,
-    advancements: [{ jobId: '100', stage: 4 }],
-    weapons: [{ weaponTypeId: 12n, slot: 'primary', sortOrder: 0 }]
-  }
-  const apply = vi.fn<JobClassRepository['apply']>().mockImplementation(async () => {
-    row.englishName = 'After'
-    row.revision += 1
-    return [row]
-  })
-  const classRepository: JobClassRepository = {
-    read: async () => ({
-      classes: [row],
-      affiliations: [{ key: 'adventurer', label: '모험가', sortOrder: 0 }],
-      races: [{ key: 'human', label: '인간', sortOrder: 0 }]
-    }),
-    apply
-  }
-  const options = { ...base, classRepository }
+it.each([false, true])('migrates legacy workbench once with an existing edit: %s', async (skip) => {
+  const options = await editorOptions()
   await createReadyValidationWorkspace(options)
-  const snapshot = await listJobData(options)
-  const target = {
-    ...base,
-    creatorLocalId: 'test-operator',
-    changeSetId: snapshot.changeSetId!,
-    jobID: '100'
-  }
+  const target = { ...options, creatorLocalId: 'test-operator' }
+  const workbench = await openOrCreateEditWorkbench(target)
+  const recordTarget = { ...target, changeSetId: workbench.manifest.changeSetId, jobID: '100' }
   await saveJobMetadataRecord({
-    ...target,
+    ...recordTarget,
     expectedRevision: 0,
     after: {
-      englishName: 'After',
+      englishName: 'Migrated',
       classGroup: '전사',
       affiliation: '모험가',
       mainStat: 'STR',
@@ -1233,33 +1125,23 @@ it('records an applied workbench revision and uses fresh DB values after applica
       secondaryWeapons: []
     }
   })
-  const before = await listJobData(options)
-  expect(before.drafts[0]).toMatchObject({
-    classGroup: ['전사'],
+  const before = await readJobMetadataRecords(recordTarget)
+  // Keep the legacy workbench and make its validation workspace unavailable.
+  const workspace = join(options.dataRoot, '.workspaces')
+  await rename(workspace, join(options.dataRoot, 'parked-workspaces'))
+  if (skip) await savePendingJobEdit(options, saveRequest(options))
+  const result = await listJobData(options)
+  expect(result.skippedWorkbenchEdits).toEqual(skip ? ['히어로'] : [])
+  expect(result.drafts[0]).toMatchObject({
+    englishName: skip ? 'Swordman' : 'Migrated',
     race: 'human',
-    englishName: 'After',
-    pendingDbEdit: true
+    revision: 2
   })
-  const applyOptions = { dataRoot: options.dataRoot, repository: classRepository }
-  const preview = await previewJobDb(applyOptions)
-  expect(preview.changes).toEqual([
-    {
-      kind: 'fields',
-      name: '히어로',
-      details: [{ field: '영문명', before: 'Before', after: 'After' }]
-    }
-  ])
-  await expect(applyJobDb(applyOptions, preview.hash)).resolves.toEqual({ count: 1 })
-  const { history } = await readJobMetadataRecords(target)
-  expect(history.map(({ reviewStatus, revision }) => [reviewStatus, revision])).toEqual([
-    ['pending', 1],
-    ['applied', 2]
-  ])
-  row.englishName = 'Later DB edit'
-  expect((await listJobData(options)).drafts[0]).toMatchObject({
-    englishName: 'Later DB edit',
-    revision: 2,
-    pendingDbEdit: false
-  })
-  expect((await previewJobDb(applyOptions)).changes).toEqual([])
+  expect((await readJobCatalog(options.dataRoot)).migratedJobRecords).toHaveLength(1)
+  await clearPendingJobEdit(options.dataRoot, 'hero')
+  const reopened = await listJobData(options)
+  expect(reopened.drafts).toEqual([])
+  expect(reopened.skippedWorkbenchEdits).toEqual(skip ? ['히어로'] : [])
+  await rename(join(options.dataRoot, 'parked-workspaces'), workspace)
+  expect(await readJobMetadataRecords(recordTarget)).toEqual(before)
 })

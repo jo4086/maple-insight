@@ -4,6 +4,7 @@ import type { PromotedClass } from '../../../../shared/job-catalog'
 import {
   defaultJobStats,
   parseJobStats,
+  type JobDataSnapshot,
   type JobDraft,
   type JobGroup,
   type JobSummary,
@@ -49,6 +50,25 @@ export function jobDraftForSave(draft: JobDraft, revision = draft.revision): Job
   return { ...editable, newWeaponTypes: [], revision }
 }
 
+export function rebaseJobDraft(before: JobDraft, edited: JobDraft, latest: JobDraft): JobDraft {
+  const rebased = { ...latest }
+  const fields = [
+    'englishName',
+    'classGroup',
+    'affiliation',
+    'race',
+    'mainStat',
+    'subStat',
+    'primaryWeapons',
+    'secondaryWeapons'
+  ] as const
+  for (const field of fields) {
+    if (JSON.stringify(before[field]) !== JSON.stringify(edited[field]))
+      Object.assign(rebased, { [field]: edited[field] })
+  }
+  return rebased
+}
+
 export function jobsWithDrafts(jobs: JobSummary[], drafts: JobDraft[]): JobSummary[] {
   const byId = new Map(jobs.map((job) => [job.jobId, job]))
   for (const draft of drafts) {
@@ -86,7 +106,7 @@ export function shouldConfirmInlineNavigation(changed: boolean, saving: boolean)
 
 export function isStaleJobDraftError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error)
-  return /stale job metadata (?:changesetid|revision)/i.test(message)
+  return /stale job db revision/i.test(message)
 }
 
 /**
@@ -152,8 +172,14 @@ export const emptyJobDraft = (job: JobSummary, classKey?: string): JobDraft => (
   revision: 0
 })
 
+export function editableJobGroup(snapshot: JobDataSnapshot | null, jobId: string) {
+  if (!snapshot?.jobs.some((job) => job.jobId === jobId)) return undefined
+  const group = snapshot.jobGroups.find(({ representativeJobId }) => representativeJobId === jobId)
+  return group?.source === 'catalog' || group?.databaseRevision !== undefined ? group : undefined
+}
+
 export function draftForGroup(job: JobSummary, group?: JobGroup | null): JobDraft {
-  const draft = emptyJobDraft(job, group?.classKey)
+  const draft = { ...emptyJobDraft(job, group?.classKey), revision: group?.databaseRevision ?? 0 }
   if (group?.databaseMetadata) return { ...draft, ...group.databaseMetadata }
   if (group && group.source !== 'taxonomy') {
     return {

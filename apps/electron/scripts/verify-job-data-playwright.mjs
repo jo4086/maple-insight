@@ -341,6 +341,9 @@ async function installMock(context) {
       JSON.parse(localStorage.getItem(storageKey) || 'null') ||
       Object.fromEntries(versions.map((version) => [version, structuredClone(initialDrafts)]))
     const writeStore = (store) => localStorage.setItem(storageKey, JSON.stringify(store))
+    const editStorageKey = 'job-playwright-pending-edits'
+    const readPendingEdits = () => JSON.parse(localStorage.getItem(editStorageKey) ?? '{}')
+    const writePendingEdits = (edits) => localStorage.setItem(editStorageKey, JSON.stringify(edits))
     if (!localStorage.getItem(storageKey)) writeStore(readStore())
     const recoveryPreview = {
       recoveryId: '123e4567-e89b-42d3-a456-426614174099',
@@ -431,6 +434,7 @@ async function installMock(context) {
       return {
         ...group,
         source: 'database',
+        databaseRevision: 1,
         classGroup,
         affiliation,
         race,
@@ -453,7 +457,6 @@ async function installMock(context) {
       failVersion: '',
       failNextSave: false,
       staleNextSave: false,
-      unavailableVersion: '',
       failRecoveryVersion: '',
       emptyRecoveryVersion: '',
       nextRecoveryDelay: 0,
@@ -510,7 +513,9 @@ async function installMock(context) {
         throw new Error('Mock WCR2 update unavailable')
       },
       getJobCatalog: async () => ({
-        schemaVersion: 4,
+        schemaVersion: 5,
+        pendingEdits: readPendingEdits(),
+        migratedJobRecords: [],
         pendingAttachments: [],
         pendingDeactivations: [],
         pendingWeaponTypes: JSON.parse(
@@ -522,8 +527,13 @@ async function installMock(context) {
         promotedClasses: JSON.parse(localStorage.getItem('job-playwright-promoted') ?? '[]')
       }),
       previewJobDb: async () => {
-        const { promotedClasses, customAffiliations, customRaces, pendingWeaponTypes } =
-          await window.api.getJobCatalog()
+        const {
+          promotedClasses,
+          customAffiliations,
+          customRaces,
+          pendingWeaponTypes,
+          pendingEdits
+        } = await window.api.getJobCatalog()
         const changes = [
           ...promotedClasses.map(({ displayName, affiliation, race, classGroup }) => ({
             kind: 'class',
@@ -544,7 +554,20 @@ async function installMock(context) {
             details: []
           })),
           ...customRaces.map(({ label }) => ({ kind: 'race', name: label, details: [] })),
-          ...pendingWeaponTypes.map(({ part }) => ({ kind: 'weapon', name: part, details: [] }))
+          ...pendingWeaponTypes.map(({ part }) => ({ kind: 'weapon', name: part, details: [] })),
+          ...Object.entries(pendingEdits).map(([classKey, { fields, expectedRevision }]) => {
+            const group = dbGroups.find((item) => item.classKey === classKey)
+            const conflict = group.databaseRevision !== expectedRevision
+            return {
+              kind: conflict ? 'conflict' : 'fields',
+              name: group.representativeName,
+              details: Object.entries(fields).map(([field, after]) => ({
+                field: field === 'englishName' ? '영문명' : field,
+                before: String(group.databaseMetadata[field]),
+                after: String(after)
+              }))
+            }
+          })
         ]
         const bytes = new TextEncoder().encode(JSON.stringify(changes))
         const digest = await crypto.subtle.digest('SHA-256', bytes)
@@ -556,10 +579,24 @@ async function installMock(context) {
       applyJobDb: async (hash) => {
         const preview = await window.api.previewJobDb()
         if (hash !== preview.hash) throw new Error('Mock preview changed')
+        if (preview.changes.some(({ kind }) => kind === 'conflict'))
+          throw new Error('Stale job DB revision')
         const catalog = await window.api.getJobCatalog()
         appliedClasses.push(...catalog.promotedClasses)
         appliedAffiliations.push(...catalog.customAffiliations)
         appliedRaces.push(...catalog.customRaces)
+        const store = readStore()
+        for (const [classKey, { fields }] of Object.entries(catalog.pendingEdits)) {
+          const group = dbGroups.find((item) => item.classKey === classKey)
+          Object.assign(group.databaseMetadata, fields)
+          group.databaseRevision += 1
+          for (const version of versions)
+            store[version] = store[version].filter(
+              ({ jobId }) => jobId !== group.representativeJobId
+            )
+        }
+        writeStore(store)
+        writePendingEdits({})
         for (const key of ['promoted', 'affiliations', 'races', 'pending-weapons'])
           localStorage.removeItem(`job-playwright-${key}`)
         return { count: preview.changes.length }
@@ -672,7 +709,6 @@ async function installMock(context) {
         if (control.failVersion === version) {
           throw new Error('Mock job list failure')
         }
-        const editorAvailable = control.unavailableVersion !== version
         const { promotedClasses, pendingWeaponTypes } = await window.api.getJobCatalog()
         const sourceJobs = new Map(jobs.map((job) => [job.jobId, job]))
         const taxonomyIds = new Set(
@@ -746,17 +782,12 @@ async function installMock(context) {
             affiliation: [...databaseAffiliations, ...appliedAffiliations],
             race: [...databaseRaces, ...appliedRaces]
           },
-          drafts: editorAvailable
-            ? (readStore()[version] || []).map((draft) => ({
-                ...draft,
-                race:
-                  draft.race ??
-                  dbGroups.find(({ representativeJobId }) => representativeJobId === draft.jobId)
-                    ?.race
-              }))
-            : [],
-          changeSetId: editorAvailable ? changeSetIds[version] : null,
-          editorAvailable
+          drafts: (readStore()[version] || []).map((draft) => ({
+            ...draft,
+            race:
+              draft.race ??
+              dbGroups.find(({ representativeJobId }) => representativeJobId === draft.jobId)?.race
+          }))
         }
       },
       previewJobDraftRecovery: async (version) => {
@@ -806,9 +837,15 @@ async function installMock(context) {
           revision: 1
         }
       },
-      saveJobDraft: async ({ version, expectedChangeSetId, draft }) => {
+      clearPendingJobEdit: async (classKey) => {
+        const edits = readPendingEdits()
+        delete edits[classKey]
+        writePendingEdits(edits)
+        return window.api.getJobCatalog()
+      },
+      savePendingJobEdit: async ({ version, classKey, draft }) => {
         control.saveCallCount += 1
-        control.saveRequests.push(structuredClone({ version, expectedChangeSetId, draft }))
+        control.saveRequests.push(structuredClone({ version, classKey, draft }))
         if (
           ![draft.jobName, draft.englishName, draft.affiliation, draft.mainStat].every(
             (value) => typeof value === 'string' && value.trim()
@@ -825,14 +862,17 @@ async function installMock(context) {
           control.failNextSave = false
           throw new Error('Mock draft save failure')
         }
+        const group = dbGroups.find((item) => item.classKey === classKey)
+        const catalog = await window.api.getJobCatalog()
+        const promoted = catalog.promotedClasses.find((item) => item.classKey === classKey)
         if (control.staleNextSave) {
           control.staleNextSave = false
-          throw new Error('Stale job metadata changeSetId')
+          if (group) group.databaseRevision += 1
+          throw new Error('Stale job DB revision')
         }
-        if (expectedChangeSetId !== changeSetIds[version])
-          throw new Error('Stale job metadata changeSetId')
-        if (control.unavailableVersion === version)
-          throw new Error('Validation workspace is not ready')
+        if (!group && !promoted) throw new Error('Missing job class')
+        if (draft.revision !== (group?.databaseRevision ?? 0))
+          throw new Error('Stale job DB revision')
         if (!jobs.some((job) => job.jobId === draft.jobId))
           throw new Error('Job draft must reference an existing DB job')
         if (draft.newWeaponTypes.length || draft.advancementJobIds !== undefined)
@@ -853,20 +893,42 @@ async function installMock(context) {
           )
             throw new Error('Unknown pending weapon in draft')
         }
-        const store = readStore()
-        const current = (store[version] || []).find((candidate) => candidate.jobId === draft.jobId)
-        const expectedRevision = current?.revision || 0
-        if (draft.revision !== expectedRevision)
-          throw new Error('Mock optimistic revision conflict')
-        const saved = structuredClone({
-          ...draft,
-          race: draft.race ?? '',
-          revision: expectedRevision + 1
-        })
-        store[version] = [
-          ...(store[version] || []).filter((candidate) => candidate.jobId !== saved.jobId),
-          saved
+        const saved = structuredClone({ ...draft, race: draft.race ?? '' })
+        const editableFields = [
+          'englishName',
+          'classGroup',
+          'affiliation',
+          'race',
+          'mainStat',
+          'subStat',
+          'primaryWeapons',
+          'secondaryWeapons'
         ]
+        const fields = Object.fromEntries(
+          editableFields
+            .filter(
+              (field) =>
+                JSON.stringify(group?.databaseMetadata[field]) !== JSON.stringify(saved[field])
+            )
+            .map((field) => [field, saved[field]])
+        )
+        if (promoted) {
+          promoted.pendingFields = fields
+          localStorage.setItem('job-playwright-promoted', JSON.stringify(catalog.promotedClasses))
+        } else {
+          const edits = readPendingEdits()
+          if (Object.keys(fields).length)
+            edits[classKey] = { expectedRevision: draft.revision, fields }
+          else delete edits[classKey]
+          writePendingEdits(edits)
+        }
+        const store = readStore()
+        for (const targetVersion of versions) {
+          store[targetVersion] = [
+            ...store[targetVersion].filter((candidate) => candidate.jobId !== saved.jobId),
+            saved
+          ]
+        }
         writeStore(store)
         return saved
       },
@@ -1493,6 +1555,27 @@ async function verifyJobDbApply(page) {
   await formal.getByRole('button', { name: '레테 19112', exact: true }).click()
   await detailValue(page, '종족').getByText('마족', { exact: true }).waitFor()
   await page.screenshot({ path: path.join(outputDirectory, 'job-db-applied.png') })
+
+  await navigate(page, '에디터')
+  await page
+    .getByRole('region', { name: '1.2.420 최종 전직 대표' })
+    .getByRole('button', { name: '히어로 112', exact: true })
+    .click()
+  await page.getByLabel('직업 영문명').fill('Hero Catalog Edit')
+  await page.getByText('저장됨 · revision 1', { exact: true }).waitFor()
+  await page.getByRole('button', { name: '목록으로', exact: true }).click()
+  await navigate(page, '직업 정보')
+  await page.getByText('DB 반영 대기 1건', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'DB 반영', exact: true }).click()
+  await preview
+    .getByRole('listitem')
+    .filter({ hasText: '필드 변경 · 히어로' })
+    .getByText(/Hero → Hero Catalog Edit/)
+    .waitFor()
+  await preview.getByRole('button', { name: '반영 확인' }).click()
+  await preview.waitFor({ state: 'detached' })
+  await page.getByText(/DB 반영 대기 \d+건/).waitFor({ state: 'detached' })
+  await page.getByText('DB에 1건을 반영했습니다.', { exact: true }).waitFor()
 }
 
 async function verifyJobFlow(page) {
@@ -1787,7 +1870,7 @@ async function verifyJobFlow(page) {
   await secondary.getByRole('button', { name: 'medallion 제거' }).click()
   await secondary.getByRole('button', { name: '추가하기' }).waitFor()
 
-  await page.getByText(/저장됨 · revision [2-9]/).waitFor({ timeout: 5_000 })
+  await page.getByText(/저장됨 · revision \d+/).waitFor({ timeout: 5_000 })
 
   await page.evaluate(() => {
     window.__jobMock.failNextSave = true
@@ -1857,7 +1940,7 @@ async function verifyPendingSubWeapon(page) {
   )
   await selected.scrollIntoViewIfNeeded()
   await page.screenshot({ path: path.join(outputDirectory, 'job-editor-new-subweapon.png') })
-  await page.getByText('저장됨 · revision 2', { exact: true }).waitFor()
+  await page.getByText('저장됨 · revision 1', { exact: true }).waitFor()
   const version = await page.getByLabel('현재 버전').first().inputValue()
   const saved = await page.evaluate(async (version) => {
     const snapshot = await window.api.listJobData(version)
@@ -2071,7 +2154,7 @@ async function verifyRecoveryCopyFlow(page, recovery, size) {
       ]),
     `Recovery copy request mismatch at ${size.width}px: ${JSON.stringify(copyState.requests)}`
   )
-  assert(copyState.saves === 0, `Recovery copy called saveJobDraft at ${size.width}px.`)
+  assert(copyState.saves === 0, `Recovery copy called savePendingJobEdit at ${size.width}px.`)
   assert(copyState.databaseCalls === 0, `Recovery copy called a DB API at ${size.width}px.`)
 
   await page.getByLabel('현재 버전').first().selectOption('1.2.419')
@@ -2178,7 +2261,7 @@ async function verifyRecoveryPreview(page) {
   await assertRecoveryPreview(recovery, { width: 1480, height: 920 })
   assert(
     (await page.evaluate(() => window.__jobMock.saveCallCount)) === callsBefore,
-    'Recovery preview called saveJobDraft.'
+    'Recovery preview called savePendingJobEdit.'
   )
 }
 
@@ -2346,7 +2429,7 @@ async function verifyEditorPicker(page) {
     await page.getByRole('button', { name: '저장 중...' }).isDisabled(),
     'Save button stayed enabled during auto-save.'
   )
-  await page.getByText('저장됨 · revision 2', { exact: true }).waitFor({ timeout: 2_000 })
+  await page.getByText('저장됨 · revision 1', { exact: true }).waitFor({ timeout: 2_000 })
   assert(await saveButton.isDisabled(), 'Auto-save success did not disable save button.')
 
   await englishBattleMageName.fill('Battle Mage Manual')
@@ -2433,12 +2516,6 @@ async function verifyEditorPicker(page) {
     .filter({ has: page.getByRole('button', { name: '검사 100', exact: true }) })
     .getByText('Legacy Hero · revision 1', { exact: true })
     .waitFor()
-  await fallback.getByRole('button', { name: /검사\s*100/ }).click()
-  await page.getByRole('heading', { name: '레거시 히어로 초안', level: 1 }).waitFor()
-  assert(
-    (await page.getByLabel('직업 영문명').inputValue()) === 'Legacy Hero',
-    'Legacy draft did not reopen.'
-  )
   await navigate(page, '에디터')
 
   await page
@@ -2603,7 +2680,7 @@ async function verifyInlineContextGuards(page) {
   await page.getByRole('button', { name: '작업본에 적용' }).click()
   await page
     .getByRole('alert')
-    .filter({ hasText: '다른 변경으로 작업본 기준이 바뀌었습니다.' })
+    .filter({ hasText: '편집을 시작한 뒤 DB revision이 바뀌었습니다.' })
     .waitFor()
   const requestsBeforeRetry = await page.evaluate(() => {
     const store = JSON.parse(localStorage.getItem('job-playwright-drafts'))
@@ -2623,7 +2700,7 @@ async function verifyInlineContextGuards(page) {
   )
 }
 
-async function verifyWorkbenchGuardPaths(page) {
+async function verifyPendingEditGuardPaths(page) {
   for (const size of [
     { width: 1480, height: 920 },
     { width: 390, height: 844 }
@@ -2633,8 +2710,7 @@ async function verifyWorkbenchGuardPaths(page) {
       Object.assign(window.__jobMock, {
         failNextSave: false,
         staleNextSave: false,
-        nextSaveDelay: 0,
-        unavailableVersion: ''
+        nextSaveDelay: 0
       })
     })
     await navigate(page, '에디터')
@@ -2671,7 +2747,7 @@ async function verifyWorkbenchGuardPaths(page) {
     )
     await page
       .getByRole('alert')
-      .filter({ hasText: '다른 변경으로 작업본 기준이 바뀌었습니다.' })
+      .filter({ hasText: '편집을 시작한 뒤 DB revision이 바뀌었습니다.' })
       .waitFor({ timeout: 3_000 })
     assert(
       (await fullEditorName.inputValue()) === staleFullValue,
@@ -2705,7 +2781,7 @@ async function verifyWorkbenchGuardPaths(page) {
     await page.getByRole('button', { name: '작업본에 적용' }).click()
     await page
       .getByRole('alert')
-      .filter({ hasText: '다른 변경으로 작업본 기준이 바뀌었습니다.' })
+      .filter({ hasText: '편집을 시작한 뒤 DB revision이 바뀌었습니다.' })
       .waitFor()
     assert(
       (await inlineName.inputValue()) === staleInlineValue,
@@ -2720,62 +2796,17 @@ async function verifyWorkbenchGuardPaths(page) {
     await page.getByRole('button', { name: '최신 기준으로 재시도' }).click()
     await page.getByText(staleInlineValue, { exact: true }).waitFor()
 
-    await page.evaluate(() => {
-      window.__jobMock.unavailableVersion = '1.2.420'
-    })
-    await navigate(page, '대시보드')
-    await navigate(page, '직업 정보')
-    await page
-      .getByText('DB 직업 데이터는 볼 수 있지만 저장할 수 없습니다.', { exact: false })
-      .waitFor()
-    await openHeroDetail(page)
-    assert(
-      await page.getByRole('button', { name: '기본 정보 수정' }).isDisabled(),
-      `Unavailable inline editor stayed enabled at ${size.width}px.`
-    )
-    assert(
-      await page.getByRole('button', { name: '히어로 전체 편집' }).isDisabled(),
-      `Unavailable full editor route stayed enabled at ${size.width}px.`
-    )
-
-    await navigate(page, '에디터')
-    await page
-      .getByText('DB 직업 목록은 볼 수 있지만 편집 화면을 열거나 저장할 수 없습니다.', {
-        exact: false
-      })
-      .waitFor()
-    const unavailableRepresentatives = page.getByRole('region', {
-      name: '1.2.420 최종 전직 대표'
-    })
-    assert(
-      await unavailableRepresentatives
-        .getByRole('button', { name: '히어로 112', exact: true })
-        .isDisabled(),
-      `Unavailable editor index button stayed enabled at ${size.width}px.`
-    )
-    const recovery = await openRecoveryPreview(page)
-    assert(
-      await recovery
-        .locator('li')
-        .filter({ hasText: '복구 검성' })
-        .getByRole('button', { name: /복사/ })
-        .isDisabled(),
-      `Unavailable recovery copy stayed enabled at ${size.width}px.`
-    )
-    await page.evaluate(() => {
-      window.__jobMock.unavailableVersion = ''
-    })
     await navigate(page, '대시보드')
   }
 }
 
-async function assertWorkbenchSaveRequests(page) {
+async function assertPendingEditSaveRequests(page) {
   const requests = await page.evaluate(() => window.__jobMock.saveRequests)
-  assert(requests.length > 0, 'No workbench save request was recorded.')
+  assert(requests.length > 0, 'No pending edit save request was recorded.')
   for (const request of requests) {
     assert(
-      request.expectedChangeSetId === '11111111-1111-4111-8111-111111111111',
-      `Save used wrong changeSetId: ${request.expectedChangeSetId}`
+      typeof request.classKey === 'string' && !Object.hasOwn(request, 'expectedChangeSetId'),
+      `Save lacked a class key: ${JSON.stringify(request)}`
     )
     assert(
       !Object.hasOwn(request.draft, 'advancementJobIds'),
@@ -2944,11 +2975,11 @@ async function main() {
     await verifyListManagement(page)
     await verifyJobFlow(page)
     await verifyInlineContextGuards(page)
-    await verifyWorkbenchGuardPaths(page)
+    await verifyPendingEditGuardPaths(page)
     await verifyAdjacentWeaponRoutes(page)
     await verifyRouteRegression(page)
     await verifyRelatedRoutes(page)
-    await assertWorkbenchSaveRequests(page)
+    await assertPendingEditSaveRequests(page)
     await page.setViewportSize({ width: 1480, height: 920 })
     await setTheme(page, 'dark')
     await navigate(page, '직업 정보')

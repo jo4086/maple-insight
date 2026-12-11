@@ -10,7 +10,8 @@ const labels = {
   fields: '필드 변경',
   affiliation: '새 소속',
   race: '새 종족',
-  weapon: '새 무기'
+  weapon: '새 무기',
+  conflict: 'DB revision 충돌'
 }
 
 export function JobDbChanges({
@@ -161,7 +162,7 @@ export function JobDbChanges({
             <button
               className="action-primary"
               type="button"
-              disabled={busy}
+              disabled={busy || preview.changes.some(({ kind }) => kind === 'conflict')}
               onClick={() => void apply()}
             >
               반영 확인

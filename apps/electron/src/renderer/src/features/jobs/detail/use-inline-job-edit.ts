@@ -4,9 +4,11 @@ import type { JobDataSnapshot, JobDraft, JobSummary } from '../../../../../share
 import { getErrorMessage } from '../../../shared/lib/error-message'
 import {
   draftForGroup,
+  editableJobGroup,
   isStaleJobDraftError,
   jobDraftChanged,
   jobDraftForSave,
+  rebaseJobDraft,
   shouldConfirmInlineNavigation
 } from '../job-model'
 import { useNavigationWarning } from '../use-navigation-warning'
@@ -77,7 +79,7 @@ export function useInlineJobEdit(
     editing ?? (snapshot && selectedJob ? savedDraft(snapshot, selectedJob) : null)
 
   const beginInlineEdit = (): void => {
-    if (!snapshot?.editorAvailable || !selectedJob) return
+    if (!snapshot || !selectedJob || !editableJobGroup(snapshot, selectedJob.jobId)) return
     const current = savedDraft(snapshot, selectedJob)
     setEditBaseline(current)
     setEditing({ ...current })
@@ -107,12 +109,12 @@ export function useInlineJobEdit(
 
   const commitInlineSave = async (
     candidate: JobDraft,
-    expectedChangeSetId: string,
+    classKey: string,
     operation: InlineOperation
   ): Promise<void> => {
-    const saved = await window.api.saveJobDraft({
+    const saved = await window.api.savePendingJobEdit({
       version: operation.version,
-      expectedChangeSetId,
+      classKey,
       draft: jobDraftForSave(candidate)
     })
     if (!isCurrentInlineOperation(operation)) return
@@ -130,17 +132,18 @@ export function useInlineJobEdit(
   }
 
   const saveInline = async (): Promise<void> => {
-    if (!editing || !snapshot?.changeSetId || staleConflict) return
+    const group = editing && editableJobGroup(snapshot, editing.jobId)
+    if (!editing || !group || staleConflict) return
     const operation = beginInlineOperation(editing.jobId)
     setError('')
     try {
-      await commitInlineSave(editing, snapshot.changeSetId, operation)
+      await commitInlineSave(editing, group.classKey, operation)
     } catch (caught) {
       if (!isCurrentInlineOperation(operation)) return
       setStaleConflict(isStaleJobDraftError(caught))
       setError(
         isStaleJobDraftError(caught)
-          ? '다른 변경으로 작업본 기준이 바뀌었습니다. 현재 입력은 유지됩니다.'
+          ? '편집을 시작한 뒤 DB revision이 바뀌었습니다. 현재 입력은 유지됩니다.'
           : getErrorMessage(caught)
       )
     } finally {
@@ -155,7 +158,15 @@ export function useInlineJobEdit(
     try {
       const next = await window.api.listJobData(operation.version)
       if (!isCurrentInlineOperation(operation)) return
-      setSnapshot(next)
+      const group = editableJobGroup(next, selectedJob.jobId)
+      setSnapshot({
+        ...next,
+        drafts: next.drafts.map((draft) =>
+          draft.jobId === selectedJob.jobId && group
+            ? { ...draft, revision: group.databaseRevision ?? 0 }
+            : draft
+        )
+      })
       setEditing(null)
       setEditBaseline(null)
       setStaleConflict(false)
@@ -168,26 +179,22 @@ export function useInlineJobEdit(
   }
 
   const retryInlineLatest = async (): Promise<void> => {
-    if (!version || !editing) return
+    if (!version || !editing || !editBaseline) return
     const operation = beginInlineOperation(editing.jobId)
     try {
       const next = await window.api.listJobData(operation.version)
       if (!isCurrentInlineOperation(operation)) return
-      const latest = next.drafts.find(({ jobId }) => jobId === operation.jobId)
       const databaseJob = next.jobs.find(({ jobId }) => jobId === operation.jobId)
-      if (!next.editorAvailable || !next.changeSetId)
-        throw new Error('현재 버전의 편집 작업본을 사용할 수 없습니다.')
-      if (!latest && !databaseJob) throw new Error('DB 직업 데이터를 찾을 수 없습니다.')
+      const group = editableJobGroup(next, operation.jobId)
+      if (!group || !databaseJob) throw new Error('편집할 대표 직업을 찾을 수 없습니다.')
+      const latest = savedDraft(next, databaseJob)
       const candidate = jobDraftForSave(
-        {
-          ...editing,
-          jobName: latest?.jobName ?? databaseJob!.jobName
-        },
-        latest?.revision ?? 0
+        rebaseJobDraft(editBaseline, editing, latest),
+        group.databaseRevision ?? 0
       )
       setSnapshot(next)
       setEditing(candidate)
-      await commitInlineSave(candidate, next.changeSetId, operation)
+      await commitInlineSave(candidate, group.classKey, operation)
       if (isCurrentInlineOperation(operation)) setError('')
     } catch (caught) {
       if (!isCurrentInlineOperation(operation)) return

@@ -24,23 +24,26 @@ export type JobGroup = {
   representativeName: string
   representativeUnavailable?: boolean
   advancements: JobAdvancement[]
-  databaseMetadata?: Pick<
-    JobDraft,
-    | 'englishName'
-    | 'classGroup'
-    | 'affiliation'
-    | 'race'
-    | 'mainStat'
-    | 'subStat'
-    | 'primaryWeapons'
-    | 'secondaryWeapons'
-  >
+  databaseRevision?: number
+  databaseMetadata?: JobMetadataFields
   appClass?: boolean
   attachmentStages?: { jobId: string; stage: number }[]
 } & (
   | { source: 'taxonomy' }
   | { source: 'catalog' | 'database'; affiliation: string; classGroup: string[]; race?: string }
 )
+
+export type JobMetadataFields = Pick<
+  JobDraft,
+  | 'englishName'
+  | 'classGroup'
+  | 'affiliation'
+  | 'race'
+  | 'mainStat'
+  | 'subStat'
+  | 'primaryWeapons'
+  | 'secondaryWeapons'
+> & { race: string }
 
 export const jobStats = ['STR', 'LUK', 'INT', 'DEX', 'HP'] as const
 
@@ -123,15 +126,14 @@ export type JobDataSnapshot = {
   jobGroups: JobGroup[]
   weaponTypes: WeaponTypeOption[]
   drafts: JobDraft[]
-  changeSetId: string | null
-  editorAvailable: boolean
+  skippedWorkbenchEdits?: string[]
   databaseFallback?: boolean
   taxonomy?: Record<'affiliation' | 'race', TaxonomyOption[]>
 }
 
 export type SaveJobDraftRequest = {
   version: string
-  expectedChangeSetId: string
+  classKey: string
   draft: JobDraft
 }
 

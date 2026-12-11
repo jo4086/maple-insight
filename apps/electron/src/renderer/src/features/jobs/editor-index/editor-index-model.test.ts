@@ -25,9 +25,7 @@ const snapshot: JobDataSnapshot = {
     }
   ],
   drafts: [],
-  weaponTypes: [],
-  changeSetId: null,
-  editorAvailable: true
+  weaponTypes: []
 }
 
 function draft(job: JobSummary, englishName: string, revision: number) {

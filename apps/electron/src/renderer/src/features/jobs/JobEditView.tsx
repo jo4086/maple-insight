@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 
-import type { JobDataSnapshot, JobDraft, SaveJobDraftRequest } from '../../../../shared/job-data'
+import type { JobDataSnapshot, JobDraft } from '../../../../shared/job-data'
 import { pendingWeaponOption } from '../../../../shared/job-weapons'
 import { getErrorMessage } from '../../shared/lib/error-message'
 
@@ -10,10 +10,12 @@ import { WeaponPicker } from './editor/WeaponPicker'
 import {
   decodeJobId,
   draftForGroup,
+  editableJobGroup,
   isStaleJobDraftError,
   jobDraftChanged,
   jobDraftForSave,
   mergeSavedDraft,
+  rebaseJobDraft,
   validateJobDraft,
   withPersistedRevision
 } from './job-model'
@@ -21,13 +23,6 @@ import { JobStatPicker } from './JobStatPicker'
 import { JobTaxonomySelect } from './list/JobTaxonomySelect'
 import { useJobCatalog } from './list/use-job-catalog'
 import { useNavigationWarning } from './use-navigation-warning'
-
-type JobApi = typeof window.api & {
-  listJobData: (version: string) => Promise<JobDataSnapshot>
-  saveJobDraft: (request: SaveJobDraftRequest) => Promise<JobDraft>
-}
-
-const jobApi = (): JobApi => window.api as JobApi
 
 function LabeledField({
   label,
@@ -106,25 +101,18 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
     setMessage('')
     setError('')
     if (!version) return
-    void jobApi()
+    void window.api
       .listJobData(version)
       .then((next) => {
         if (!isCurrentEditor()) return
         const savedDraft = next.drafts.find((candidate) => candidate.jobId === jobId)
         const job = next.jobs.find((candidate) => candidate.jobId === jobId) ?? null
-        if (!job) {
+        const representativeGroup = editableJobGroup(next, jobId)
+        if (!job || !representativeGroup) {
           setSnapshot(next)
-          setError('DB에 없는 직업은 편집 작업본에 저장할 수 없습니다.')
+          setError('현재 버전에서 편집할 대표 직업을 찾을 수 없습니다.')
           return
         }
-        if (!next.editorAvailable || !next.changeSetId) {
-          setSnapshot(next)
-          setError('현재 버전의 편집 작업본을 사용할 수 없습니다. DB 직업 정보만 볼 수 있습니다.')
-          return
-        }
-        const representativeGroup = next.jobGroups.find(
-          ({ representativeJobId }) => representativeJobId === jobId
-        )
         const loaded = savedDraft ?? draftForGroup(job, representativeGroup)
         persistedDrafts.current.set(editorGeneration, loaded)
         persistedDraft.current = loaded
@@ -167,17 +155,19 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
           const revision =
             persistedDrafts.current.get(editorGeneration)?.revision ?? candidate.revision
           const requestDraft = jobDraftForSave(candidate, revision)
-          if (!snapshot?.changeSetId)
-            throw new Error('현재 버전의 편집 작업본을 사용할 수 없습니다.')
-          const saved = await jobApi().saveJobDraft({
+          const group = editableJobGroup(snapshot, candidate.jobId)
+          if (!group) throw new Error('편집할 대표 직업을 찾을 수 없습니다.')
+          const saved = await window.api.savePendingJobEdit({
             version,
-            expectedChangeSetId: snapshot.changeSetId,
+            classKey: group.classKey,
             draft: requestDraft
           })
           if (!isCurrentEditor()) return
           persistedDrafts.current.set(editorGeneration, saved)
           persistedDraft.current = saved
-          setDraft((current) => (current ? mergeSavedDraft(current, saved) : saved))
+          setDraft((current) =>
+            current && sequence !== editSequence.current ? mergeSavedDraft(current, saved) : saved
+          )
           setError('')
           if (announce && sequence === editSequence.current) {
             setMessage('작업본을 저장했습니다.')
@@ -188,7 +178,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
           setStaleConflict(stale)
           setError(
             stale
-              ? '다른 변경으로 작업본 기준이 바뀌었습니다. 현재 입력은 유지되며 사용자 선택 전에는 자동 재시도하지 않습니다.'
+              ? '편집을 시작한 뒤 DB revision이 바뀌었습니다. 현재 입력은 유지되며 사용자 선택 전에는 자동 재시도하지 않습니다.'
               : `${getErrorMessage(caught)} 저장하기를 눌러 다시 시도하세요.`
           )
         } finally {
@@ -198,19 +188,11 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
         }
       })
     },
-    [editorGeneration, editorIdentity, snapshot?.changeSetId, version]
+    [editorGeneration, editorIdentity, snapshot, version]
   )
 
   useEffect(() => {
-    if (
-      !hydrated.current ||
-      !dirty ||
-      !draft ||
-      error ||
-      staleConflict ||
-      !snapshot?.editorAvailable
-    )
-      return
+    if (!hydrated.current || !dirty || !draft || error || staleConflict) return
     const sequence = editSequence.current
     if (lastQueuedSequence.current === sequence) return
     const timer = window.setTimeout(() => {
@@ -219,7 +201,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
       save(draft, sequence, false)
     }, 700)
     return () => window.clearTimeout(timer)
-  }, [dirty, draft, error, save, snapshot?.editorAvailable, staleConflict])
+  }, [dirty, draft, error, save, staleConflict])
 
   const update = <K extends keyof JobDraft>(key: K, value: JobDraft[K]): void => {
     if (!draft || editorContext.current.generation !== editorGeneration) return
@@ -255,7 +237,8 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
   }
 
   const refreshLatest = async (retry: boolean): Promise<void> => {
-    if (!version || !draft) return
+    const baseline = persistedDraft.current
+    if (!version || !draft || !baseline) return
     if (!retry && !window.confirm('현재 입력을 버리고 최신 작업본을 불러올까요?')) return
     const generation = editorGeneration
     const identity = editorIdentity
@@ -263,36 +246,38 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
       editorContext.current.generation === generation && editorContext.current.identity === identity
     setSaving(true)
     try {
-      const next = await jobApi().listJobData(version)
+      const next = await window.api.listJobData(version)
       if (!isCurrentEditor()) return
-      const latest =
-        next.drafts.find(({ jobId: candidateId }) => candidateId === jobId) ??
-        draftForGroup(
-          next.jobs.find(({ jobId: candidateId }) => candidateId === jobId)!,
-          next.jobGroups.find(({ representativeJobId }) => representativeJobId === jobId)
-        )
-      if (!next.editorAvailable || !next.changeSetId)
-        throw new Error('현재 버전의 편집 작업본을 사용할 수 없습니다.')
+      const group = editableJobGroup(next, jobId)
+      const job = next.jobs.find((item) => item.jobId === jobId)
+      if (!group || !job) throw new Error('편집할 대표 직업을 찾을 수 없습니다.')
+      const latest = withPersistedRevision(
+        next.drafts.find((item) => item.jobId === jobId) ?? draftForGroup(job, group),
+        group.databaseRevision ?? 0
+      )
       setSnapshot(next)
       persistedDrafts.current.set(generation, latest)
       persistedDraft.current = latest
       setStaleConflict(false)
       setError('')
       if (retry) {
-        const candidate = jobDraftForSave({ ...draft, jobName: latest.jobName }, latest.revision)
+        const candidate = jobDraftForSave(rebaseJobDraft(baseline, draft, latest))
         const validationErrors = validateJobDraft(candidate)
         if (validationErrors.length) throw new Error(validationErrors.join(' '))
         setDraft(candidate)
-        lastQueuedSequence.current = editSequence.current
-        const saved = await jobApi().saveJobDraft({
+        const sequence = editSequence.current
+        lastQueuedSequence.current = sequence
+        const saved = await window.api.savePendingJobEdit({
           version,
-          expectedChangeSetId: next.changeSetId,
+          classKey: group.classKey,
           draft: candidate
         })
         if (!isCurrentEditor()) return
         persistedDrafts.current.set(generation, saved)
         persistedDraft.current = saved
-        setDraft((current) => (current ? mergeSavedDraft(current, saved) : saved))
+        setDraft((current) =>
+          current && sequence !== editSequence.current ? mergeSavedDraft(current, saved) : saved
+        )
         setMessage('최신 기준으로 작업본을 저장했습니다.')
       } else {
         setDraft(latest)
@@ -320,10 +305,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
   if (!draft) {
     return (
       <div className="px-[42px] pt-[42px] text-body text-app-muted max-[1200px]:px-7 max-[767px]:px-4 max-[767px]:pt-6">
-        {error ||
-          (snapshot && !snapshot.editorAvailable
-            ? '현재 버전의 편집 작업본을 사용할 수 없습니다. DB 직업 정보는 직업 정보 화면에서 볼 수 있습니다.'
-            : '직업 작업본을 불러오는 중입니다.')}
+        {error || '직업 정보를 불러오는 중입니다.'}
       </div>
     )
   }
@@ -339,7 +321,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
             {representativeGroups[0]?.representativeName ?? draft.jobName}
           </h1>
           <p className="m-0 text-small text-app-muted">
-            변경사항은 편집 작업본에 자동 저장됩니다. raw 데이터와 DB는 변경하지 않습니다.
+            변경사항은 DB 반영 대기 목록에 자동 저장됩니다.
           </p>
         </div>
         <span className={`text-small ${dirty || saving ? 'text-app-warning' : 'text-app-accent'}`}>
@@ -546,7 +528,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
         </button>
         <button
           className="action-primary"
-          disabled={!dirty || saving || staleConflict || !snapshot?.editorAvailable}
+          disabled={!dirty || saving || staleConflict}
           type="button"
           onClick={explicitSave}
         >

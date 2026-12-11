@@ -1,12 +1,15 @@
+import { isDeepStrictEqual } from 'node:util'
+
 import type { JobClassChanges, JobClassInput } from '@maple/db/admin'
 
 import {
   isPromotionStage,
   type JobCatalog,
+  type PromotedClass,
   type PromoteJobsRequest
 } from '../../../shared/job-catalog'
-import { migrateClassGroups, parseJobStats } from '../../../shared/job-data'
-import { isTaxonomyKey } from '../../../shared/job-taxonomy-options'
+import { defaultJobStats, migrateClassGroups, parseJobStats } from '../../../shared/job-data'
+import { isTaxonomyKey, type TaxonomyOption } from '../../../shared/job-taxonomy-options'
 import { weaponClassGroups, type PendingWeaponType } from '../../../shared/job-weapons'
 import type { JobMetadataRecord } from '../workbench/edit-workbench'
 
@@ -80,7 +83,7 @@ function statValues(value: string): string[] {
 
 export function metadataInput(
   metadata: JobDbMetadata,
-  options: Pick<JobClassDatabase, 'affiliations' | 'races'>,
+  options: Record<'affiliations' | 'races', readonly TaxonomyOption[]>,
   pendingWeapons: Map<string, string>
 ): Omit<JobClassInput, 'key' | 'source' | 'displayName' | 'advancements'> {
   const affiliationKey = options.affiliations.find(
@@ -101,13 +104,16 @@ export function metadataInput(
       weapons.push({ ...reference, slot, sortOrder: weapons.length })
     }
   }
+  const classGroupKeys = metadata.classGroup.map((label) => {
+    const group = weaponClassGroups.find((group) => group.label === label || group.key === label)
+    if (!group) throw new Error(`등록된 직업군을 찾을 수 없습니다. ${label}`)
+    return group.key
+  })
+  if (new Set(classGroupKeys).size !== classGroupKeys.length)
+    throw new Error('직업군이 중복되었습니다.')
   return {
     englishName: metadata.englishName.trim() || null,
-    classGroupKeys: metadata.classGroup.map((label) => {
-      const group = weaponClassGroups.find((group) => group.label === label || group.key === label)
-      if (!group) throw new Error(`등록된 직업군을 찾을 수 없습니다. ${label}`)
-      return group.key
-    }),
+    classGroupKeys,
     affiliationKey: affiliationKey ?? null,
     raceKey: metadata.race || null,
     mainStats: statValues(metadata.mainStat),
@@ -121,9 +127,34 @@ export function normalizedMetadata(record: JobMetadataRecord, race: string): Job
   return {
     ...after,
     englishName: after.englishName.trim(),
-    classGroup: migrateClassGroups(after.classGroup),
+    classGroup: migrateClassGroups(after.classGroup).map(
+      (value) => weaponClassGroups.find(({ key }) => key === value)?.label ?? value
+    ),
     race: after.race ?? race,
     mainStat: statValues(after.mainStat).join(', '),
     subStat: statValues(after.subStat).join(', ')
   }
+}
+
+export function promotedJobMetadata(created: PromotedClass): JobDbMetadata {
+  return {
+    englishName: '',
+    classGroup: created.classGroup,
+    affiliation: created.affiliation,
+    race: created.race,
+    ...defaultJobStats(created.displayName, created.classGroup),
+    primaryWeapons: [],
+    secondaryWeapons: []
+  }
+}
+
+export function changedJobFields(
+  before: JobDbMetadata,
+  after: JobDbMetadata
+): Partial<JobDbMetadata> {
+  return Object.fromEntries(
+    (Object.keys(before) as (keyof JobDbMetadata)[])
+      .filter((field) => !isDeepStrictEqual(before[field], after[field]))
+      .map((field) => [field, after[field]])
+  )
 }
