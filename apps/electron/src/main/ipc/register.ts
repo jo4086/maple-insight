@@ -4,6 +4,7 @@ import type { MainProcessRuntime } from '../app/runtime'
 
 import { registerDataImportHandlers } from './data-import'
 import { registerDataVersionHandlers } from './data-versions'
+import { registerJobCatalogHandlers } from './job-catalog'
 import { registerJobDataHandlers } from './job-data'
 import { registerRawDataDiffHandlers } from './raw-data-diff'
 import { registerScreenshotHandlers } from './screenshot'
@@ -19,6 +20,7 @@ export interface MainIpcContext extends MainProcessRuntime {
 export function registerIpcHandlers(context: MainIpcContext): () => void {
   const channels = [
     ...registerJobDataHandlers(context),
+    ...registerJobCatalogHandlers(context),
     ...registerSkillDataHandlers(context),
     ...registerSkillImageHandlers(context),
     ...registerRawDataDiffHandlers(context),

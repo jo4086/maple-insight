@@ -40,6 +40,14 @@ type MapleAdminApi = {
   ) => () => void
   listDataVersions: () => Promise<string[]>
   listJobData: (version: string) => Promise<JobDataSnapshot>
+  getJobCatalog: () => Promise<JobCatalog>
+  setJobsHidden: (request: SetJobsHiddenRequest) => Promise<JobCatalog>
+  addAffiliation: (request: TaxonomyOption) => Promise<JobCatalog>
+  addRace: (request: TaxonomyOption) => Promise<JobCatalog>
+  promoteJobs: (version: string, request: PromoteJobsRequest) => Promise<JobCatalog>
+  attachJobs: (version: string, request: AttachJobsRequest) => Promise<JobCatalog>
+  addPendingWeaponType: (request: NewWeaponType) => Promise<JobCatalog>
+  demoteClass: (classKey: string) => Promise<JobCatalog>
   listSkillData: (request: ListSkillDataRequest) => Promise<SkillSummary[]>
   listSkillLevels: (request: ListSkillLevelsRequest) => Promise<SkillLevel[]>
   listSkillImages: (request: ListSkillImagesRequest) => Promise<SkillImageData[]>
@@ -87,6 +95,13 @@ declare global {
 
 export {}
 import type {
+  AttachJobsRequest,
+  JobCatalog,
+  PromoteJobsRequest,
+  SetJobsHiddenRequest
+} from '../shared/job-catalog'
+import type { TaxonomyOption } from '../shared/job-taxonomy-options'
+import type {
   ClientSkillTableExportProgress,
   DataDirectoryConversionProgress,
   DataDirectoryConversionRequest,
@@ -108,6 +123,7 @@ import type {
   JobDataSnapshot,
   JobDraft,
   JobDraftRecoveryPreview,
+  NewWeaponType,
   SaveJobDraftRequest
 } from '../shared/job-data'
 import type { Wcr2Status, Wcr2UpdateProgress, Wcr2UpdateResult } from '../shared/wcr2'

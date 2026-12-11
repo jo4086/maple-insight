@@ -46,7 +46,7 @@ function isCopySelectedJobDraftRecoveryRequest(
   )
 }
 
-function isVersion(value: unknown): value is string {
+export function isVersion(value: unknown): value is string {
   return (
     typeof value === 'string' &&
     /^\d+\.\d+\.\d+$/.test(value) &&

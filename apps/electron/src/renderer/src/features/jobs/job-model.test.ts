@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
+import type { PromotedClass } from '../../../../shared/job-catalog'
 import type { JobDraft, JobGroup, NewWeaponType } from '../../../../shared/job-data'
+import { validateNewWeaponType, pendingWeaponOption } from '../../../../shared/job-weapons'
 import type { RawDataComparison } from '../../../../shared/raw-data-diff'
 
 import {
   emptyJobDraft,
+  jobDraftChanged,
   emptyJobFilters,
   fallbackJobs,
   filterJobGroups,
@@ -19,7 +22,8 @@ import {
   prefillEnglishName,
   shouldConfirmInlineNavigation,
   validateJobDraft,
-  validateNewWeaponType,
+  occupiedAttachmentStages,
+  weaponCandidates,
   weaponOptionLabel,
   withPersistedRevision
 } from './job-model'
@@ -39,6 +43,7 @@ const draft: JobDraft = {
 }
 
 const heroGroup: JobGroup = {
+  source: 'taxonomy',
   classKey: 'hero',
   representativeJobId: '112',
   representativeName: '히어로 DB',
@@ -146,6 +151,7 @@ describe('job model', () => {
 
   it('filters DB-backed groups from representative classification and lets drafts override it', () => {
     const xenonGroup: JobGroup = {
+      source: 'taxonomy',
       classKey: 'xenon',
       representativeJobId: '3614',
       representativeName: '제논 DB',
@@ -213,12 +219,14 @@ describe('job model', () => {
 
   it('normalizes Mikhail affiliation while preserving ordinary group filters', () => {
     const mikhailGroup: JobGroup = {
+      source: 'taxonomy',
       classKey: 'mikhail',
       representativeJobId: '5112',
       representativeName: '미하일',
       advancements: [{ jobId: '5112', jobName: '미하일', stage: 4, requiresReview: false }]
     }
     const soulMasterGroup: JobGroup = {
+      source: 'taxonomy',
       classKey: 'soul-master',
       representativeJobId: '1112',
       representativeName: '소울마스터',
@@ -338,22 +346,46 @@ describe('job model', () => {
       handType: 'oneHanded',
       weaponConstant: '1.2'
     }
-    expect(validateNewWeaponType(weapon, [], [])).toContain(
-      '에너지소드를 제외한 무기 직업군은 하나만 선택할 수 있습니다.'
+    expect(() => validateNewWeaponType(weapon)).toThrow(
+      'Invalid new weapon type class group selection'
     )
-    expect(
-      validateNewWeaponType(
-        {
-          ...weapon,
-          key: '650e8400-e29b-41d4-a716-446655440000',
-          part: '에너지소드',
-          englishName: 'Energy Sword',
-          classGroupKeys: ['thief', 'pirate']
-        },
-        [],
-        []
-      )
-    ).toEqual([])
+    const energySword = {
+      ...weapon,
+      part: '에너지소드',
+      englishName: 'Energy Sword',
+      classGroupKeys: ['thief', 'pirate']
+    }
+    expect(validateNewWeaponType(energySword)).toEqual(energySword)
+    const pending = pendingWeaponOption({ ...energySword, createdAt: '2026-12-10T00:00:00.000Z' })
+    expect(weaponCandidates([pending], 'weapon', '도적', false)).toEqual([pending])
+    expect(weaponCandidates([pending], 'subWeapon', '도적', false)).toEqual([])
+    expect(weaponOptionLabel(pending)).toBe('에너지소드')
+  })
+
+  it('disables only stages occupied by the selected app class', () => {
+    const lete: PromotedClass = {
+      classKey: 'app-lete',
+      displayName: '레테',
+      affiliation: '',
+      classGroup: '',
+      race: '',
+      stages: [
+        { jobId: '19000', stage: 0 },
+        { jobId: '19112', stage: 4 }
+      ],
+      createdAt: '2026-12-10T00:00:00.000Z'
+    }
+    const other = {
+      ...lete,
+      classKey: 'app-other',
+      stages: [
+        { jobId: '19912', stage: 4 },
+        { jobId: '19913', stage: 6 }
+      ]
+    }
+    expect(occupiedAttachmentStages(lete.classKey, [lete, other])).toEqual(new Set([0, 4]))
+    expect(occupiedAttachmentStages(other.classKey, [lete, other])).toEqual(new Set([4, 6]))
+    expect(occupiedAttachmentStages('', [lete, other]).size).toBe(0)
   })
 
   it('reads only well-formed added jobs from saved raw comparison', () => {
@@ -459,5 +491,62 @@ describe('job model', () => {
 
   it('encodes route IDs', () => {
     expect(jobEditPath('10/20')).toBe('/class/edit/10%2F20')
+  })
+})
+
+describe('weaponCandidates', () => {
+  const weapon = (key: string, category: 'weapon' | 'subWeapon', classGroupKeys: string[]) => ({
+    key,
+    category,
+    part: key,
+    classGroupKeys,
+    handType: null,
+    weaponConstant: null
+  })
+  const options = [
+    weapon('sword', 'weapon', ['warrior']),
+    weapon('staff', 'weapon', ['mage']),
+    weapon('energy-sword', 'weapon', ['thief', 'pirate']),
+    weapon('shared', 'weapon', []),
+    weapon('medal', 'subWeapon', ['warrior'])
+  ]
+  const keys = (list: { key: string }[]) => list.map(({ key }) => key)
+
+  it('keeps only weapons for the job class group plus unrestricted ones', () => {
+    expect(keys(weaponCandidates(options, 'weapon', '전사', false))).toEqual(['sword', 'shared'])
+    expect(keys(weaponCandidates(options, 'weapon', '해적', false))).toEqual([
+      'energy-sword',
+      'shared'
+    ])
+  })
+
+  it('shows every weapon of the category when asked or when no class group is set', () => {
+    expect(keys(weaponCandidates(options, 'weapon', '전사', true))).toHaveLength(4)
+    expect(keys(weaponCandidates(options, 'weapon', '', false))).toHaveLength(4)
+    expect(keys(weaponCandidates(options, 'subWeapon', '전사', false))).toEqual(['medal'])
+  })
+})
+
+describe('jobDraftChanged', () => {
+  it('ignores key order and a missing optional race from a first-time draft', () => {
+    const local = emptyJobDraft({ jobId: '19212', jobName: '레테' })
+    const edited: JobDraft = { ...local, englishName: 'Lete', race: 'demon' }
+    const saved: JobDraft = {
+      jobId: '19212',
+      jobName: '레테',
+      race: 'demon',
+      englishName: 'Lete',
+      classGroup: '',
+      affiliation: '',
+      mainStat: '',
+      subStat: '',
+      primaryWeapons: [],
+      secondaryWeapons: [],
+      newWeaponTypes: [],
+      revision: 0
+    }
+    expect(jobDraftChanged(saved, edited)).toBe(false)
+    expect(jobDraftChanged(local, { ...local, race: '' })).toBe(false)
+    expect(jobDraftChanged(saved, { ...edited, mainStat: 'INT' })).toBe(true)
   })
 })

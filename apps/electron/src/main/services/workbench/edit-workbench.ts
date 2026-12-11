@@ -5,6 +5,8 @@ import type { FileHandle } from 'node:fs/promises'
 import { lstat, mkdir, open, readdir, rename, rmdir, unlink } from 'node:fs/promises'
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
+import { isTaxonomyKey } from '../../../shared/job-taxonomy-options'
+
 export type EditWorkbenchManifest = {
   schemaVersion: 1
   changeSetId: string
@@ -37,6 +39,7 @@ export type JobMetadataAfter = {
   englishName: string
   classGroup: string
   affiliation: string
+  race?: string
   mainStat: string
   subStat: string
   primaryWeapons: string[]
@@ -912,8 +915,18 @@ function assertJobMetadataString(value: unknown, field: string): asserts value i
 }
 
 function assertJobMetadataAfter(value: unknown): asserts value is JobMetadataAfter {
-  if (!isObject(value) || !hasExactFields(value, JOB_METADATA_AFTER_FIELDS))
+  if (
+    !isObject(value) ||
+    !hasExactFields(
+      value,
+      Object.hasOwn(value, 'race')
+        ? [...JOB_METADATA_AFTER_FIELDS, 'race']
+        : JOB_METADATA_AFTER_FIELDS
+    )
+  )
     throw new Error('Unsupported job metadata after fields')
+  if (Object.hasOwn(value, 'race') && value.race !== '' && !isTaxonomyKey(value.race))
+    throw new Error('Invalid job metadata after field: race')
   for (const field of ['englishName', 'classGroup', 'affiliation', 'mainStat', 'subStat'] as const)
     assertJobMetadataString(value[field], field)
   for (const field of ['primaryWeapons', 'secondaryWeapons'] as const) {

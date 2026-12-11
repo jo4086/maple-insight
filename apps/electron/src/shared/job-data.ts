@@ -14,7 +14,10 @@ export type JobGroup = {
   representativeJobId: string
   representativeName: string
   advancements: JobAdvancement[]
-}
+} & (
+  | { source: 'taxonomy' }
+  | { source: 'catalog'; affiliation: string; classGroup: string; race?: string }
+)
 
 export const jobStats = ['STR', 'LUK', 'INT', 'DEX'] as const
 
@@ -59,6 +62,7 @@ export type JobDraft = {
   englishName: string
   classGroup: string
   affiliation: string
+  race?: string
   mainStat: string
   subStat: string
   primaryWeapons: string[]
@@ -107,6 +111,7 @@ export type JobDraftRecoveryPreview = {
       englishName: string
       classGroup: string
       affiliation: string
+      race?: string
       mainStat: string
       subStat: string
       primaryWeapons: string[]

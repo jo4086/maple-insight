@@ -1,0 +1,115 @@
+import {
+  isCatalogJobId,
+  validateAttachment,
+  validatePromotion,
+  type AttachJobsRequest,
+  type PromoteJobsRequest,
+  type SetJobsHiddenRequest
+} from '../../shared/job-catalog'
+import {
+  addAffiliation,
+  addRace,
+  addPendingWeaponType,
+  attachJobs,
+  demoteClass,
+  promoteJobs,
+  readJobCatalog,
+  setJobsHidden
+} from '../services/jobs/job-catalog'
+import { listDatabaseWeaponTypes, listTaxonomyJobGroups } from '../services/jobs/job-data'
+import { groupedJobIds } from '../services/jobs/promoted-job-groups'
+
+import { isVersion } from './job-data'
+import type { MainIpcContext } from './register'
+
+const ADD_AFFILIATION_CHANNEL = 'job-catalog:add-affiliation'
+const ADD_RACE_CHANNEL = 'job-catalog:add-race'
+const ATTACH_CHANNEL = 'job-catalog:attach'
+const ADD_WEAPON_CHANNEL = 'job-catalog:add-pending-weapon-type'
+const GET_CHANNEL = 'job-catalog:get'
+const PROMOTE_CHANNEL = 'job-catalog:promote'
+const DEMOTE_CHANNEL = 'job-catalog:demote'
+const SET_HIDDEN_CHANNEL = 'job-catalog:set-hidden'
+
+function isRequest(value: unknown): value is SetJobsHiddenRequest {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const { jobIds, hidden } = value as Partial<SetJobsHiddenRequest>
+  return (
+    Object.keys(value).length === 2 &&
+    typeof hidden === 'boolean' &&
+    Array.isArray(jobIds) &&
+    jobIds.length >= 1 &&
+    jobIds.length <= 500 &&
+    Array.from(jobIds).every(isCatalogJobId)
+  )
+}
+
+export function registerJobCatalogHandlers({
+  ipcMain,
+  resolveManagedDataRoot,
+  resolveValidationEnvironment
+}: Pick<
+  MainIpcContext,
+  'ipcMain' | 'resolveManagedDataRoot' | 'resolveValidationEnvironment'
+>): string[] {
+  async function assertUnclassified(
+    dataRoot: string,
+    version: string,
+    stages: PromoteJobsRequest['stages']
+  ): Promise<void> {
+    const environment = await resolveValidationEnvironment(version)
+    const taxonomyIds = groupedJobIds(
+      await listTaxonomyJobGroups({ dataRoot, environment, version })
+    )
+    if (stages.some(({ jobId }) => taxonomyIds.has(jobId))) throw new Error('already-classified')
+  }
+
+  ipcMain.handle(GET_CHANNEL, () => readJobCatalog(resolveManagedDataRoot()))
+  ipcMain.handle(SET_HIDDEN_CHANNEL, (_, request: unknown) => {
+    if (!isRequest(request)) throw new Error('Invalid job catalog set-hidden request')
+    return setJobsHidden(resolveManagedDataRoot(), request)
+  })
+  ipcMain.handle(PROMOTE_CHANNEL, async (_, version: unknown, request: unknown) => {
+    if (!isVersion(version)) throw new Error('Invalid job data version')
+    const errors = validatePromotion(request)
+    if (errors.length) throw new Error(errors.join(', '))
+    const input = request as PromoteJobsRequest
+    const dataRoot = resolveManagedDataRoot()
+    await assertUnclassified(dataRoot, version, input.stages)
+    return promoteJobs(dataRoot, input)
+  })
+  ipcMain.handle(ATTACH_CHANNEL, async (_, version: unknown, request: unknown) => {
+    if (!isVersion(version)) throw new Error('Invalid job data version')
+    const dataRoot = resolveManagedDataRoot()
+    const catalog = await readJobCatalog(dataRoot)
+    const errors = validateAttachment(request, catalog.promotedClasses)
+    if (errors.length) throw new Error(errors.join(', '))
+    const input = request as AttachJobsRequest
+    await assertUnclassified(dataRoot, version, input.stages)
+    return attachJobs(dataRoot, input)
+  })
+  ipcMain.handle(ADD_WEAPON_CHANNEL, async (_, request: unknown) => {
+    const dataRoot = resolveManagedDataRoot()
+    return addPendingWeaponType(dataRoot, request, await listDatabaseWeaponTypes())
+  })
+  ipcMain.handle(DEMOTE_CHANNEL, (_, classKey: unknown) => {
+    if (typeof classKey !== 'string') throw new Error('unknown-class-key')
+    return demoteClass(resolveManagedDataRoot(), classKey)
+  })
+  ipcMain.handle(ADD_AFFILIATION_CHANNEL, (_, request: unknown) =>
+    addAffiliation(resolveManagedDataRoot(), request)
+  )
+  ipcMain.handle(ADD_RACE_CHANNEL, (_, request: unknown) =>
+    addRace(resolveManagedDataRoot(), request)
+  )
+  return [
+    GET_CHANNEL,
+    SET_HIDDEN_CHANNEL,
+    PROMOTE_CHANNEL,
+    ATTACH_CHANNEL,
+    ADD_WEAPON_CHANNEL,
+    DEMOTE_CHANNEL,
+    ADD_AFFILIATION_CHANNEL,
+    ADD_RACE_CHANNEL
+  ]
+}
