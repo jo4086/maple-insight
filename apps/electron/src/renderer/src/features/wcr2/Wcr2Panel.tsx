@@ -60,6 +60,11 @@ export function Wcr2Panel({
             <p className="mt-1 mb-0 text-caption text-app-muted">
               설치 {versionLabel(status.installedVersion)} ({status.installDir}) · 추출기{' '}
               {versionLabel(status.extractorVersion)}
+              {status.extractorBuildStale && (
+                <span className="text-app-warning">
+                  {' · '}추출기 빌드가 소스보다 오래됨(다음 추출 때 다시 빌드, WSL에서는 몇 분 걸림)
+                </span>
+              )}
               {latest && (
                 <>
                   {' · '}

@@ -11,6 +11,7 @@ import type {
   SkillImageIdentity
 } from '../../../shared/skill-images'
 
+import { ensureExtractorBuilt } from './extractor-build'
 import {
   dotnetCommand,
   pathForWindows,
@@ -113,6 +114,7 @@ async function runExtractor(
   selection: ExtractorSelection,
   onProgress?: (progress: SkillImageExtractionProgress) => void
 ): Promise<ExtractSkillImagesResult> {
+  await ensureExtractorBuilt()
   const { wzPath: windowsWzPath, extractorPath: windowsExtractorPath } =
     await resolveExtractorPaths()
   const windowsOutputRoot = await pathForWindows(join(resolveSkillImageRoot(), version))

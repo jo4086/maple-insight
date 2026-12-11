@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { app } from 'electron'
 
 import type { ClientSkillTableExportProgress } from '../../../shared/data-import'
+import { ensureExtractorBuilt } from '../skills/extractor-build'
 import {
   dotnetCommand,
   pathForWindows,
@@ -66,6 +67,7 @@ async function runTableExport(
   version: string,
   onProgress?: (progress: ClientSkillTableExportProgress) => void
 ): Promise<ClientSkillTableExportResult> {
+  await ensureExtractorBuilt()
   const { wzPath, extractorPath } = await resolveExtractorPaths()
   const root = exportRoot()
   await rm(root, { recursive: true, force: true })

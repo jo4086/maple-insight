@@ -24,6 +24,8 @@ export type Wcr2Status = {
   installUpdateAvailable: boolean
   /** 개발 모드에서만 추출기를 다시 빌드할 수 있어 업데이트를 지원한다. */
   updateSupported: boolean
+  /** 개발 실행에서 추출기 빌드 결과물이 소스·DLL보다 오래됨. 다음 추출 때 다시 빌드한다. */
+  extractorBuildStale: boolean
 }
 
 export type Wcr2UpdatePhase =
