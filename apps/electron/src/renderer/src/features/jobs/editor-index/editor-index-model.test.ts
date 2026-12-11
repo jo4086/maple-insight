@@ -43,6 +43,7 @@ describe('editorEntries', () => {
         mainStat: 'STR',
         subStat: 'DEX',
         primaryWeapon: '—',
+        secondaryWeapon: '—',
         jobName: '히어로',
         affiliation: '모험가',
         classGroup: '전사',

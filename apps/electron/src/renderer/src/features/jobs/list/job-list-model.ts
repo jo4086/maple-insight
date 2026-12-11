@@ -18,18 +18,19 @@ export function buildClassJobRows(
     const draft =
       byId.get(group.representativeJobId) ??
       draftForGroup({ jobId: group.representativeJobId, jobName: group.representativeName }, group)
-    const [weaponKey, ...otherWeapons] = draft?.primaryWeapons ?? []
-    const weapon = weaponsByKey.get(weaponKey)
-    const weaponLabel = weapon ? weaponOptionLabel(weapon) : weaponKey
+    const weaponSummary = ([key, ...others]: readonly string[] = []) => {
+      const option = weaponsByKey.get(key)
+      const label = option ? weaponOptionLabel(option) : key
+      return label ? label + (others.length ? ` +${others.length}` : '') : '—'
+    }
     return {
       classKey: group.classKey,
       source: group.source,
       ...(group.appClass ? { appClass: true } : {}),
       mainStat: draft?.mainStat.trim() || '—',
       subStat: draft?.subStat.trim() || '—',
-      primaryWeapon: weaponLabel
-        ? weaponLabel + (otherWeapons.length ? ` +${otherWeapons.length}` : '')
-        : '—',
+      primaryWeapon: weaponSummary(draft?.primaryWeapons),
+      secondaryWeapon: weaponSummary(draft?.secondaryWeapons),
       jobId: group.representativeJobId,
       ...(group.representativeUnavailable ? { representativeUnavailable: true } : {}),
       jobName: group.representativeName,

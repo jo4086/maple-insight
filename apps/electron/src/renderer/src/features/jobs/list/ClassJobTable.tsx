@@ -1,8 +1,10 @@
 import { ArrowDown, Lock, Pencil } from 'lucide-react'
 
+import { ColumnResizeHandle } from './ColumnResizeHandle'
 import type { ClassJobRow } from './job-list-model'
 import { JobRowName } from './JobRowName'
 import { RowCheckbox } from './RowCheckbox'
+import { useFillColumnWidths } from './use-column-widths'
 import type { RowSelection } from './use-row-selection'
 
 type Props = {
@@ -19,7 +21,8 @@ type Props = {
   onDemote: (classKey: string) => void
 }
 
-const headers = [
+const CHECKBOX_WIDTH = 32
+const columns = [
   'jobID',
   '최종직업명',
   '소속군',
@@ -27,10 +30,18 @@ const headers = [
   '주스탯',
   '부스탯',
   '주무기',
+  '보조무기',
   '연결 jobID',
   '내리기',
   '편집'
-]
+] as const
+/** 최종직업명 takes the width the other columns leave. */
+const NAME_COLUMN = 1
+
+/** Marks a cell's content so its natural width sets the column's default width. */
+function Fit({ column, children }: { column: number; children: React.ReactNode }) {
+  return <span data-cell-content={column}>{children}</span>
+}
 
 export function ClassJobTable({
   rows,
@@ -45,24 +56,27 @@ export function ClassJobTable({
   canDemote,
   onDemote
 }: Props): React.JSX.Element {
+  const layout = useFillColumnWidths({
+    storageKey: 'job-list-formal-column-widths',
+    count: columns.length,
+    flexIndex: NAME_COLUMN,
+    leadingWidth: CHECKBOX_WIDTH,
+    measureKey: rows
+  })
+  const { widths } = layout
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" ref={layout.containerRef}>
       <table
+        ref={layout.tableRef}
         aria-labelledby={headingId}
-        className="w-full min-w-[700px] table-fixed border-collapse text-left text-small"
+        className="table-fixed border-collapse text-left text-small"
+        style={{ width: layout.tableWidth }}
       >
         <colgroup>
-          <col className="w-8" />
-          <col className="w-14" />
-          <col />
-          <col className="w-20" />
-          <col className="w-13" />
-          <col className="w-16" />
-          <col className="w-16" />
-          <col className="w-20" />
-          <col className="w-[18%]" />
-          <col className="w-11" />
-          <col className="w-11" />
+          <col style={{ width: CHECKBOX_WIDTH }} />
+          {widths.map((width, index) => (
+            <col key={columns[index]} style={{ width }} />
+          ))}
         </colgroup>
         <thead className="border-b border-app-border bg-app-surface-2 text-caption text-app-muted">
           <tr>
@@ -75,13 +89,22 @@ export function ClassJobTable({
                 onChange={selection.toggleAll}
               />
             </th>
-            {headers.map((label) => (
+            {columns.map((label, index) => (
               <th
-                className="px-2 py-2 whitespace-nowrap nth-last-[-n+2]:text-center"
+                className="relative px-2 py-2 whitespace-nowrap nth-last-[-n+2]:text-center"
                 key={label}
                 scope="col"
               >
-                {label}
+                <span data-column-label>{label}</span>
+                {layout.resizable(index) && (
+                  <ColumnResizeHandle
+                    label={label}
+                    width={widths[index]}
+                    onBegin={layout.beginResize}
+                    onReset={() => layout.reset(index)}
+                    onResize={(delta) => layout.resize(index, delta)}
+                  />
+                )}
               </th>
             ))}
           </tr>
@@ -112,7 +135,9 @@ export function ClassJobTable({
                     onChange={() => selection.toggle(jobId)}
                   />
                 </td>
-                <td className="px-2 py-2 font-mono">{visibleId || '—'}</td>
+                <td className="px-2 py-2 font-mono whitespace-nowrap">
+                  <Fit column={0}>{visibleId || '—'}</Fit>
+                </td>
                 <td className="px-2 py-2">
                   <JobRowName
                     disabled={!canOpen}
@@ -122,13 +147,26 @@ export function ClassJobTable({
                     labels={rowLabels?.get(jobId)}
                   />
                 </td>
-                <td className="truncate px-2 py-2 text-app-muted">{affiliation}</td>
-                <td className="truncate px-2 py-2 text-app-muted">{classGroup}</td>
-                <td className="truncate px-2 py-2 text-app-muted">{row.mainStat}</td>
-                <td className="truncate px-2 py-2 text-app-muted">{row.subStat}</td>
-                <td className="truncate px-2 py-2 text-app-muted">{row.primaryWeapon}</td>
-                <td className="px-2 py-2">
-                  <div className="flex flex-wrap gap-1">
+                <td className="truncate px-2 py-2 text-app-muted">
+                  <Fit column={2}>{affiliation}</Fit>
+                </td>
+                <td className="truncate px-2 py-2 text-app-muted">
+                  <Fit column={3}>{classGroup}</Fit>
+                </td>
+                <td className="truncate px-2 py-2 text-app-muted">
+                  <Fit column={4}>{row.mainStat}</Fit>
+                </td>
+                <td className="truncate px-2 py-2 text-app-muted">
+                  <Fit column={5}>{row.subStat}</Fit>
+                </td>
+                <td className="truncate px-2 py-2 text-app-muted">
+                  <Fit column={6}>{row.primaryWeapon}</Fit>
+                </td>
+                <td className="truncate px-2 py-2 text-app-muted">
+                  <Fit column={7}>{row.secondaryWeapon}</Fit>
+                </td>
+                <td className="overflow-hidden px-2 py-2">
+                  <div className="inline-flex gap-1 align-middle" data-cell-content={8}>
                     {linkedJobIds.slice(0, 6).map((id) => (
                       <code
                         className="rounded bg-app-surface-2 px-1 font-mono text-micro text-app-muted"
@@ -143,6 +181,7 @@ export function ClassJobTable({
                 </td>
                 <td className="text-center">
                   <button
+                    data-cell-content={9}
                     aria-label={demoteLabel}
                     data-row-action
                     className="inline-grid size-8 place-items-center rounded text-app-muted enabled:hover:bg-app-surface-hover enabled:hover:text-app-accent disabled:opacity-60"
@@ -155,6 +194,7 @@ export function ClassJobTable({
                 </td>
                 <td className="text-center">
                   <button
+                    data-cell-content={10}
                     aria-label={`${jobName} 편집`}
                     className="inline-grid size-8 place-items-center rounded text-app-muted hover:bg-app-surface-hover hover:text-app-accent disabled:opacity-40"
                     data-row-action

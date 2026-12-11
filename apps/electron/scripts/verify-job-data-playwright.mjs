@@ -1275,6 +1275,78 @@ async function verifyListManagement(page) {
   await formal.getByRole('columnheader', { name: '주스탯' }).waitFor()
   await formal.getByRole('columnheader', { name: '부스탯' }).waitFor()
   await formal.getByRole('columnheader', { name: '주무기' }).waitFor()
+  await formal.getByRole('columnheader', { name: '보조무기' }).waitFor()
+  const formalTable = formal.getByRole('table')
+  const tableFills = () =>
+    formalTable.evaluate(
+      (table) => Math.abs(table.offsetWidth - table.parentElement.clientWidth) < 1
+    )
+  assert(await tableFills(), 'Formal table does not fill the list width.')
+  // Defaults fit the content: no header label or cell text is cut.
+  const cutCells = await formalTable.evaluate((table) =>
+    [...table.querySelectorAll('[data-column-label], [data-cell-content]')]
+      .filter((content) => {
+        // Compare with the cell's content edge: any overflow past it shows an ellipsis.
+        const cell = content.closest('th, td')
+        const contentEdge =
+          cell.getBoundingClientRect().right - parseFloat(getComputedStyle(cell).paddingRight)
+        return content.getBoundingClientRect().right > contentEdge + 0.01
+      })
+      .map((content) => content.textContent)
+  )
+  assert(!cutCells.length, `Default widths cut: ${cutCells.join(', ')}`)
+  const drag = async (name, dx) => {
+    const box = await formal
+      .getByRole('separator', { name: `${name} 열 너비`, exact: true })
+      .boundingBox()
+    const y = box.y + box.height / 2
+    await page.mouse.move(box.x + box.width / 2, y)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width / 2 + dx, y, { steps: 4 })
+    await page.mouse.up()
+  }
+  const headerWidth = async (name) =>
+    (await formal.getByRole('columnheader', { name: new RegExp(`^${name}`) }).boundingBox()).width
+  // jobID is left of 최종직업명, so 최종직업명 absorbs the change and the table still fills.
+  const idWidth = await headerWidth('jobID')
+  const nameWidth = await headerWidth('최종직업명')
+  await drag('jobID', 60)
+  assert(
+    Math.abs((await headerWidth('jobID')) - idWidth - 60) < 2,
+    'jobID did not follow the drag.'
+  )
+  assert(
+    Math.abs((await headerWidth('최종직업명')) - nameWidth + 60) < 2,
+    '최종직업명 did not absorb the drag.'
+  )
+  assert(await tableFills(), 'Table stopped filling the width after a drag.')
+  assert(
+    (await page.evaluate(() => localStorage.getItem('job-list-formal-column-widths'))) !== null,
+    'Column widths were not stored.'
+  )
+  assert((await detail.count()) === 0, 'Dragging a divider opened a job.')
+  // Dragging far left stops at the header label: jobID | 최종직업명 labels are never cut.
+  await drag('jobID', -400)
+  await drag('최종직업명', -2000)
+  for (const name of ['jobID', '최종직업명', '소속군']) {
+    const header = formal.getByRole('columnheader', { name: new RegExp(`^${name}`) })
+    assert(
+      await header.evaluate(
+        (cell) =>
+          cell.querySelector('[data-column-label]').getBoundingClientRect().right <=
+          cell.getBoundingClientRect().right
+      ),
+      `${name} header label is cut after dragging.`
+    )
+  }
+  for (const name of ['jobID', '최종직업명']) {
+    await formal.getByRole('separator', { name: `${name} 열 너비`, exact: true }).dblclick()
+  }
+  assert(
+    Math.abs((await headerWidth('jobID')) - idWidth) < 1 &&
+      Math.abs((await headerWidth('최종직업명')) - nameWidth) < 1,
+    'Double-click did not restore the default widths.'
+  )
   await heroRow.getByRole('cell', { name: 'STR', exact: true }).waitFor()
   await heroRow.getByRole('cell', { name: 'DEX', exact: true }).waitFor()
   await heroRow.getByRole('cell', { name: '한손검', exact: true }).waitFor()
@@ -1391,9 +1463,22 @@ async function verifyListManagement(page) {
   await page.setViewportSize({ width: 1480, height: 920 })
   await openHeroDetail(page)
   const classTable = formal.getByRole('table')
+  // Columns are user-sized pixels now, so with details open the table scrolls inside its own
+  // box; the page itself must not overflow sideways and the detail panel stays in view.
   assert(
-    await classTable.evaluate((table) => table.offsetWidth <= table.parentElement.clientWidth),
-    'Formal table should fit the available width at 1480px with details open.'
+    await classTable.evaluate(
+      (table) => getComputedStyle(table.parentElement).overflowX === 'auto'
+    ),
+    'Formal table should scroll inside its own container.'
+  )
+  assert(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    'The page overflows sideways with details open.'
+  )
+  const openDetailBox = await detail.boundingBox()
+  assert(
+    openDetailBox && openDetailBox.x + openDetailBox.width <= 1480,
+    'Detail panel is pushed off screen.'
   )
   await detail.getByRole('button', { name: '상세 닫기' }).click()
   await detail.waitFor({ state: 'detached' })

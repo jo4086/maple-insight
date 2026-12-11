@@ -32,7 +32,8 @@ describe('job list rows', () => {
       classGroup: [],
       mainStat: 'STR',
       subStat: 'DEX',
-      primaryWeapons: ['sword', 'axe']
+      primaryWeapons: ['sword', 'axe'],
+      secondaryWeapons: ['medallion']
     }
     expect(
       buildClassJobRows(
@@ -43,6 +44,14 @@ describe('job list rows', () => {
             key: 'sword',
             category: 'weapon',
             part: '한손검',
+            classGroupKeys: [],
+            handType: null,
+            weaponConstant: null
+          },
+          {
+            key: 'medallion',
+            category: 'subWeapon',
+            part: '메달',
             classGroupKeys: [],
             handType: null,
             weaponConstant: null
@@ -57,6 +66,7 @@ describe('job list rows', () => {
         mainStat: 'STR',
         subStat: 'DEX',
         primaryWeapon: '한손검 +1',
+        secondaryWeapon: '메달',
         jobName: '히어로',
         affiliation: '모험가',
         classGroup: '—',
@@ -67,7 +77,8 @@ describe('job list rows', () => {
       affiliation: '모험가',
       mainStat: 'STR',
       subStat: 'DEX',
-      primaryWeapon: '—'
+      primaryWeapon: '—',
+      secondaryWeapon: '—'
     })
     expect(
       buildClassJobRows(
