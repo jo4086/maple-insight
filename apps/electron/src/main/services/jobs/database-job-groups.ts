@@ -1,4 +1,4 @@
-import type { JobCatalog } from '../../../shared/job-catalog'
+import { compareJobIds, type JobCatalog } from '../../../shared/job-catalog'
 import type { JobGroup, JobSummary } from '../../../shared/job-data'
 import { weaponClassGroups } from '../../../shared/job-weapons'
 
@@ -37,7 +37,9 @@ export function databaseJobGroups(
   const active = database?.classes.filter(({ active }) => active) ?? []
   if (!database || !active.length) {
     return {
-      jobGroups: mergePromotedJobGroups(jobs, fallback(), catalog.promotedClasses),
+      jobGroups: byRepresentativeJobId(
+        mergePromotedJobGroups(jobs, fallback(), catalog.promotedClasses)
+      ),
       databaseFallback: true
     }
   }
@@ -83,7 +85,12 @@ export function databaseJobGroups(
       }
     })
   return {
-    jobGroups: mergePromotedJobGroups(jobs, groups, catalog.promotedClasses),
+    jobGroups: byRepresentativeJobId(mergePromotedJobGroups(jobs, groups, catalog.promotedClasses)),
     databaseFallback: false
   }
+}
+
+// The DB returns classes by key; screens list them by the stage-4 jobID like the game does.
+function byRepresentativeJobId(groups: JobGroup[]): JobGroup[] {
+  return [...groups].sort((a, b) => compareJobIds(a.representativeJobId, b.representativeJobId))
 }

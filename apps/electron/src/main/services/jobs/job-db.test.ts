@@ -97,6 +97,33 @@ describe('DB-backed job groups', () => {
     repository
   })
 
+  it('lists classes by stage-4 jobID, not by DB key order', async () => {
+    const hero: DatabaseJobClass = {
+      ...xenon,
+      key: 'hero',
+      displayName: '히어로',
+      advancements: [{ jobId: '112', stage: 4 }]
+    }
+    const adele: DatabaseJobClass = {
+      ...xenon,
+      key: 'adele',
+      displayName: '아델',
+      advancements: [{ jobId: '15112', stage: 4 }]
+    }
+    const snapshot = await listJobData({
+      ...snapshotOptions(),
+      classRepository: {
+        read: async () => ({ ...database, classes: [adele, xenon, hero] }),
+        apply: async () => []
+      }
+    })
+    expect(snapshot.jobGroups.map(({ representativeJobId }) => representativeJobId)).toEqual([
+      '112',
+      '3612',
+      '15112'
+    ])
+  })
+
   it('keeps active classes with unavailable stage-4 IDs and filters their advancements by version', async () => {
     const result = await listJobData({
       ...snapshotOptions(),
