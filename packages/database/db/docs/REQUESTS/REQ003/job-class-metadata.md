@@ -1,6 +1,6 @@
-# REQ003 설계 초안 — 직업 메타데이터·직업-무기 연결
+# REQ003 설계 — 직업 메타데이터·직업-무기 연결
 
-> **상태: 초안 (2026-12-10), 사용자 승인 대기.** 이 문서는 구현, migration 적용, seed 실행의 증거가 아니다.
+> **상태: 승인 (2026-12-11).** D1~D8은 아래 결정 기록대로 확정했다. 이 문서는 구현, migration 적용, seed 실행의 증거가 아니다.
 
 요구사항: [`REQ003`](../../REQUIREMENTS/REQ003.md)
 
@@ -25,21 +25,21 @@
 
 ### `job_classes`
 
-| 컬럼                       | 타입                         | 내용                                                                        |
-| -------------------------- | ---------------------------- | --------------------------------------------------------------------------- |
-| `id`                       | BigInt PK                    |                                                                             |
-| `key`                      | String unique                | taxonomy `FinalClassNameKey`(예: `hero`) 또는 앱에서 올린 직업 `app-<uuid>` |
-| `source`                   | String                       | `taxonomy` 또는 `app`                                                       |
-| `display_name`             | String                       | 최종 직업명(예: 히어로)                                                     |
-| `english_name`             | String?                      |                                                                             |
-| `class_group_key`          | String?                      | `warrior`·`mage`·`archer`·`thief`·`pirate`                                  |
-| `affiliation_key`          | FK? → `job_affiliations.key` | 소속                                                                        |
-| `race_key`                 | FK? → `job_races.key`        | 종족                                                                        |
-| `main_stats`               | String[]                     | `STR`·`DEX`·`INT`·`LUK`·`HP`. 제논처럼 여러 개 가능                         |
-| `sub_stats`                | String[]                     | 시프 계열처럼 두 개 가능, 데몬어벤져처럼 빈 값 가능                         |
-| `active`                   | Boolean                      | 내리기(앱 직업)는 삭제 대신 `false`                                         |
-| `revision`                 | Int                          | 낙관적 잠금                                                                 |
-| `created_at`, `updated_at` | Timestamptz                  |                                                                             |
+| 컬럼                       | 타입                         | 내용                                                                                                                  |
+| -------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `id`                       | BigInt PK                    |                                                                                                                       |
+| `key`                      | String unique                | taxonomy `FinalClassNameKey`(예: `hero`) 또는 앱에서 올린 직업 `app-<uuid>`                                           |
+| `source`                   | String                       | `taxonomy` 또는 `app`                                                                                                 |
+| `display_name`             | String                       | 최종 직업명(예: 히어로)                                                                                               |
+| `english_name`             | String?                      |                                                                                                                       |
+| `class_group_keys`         | String[]                     | `warrior`·`mage`·`archer`·`thief`·`pirate`. 제논처럼 둘 이상 가능(패키지 `tree.ts` 기준), 앱 직업은 비어 있을 수 있음 |
+| `affiliation_key`          | FK? → `job_affiliations.key` | 소속                                                                                                                  |
+| `race_key`                 | FK? → `job_races.key`        | 종족                                                                                                                  |
+| `main_stats`               | String[]                     | `STR`·`DEX`·`INT`·`LUK`·`HP`. 제논처럼 여러 개 가능                                                                   |
+| `sub_stats`                | String[]                     | 시프 계열처럼 두 개 가능, 데몬어벤져처럼 빈 값 가능                                                                   |
+| `active`                   | Boolean                      | 내리기(앱 직업)는 삭제 대신 `false`                                                                                   |
+| `revision`                 | Int                          | 낙관적 잠금                                                                                                           |
+| `created_at`, `updated_at` | Timestamptz                  |                                                                                                                       |
 
 ### `job_class_advancements`
 
@@ -49,7 +49,9 @@
 | `job_id`   | String                       | 원본 jobID 문자열(앞자리 0 보존) |
 | `stage`    | Decimal(3,1)                 | `0, 1, 1.5, 2, 2.5, 3, 4, 6`     |
 
-- unique `(class_id, stage)`, unique `(job_id)`: 한 jobID는 한 직업에만 속한다.
+- unique `(class_id, stage)`, unique `(class_id, job_id)`.
+- jobID 전역 unique는 두지 않는다. 패키지 직업은 공용 전직 jobID를 함께 쓴다(2026-12-11 seed 입력 확인: `000` 초보자 15직업, `100`·`200`·`300`·`400`·`500` 1차, `1000`, `3000`, `3001` 등 9개 jobID, 39건).
+- 앱 직업(`source = app`)은 다른 직업이 이미 쓰는 jobID를 쓸 수 없다. repository가 검사한다(Electron 카탈로그의 `already-classified`와 같다).
 - 버전에 없는 jobID는 저장해도 그 버전에서는 무시한다. Electron 카탈로그와 같은 규칙이다.
 
 ### `job_class_weapons`
@@ -127,15 +129,15 @@ DB 반영 전까지 Electron은 `data/.job-catalog/catalog.json`(schemaVersion 3
 - `job_class_weapons`: 패키지에 직업별 무기 지정이 명시된 경우만 넣는다. 그 밖은 비워 두고 Electron에서 채운다.
 - 이미 있는 행은 덮어쓰지 않고 차이를 충돌로 보고한다(REQ001·REQ002 seed와 같다).
 
-## 결정할 것
+## 결정 기록 (2026-12-11 사용자 승인)
 
-| ID  | 질문                              | 제안                                                                                                                                |
-| --- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | seed 뒤 권위                      | DB가 Electron 편집의 권위. 패키지 상수는 동등성 확인 전까지 유지                                                                    |
-| D2  | 전직 jobID를 모든 직업에 저장할지 | 모두 저장. 앱에서 올린 직업과 같은 표로 다룬다                                                                                      |
-| D3  | 보조무기 전용 직업 표현           | `job_class_weapons` 연결로만 표현하고, 무기 유형 이용 범위는 `common` 유지. `sub-weapon.ts` 작업이 끝나면 그것을 seed 원천으로 쓴다 |
-| D4  | 새 무기 유형 입력 항목            | 위 6개. 무기 상수 예외는 범위 밖                                                                                                    |
-| D5  | 반영 단위                         | 대기 중인 변경 전체를 한 번에. 직업별 부분 반영은 하지 않는다                                                                       |
-| D6  | 앱 직업 내리기                    | 행 삭제 대신 `active = false`와 이력                                                                                                |
-| D7  | 보조무기 41행 seed                | 해결: 2026-12-10 조회로 개발 DB에 이미 41행이 있음을 확인했다. 추가 seed는 필요 없다                                                |
-| D8  | 종족 원천 위치                    | 패키지 `game-data/class`에 종족 상수를 추가해 seed 원천으로 쓴다. lineage와 합치지 않는다                                           |
+| ID  | 질문                              | 제안                                                                                                                                                                                                                               |
+| --- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | seed 뒤 기준                      | DB가 Electron 편집의 권위. 패키지 상수는 동등성 확인 전까지 유지                                                                                                                                                                   |
+| D2  | 전직 jobID를 모든 직업에 저장할지 | 모두 저장. 앱에서 올린 직업과 같은 표로 다룬다                                                                                                                                                                                     |
+| D3  | 보조무기 전용 직업 표현           | `job_class_weapons` 연결로만 표현하고, 무기 유형 이용 범위는 `common` 유지. `sub-weapon.ts` 작업이 끝나면 그것을 seed 원천으로 쓴다                                                                                                |
+| D4  | 새 무기 유형 입력 항목            | 분류·이름·이용 범위·손 타입·공격속도·무기 상수. 주무기는 손 타입과 무기 상수가 필수이고, 보조무기는 둘 다 넣지 않는다(DB `weapon_types_primary_fields_check`와 같다). 직업별 무기 상수 예외(`weapon_constant_overrides`)는 범위 밖 |
+| D5  | 반영 단위                         | 대기 중인 변경 전체를 한 번에. 직업별 부분 반영은 하지 않는다                                                                                                                                                                      |
+| D6  | 앱 직업 내리기                    | 행 삭제 대신 `active = false`와 이력                                                                                                                                                                                               |
+| D7  | 보조무기 41행 seed                | 해결: 2026-12-10 조회로 개발 DB에 이미 41행이 있음을 확인했다. 추가 seed는 필요 없다                                                                                                                                               |
+| D8  | 종족 원천 위치                    | 패키지 `game-data/class`에 종족 상수를 추가해 seed 원천으로 쓴다. lineage와 합치지 않는다                                                                                                                                          |

@@ -555,21 +555,22 @@ model EquipmentItem {
 /// - availabilityMode에 따라 classGroupKeys와 allowedJobIds 중 하나만 활성화된다.
 /// - 주무기 전용 필드의 필수 여부와 값 범위는 DB CHECK로 제한한다.
 model WeaponType {
-  id                      BigInt          @id @default(autoincrement())
+  id                      BigInt           @id @default(autoincrement())
   part                    String
-  normalizedPart          String          @map("normalized_part")
+  normalizedPart          String           @map("normalized_part")
   category                String
-  classGroupKeys          String[]        @default([]) @map("class_group_keys")
-  allowedJobIds           String[]        @default([]) @map("allowed_job_ids")
-  availabilityMode        String          @map("availability_mode")
-  isDedicated             Boolean         @map("is_dedicated")
-  handType                String?         @map("hand_type")
-  weaponConstant          Decimal?        @map("weapon_constant") @db.Decimal(8, 4)
-  weaponConstantOverrides Json?           @map("weapon_constant_overrides")
-  attackSpeed             Int?            @map("attack_speed") @db.SmallInt
-  createdAt               DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt               DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  classGroupKeys          String[]         @default([]) @map("class_group_keys")
+  allowedJobIds           String[]         @default([]) @map("allowed_job_ids")
+  availabilityMode        String           @map("availability_mode")
+  isDedicated             Boolean          @map("is_dedicated")
+  handType                String?          @map("hand_type")
+  weaponConstant          Decimal?         @map("weapon_constant") @db.Decimal(8, 4)
+  weaponConstantOverrides Json?            @map("weapon_constant_overrides")
+  attackSpeed             Int?             @map("attack_speed") @db.SmallInt
+  createdAt               DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
   equipmentItems          EquipmentItem[]
+  jobClassWeapons         JobClassWeapon[]
 
   @@unique([category, normalizedPart], map: "weapon_types_category_normalized_part_key")
   @@map("weapon_types")
@@ -658,5 +659,93 @@ model SkillInjectionRuleRevision {
 
   @@unique([ruleKey, revision])
   @@map("skill_injection_rule_revisions")
+  @@schema("game_rule")
+}
+
+model JobClass {
+  id             BigInt                @id @default(autoincrement())
+  key            String                @unique
+  source         String
+  displayName    String                @map("display_name")
+  englishName    String?               @map("english_name")
+  classGroupKeys String[]              @default([]) @map("class_group_keys")
+  affiliationKey String?               @map("affiliation_key")
+  raceKey        String?               @map("race_key")
+  mainStats      String[]              @default([]) @map("main_stats")
+  subStats       String[]              @default([]) @map("sub_stats")
+  active         Boolean               @default(true)
+  revision       Int                   @default(1)
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  affiliation    JobAffiliation?       @relation(fields: [affiliationKey], references: [key], onDelete: Restrict)
+  race           JobRace?              @relation(fields: [raceKey], references: [key], onDelete: Restrict)
+  advancements   JobClassAdvancement[]
+  weapons        JobClassWeapon[]
+
+  @@map("job_classes")
+  @@schema("game_rule")
+}
+
+model JobClassAdvancement {
+  classId  BigInt   @map("class_id")
+  jobId    String   @map("job_id")
+  stage    Decimal  @db.Decimal(3, 1)
+  jobClass JobClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, stage])
+  @@unique([classId, jobId])
+  @@map("job_class_advancements")
+  @@schema("game_rule")
+}
+
+model JobClassWeapon {
+  classId      BigInt     @map("class_id")
+  weaponTypeId BigInt     @map("weapon_type_id")
+  slot         String
+  sortOrder    Int        @map("sort_order")
+  jobClass     JobClass   @relation(fields: [classId], references: [id], onDelete: Cascade)
+  weaponType   WeaponType @relation(fields: [weaponTypeId], references: [id], onDelete: Restrict)
+
+  @@unique([classId, weaponTypeId])
+  @@map("job_class_weapons")
+  @@schema("game_rule")
+}
+
+model JobAffiliation {
+  key       String     @id
+  label     String     @unique
+  sortOrder Int        @map("sort_order")
+  source    String
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  classes   JobClass[]
+
+  @@map("job_affiliations")
+  @@schema("game_rule")
+}
+
+model JobRace {
+  key       String     @id
+  label     String     @unique
+  sortOrder Int        @map("sort_order")
+  source    String
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  classes   JobClass[]
+
+  @@map("job_races")
+  @@schema("game_rule")
+}
+
+model JobClassRevision {
+  id        BigInt   @id @default(autoincrement())
+  classKey  String   @map("class_key")
+  revision  Int
+  action    String
+  before    Json?
+  after     Json
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([classKey, revision])
+  @@map("job_class_revisions")
   @@schema("game_rule")
 }

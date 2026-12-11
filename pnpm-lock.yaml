@@ -616,6 +616,9 @@ importers:
 
   packages/database/data-admin:
     dependencies:
+      '@maple/data-class':
+        specifier: workspace:*
+        version: link:../../game-data/class
       '@maple/data-core':
         specifier: workspace:*
         version: link:../../game-data/core
@@ -634,6 +637,9 @@ importers:
       '@prisma/client':
         specifier: ^6.19.3
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+      '@maple/generator':
+        specifier: workspace:*
+        version: link:../../generator
       dotenv:
         specifier: ^17.4.2
         version: 17.4.2

@@ -7,4 +7,4 @@ export * from './information';
 // export * from './builder';
 export * from './label';
 export * from './mapper';
-export { weaponConstantOverrideMap, weaponTypeMetaMap } from './rule/weapon';
+export { subWeaponPartMetaMap, weaponConstantOverrideMap, weaponTypeMetaMap } from './rule/weapon';

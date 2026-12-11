@@ -220,6 +220,22 @@ function rowsEqual(existing: WeaponType, input: NormalizedWeaponTypeSeedRow): bo
   );
 }
 
+async function createWeaponType(tx: Prisma.TransactionClient, row: NormalizedWeaponTypeSeedRow): Promise<WeaponType> {
+  const { weaponConstantOverrides, ...data } = row;
+  return tx.weaponType.create({
+    data: weaponConstantOverrides === null ? data : { ...data, weaponConstantOverrides },
+  });
+}
+
+export async function addJobClassWeaponTypeInTransaction(
+  tx: Prisma.TransactionClient,
+  row: JobClassWeaponTypeInput,
+): Promise<WeaponType> {
+  return createWeaponType(tx, validateRows([{ ...row, weaponConstantOverrides: null }])[0]);
+}
+
+export type JobClassWeaponTypeInput = Omit<ValidatedWeaponTypeSeedRow, 'weaponConstantOverrides'>;
+
 export async function seedWeaponTypesInTransaction(tx: Prisma.TransactionClient, rows: readonly NormalizedWeaponTypeSeedRow[]): Promise<SeedWeaponTypesResult> {
   const existingRows =
     rows.length === 0
@@ -241,10 +257,7 @@ export async function seedWeaponTypesInTransaction(tx: Prisma.TransactionClient,
   let inserted = 0;
   for (const row of rows) {
     if (existingByKey.has(keyOf(row))) continue;
-    const { weaponConstantOverrides, ...data } = row;
-    await tx.weaponType.create({
-      data: weaponConstantOverrides === null ? data : { ...data, weaponConstantOverrides },
-    });
+    await createWeaponType(tx, row);
     inserted++;
   }
 
