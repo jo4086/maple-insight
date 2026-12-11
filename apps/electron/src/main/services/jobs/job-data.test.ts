@@ -281,7 +281,7 @@ describe('job data grouping', () => {
     expect(snapshot.jobs).toEqual(jobs)
   })
 
-  it('orders groups by taxonomy affiliation, class group, and representative ID', async () => {
+  it('orders package fallback groups by representative jobID', async () => {
     const options = await createOptions({
       ...repository,
       findGameJobsByVersion: async () => [
@@ -306,18 +306,18 @@ describe('job data grouping', () => {
       'paladin',
       'arch-mage-fire-poison',
       'bow-master',
-      'mikhail',
       'aran',
-      'blaster',
       'battle-mage',
+      'mechanic',
       'xenon',
-      'mechanic'
+      'blaster',
+      'mikhail'
     ])
     expect(
       snapshot.jobGroups
         .filter(({ advancements }) => advancements.some(({ jobId }) => jobId === '3000'))
         .map(({ classKey }) => classKey)
-    ).toEqual(['blaster', 'battle-mage', 'mechanic'])
+    ).toEqual(['battle-mage', 'mechanic', 'blaster'])
   })
 
   it('merges a persisted class into the version snapshot and removes it after demotion', async () => {
