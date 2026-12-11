@@ -5,4 +5,4 @@
 - [`REQ002`](../REQUIREMENTS/REQ002.md)
   - [0차 스킬 규칙 DB 이전 결정 기록](./REQ002/zero-skill-rules.md)
 - [`REQ003`](../REQUIREMENTS/REQ003.md)
-  - [직업 메타데이터·직업-무기 연결 설계 초안](./REQ003/job-class-metadata.md)
+  - [직업 메타데이터·직업-무기 연결 설계와 결정 기록](./REQ003/job-class-metadata.md)

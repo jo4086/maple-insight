@@ -10,3 +10,7 @@
 
 - [`REQ002-P02: 스키마·repository·seed 구현`](./REQ002/Phase02.md)
 - Phase 상태와 의존성: [`ROADMAP.md`](../ROADMAP.md#req002-0차-스킬-주입-규칙)
+
+## REQ003: 직업 메타데이터와 직업-무기 연결
+
+- [`REQ003-P02: 스키마·repository·seed 구현`](./REQ003/Phase02.md)
