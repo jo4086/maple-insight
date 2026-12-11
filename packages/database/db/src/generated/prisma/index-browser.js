@@ -474,6 +474,63 @@ exports.Prisma.SkillInjectionRuleRevisionScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.JobClassScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  source: 'source',
+  displayName: 'displayName',
+  englishName: 'englishName',
+  classGroupKey: 'classGroupKey',
+  affiliationKey: 'affiliationKey',
+  raceKey: 'raceKey',
+  mainStats: 'mainStats',
+  subStats: 'subStats',
+  active: 'active',
+  revision: 'revision',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.JobClassAdvancementScalarFieldEnum = {
+  classId: 'classId',
+  jobId: 'jobId',
+  stage: 'stage'
+};
+
+exports.Prisma.JobClassWeaponScalarFieldEnum = {
+  classId: 'classId',
+  weaponTypeId: 'weaponTypeId',
+  slot: 'slot',
+  sortOrder: 'sortOrder'
+};
+
+exports.Prisma.JobAffiliationScalarFieldEnum = {
+  key: 'key',
+  label: 'label',
+  sortOrder: 'sortOrder',
+  source: 'source',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.JobRaceScalarFieldEnum = {
+  key: 'key',
+  label: 'label',
+  sortOrder: 'sortOrder',
+  source: 'source',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.JobClassRevisionScalarFieldEnum = {
+  id: 'id',
+  classKey: 'classKey',
+  revision: 'revision',
+  action: 'action',
+  before: 'before',
+  after: 'after',
+  reason: 'reason',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -531,7 +588,13 @@ exports.Prisma.ModelName = {
   EquipmentPotentialOptionText: 'EquipmentPotentialOptionText',
   SkillInjectionRule: 'SkillInjectionRule',
   SkillInjectionRuleSkill: 'SkillInjectionRuleSkill',
-  SkillInjectionRuleRevision: 'SkillInjectionRuleRevision'
+  SkillInjectionRuleRevision: 'SkillInjectionRuleRevision',
+  JobClass: 'JobClass',
+  JobClassAdvancement: 'JobClassAdvancement',
+  JobClassWeapon: 'JobClassWeapon',
+  JobAffiliation: 'JobAffiliation',
+  JobRace: 'JobRace',
+  JobClassRevision: 'JobClassRevision'
 };
 
 /**

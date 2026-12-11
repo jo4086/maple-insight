@@ -31,6 +31,8 @@
     "seed:weapon-types": "tsx src/seed-weapon-types.ts",
     "preseed:skill-injection-rules": "pnpm --filter @maple/data-skill run build && pnpm --filter @maple/db run build",
     "seed:skill-injection-rules": "tsx src/seed-skill-injection-rules.ts",
+    "preseed:job-classes": "pnpm --filter @maple/data-class run build && pnpm --filter @maple/generator run build",
+    "seed:job-classes": "tsx src/seed-job-classes.ts",
     "prisma:generate": "prisma generate",
     "lint": "eslint src --ext .ts"
   },
@@ -46,11 +48,13 @@
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
+    "@maple/data-class": "workspace:*",
     "@maple/data-core": "workspace:*",
     "@maple/data-equipment": "workspace:*",
     "@maple/data-potential": "workspace:*",
     "@maple/data-skill": "workspace:*",
     "@maple/db": "workspace:*",
+    "@maple/generator": "workspace:*",
     "dotenv": "^17.4.2",
     "pino": "^10.3.1"
   },

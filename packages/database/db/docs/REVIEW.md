@@ -1,5 +1,17 @@
 # Database Review
 
+## 2026-12-11: REQ003-P02 직업 메타데이터 구현과 임시 DB 검증
+
+개발 DB(`maple_ingestor`)에는 migration·seed를 적용하지 않았다. 같은 서버에 임시 DB `maple_job_class_scratch`를 만들어 전체 migration을 적용하고, 개발 DB의 `equipment.weapon_types` 77행(주무기 36, 보조무기 41)만 읽기 전용으로 복사해 검증했다.
+
+- 설계 정정: 패키지 직업은 공용 전직 jobID(`000`, `100`, `200`, `300`, `400`, `500`, `1000`, `3000`, `3001`)를 함께 쓴다. jobID 전역 unique를 없애고 `(class_id, stage)`·`(class_id, job_id)` unique와 앱 직업 jobID 독점 검사(repository, advisory lock)로 바꿨다.
+- `prisma validate`·`generate`, db·data-admin `tsc --noEmit`, `git diff --check` 통과.
+- 단위 테스트(`node --import tsx --test --test-isolation=none`, 샌드박스에서 `tsx --test`는 IPC pipe 권한 오류): db REQ003 10개, data-admin seed 2개 통과.
+- seed 1회: 소속 9, 종족 14, 직업 47, 전직 284, 주무기 연결 17, 보조무기 연결 47, 이력 47. 재실행은 모두 `unchanged`, 충돌·미매칭 0.
+- 확인 표본: 제논 `thief`·레지스탕스·제네로이드·주스탯 STR·DEX·LUK, 데몬어벤져 혼혈 마족·HP, 렌 토끼 아니마, 마도서 → 아크메이지(불,독)·아크메이지(썬,콜)·비숍.
+- `job-class.repo.scratch.test.ts`(임시 DB): 2개 통과(앱 직업 저장·수정·비활성과 이력, 공용 패키지 jobID 허용과 앱 jobID 독점).
+- 남은 사항: 제논은 직업군 칸이 하나라 `thief`로 둔다. 소속·종족 key는 영문 소문자·하이픈만 허용한다(`friendsWorld` → `friends-world`). Electron `shared/job-races.ts`의 종족 중복은 P04에서 패키지 상수로 바꾼다.
+
 ## 2026-12-09: REQ002-P03 개발 DB 적용
 
 - 사용자 요청으로 `prisma migrate status`에서 pending이 `20261209000000_add_game_rule_skill_injection_rules` 하나뿐임을 확인한 뒤 `prisma migrate deploy`를 실행했다. 새 `game_rule` 스키마만 추가하는 additive migration이라 별도 백업은 하지 않았다.

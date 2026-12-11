@@ -2,6 +2,7 @@ export * from './className';
 export * from './statMeta';
 export * from './types';
 export * from './tree';
+export * from './race';
 
 import type { FinalClassName } from './className';
 

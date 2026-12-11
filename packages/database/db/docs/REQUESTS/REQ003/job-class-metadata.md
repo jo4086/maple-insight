@@ -49,7 +49,9 @@
 | `job_id`   | String                       | 원본 jobID 문자열(앞자리 0 보존) |
 | `stage`    | Decimal(3,1)                 | `0, 1, 1.5, 2, 2.5, 3, 4, 6`     |
 
-- unique `(class_id, stage)`, unique `(job_id)`: 한 jobID는 한 직업에만 속한다.
+- unique `(class_id, stage)`, unique `(class_id, job_id)`.
+- jobID 전역 unique는 두지 않는다. 패키지 직업은 공용 전직 jobID를 함께 쓴다(2026-12-11 seed 입력 확인: `000` 초보자 15직업, `100`·`200`·`300`·`400`·`500` 1차, `1000`, `3000`, `3001` 등 9개 jobID, 39건).
+- 앱 직업(`source = app`)은 다른 직업이 이미 쓰는 jobID를 쓸 수 없다. repository가 검사한다(Electron 카탈로그의 `already-classified`와 같다).
 - 버전에 없는 jobID는 저장해도 그 버전에서는 무시한다. Electron 카탈로그와 같은 규칙이다.
 
 ### `job_class_weapons`

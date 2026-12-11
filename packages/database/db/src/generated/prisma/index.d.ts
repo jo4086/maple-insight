@@ -213,6 +213,36 @@ export type SkillInjectionRuleSkill = $Result.DefaultSelection<Prisma.$SkillInje
  * - 규칙 key로 추적하므로 FK를 두지 않는다.
  */
 export type SkillInjectionRuleRevision = $Result.DefaultSelection<Prisma.$SkillInjectionRuleRevisionPayload>
+/**
+ * Model JobClass
+ *
+ */
+export type JobClass = $Result.DefaultSelection<Prisma.$JobClassPayload>
+/**
+ * Model JobClassAdvancement
+ *
+ */
+export type JobClassAdvancement = $Result.DefaultSelection<Prisma.$JobClassAdvancementPayload>
+/**
+ * Model JobClassWeapon
+ *
+ */
+export type JobClassWeapon = $Result.DefaultSelection<Prisma.$JobClassWeaponPayload>
+/**
+ * Model JobAffiliation
+ *
+ */
+export type JobAffiliation = $Result.DefaultSelection<Prisma.$JobAffiliationPayload>
+/**
+ * Model JobRace
+ *
+ */
+export type JobRace = $Result.DefaultSelection<Prisma.$JobRacePayload>
+/**
+ * Model JobClassRevision
+ *
+ */
+export type JobClassRevision = $Result.DefaultSelection<Prisma.$JobClassRevisionPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -591,6 +621,66 @@ export class PrismaClient<
     * ```
     */
   get skillInjectionRuleRevision(): Prisma.SkillInjectionRuleRevisionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.jobClass`: Exposes CRUD operations for the **JobClass** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more JobClasses
+    * const jobClasses = await prisma.jobClass.findMany()
+    * ```
+    */
+  get jobClass(): Prisma.JobClassDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.jobClassAdvancement`: Exposes CRUD operations for the **JobClassAdvancement** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more JobClassAdvancements
+    * const jobClassAdvancements = await prisma.jobClassAdvancement.findMany()
+    * ```
+    */
+  get jobClassAdvancement(): Prisma.JobClassAdvancementDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.jobClassWeapon`: Exposes CRUD operations for the **JobClassWeapon** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more JobClassWeapons
+    * const jobClassWeapons = await prisma.jobClassWeapon.findMany()
+    * ```
+    */
+  get jobClassWeapon(): Prisma.JobClassWeaponDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.jobAffiliation`: Exposes CRUD operations for the **JobAffiliation** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more JobAffiliations
+    * const jobAffiliations = await prisma.jobAffiliation.findMany()
+    * ```
+    */
+  get jobAffiliation(): Prisma.JobAffiliationDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.jobRace`: Exposes CRUD operations for the **JobRace** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more JobRaces
+    * const jobRaces = await prisma.jobRace.findMany()
+    * ```
+    */
+  get jobRace(): Prisma.JobRaceDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.jobClassRevision`: Exposes CRUD operations for the **JobClassRevision** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more JobClassRevisions
+    * const jobClassRevisions = await prisma.jobClassRevision.findMany()
+    * ```
+    */
+  get jobClassRevision(): Prisma.JobClassRevisionDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1057,7 +1147,13 @@ export namespace Prisma {
     EquipmentPotentialOptionText: 'EquipmentPotentialOptionText',
     SkillInjectionRule: 'SkillInjectionRule',
     SkillInjectionRuleSkill: 'SkillInjectionRuleSkill',
-    SkillInjectionRuleRevision: 'SkillInjectionRuleRevision'
+    SkillInjectionRuleRevision: 'SkillInjectionRuleRevision',
+    JobClass: 'JobClass',
+    JobClassAdvancement: 'JobClassAdvancement',
+    JobClassWeapon: 'JobClassWeapon',
+    JobAffiliation: 'JobAffiliation',
+    JobRace: 'JobRace',
+    JobClassRevision: 'JobClassRevision'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1076,7 +1172,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "rankingRun" | "rankingRawPage" | "rankingOcidCursor" | "ocid" | "searchHistory" | "unionRanking" | "characterGroup" | "characterGroupMember" | "bossDifficulty" | "bossPhase" | "bossPhaseTarget" | "gameDataVersion" | "gameDataRawFile" | "gameDataRawRecord" | "gameJob" | "gameSkill" | "gameSkillCommon" | "gameSkillHint" | "gameSkillLevel" | "gameSkillPvpCommon" | "equipmentItem" | "weaponType" | "equipmentPotentialOptionText" | "skillInjectionRule" | "skillInjectionRuleSkill" | "skillInjectionRuleRevision"
+      modelProps: "rankingRun" | "rankingRawPage" | "rankingOcidCursor" | "ocid" | "searchHistory" | "unionRanking" | "characterGroup" | "characterGroupMember" | "bossDifficulty" | "bossPhase" | "bossPhaseTarget" | "gameDataVersion" | "gameDataRawFile" | "gameDataRawRecord" | "gameJob" | "gameSkill" | "gameSkillCommon" | "gameSkillHint" | "gameSkillLevel" | "gameSkillPvpCommon" | "equipmentItem" | "weaponType" | "equipmentPotentialOptionText" | "skillInjectionRule" | "skillInjectionRuleSkill" | "skillInjectionRuleRevision" | "jobClass" | "jobClassAdvancement" | "jobClassWeapon" | "jobAffiliation" | "jobRace" | "jobClassRevision"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3004,6 +3100,450 @@ export namespace Prisma {
           }
         }
       }
+      JobClass: {
+        payload: Prisma.$JobClassPayload<ExtArgs>
+        fields: Prisma.JobClassFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.JobClassFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.JobClassFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassPayload>
+          }
+          findFirst: {
+            args: Prisma.JobClassFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.JobClassFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassPayload>
+          }
+          findMany: {
+            args: Prisma.JobClassFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassPayload>[]
+          }
+          create: {
+            args: Prisma.JobClassCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassPayload>
+          }
+          createMany: {
+            args: Prisma.JobClassCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.JobClassCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassPayload>[]
+          }
+          delete: {
+            args: Prisma.JobClassDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassPayload>
+          }
+          update: {
+            args: Prisma.JobClassUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassPayload>
+          }
+          deleteMany: {
+            args: Prisma.JobClassDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.JobClassUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.JobClassUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassPayload>[]
+          }
+          upsert: {
+            args: Prisma.JobClassUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassPayload>
+          }
+          aggregate: {
+            args: Prisma.JobClassAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateJobClass>
+          }
+          groupBy: {
+            args: Prisma.JobClassGroupByArgs<ExtArgs>
+            result: $Utils.Optional<JobClassGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.JobClassCountArgs<ExtArgs>
+            result: $Utils.Optional<JobClassCountAggregateOutputType> | number
+          }
+        }
+      }
+      JobClassAdvancement: {
+        payload: Prisma.$JobClassAdvancementPayload<ExtArgs>
+        fields: Prisma.JobClassAdvancementFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.JobClassAdvancementFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassAdvancementPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.JobClassAdvancementFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassAdvancementPayload>
+          }
+          findFirst: {
+            args: Prisma.JobClassAdvancementFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassAdvancementPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.JobClassAdvancementFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassAdvancementPayload>
+          }
+          findMany: {
+            args: Prisma.JobClassAdvancementFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassAdvancementPayload>[]
+          }
+          create: {
+            args: Prisma.JobClassAdvancementCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassAdvancementPayload>
+          }
+          createMany: {
+            args: Prisma.JobClassAdvancementCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.JobClassAdvancementCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassAdvancementPayload>[]
+          }
+          delete: {
+            args: Prisma.JobClassAdvancementDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassAdvancementPayload>
+          }
+          update: {
+            args: Prisma.JobClassAdvancementUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassAdvancementPayload>
+          }
+          deleteMany: {
+            args: Prisma.JobClassAdvancementDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.JobClassAdvancementUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.JobClassAdvancementUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassAdvancementPayload>[]
+          }
+          upsert: {
+            args: Prisma.JobClassAdvancementUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassAdvancementPayload>
+          }
+          aggregate: {
+            args: Prisma.JobClassAdvancementAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateJobClassAdvancement>
+          }
+          groupBy: {
+            args: Prisma.JobClassAdvancementGroupByArgs<ExtArgs>
+            result: $Utils.Optional<JobClassAdvancementGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.JobClassAdvancementCountArgs<ExtArgs>
+            result: $Utils.Optional<JobClassAdvancementCountAggregateOutputType> | number
+          }
+        }
+      }
+      JobClassWeapon: {
+        payload: Prisma.$JobClassWeaponPayload<ExtArgs>
+        fields: Prisma.JobClassWeaponFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.JobClassWeaponFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassWeaponPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.JobClassWeaponFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassWeaponPayload>
+          }
+          findFirst: {
+            args: Prisma.JobClassWeaponFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassWeaponPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.JobClassWeaponFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassWeaponPayload>
+          }
+          findMany: {
+            args: Prisma.JobClassWeaponFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassWeaponPayload>[]
+          }
+          create: {
+            args: Prisma.JobClassWeaponCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassWeaponPayload>
+          }
+          createMany: {
+            args: Prisma.JobClassWeaponCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.JobClassWeaponCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassWeaponPayload>[]
+          }
+          delete: {
+            args: Prisma.JobClassWeaponDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassWeaponPayload>
+          }
+          update: {
+            args: Prisma.JobClassWeaponUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassWeaponPayload>
+          }
+          deleteMany: {
+            args: Prisma.JobClassWeaponDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.JobClassWeaponUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.JobClassWeaponUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassWeaponPayload>[]
+          }
+          upsert: {
+            args: Prisma.JobClassWeaponUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassWeaponPayload>
+          }
+          aggregate: {
+            args: Prisma.JobClassWeaponAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateJobClassWeapon>
+          }
+          groupBy: {
+            args: Prisma.JobClassWeaponGroupByArgs<ExtArgs>
+            result: $Utils.Optional<JobClassWeaponGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.JobClassWeaponCountArgs<ExtArgs>
+            result: $Utils.Optional<JobClassWeaponCountAggregateOutputType> | number
+          }
+        }
+      }
+      JobAffiliation: {
+        payload: Prisma.$JobAffiliationPayload<ExtArgs>
+        fields: Prisma.JobAffiliationFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.JobAffiliationFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobAffiliationPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.JobAffiliationFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobAffiliationPayload>
+          }
+          findFirst: {
+            args: Prisma.JobAffiliationFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobAffiliationPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.JobAffiliationFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobAffiliationPayload>
+          }
+          findMany: {
+            args: Prisma.JobAffiliationFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobAffiliationPayload>[]
+          }
+          create: {
+            args: Prisma.JobAffiliationCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobAffiliationPayload>
+          }
+          createMany: {
+            args: Prisma.JobAffiliationCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.JobAffiliationCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobAffiliationPayload>[]
+          }
+          delete: {
+            args: Prisma.JobAffiliationDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobAffiliationPayload>
+          }
+          update: {
+            args: Prisma.JobAffiliationUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobAffiliationPayload>
+          }
+          deleteMany: {
+            args: Prisma.JobAffiliationDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.JobAffiliationUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.JobAffiliationUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobAffiliationPayload>[]
+          }
+          upsert: {
+            args: Prisma.JobAffiliationUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobAffiliationPayload>
+          }
+          aggregate: {
+            args: Prisma.JobAffiliationAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateJobAffiliation>
+          }
+          groupBy: {
+            args: Prisma.JobAffiliationGroupByArgs<ExtArgs>
+            result: $Utils.Optional<JobAffiliationGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.JobAffiliationCountArgs<ExtArgs>
+            result: $Utils.Optional<JobAffiliationCountAggregateOutputType> | number
+          }
+        }
+      }
+      JobRace: {
+        payload: Prisma.$JobRacePayload<ExtArgs>
+        fields: Prisma.JobRaceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.JobRaceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobRacePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.JobRaceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobRacePayload>
+          }
+          findFirst: {
+            args: Prisma.JobRaceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobRacePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.JobRaceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobRacePayload>
+          }
+          findMany: {
+            args: Prisma.JobRaceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobRacePayload>[]
+          }
+          create: {
+            args: Prisma.JobRaceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobRacePayload>
+          }
+          createMany: {
+            args: Prisma.JobRaceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.JobRaceCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobRacePayload>[]
+          }
+          delete: {
+            args: Prisma.JobRaceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobRacePayload>
+          }
+          update: {
+            args: Prisma.JobRaceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobRacePayload>
+          }
+          deleteMany: {
+            args: Prisma.JobRaceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.JobRaceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.JobRaceUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobRacePayload>[]
+          }
+          upsert: {
+            args: Prisma.JobRaceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobRacePayload>
+          }
+          aggregate: {
+            args: Prisma.JobRaceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateJobRace>
+          }
+          groupBy: {
+            args: Prisma.JobRaceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<JobRaceGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.JobRaceCountArgs<ExtArgs>
+            result: $Utils.Optional<JobRaceCountAggregateOutputType> | number
+          }
+        }
+      }
+      JobClassRevision: {
+        payload: Prisma.$JobClassRevisionPayload<ExtArgs>
+        fields: Prisma.JobClassRevisionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.JobClassRevisionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassRevisionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.JobClassRevisionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassRevisionPayload>
+          }
+          findFirst: {
+            args: Prisma.JobClassRevisionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassRevisionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.JobClassRevisionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassRevisionPayload>
+          }
+          findMany: {
+            args: Prisma.JobClassRevisionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassRevisionPayload>[]
+          }
+          create: {
+            args: Prisma.JobClassRevisionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassRevisionPayload>
+          }
+          createMany: {
+            args: Prisma.JobClassRevisionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.JobClassRevisionCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassRevisionPayload>[]
+          }
+          delete: {
+            args: Prisma.JobClassRevisionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassRevisionPayload>
+          }
+          update: {
+            args: Prisma.JobClassRevisionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassRevisionPayload>
+          }
+          deleteMany: {
+            args: Prisma.JobClassRevisionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.JobClassRevisionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.JobClassRevisionUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassRevisionPayload>[]
+          }
+          upsert: {
+            args: Prisma.JobClassRevisionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobClassRevisionPayload>
+          }
+          aggregate: {
+            args: Prisma.JobClassRevisionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateJobClassRevision>
+          }
+          groupBy: {
+            args: Prisma.JobClassRevisionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<JobClassRevisionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.JobClassRevisionCountArgs<ExtArgs>
+            result: $Utils.Optional<JobClassRevisionCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -3126,6 +3666,12 @@ export namespace Prisma {
     skillInjectionRule?: SkillInjectionRuleOmit
     skillInjectionRuleSkill?: SkillInjectionRuleSkillOmit
     skillInjectionRuleRevision?: SkillInjectionRuleRevisionOmit
+    jobClass?: JobClassOmit
+    jobClassAdvancement?: JobClassAdvancementOmit
+    jobClassWeapon?: JobClassWeaponOmit
+    jobAffiliation?: JobAffiliationOmit
+    jobRace?: JobRaceOmit
+    jobClassRevision?: JobClassRevisionOmit
   }
 
   /* Types for Logging */
@@ -3558,10 +4104,12 @@ export namespace Prisma {
 
   export type WeaponTypeCountOutputType = {
     equipmentItems: number
+    jobClassWeapons: number
   }
 
   export type WeaponTypeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     equipmentItems?: boolean | WeaponTypeCountOutputTypeCountEquipmentItemsArgs
+    jobClassWeapons?: boolean | WeaponTypeCountOutputTypeCountJobClassWeaponsArgs
   }
 
   // Custom InputTypes
@@ -3580,6 +4128,13 @@ export namespace Prisma {
    */
   export type WeaponTypeCountOutputTypeCountEquipmentItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: EquipmentItemWhereInput
+  }
+
+  /**
+   * WeaponTypeCountOutputType without action
+   */
+  export type WeaponTypeCountOutputTypeCountJobClassWeaponsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: JobClassWeaponWhereInput
   }
 
 
@@ -3611,6 +4166,108 @@ export namespace Prisma {
    */
   export type SkillInjectionRuleCountOutputTypeCountSkillsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SkillInjectionRuleSkillWhereInput
+  }
+
+
+  /**
+   * Count Type JobClassCountOutputType
+   */
+
+  export type JobClassCountOutputType = {
+    advancements: number
+    weapons: number
+  }
+
+  export type JobClassCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    advancements?: boolean | JobClassCountOutputTypeCountAdvancementsArgs
+    weapons?: boolean | JobClassCountOutputTypeCountWeaponsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * JobClassCountOutputType without action
+   */
+  export type JobClassCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassCountOutputType
+     */
+    select?: JobClassCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * JobClassCountOutputType without action
+   */
+  export type JobClassCountOutputTypeCountAdvancementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: JobClassAdvancementWhereInput
+  }
+
+  /**
+   * JobClassCountOutputType without action
+   */
+  export type JobClassCountOutputTypeCountWeaponsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: JobClassWeaponWhereInput
+  }
+
+
+  /**
+   * Count Type JobAffiliationCountOutputType
+   */
+
+  export type JobAffiliationCountOutputType = {
+    classes: number
+  }
+
+  export type JobAffiliationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    classes?: boolean | JobAffiliationCountOutputTypeCountClassesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * JobAffiliationCountOutputType without action
+   */
+  export type JobAffiliationCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobAffiliationCountOutputType
+     */
+    select?: JobAffiliationCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * JobAffiliationCountOutputType without action
+   */
+  export type JobAffiliationCountOutputTypeCountClassesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: JobClassWhereInput
+  }
+
+
+  /**
+   * Count Type JobRaceCountOutputType
+   */
+
+  export type JobRaceCountOutputType = {
+    classes: number
+  }
+
+  export type JobRaceCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    classes?: boolean | JobRaceCountOutputTypeCountClassesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * JobRaceCountOutputType without action
+   */
+  export type JobRaceCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobRaceCountOutputType
+     */
+    select?: JobRaceCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * JobRaceCountOutputType without action
+   */
+  export type JobRaceCountOutputTypeCountClassesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: JobClassWhereInput
   }
 
 
@@ -29139,6 +29796,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     equipmentItems?: boolean | WeaponType$equipmentItemsArgs<ExtArgs>
+    jobClassWeapons?: boolean | WeaponType$jobClassWeaponsArgs<ExtArgs>
     _count?: boolean | WeaponTypeCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["weaponType"]>
 
@@ -29196,6 +29854,7 @@ export namespace Prisma {
   export type WeaponTypeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "part" | "normalizedPart" | "category" | "classGroupKeys" | "allowedJobIds" | "availabilityMode" | "isDedicated" | "handType" | "weaponConstant" | "weaponConstantOverrides" | "attackSpeed" | "createdAt" | "updatedAt", ExtArgs["result"]["weaponType"]>
   export type WeaponTypeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     equipmentItems?: boolean | WeaponType$equipmentItemsArgs<ExtArgs>
+    jobClassWeapons?: boolean | WeaponType$jobClassWeaponsArgs<ExtArgs>
     _count?: boolean | WeaponTypeCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type WeaponTypeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -29205,6 +29864,7 @@ export namespace Prisma {
     name: "WeaponType"
     objects: {
       equipmentItems: Prisma.$EquipmentItemPayload<ExtArgs>[]
+      jobClassWeapons: Prisma.$JobClassWeaponPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: bigint
@@ -29616,6 +30276,7 @@ export namespace Prisma {
   export interface Prisma__WeaponTypeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     equipmentItems<T extends WeaponType$equipmentItemsArgs<ExtArgs> = {}>(args?: Subset<T, WeaponType$equipmentItemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EquipmentItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    jobClassWeapons<T extends WeaponType$jobClassWeaponsArgs<ExtArgs> = {}>(args?: Subset<T, WeaponType$jobClassWeaponsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassWeaponPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -30068,6 +30729,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: EquipmentItemScalarFieldEnum | EquipmentItemScalarFieldEnum[]
+  }
+
+  /**
+   * WeaponType.jobClassWeapons
+   */
+  export type WeaponType$jobClassWeaponsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassWeapon
+     */
+    select?: JobClassWeaponSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassWeapon
+     */
+    omit?: JobClassWeaponOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassWeaponInclude<ExtArgs> | null
+    where?: JobClassWeaponWhereInput
+    orderBy?: JobClassWeaponOrderByWithRelationInput | JobClassWeaponOrderByWithRelationInput[]
+    cursor?: JobClassWeaponWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: JobClassWeaponScalarFieldEnum | JobClassWeaponScalarFieldEnum[]
   }
 
   /**
@@ -34560,6 +35245,6752 @@ export namespace Prisma {
 
 
   /**
+   * Model JobClass
+   */
+
+  export type AggregateJobClass = {
+    _count: JobClassCountAggregateOutputType | null
+    _avg: JobClassAvgAggregateOutputType | null
+    _sum: JobClassSumAggregateOutputType | null
+    _min: JobClassMinAggregateOutputType | null
+    _max: JobClassMaxAggregateOutputType | null
+  }
+
+  export type JobClassAvgAggregateOutputType = {
+    id: number | null
+    revision: number | null
+  }
+
+  export type JobClassSumAggregateOutputType = {
+    id: bigint | null
+    revision: number | null
+  }
+
+  export type JobClassMinAggregateOutputType = {
+    id: bigint | null
+    key: string | null
+    source: string | null
+    displayName: string | null
+    englishName: string | null
+    classGroupKey: string | null
+    affiliationKey: string | null
+    raceKey: string | null
+    active: boolean | null
+    revision: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type JobClassMaxAggregateOutputType = {
+    id: bigint | null
+    key: string | null
+    source: string | null
+    displayName: string | null
+    englishName: string | null
+    classGroupKey: string | null
+    affiliationKey: string | null
+    raceKey: string | null
+    active: boolean | null
+    revision: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type JobClassCountAggregateOutputType = {
+    id: number
+    key: number
+    source: number
+    displayName: number
+    englishName: number
+    classGroupKey: number
+    affiliationKey: number
+    raceKey: number
+    mainStats: number
+    subStats: number
+    active: number
+    revision: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type JobClassAvgAggregateInputType = {
+    id?: true
+    revision?: true
+  }
+
+  export type JobClassSumAggregateInputType = {
+    id?: true
+    revision?: true
+  }
+
+  export type JobClassMinAggregateInputType = {
+    id?: true
+    key?: true
+    source?: true
+    displayName?: true
+    englishName?: true
+    classGroupKey?: true
+    affiliationKey?: true
+    raceKey?: true
+    active?: true
+    revision?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type JobClassMaxAggregateInputType = {
+    id?: true
+    key?: true
+    source?: true
+    displayName?: true
+    englishName?: true
+    classGroupKey?: true
+    affiliationKey?: true
+    raceKey?: true
+    active?: true
+    revision?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type JobClassCountAggregateInputType = {
+    id?: true
+    key?: true
+    source?: true
+    displayName?: true
+    englishName?: true
+    classGroupKey?: true
+    affiliationKey?: true
+    raceKey?: true
+    mainStats?: true
+    subStats?: true
+    active?: true
+    revision?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type JobClassAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JobClass to aggregate.
+     */
+    where?: JobClassWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobClasses to fetch.
+     */
+    orderBy?: JobClassOrderByWithRelationInput | JobClassOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: JobClassWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobClasses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobClasses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned JobClasses
+    **/
+    _count?: true | JobClassCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: JobClassAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: JobClassSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: JobClassMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: JobClassMaxAggregateInputType
+  }
+
+  export type GetJobClassAggregateType<T extends JobClassAggregateArgs> = {
+        [P in keyof T & keyof AggregateJobClass]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateJobClass[P]>
+      : GetScalarType<T[P], AggregateJobClass[P]>
+  }
+
+
+
+
+  export type JobClassGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: JobClassWhereInput
+    orderBy?: JobClassOrderByWithAggregationInput | JobClassOrderByWithAggregationInput[]
+    by: JobClassScalarFieldEnum[] | JobClassScalarFieldEnum
+    having?: JobClassScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: JobClassCountAggregateInputType | true
+    _avg?: JobClassAvgAggregateInputType
+    _sum?: JobClassSumAggregateInputType
+    _min?: JobClassMinAggregateInputType
+    _max?: JobClassMaxAggregateInputType
+  }
+
+  export type JobClassGroupByOutputType = {
+    id: bigint
+    key: string
+    source: string
+    displayName: string
+    englishName: string | null
+    classGroupKey: string | null
+    affiliationKey: string | null
+    raceKey: string | null
+    mainStats: string[]
+    subStats: string[]
+    active: boolean
+    revision: number
+    createdAt: Date
+    updatedAt: Date
+    _count: JobClassCountAggregateOutputType | null
+    _avg: JobClassAvgAggregateOutputType | null
+    _sum: JobClassSumAggregateOutputType | null
+    _min: JobClassMinAggregateOutputType | null
+    _max: JobClassMaxAggregateOutputType | null
+  }
+
+  type GetJobClassGroupByPayload<T extends JobClassGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<JobClassGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof JobClassGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], JobClassGroupByOutputType[P]>
+            : GetScalarType<T[P], JobClassGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type JobClassSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    key?: boolean
+    source?: boolean
+    displayName?: boolean
+    englishName?: boolean
+    classGroupKey?: boolean
+    affiliationKey?: boolean
+    raceKey?: boolean
+    mainStats?: boolean
+    subStats?: boolean
+    active?: boolean
+    revision?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    affiliation?: boolean | JobClass$affiliationArgs<ExtArgs>
+    race?: boolean | JobClass$raceArgs<ExtArgs>
+    advancements?: boolean | JobClass$advancementsArgs<ExtArgs>
+    weapons?: boolean | JobClass$weaponsArgs<ExtArgs>
+    _count?: boolean | JobClassCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["jobClass"]>
+
+  export type JobClassSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    key?: boolean
+    source?: boolean
+    displayName?: boolean
+    englishName?: boolean
+    classGroupKey?: boolean
+    affiliationKey?: boolean
+    raceKey?: boolean
+    mainStats?: boolean
+    subStats?: boolean
+    active?: boolean
+    revision?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    affiliation?: boolean | JobClass$affiliationArgs<ExtArgs>
+    race?: boolean | JobClass$raceArgs<ExtArgs>
+  }, ExtArgs["result"]["jobClass"]>
+
+  export type JobClassSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    key?: boolean
+    source?: boolean
+    displayName?: boolean
+    englishName?: boolean
+    classGroupKey?: boolean
+    affiliationKey?: boolean
+    raceKey?: boolean
+    mainStats?: boolean
+    subStats?: boolean
+    active?: boolean
+    revision?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    affiliation?: boolean | JobClass$affiliationArgs<ExtArgs>
+    race?: boolean | JobClass$raceArgs<ExtArgs>
+  }, ExtArgs["result"]["jobClass"]>
+
+  export type JobClassSelectScalar = {
+    id?: boolean
+    key?: boolean
+    source?: boolean
+    displayName?: boolean
+    englishName?: boolean
+    classGroupKey?: boolean
+    affiliationKey?: boolean
+    raceKey?: boolean
+    mainStats?: boolean
+    subStats?: boolean
+    active?: boolean
+    revision?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type JobClassOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "source" | "displayName" | "englishName" | "classGroupKey" | "affiliationKey" | "raceKey" | "mainStats" | "subStats" | "active" | "revision" | "createdAt" | "updatedAt", ExtArgs["result"]["jobClass"]>
+  export type JobClassInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    affiliation?: boolean | JobClass$affiliationArgs<ExtArgs>
+    race?: boolean | JobClass$raceArgs<ExtArgs>
+    advancements?: boolean | JobClass$advancementsArgs<ExtArgs>
+    weapons?: boolean | JobClass$weaponsArgs<ExtArgs>
+    _count?: boolean | JobClassCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type JobClassIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    affiliation?: boolean | JobClass$affiliationArgs<ExtArgs>
+    race?: boolean | JobClass$raceArgs<ExtArgs>
+  }
+  export type JobClassIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    affiliation?: boolean | JobClass$affiliationArgs<ExtArgs>
+    race?: boolean | JobClass$raceArgs<ExtArgs>
+  }
+
+  export type $JobClassPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "JobClass"
+    objects: {
+      affiliation: Prisma.$JobAffiliationPayload<ExtArgs> | null
+      race: Prisma.$JobRacePayload<ExtArgs> | null
+      advancements: Prisma.$JobClassAdvancementPayload<ExtArgs>[]
+      weapons: Prisma.$JobClassWeaponPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: bigint
+      key: string
+      source: string
+      displayName: string
+      englishName: string | null
+      classGroupKey: string | null
+      affiliationKey: string | null
+      raceKey: string | null
+      mainStats: string[]
+      subStats: string[]
+      active: boolean
+      revision: number
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["jobClass"]>
+    composites: {}
+  }
+
+  type JobClassGetPayload<S extends boolean | null | undefined | JobClassDefaultArgs> = $Result.GetResult<Prisma.$JobClassPayload, S>
+
+  type JobClassCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<JobClassFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: JobClassCountAggregateInputType | true
+    }
+
+  export interface JobClassDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['JobClass'], meta: { name: 'JobClass' } }
+    /**
+     * Find zero or one JobClass that matches the filter.
+     * @param {JobClassFindUniqueArgs} args - Arguments to find a JobClass
+     * @example
+     * // Get one JobClass
+     * const jobClass = await prisma.jobClass.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends JobClassFindUniqueArgs>(args: SelectSubset<T, JobClassFindUniqueArgs<ExtArgs>>): Prisma__JobClassClient<$Result.GetResult<Prisma.$JobClassPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one JobClass that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {JobClassFindUniqueOrThrowArgs} args - Arguments to find a JobClass
+     * @example
+     * // Get one JobClass
+     * const jobClass = await prisma.jobClass.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends JobClassFindUniqueOrThrowArgs>(args: SelectSubset<T, JobClassFindUniqueOrThrowArgs<ExtArgs>>): Prisma__JobClassClient<$Result.GetResult<Prisma.$JobClassPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first JobClass that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassFindFirstArgs} args - Arguments to find a JobClass
+     * @example
+     * // Get one JobClass
+     * const jobClass = await prisma.jobClass.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends JobClassFindFirstArgs>(args?: SelectSubset<T, JobClassFindFirstArgs<ExtArgs>>): Prisma__JobClassClient<$Result.GetResult<Prisma.$JobClassPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first JobClass that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassFindFirstOrThrowArgs} args - Arguments to find a JobClass
+     * @example
+     * // Get one JobClass
+     * const jobClass = await prisma.jobClass.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends JobClassFindFirstOrThrowArgs>(args?: SelectSubset<T, JobClassFindFirstOrThrowArgs<ExtArgs>>): Prisma__JobClassClient<$Result.GetResult<Prisma.$JobClassPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more JobClasses that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all JobClasses
+     * const jobClasses = await prisma.jobClass.findMany()
+     *
+     * // Get first 10 JobClasses
+     * const jobClasses = await prisma.jobClass.findMany({ take: 10 })
+     *
+     * // Only select the `id`
+     * const jobClassWithIdOnly = await prisma.jobClass.findMany({ select: { id: true } })
+     *
+     */
+    findMany<T extends JobClassFindManyArgs>(args?: SelectSubset<T, JobClassFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a JobClass.
+     * @param {JobClassCreateArgs} args - Arguments to create a JobClass.
+     * @example
+     * // Create one JobClass
+     * const JobClass = await prisma.jobClass.create({
+     *   data: {
+     *     // ... data to create a JobClass
+     *   }
+     * })
+     *
+     */
+    create<T extends JobClassCreateArgs>(args: SelectSubset<T, JobClassCreateArgs<ExtArgs>>): Prisma__JobClassClient<$Result.GetResult<Prisma.$JobClassPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many JobClasses.
+     * @param {JobClassCreateManyArgs} args - Arguments to create many JobClasses.
+     * @example
+     * // Create many JobClasses
+     * const jobClass = await prisma.jobClass.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends JobClassCreateManyArgs>(args?: SelectSubset<T, JobClassCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many JobClasses and returns the data saved in the database.
+     * @param {JobClassCreateManyAndReturnArgs} args - Arguments to create many JobClasses.
+     * @example
+     * // Create many JobClasses
+     * const jobClass = await prisma.jobClass.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many JobClasses and only return the `id`
+     * const jobClassWithIdOnly = await prisma.jobClass.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends JobClassCreateManyAndReturnArgs>(args?: SelectSubset<T, JobClassCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a JobClass.
+     * @param {JobClassDeleteArgs} args - Arguments to delete one JobClass.
+     * @example
+     * // Delete one JobClass
+     * const JobClass = await prisma.jobClass.delete({
+     *   where: {
+     *     // ... filter to delete one JobClass
+     *   }
+     * })
+     *
+     */
+    delete<T extends JobClassDeleteArgs>(args: SelectSubset<T, JobClassDeleteArgs<ExtArgs>>): Prisma__JobClassClient<$Result.GetResult<Prisma.$JobClassPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one JobClass.
+     * @param {JobClassUpdateArgs} args - Arguments to update one JobClass.
+     * @example
+     * // Update one JobClass
+     * const jobClass = await prisma.jobClass.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends JobClassUpdateArgs>(args: SelectSubset<T, JobClassUpdateArgs<ExtArgs>>): Prisma__JobClassClient<$Result.GetResult<Prisma.$JobClassPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more JobClasses.
+     * @param {JobClassDeleteManyArgs} args - Arguments to filter JobClasses to delete.
+     * @example
+     * // Delete a few JobClasses
+     * const { count } = await prisma.jobClass.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends JobClassDeleteManyArgs>(args?: SelectSubset<T, JobClassDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JobClasses.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many JobClasses
+     * const jobClass = await prisma.jobClass.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends JobClassUpdateManyArgs>(args: SelectSubset<T, JobClassUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JobClasses and returns the data updated in the database.
+     * @param {JobClassUpdateManyAndReturnArgs} args - Arguments to update many JobClasses.
+     * @example
+     * // Update many JobClasses
+     * const jobClass = await prisma.jobClass.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more JobClasses and only return the `id`
+     * const jobClassWithIdOnly = await prisma.jobClass.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends JobClassUpdateManyAndReturnArgs>(args: SelectSubset<T, JobClassUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one JobClass.
+     * @param {JobClassUpsertArgs} args - Arguments to update or create a JobClass.
+     * @example
+     * // Update or create a JobClass
+     * const jobClass = await prisma.jobClass.upsert({
+     *   create: {
+     *     // ... data to create a JobClass
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the JobClass we want to update
+     *   }
+     * })
+     */
+    upsert<T extends JobClassUpsertArgs>(args: SelectSubset<T, JobClassUpsertArgs<ExtArgs>>): Prisma__JobClassClient<$Result.GetResult<Prisma.$JobClassPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of JobClasses.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassCountArgs} args - Arguments to filter JobClasses to count.
+     * @example
+     * // Count the number of JobClasses
+     * const count = await prisma.jobClass.count({
+     *   where: {
+     *     // ... the filter for the JobClasses we want to count
+     *   }
+     * })
+    **/
+    count<T extends JobClassCountArgs>(
+      args?: Subset<T, JobClassCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], JobClassCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a JobClass.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends JobClassAggregateArgs>(args: Subset<T, JobClassAggregateArgs>): Prisma.PrismaPromise<GetJobClassAggregateType<T>>
+
+    /**
+     * Group by JobClass.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends JobClassGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: JobClassGroupByArgs['orderBy'] }
+        : { orderBy?: JobClassGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, JobClassGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetJobClassGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the JobClass model
+   */
+  readonly fields: JobClassFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for JobClass.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__JobClassClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    affiliation<T extends JobClass$affiliationArgs<ExtArgs> = {}>(args?: Subset<T, JobClass$affiliationArgs<ExtArgs>>): Prisma__JobAffiliationClient<$Result.GetResult<Prisma.$JobAffiliationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    race<T extends JobClass$raceArgs<ExtArgs> = {}>(args?: Subset<T, JobClass$raceArgs<ExtArgs>>): Prisma__JobRaceClient<$Result.GetResult<Prisma.$JobRacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    advancements<T extends JobClass$advancementsArgs<ExtArgs> = {}>(args?: Subset<T, JobClass$advancementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassAdvancementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    weapons<T extends JobClass$weaponsArgs<ExtArgs> = {}>(args?: Subset<T, JobClass$weaponsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassWeaponPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the JobClass model
+   */
+  interface JobClassFieldRefs {
+    readonly id: FieldRef<"JobClass", 'BigInt'>
+    readonly key: FieldRef<"JobClass", 'String'>
+    readonly source: FieldRef<"JobClass", 'String'>
+    readonly displayName: FieldRef<"JobClass", 'String'>
+    readonly englishName: FieldRef<"JobClass", 'String'>
+    readonly classGroupKey: FieldRef<"JobClass", 'String'>
+    readonly affiliationKey: FieldRef<"JobClass", 'String'>
+    readonly raceKey: FieldRef<"JobClass", 'String'>
+    readonly mainStats: FieldRef<"JobClass", 'String[]'>
+    readonly subStats: FieldRef<"JobClass", 'String[]'>
+    readonly active: FieldRef<"JobClass", 'Boolean'>
+    readonly revision: FieldRef<"JobClass", 'Int'>
+    readonly createdAt: FieldRef<"JobClass", 'DateTime'>
+    readonly updatedAt: FieldRef<"JobClass", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * JobClass findUnique
+   */
+  export type JobClassFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClass
+     */
+    select?: JobClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClass
+     */
+    omit?: JobClassOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassInclude<ExtArgs> | null
+    /**
+     * Filter, which JobClass to fetch.
+     */
+    where: JobClassWhereUniqueInput
+  }
+
+  /**
+   * JobClass findUniqueOrThrow
+   */
+  export type JobClassFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClass
+     */
+    select?: JobClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClass
+     */
+    omit?: JobClassOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassInclude<ExtArgs> | null
+    /**
+     * Filter, which JobClass to fetch.
+     */
+    where: JobClassWhereUniqueInput
+  }
+
+  /**
+   * JobClass findFirst
+   */
+  export type JobClassFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClass
+     */
+    select?: JobClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClass
+     */
+    omit?: JobClassOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassInclude<ExtArgs> | null
+    /**
+     * Filter, which JobClass to fetch.
+     */
+    where?: JobClassWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobClasses to fetch.
+     */
+    orderBy?: JobClassOrderByWithRelationInput | JobClassOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for JobClasses.
+     */
+    cursor?: JobClassWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobClasses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobClasses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of JobClasses.
+     */
+    distinct?: JobClassScalarFieldEnum | JobClassScalarFieldEnum[]
+  }
+
+  /**
+   * JobClass findFirstOrThrow
+   */
+  export type JobClassFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClass
+     */
+    select?: JobClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClass
+     */
+    omit?: JobClassOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassInclude<ExtArgs> | null
+    /**
+     * Filter, which JobClass to fetch.
+     */
+    where?: JobClassWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobClasses to fetch.
+     */
+    orderBy?: JobClassOrderByWithRelationInput | JobClassOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for JobClasses.
+     */
+    cursor?: JobClassWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobClasses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobClasses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of JobClasses.
+     */
+    distinct?: JobClassScalarFieldEnum | JobClassScalarFieldEnum[]
+  }
+
+  /**
+   * JobClass findMany
+   */
+  export type JobClassFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClass
+     */
+    select?: JobClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClass
+     */
+    omit?: JobClassOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassInclude<ExtArgs> | null
+    /**
+     * Filter, which JobClasses to fetch.
+     */
+    where?: JobClassWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobClasses to fetch.
+     */
+    orderBy?: JobClassOrderByWithRelationInput | JobClassOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing JobClasses.
+     */
+    cursor?: JobClassWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobClasses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobClasses.
+     */
+    skip?: number
+    distinct?: JobClassScalarFieldEnum | JobClassScalarFieldEnum[]
+  }
+
+  /**
+   * JobClass create
+   */
+  export type JobClassCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClass
+     */
+    select?: JobClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClass
+     */
+    omit?: JobClassOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassInclude<ExtArgs> | null
+    /**
+     * The data needed to create a JobClass.
+     */
+    data: XOR<JobClassCreateInput, JobClassUncheckedCreateInput>
+  }
+
+  /**
+   * JobClass createMany
+   */
+  export type JobClassCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many JobClasses.
+     */
+    data: JobClassCreateManyInput | JobClassCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * JobClass createManyAndReturn
+   */
+  export type JobClassCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClass
+     */
+    select?: JobClassSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClass
+     */
+    omit?: JobClassOmit<ExtArgs> | null
+    /**
+     * The data used to create many JobClasses.
+     */
+    data: JobClassCreateManyInput | JobClassCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * JobClass update
+   */
+  export type JobClassUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClass
+     */
+    select?: JobClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClass
+     */
+    omit?: JobClassOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassInclude<ExtArgs> | null
+    /**
+     * The data needed to update a JobClass.
+     */
+    data: XOR<JobClassUpdateInput, JobClassUncheckedUpdateInput>
+    /**
+     * Choose, which JobClass to update.
+     */
+    where: JobClassWhereUniqueInput
+  }
+
+  /**
+   * JobClass updateMany
+   */
+  export type JobClassUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update JobClasses.
+     */
+    data: XOR<JobClassUpdateManyMutationInput, JobClassUncheckedUpdateManyInput>
+    /**
+     * Filter which JobClasses to update
+     */
+    where?: JobClassWhereInput
+    /**
+     * Limit how many JobClasses to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobClass updateManyAndReturn
+   */
+  export type JobClassUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClass
+     */
+    select?: JobClassSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClass
+     */
+    omit?: JobClassOmit<ExtArgs> | null
+    /**
+     * The data used to update JobClasses.
+     */
+    data: XOR<JobClassUpdateManyMutationInput, JobClassUncheckedUpdateManyInput>
+    /**
+     * Filter which JobClasses to update
+     */
+    where?: JobClassWhereInput
+    /**
+     * Limit how many JobClasses to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * JobClass upsert
+   */
+  export type JobClassUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClass
+     */
+    select?: JobClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClass
+     */
+    omit?: JobClassOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassInclude<ExtArgs> | null
+    /**
+     * The filter to search for the JobClass to update in case it exists.
+     */
+    where: JobClassWhereUniqueInput
+    /**
+     * In case the JobClass found by the `where` argument doesn't exist, create a new JobClass with this data.
+     */
+    create: XOR<JobClassCreateInput, JobClassUncheckedCreateInput>
+    /**
+     * In case the JobClass was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<JobClassUpdateInput, JobClassUncheckedUpdateInput>
+  }
+
+  /**
+   * JobClass delete
+   */
+  export type JobClassDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClass
+     */
+    select?: JobClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClass
+     */
+    omit?: JobClassOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassInclude<ExtArgs> | null
+    /**
+     * Filter which JobClass to delete.
+     */
+    where: JobClassWhereUniqueInput
+  }
+
+  /**
+   * JobClass deleteMany
+   */
+  export type JobClassDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JobClasses to delete
+     */
+    where?: JobClassWhereInput
+    /**
+     * Limit how many JobClasses to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobClass.affiliation
+   */
+  export type JobClass$affiliationArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobAffiliation
+     */
+    select?: JobAffiliationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobAffiliation
+     */
+    omit?: JobAffiliationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobAffiliationInclude<ExtArgs> | null
+    where?: JobAffiliationWhereInput
+  }
+
+  /**
+   * JobClass.race
+   */
+  export type JobClass$raceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobRace
+     */
+    select?: JobRaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobRace
+     */
+    omit?: JobRaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobRaceInclude<ExtArgs> | null
+    where?: JobRaceWhereInput
+  }
+
+  /**
+   * JobClass.advancements
+   */
+  export type JobClass$advancementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassAdvancement
+     */
+    select?: JobClassAdvancementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassAdvancement
+     */
+    omit?: JobClassAdvancementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassAdvancementInclude<ExtArgs> | null
+    where?: JobClassAdvancementWhereInput
+    orderBy?: JobClassAdvancementOrderByWithRelationInput | JobClassAdvancementOrderByWithRelationInput[]
+    cursor?: JobClassAdvancementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: JobClassAdvancementScalarFieldEnum | JobClassAdvancementScalarFieldEnum[]
+  }
+
+  /**
+   * JobClass.weapons
+   */
+  export type JobClass$weaponsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassWeapon
+     */
+    select?: JobClassWeaponSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassWeapon
+     */
+    omit?: JobClassWeaponOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassWeaponInclude<ExtArgs> | null
+    where?: JobClassWeaponWhereInput
+    orderBy?: JobClassWeaponOrderByWithRelationInput | JobClassWeaponOrderByWithRelationInput[]
+    cursor?: JobClassWeaponWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: JobClassWeaponScalarFieldEnum | JobClassWeaponScalarFieldEnum[]
+  }
+
+  /**
+   * JobClass without action
+   */
+  export type JobClassDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClass
+     */
+    select?: JobClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClass
+     */
+    omit?: JobClassOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model JobClassAdvancement
+   */
+
+  export type AggregateJobClassAdvancement = {
+    _count: JobClassAdvancementCountAggregateOutputType | null
+    _avg: JobClassAdvancementAvgAggregateOutputType | null
+    _sum: JobClassAdvancementSumAggregateOutputType | null
+    _min: JobClassAdvancementMinAggregateOutputType | null
+    _max: JobClassAdvancementMaxAggregateOutputType | null
+  }
+
+  export type JobClassAdvancementAvgAggregateOutputType = {
+    classId: number | null
+    stage: Decimal | null
+  }
+
+  export type JobClassAdvancementSumAggregateOutputType = {
+    classId: bigint | null
+    stage: Decimal | null
+  }
+
+  export type JobClassAdvancementMinAggregateOutputType = {
+    classId: bigint | null
+    jobId: string | null
+    stage: Decimal | null
+  }
+
+  export type JobClassAdvancementMaxAggregateOutputType = {
+    classId: bigint | null
+    jobId: string | null
+    stage: Decimal | null
+  }
+
+  export type JobClassAdvancementCountAggregateOutputType = {
+    classId: number
+    jobId: number
+    stage: number
+    _all: number
+  }
+
+
+  export type JobClassAdvancementAvgAggregateInputType = {
+    classId?: true
+    stage?: true
+  }
+
+  export type JobClassAdvancementSumAggregateInputType = {
+    classId?: true
+    stage?: true
+  }
+
+  export type JobClassAdvancementMinAggregateInputType = {
+    classId?: true
+    jobId?: true
+    stage?: true
+  }
+
+  export type JobClassAdvancementMaxAggregateInputType = {
+    classId?: true
+    jobId?: true
+    stage?: true
+  }
+
+  export type JobClassAdvancementCountAggregateInputType = {
+    classId?: true
+    jobId?: true
+    stage?: true
+    _all?: true
+  }
+
+  export type JobClassAdvancementAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JobClassAdvancement to aggregate.
+     */
+    where?: JobClassAdvancementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobClassAdvancements to fetch.
+     */
+    orderBy?: JobClassAdvancementOrderByWithRelationInput | JobClassAdvancementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: JobClassAdvancementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobClassAdvancements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobClassAdvancements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned JobClassAdvancements
+    **/
+    _count?: true | JobClassAdvancementCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: JobClassAdvancementAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: JobClassAdvancementSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: JobClassAdvancementMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: JobClassAdvancementMaxAggregateInputType
+  }
+
+  export type GetJobClassAdvancementAggregateType<T extends JobClassAdvancementAggregateArgs> = {
+        [P in keyof T & keyof AggregateJobClassAdvancement]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateJobClassAdvancement[P]>
+      : GetScalarType<T[P], AggregateJobClassAdvancement[P]>
+  }
+
+
+
+
+  export type JobClassAdvancementGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: JobClassAdvancementWhereInput
+    orderBy?: JobClassAdvancementOrderByWithAggregationInput | JobClassAdvancementOrderByWithAggregationInput[]
+    by: JobClassAdvancementScalarFieldEnum[] | JobClassAdvancementScalarFieldEnum
+    having?: JobClassAdvancementScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: JobClassAdvancementCountAggregateInputType | true
+    _avg?: JobClassAdvancementAvgAggregateInputType
+    _sum?: JobClassAdvancementSumAggregateInputType
+    _min?: JobClassAdvancementMinAggregateInputType
+    _max?: JobClassAdvancementMaxAggregateInputType
+  }
+
+  export type JobClassAdvancementGroupByOutputType = {
+    classId: bigint
+    jobId: string
+    stage: Decimal
+    _count: JobClassAdvancementCountAggregateOutputType | null
+    _avg: JobClassAdvancementAvgAggregateOutputType | null
+    _sum: JobClassAdvancementSumAggregateOutputType | null
+    _min: JobClassAdvancementMinAggregateOutputType | null
+    _max: JobClassAdvancementMaxAggregateOutputType | null
+  }
+
+  type GetJobClassAdvancementGroupByPayload<T extends JobClassAdvancementGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<JobClassAdvancementGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof JobClassAdvancementGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], JobClassAdvancementGroupByOutputType[P]>
+            : GetScalarType<T[P], JobClassAdvancementGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type JobClassAdvancementSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    classId?: boolean
+    jobId?: boolean
+    stage?: boolean
+    jobClass?: boolean | JobClassDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["jobClassAdvancement"]>
+
+  export type JobClassAdvancementSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    classId?: boolean
+    jobId?: boolean
+    stage?: boolean
+    jobClass?: boolean | JobClassDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["jobClassAdvancement"]>
+
+  export type JobClassAdvancementSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    classId?: boolean
+    jobId?: boolean
+    stage?: boolean
+    jobClass?: boolean | JobClassDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["jobClassAdvancement"]>
+
+  export type JobClassAdvancementSelectScalar = {
+    classId?: boolean
+    jobId?: boolean
+    stage?: boolean
+  }
+
+  export type JobClassAdvancementOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"classId" | "jobId" | "stage", ExtArgs["result"]["jobClassAdvancement"]>
+  export type JobClassAdvancementInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    jobClass?: boolean | JobClassDefaultArgs<ExtArgs>
+  }
+  export type JobClassAdvancementIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    jobClass?: boolean | JobClassDefaultArgs<ExtArgs>
+  }
+  export type JobClassAdvancementIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    jobClass?: boolean | JobClassDefaultArgs<ExtArgs>
+  }
+
+  export type $JobClassAdvancementPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "JobClassAdvancement"
+    objects: {
+      jobClass: Prisma.$JobClassPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      classId: bigint
+      jobId: string
+      stage: Prisma.Decimal
+    }, ExtArgs["result"]["jobClassAdvancement"]>
+    composites: {}
+  }
+
+  type JobClassAdvancementGetPayload<S extends boolean | null | undefined | JobClassAdvancementDefaultArgs> = $Result.GetResult<Prisma.$JobClassAdvancementPayload, S>
+
+  type JobClassAdvancementCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<JobClassAdvancementFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: JobClassAdvancementCountAggregateInputType | true
+    }
+
+  export interface JobClassAdvancementDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['JobClassAdvancement'], meta: { name: 'JobClassAdvancement' } }
+    /**
+     * Find zero or one JobClassAdvancement that matches the filter.
+     * @param {JobClassAdvancementFindUniqueArgs} args - Arguments to find a JobClassAdvancement
+     * @example
+     * // Get one JobClassAdvancement
+     * const jobClassAdvancement = await prisma.jobClassAdvancement.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends JobClassAdvancementFindUniqueArgs>(args: SelectSubset<T, JobClassAdvancementFindUniqueArgs<ExtArgs>>): Prisma__JobClassAdvancementClient<$Result.GetResult<Prisma.$JobClassAdvancementPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one JobClassAdvancement that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {JobClassAdvancementFindUniqueOrThrowArgs} args - Arguments to find a JobClassAdvancement
+     * @example
+     * // Get one JobClassAdvancement
+     * const jobClassAdvancement = await prisma.jobClassAdvancement.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends JobClassAdvancementFindUniqueOrThrowArgs>(args: SelectSubset<T, JobClassAdvancementFindUniqueOrThrowArgs<ExtArgs>>): Prisma__JobClassAdvancementClient<$Result.GetResult<Prisma.$JobClassAdvancementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first JobClassAdvancement that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassAdvancementFindFirstArgs} args - Arguments to find a JobClassAdvancement
+     * @example
+     * // Get one JobClassAdvancement
+     * const jobClassAdvancement = await prisma.jobClassAdvancement.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends JobClassAdvancementFindFirstArgs>(args?: SelectSubset<T, JobClassAdvancementFindFirstArgs<ExtArgs>>): Prisma__JobClassAdvancementClient<$Result.GetResult<Prisma.$JobClassAdvancementPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first JobClassAdvancement that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassAdvancementFindFirstOrThrowArgs} args - Arguments to find a JobClassAdvancement
+     * @example
+     * // Get one JobClassAdvancement
+     * const jobClassAdvancement = await prisma.jobClassAdvancement.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends JobClassAdvancementFindFirstOrThrowArgs>(args?: SelectSubset<T, JobClassAdvancementFindFirstOrThrowArgs<ExtArgs>>): Prisma__JobClassAdvancementClient<$Result.GetResult<Prisma.$JobClassAdvancementPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more JobClassAdvancements that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassAdvancementFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all JobClassAdvancements
+     * const jobClassAdvancements = await prisma.jobClassAdvancement.findMany()
+     *
+     * // Get first 10 JobClassAdvancements
+     * const jobClassAdvancements = await prisma.jobClassAdvancement.findMany({ take: 10 })
+     *
+     * // Only select the `classId`
+     * const jobClassAdvancementWithClassIdOnly = await prisma.jobClassAdvancement.findMany({ select: { classId: true } })
+     *
+     */
+    findMany<T extends JobClassAdvancementFindManyArgs>(args?: SelectSubset<T, JobClassAdvancementFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassAdvancementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a JobClassAdvancement.
+     * @param {JobClassAdvancementCreateArgs} args - Arguments to create a JobClassAdvancement.
+     * @example
+     * // Create one JobClassAdvancement
+     * const JobClassAdvancement = await prisma.jobClassAdvancement.create({
+     *   data: {
+     *     // ... data to create a JobClassAdvancement
+     *   }
+     * })
+     *
+     */
+    create<T extends JobClassAdvancementCreateArgs>(args: SelectSubset<T, JobClassAdvancementCreateArgs<ExtArgs>>): Prisma__JobClassAdvancementClient<$Result.GetResult<Prisma.$JobClassAdvancementPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many JobClassAdvancements.
+     * @param {JobClassAdvancementCreateManyArgs} args - Arguments to create many JobClassAdvancements.
+     * @example
+     * // Create many JobClassAdvancements
+     * const jobClassAdvancement = await prisma.jobClassAdvancement.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends JobClassAdvancementCreateManyArgs>(args?: SelectSubset<T, JobClassAdvancementCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many JobClassAdvancements and returns the data saved in the database.
+     * @param {JobClassAdvancementCreateManyAndReturnArgs} args - Arguments to create many JobClassAdvancements.
+     * @example
+     * // Create many JobClassAdvancements
+     * const jobClassAdvancement = await prisma.jobClassAdvancement.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many JobClassAdvancements and only return the `classId`
+     * const jobClassAdvancementWithClassIdOnly = await prisma.jobClassAdvancement.createManyAndReturn({
+     *   select: { classId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends JobClassAdvancementCreateManyAndReturnArgs>(args?: SelectSubset<T, JobClassAdvancementCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassAdvancementPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a JobClassAdvancement.
+     * @param {JobClassAdvancementDeleteArgs} args - Arguments to delete one JobClassAdvancement.
+     * @example
+     * // Delete one JobClassAdvancement
+     * const JobClassAdvancement = await prisma.jobClassAdvancement.delete({
+     *   where: {
+     *     // ... filter to delete one JobClassAdvancement
+     *   }
+     * })
+     *
+     */
+    delete<T extends JobClassAdvancementDeleteArgs>(args: SelectSubset<T, JobClassAdvancementDeleteArgs<ExtArgs>>): Prisma__JobClassAdvancementClient<$Result.GetResult<Prisma.$JobClassAdvancementPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one JobClassAdvancement.
+     * @param {JobClassAdvancementUpdateArgs} args - Arguments to update one JobClassAdvancement.
+     * @example
+     * // Update one JobClassAdvancement
+     * const jobClassAdvancement = await prisma.jobClassAdvancement.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends JobClassAdvancementUpdateArgs>(args: SelectSubset<T, JobClassAdvancementUpdateArgs<ExtArgs>>): Prisma__JobClassAdvancementClient<$Result.GetResult<Prisma.$JobClassAdvancementPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more JobClassAdvancements.
+     * @param {JobClassAdvancementDeleteManyArgs} args - Arguments to filter JobClassAdvancements to delete.
+     * @example
+     * // Delete a few JobClassAdvancements
+     * const { count } = await prisma.jobClassAdvancement.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends JobClassAdvancementDeleteManyArgs>(args?: SelectSubset<T, JobClassAdvancementDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JobClassAdvancements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassAdvancementUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many JobClassAdvancements
+     * const jobClassAdvancement = await prisma.jobClassAdvancement.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends JobClassAdvancementUpdateManyArgs>(args: SelectSubset<T, JobClassAdvancementUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JobClassAdvancements and returns the data updated in the database.
+     * @param {JobClassAdvancementUpdateManyAndReturnArgs} args - Arguments to update many JobClassAdvancements.
+     * @example
+     * // Update many JobClassAdvancements
+     * const jobClassAdvancement = await prisma.jobClassAdvancement.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more JobClassAdvancements and only return the `classId`
+     * const jobClassAdvancementWithClassIdOnly = await prisma.jobClassAdvancement.updateManyAndReturn({
+     *   select: { classId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends JobClassAdvancementUpdateManyAndReturnArgs>(args: SelectSubset<T, JobClassAdvancementUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassAdvancementPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one JobClassAdvancement.
+     * @param {JobClassAdvancementUpsertArgs} args - Arguments to update or create a JobClassAdvancement.
+     * @example
+     * // Update or create a JobClassAdvancement
+     * const jobClassAdvancement = await prisma.jobClassAdvancement.upsert({
+     *   create: {
+     *     // ... data to create a JobClassAdvancement
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the JobClassAdvancement we want to update
+     *   }
+     * })
+     */
+    upsert<T extends JobClassAdvancementUpsertArgs>(args: SelectSubset<T, JobClassAdvancementUpsertArgs<ExtArgs>>): Prisma__JobClassAdvancementClient<$Result.GetResult<Prisma.$JobClassAdvancementPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of JobClassAdvancements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassAdvancementCountArgs} args - Arguments to filter JobClassAdvancements to count.
+     * @example
+     * // Count the number of JobClassAdvancements
+     * const count = await prisma.jobClassAdvancement.count({
+     *   where: {
+     *     // ... the filter for the JobClassAdvancements we want to count
+     *   }
+     * })
+    **/
+    count<T extends JobClassAdvancementCountArgs>(
+      args?: Subset<T, JobClassAdvancementCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], JobClassAdvancementCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a JobClassAdvancement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassAdvancementAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends JobClassAdvancementAggregateArgs>(args: Subset<T, JobClassAdvancementAggregateArgs>): Prisma.PrismaPromise<GetJobClassAdvancementAggregateType<T>>
+
+    /**
+     * Group by JobClassAdvancement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassAdvancementGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends JobClassAdvancementGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: JobClassAdvancementGroupByArgs['orderBy'] }
+        : { orderBy?: JobClassAdvancementGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, JobClassAdvancementGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetJobClassAdvancementGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the JobClassAdvancement model
+   */
+  readonly fields: JobClassAdvancementFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for JobClassAdvancement.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__JobClassAdvancementClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    jobClass<T extends JobClassDefaultArgs<ExtArgs> = {}>(args?: Subset<T, JobClassDefaultArgs<ExtArgs>>): Prisma__JobClassClient<$Result.GetResult<Prisma.$JobClassPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the JobClassAdvancement model
+   */
+  interface JobClassAdvancementFieldRefs {
+    readonly classId: FieldRef<"JobClassAdvancement", 'BigInt'>
+    readonly jobId: FieldRef<"JobClassAdvancement", 'String'>
+    readonly stage: FieldRef<"JobClassAdvancement", 'Decimal'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * JobClassAdvancement findUnique
+   */
+  export type JobClassAdvancementFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassAdvancement
+     */
+    select?: JobClassAdvancementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassAdvancement
+     */
+    omit?: JobClassAdvancementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassAdvancementInclude<ExtArgs> | null
+    /**
+     * Filter, which JobClassAdvancement to fetch.
+     */
+    where: JobClassAdvancementWhereUniqueInput
+  }
+
+  /**
+   * JobClassAdvancement findUniqueOrThrow
+   */
+  export type JobClassAdvancementFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassAdvancement
+     */
+    select?: JobClassAdvancementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassAdvancement
+     */
+    omit?: JobClassAdvancementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassAdvancementInclude<ExtArgs> | null
+    /**
+     * Filter, which JobClassAdvancement to fetch.
+     */
+    where: JobClassAdvancementWhereUniqueInput
+  }
+
+  /**
+   * JobClassAdvancement findFirst
+   */
+  export type JobClassAdvancementFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassAdvancement
+     */
+    select?: JobClassAdvancementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassAdvancement
+     */
+    omit?: JobClassAdvancementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassAdvancementInclude<ExtArgs> | null
+    /**
+     * Filter, which JobClassAdvancement to fetch.
+     */
+    where?: JobClassAdvancementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobClassAdvancements to fetch.
+     */
+    orderBy?: JobClassAdvancementOrderByWithRelationInput | JobClassAdvancementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for JobClassAdvancements.
+     */
+    cursor?: JobClassAdvancementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobClassAdvancements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobClassAdvancements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of JobClassAdvancements.
+     */
+    distinct?: JobClassAdvancementScalarFieldEnum | JobClassAdvancementScalarFieldEnum[]
+  }
+
+  /**
+   * JobClassAdvancement findFirstOrThrow
+   */
+  export type JobClassAdvancementFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassAdvancement
+     */
+    select?: JobClassAdvancementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassAdvancement
+     */
+    omit?: JobClassAdvancementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassAdvancementInclude<ExtArgs> | null
+    /**
+     * Filter, which JobClassAdvancement to fetch.
+     */
+    where?: JobClassAdvancementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobClassAdvancements to fetch.
+     */
+    orderBy?: JobClassAdvancementOrderByWithRelationInput | JobClassAdvancementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for JobClassAdvancements.
+     */
+    cursor?: JobClassAdvancementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobClassAdvancements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobClassAdvancements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of JobClassAdvancements.
+     */
+    distinct?: JobClassAdvancementScalarFieldEnum | JobClassAdvancementScalarFieldEnum[]
+  }
+
+  /**
+   * JobClassAdvancement findMany
+   */
+  export type JobClassAdvancementFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassAdvancement
+     */
+    select?: JobClassAdvancementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassAdvancement
+     */
+    omit?: JobClassAdvancementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassAdvancementInclude<ExtArgs> | null
+    /**
+     * Filter, which JobClassAdvancements to fetch.
+     */
+    where?: JobClassAdvancementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobClassAdvancements to fetch.
+     */
+    orderBy?: JobClassAdvancementOrderByWithRelationInput | JobClassAdvancementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing JobClassAdvancements.
+     */
+    cursor?: JobClassAdvancementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobClassAdvancements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobClassAdvancements.
+     */
+    skip?: number
+    distinct?: JobClassAdvancementScalarFieldEnum | JobClassAdvancementScalarFieldEnum[]
+  }
+
+  /**
+   * JobClassAdvancement create
+   */
+  export type JobClassAdvancementCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassAdvancement
+     */
+    select?: JobClassAdvancementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassAdvancement
+     */
+    omit?: JobClassAdvancementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassAdvancementInclude<ExtArgs> | null
+    /**
+     * The data needed to create a JobClassAdvancement.
+     */
+    data: XOR<JobClassAdvancementCreateInput, JobClassAdvancementUncheckedCreateInput>
+  }
+
+  /**
+   * JobClassAdvancement createMany
+   */
+  export type JobClassAdvancementCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many JobClassAdvancements.
+     */
+    data: JobClassAdvancementCreateManyInput | JobClassAdvancementCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * JobClassAdvancement createManyAndReturn
+   */
+  export type JobClassAdvancementCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassAdvancement
+     */
+    select?: JobClassAdvancementSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassAdvancement
+     */
+    omit?: JobClassAdvancementOmit<ExtArgs> | null
+    /**
+     * The data used to create many JobClassAdvancements.
+     */
+    data: JobClassAdvancementCreateManyInput | JobClassAdvancementCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassAdvancementIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * JobClassAdvancement update
+   */
+  export type JobClassAdvancementUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassAdvancement
+     */
+    select?: JobClassAdvancementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassAdvancement
+     */
+    omit?: JobClassAdvancementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassAdvancementInclude<ExtArgs> | null
+    /**
+     * The data needed to update a JobClassAdvancement.
+     */
+    data: XOR<JobClassAdvancementUpdateInput, JobClassAdvancementUncheckedUpdateInput>
+    /**
+     * Choose, which JobClassAdvancement to update.
+     */
+    where: JobClassAdvancementWhereUniqueInput
+  }
+
+  /**
+   * JobClassAdvancement updateMany
+   */
+  export type JobClassAdvancementUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update JobClassAdvancements.
+     */
+    data: XOR<JobClassAdvancementUpdateManyMutationInput, JobClassAdvancementUncheckedUpdateManyInput>
+    /**
+     * Filter which JobClassAdvancements to update
+     */
+    where?: JobClassAdvancementWhereInput
+    /**
+     * Limit how many JobClassAdvancements to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobClassAdvancement updateManyAndReturn
+   */
+  export type JobClassAdvancementUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassAdvancement
+     */
+    select?: JobClassAdvancementSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassAdvancement
+     */
+    omit?: JobClassAdvancementOmit<ExtArgs> | null
+    /**
+     * The data used to update JobClassAdvancements.
+     */
+    data: XOR<JobClassAdvancementUpdateManyMutationInput, JobClassAdvancementUncheckedUpdateManyInput>
+    /**
+     * Filter which JobClassAdvancements to update
+     */
+    where?: JobClassAdvancementWhereInput
+    /**
+     * Limit how many JobClassAdvancements to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassAdvancementIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * JobClassAdvancement upsert
+   */
+  export type JobClassAdvancementUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassAdvancement
+     */
+    select?: JobClassAdvancementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassAdvancement
+     */
+    omit?: JobClassAdvancementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassAdvancementInclude<ExtArgs> | null
+    /**
+     * The filter to search for the JobClassAdvancement to update in case it exists.
+     */
+    where: JobClassAdvancementWhereUniqueInput
+    /**
+     * In case the JobClassAdvancement found by the `where` argument doesn't exist, create a new JobClassAdvancement with this data.
+     */
+    create: XOR<JobClassAdvancementCreateInput, JobClassAdvancementUncheckedCreateInput>
+    /**
+     * In case the JobClassAdvancement was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<JobClassAdvancementUpdateInput, JobClassAdvancementUncheckedUpdateInput>
+  }
+
+  /**
+   * JobClassAdvancement delete
+   */
+  export type JobClassAdvancementDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassAdvancement
+     */
+    select?: JobClassAdvancementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassAdvancement
+     */
+    omit?: JobClassAdvancementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassAdvancementInclude<ExtArgs> | null
+    /**
+     * Filter which JobClassAdvancement to delete.
+     */
+    where: JobClassAdvancementWhereUniqueInput
+  }
+
+  /**
+   * JobClassAdvancement deleteMany
+   */
+  export type JobClassAdvancementDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JobClassAdvancements to delete
+     */
+    where?: JobClassAdvancementWhereInput
+    /**
+     * Limit how many JobClassAdvancements to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobClassAdvancement without action
+   */
+  export type JobClassAdvancementDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassAdvancement
+     */
+    select?: JobClassAdvancementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassAdvancement
+     */
+    omit?: JobClassAdvancementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassAdvancementInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model JobClassWeapon
+   */
+
+  export type AggregateJobClassWeapon = {
+    _count: JobClassWeaponCountAggregateOutputType | null
+    _avg: JobClassWeaponAvgAggregateOutputType | null
+    _sum: JobClassWeaponSumAggregateOutputType | null
+    _min: JobClassWeaponMinAggregateOutputType | null
+    _max: JobClassWeaponMaxAggregateOutputType | null
+  }
+
+  export type JobClassWeaponAvgAggregateOutputType = {
+    classId: number | null
+    weaponTypeId: number | null
+    sortOrder: number | null
+  }
+
+  export type JobClassWeaponSumAggregateOutputType = {
+    classId: bigint | null
+    weaponTypeId: bigint | null
+    sortOrder: number | null
+  }
+
+  export type JobClassWeaponMinAggregateOutputType = {
+    classId: bigint | null
+    weaponTypeId: bigint | null
+    slot: string | null
+    sortOrder: number | null
+  }
+
+  export type JobClassWeaponMaxAggregateOutputType = {
+    classId: bigint | null
+    weaponTypeId: bigint | null
+    slot: string | null
+    sortOrder: number | null
+  }
+
+  export type JobClassWeaponCountAggregateOutputType = {
+    classId: number
+    weaponTypeId: number
+    slot: number
+    sortOrder: number
+    _all: number
+  }
+
+
+  export type JobClassWeaponAvgAggregateInputType = {
+    classId?: true
+    weaponTypeId?: true
+    sortOrder?: true
+  }
+
+  export type JobClassWeaponSumAggregateInputType = {
+    classId?: true
+    weaponTypeId?: true
+    sortOrder?: true
+  }
+
+  export type JobClassWeaponMinAggregateInputType = {
+    classId?: true
+    weaponTypeId?: true
+    slot?: true
+    sortOrder?: true
+  }
+
+  export type JobClassWeaponMaxAggregateInputType = {
+    classId?: true
+    weaponTypeId?: true
+    slot?: true
+    sortOrder?: true
+  }
+
+  export type JobClassWeaponCountAggregateInputType = {
+    classId?: true
+    weaponTypeId?: true
+    slot?: true
+    sortOrder?: true
+    _all?: true
+  }
+
+  export type JobClassWeaponAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JobClassWeapon to aggregate.
+     */
+    where?: JobClassWeaponWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobClassWeapons to fetch.
+     */
+    orderBy?: JobClassWeaponOrderByWithRelationInput | JobClassWeaponOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: JobClassWeaponWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobClassWeapons from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobClassWeapons.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned JobClassWeapons
+    **/
+    _count?: true | JobClassWeaponCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: JobClassWeaponAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: JobClassWeaponSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: JobClassWeaponMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: JobClassWeaponMaxAggregateInputType
+  }
+
+  export type GetJobClassWeaponAggregateType<T extends JobClassWeaponAggregateArgs> = {
+        [P in keyof T & keyof AggregateJobClassWeapon]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateJobClassWeapon[P]>
+      : GetScalarType<T[P], AggregateJobClassWeapon[P]>
+  }
+
+
+
+
+  export type JobClassWeaponGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: JobClassWeaponWhereInput
+    orderBy?: JobClassWeaponOrderByWithAggregationInput | JobClassWeaponOrderByWithAggregationInput[]
+    by: JobClassWeaponScalarFieldEnum[] | JobClassWeaponScalarFieldEnum
+    having?: JobClassWeaponScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: JobClassWeaponCountAggregateInputType | true
+    _avg?: JobClassWeaponAvgAggregateInputType
+    _sum?: JobClassWeaponSumAggregateInputType
+    _min?: JobClassWeaponMinAggregateInputType
+    _max?: JobClassWeaponMaxAggregateInputType
+  }
+
+  export type JobClassWeaponGroupByOutputType = {
+    classId: bigint
+    weaponTypeId: bigint
+    slot: string
+    sortOrder: number
+    _count: JobClassWeaponCountAggregateOutputType | null
+    _avg: JobClassWeaponAvgAggregateOutputType | null
+    _sum: JobClassWeaponSumAggregateOutputType | null
+    _min: JobClassWeaponMinAggregateOutputType | null
+    _max: JobClassWeaponMaxAggregateOutputType | null
+  }
+
+  type GetJobClassWeaponGroupByPayload<T extends JobClassWeaponGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<JobClassWeaponGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof JobClassWeaponGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], JobClassWeaponGroupByOutputType[P]>
+            : GetScalarType<T[P], JobClassWeaponGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type JobClassWeaponSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    classId?: boolean
+    weaponTypeId?: boolean
+    slot?: boolean
+    sortOrder?: boolean
+    jobClass?: boolean | JobClassDefaultArgs<ExtArgs>
+    weaponType?: boolean | WeaponTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["jobClassWeapon"]>
+
+  export type JobClassWeaponSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    classId?: boolean
+    weaponTypeId?: boolean
+    slot?: boolean
+    sortOrder?: boolean
+    jobClass?: boolean | JobClassDefaultArgs<ExtArgs>
+    weaponType?: boolean | WeaponTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["jobClassWeapon"]>
+
+  export type JobClassWeaponSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    classId?: boolean
+    weaponTypeId?: boolean
+    slot?: boolean
+    sortOrder?: boolean
+    jobClass?: boolean | JobClassDefaultArgs<ExtArgs>
+    weaponType?: boolean | WeaponTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["jobClassWeapon"]>
+
+  export type JobClassWeaponSelectScalar = {
+    classId?: boolean
+    weaponTypeId?: boolean
+    slot?: boolean
+    sortOrder?: boolean
+  }
+
+  export type JobClassWeaponOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"classId" | "weaponTypeId" | "slot" | "sortOrder", ExtArgs["result"]["jobClassWeapon"]>
+  export type JobClassWeaponInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    jobClass?: boolean | JobClassDefaultArgs<ExtArgs>
+    weaponType?: boolean | WeaponTypeDefaultArgs<ExtArgs>
+  }
+  export type JobClassWeaponIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    jobClass?: boolean | JobClassDefaultArgs<ExtArgs>
+    weaponType?: boolean | WeaponTypeDefaultArgs<ExtArgs>
+  }
+  export type JobClassWeaponIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    jobClass?: boolean | JobClassDefaultArgs<ExtArgs>
+    weaponType?: boolean | WeaponTypeDefaultArgs<ExtArgs>
+  }
+
+  export type $JobClassWeaponPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "JobClassWeapon"
+    objects: {
+      jobClass: Prisma.$JobClassPayload<ExtArgs>
+      weaponType: Prisma.$WeaponTypePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      classId: bigint
+      weaponTypeId: bigint
+      slot: string
+      sortOrder: number
+    }, ExtArgs["result"]["jobClassWeapon"]>
+    composites: {}
+  }
+
+  type JobClassWeaponGetPayload<S extends boolean | null | undefined | JobClassWeaponDefaultArgs> = $Result.GetResult<Prisma.$JobClassWeaponPayload, S>
+
+  type JobClassWeaponCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<JobClassWeaponFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: JobClassWeaponCountAggregateInputType | true
+    }
+
+  export interface JobClassWeaponDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['JobClassWeapon'], meta: { name: 'JobClassWeapon' } }
+    /**
+     * Find zero or one JobClassWeapon that matches the filter.
+     * @param {JobClassWeaponFindUniqueArgs} args - Arguments to find a JobClassWeapon
+     * @example
+     * // Get one JobClassWeapon
+     * const jobClassWeapon = await prisma.jobClassWeapon.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends JobClassWeaponFindUniqueArgs>(args: SelectSubset<T, JobClassWeaponFindUniqueArgs<ExtArgs>>): Prisma__JobClassWeaponClient<$Result.GetResult<Prisma.$JobClassWeaponPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one JobClassWeapon that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {JobClassWeaponFindUniqueOrThrowArgs} args - Arguments to find a JobClassWeapon
+     * @example
+     * // Get one JobClassWeapon
+     * const jobClassWeapon = await prisma.jobClassWeapon.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends JobClassWeaponFindUniqueOrThrowArgs>(args: SelectSubset<T, JobClassWeaponFindUniqueOrThrowArgs<ExtArgs>>): Prisma__JobClassWeaponClient<$Result.GetResult<Prisma.$JobClassWeaponPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first JobClassWeapon that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassWeaponFindFirstArgs} args - Arguments to find a JobClassWeapon
+     * @example
+     * // Get one JobClassWeapon
+     * const jobClassWeapon = await prisma.jobClassWeapon.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends JobClassWeaponFindFirstArgs>(args?: SelectSubset<T, JobClassWeaponFindFirstArgs<ExtArgs>>): Prisma__JobClassWeaponClient<$Result.GetResult<Prisma.$JobClassWeaponPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first JobClassWeapon that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassWeaponFindFirstOrThrowArgs} args - Arguments to find a JobClassWeapon
+     * @example
+     * // Get one JobClassWeapon
+     * const jobClassWeapon = await prisma.jobClassWeapon.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends JobClassWeaponFindFirstOrThrowArgs>(args?: SelectSubset<T, JobClassWeaponFindFirstOrThrowArgs<ExtArgs>>): Prisma__JobClassWeaponClient<$Result.GetResult<Prisma.$JobClassWeaponPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more JobClassWeapons that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassWeaponFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all JobClassWeapons
+     * const jobClassWeapons = await prisma.jobClassWeapon.findMany()
+     *
+     * // Get first 10 JobClassWeapons
+     * const jobClassWeapons = await prisma.jobClassWeapon.findMany({ take: 10 })
+     *
+     * // Only select the `classId`
+     * const jobClassWeaponWithClassIdOnly = await prisma.jobClassWeapon.findMany({ select: { classId: true } })
+     *
+     */
+    findMany<T extends JobClassWeaponFindManyArgs>(args?: SelectSubset<T, JobClassWeaponFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassWeaponPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a JobClassWeapon.
+     * @param {JobClassWeaponCreateArgs} args - Arguments to create a JobClassWeapon.
+     * @example
+     * // Create one JobClassWeapon
+     * const JobClassWeapon = await prisma.jobClassWeapon.create({
+     *   data: {
+     *     // ... data to create a JobClassWeapon
+     *   }
+     * })
+     *
+     */
+    create<T extends JobClassWeaponCreateArgs>(args: SelectSubset<T, JobClassWeaponCreateArgs<ExtArgs>>): Prisma__JobClassWeaponClient<$Result.GetResult<Prisma.$JobClassWeaponPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many JobClassWeapons.
+     * @param {JobClassWeaponCreateManyArgs} args - Arguments to create many JobClassWeapons.
+     * @example
+     * // Create many JobClassWeapons
+     * const jobClassWeapon = await prisma.jobClassWeapon.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends JobClassWeaponCreateManyArgs>(args?: SelectSubset<T, JobClassWeaponCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many JobClassWeapons and returns the data saved in the database.
+     * @param {JobClassWeaponCreateManyAndReturnArgs} args - Arguments to create many JobClassWeapons.
+     * @example
+     * // Create many JobClassWeapons
+     * const jobClassWeapon = await prisma.jobClassWeapon.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many JobClassWeapons and only return the `classId`
+     * const jobClassWeaponWithClassIdOnly = await prisma.jobClassWeapon.createManyAndReturn({
+     *   select: { classId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends JobClassWeaponCreateManyAndReturnArgs>(args?: SelectSubset<T, JobClassWeaponCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassWeaponPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a JobClassWeapon.
+     * @param {JobClassWeaponDeleteArgs} args - Arguments to delete one JobClassWeapon.
+     * @example
+     * // Delete one JobClassWeapon
+     * const JobClassWeapon = await prisma.jobClassWeapon.delete({
+     *   where: {
+     *     // ... filter to delete one JobClassWeapon
+     *   }
+     * })
+     *
+     */
+    delete<T extends JobClassWeaponDeleteArgs>(args: SelectSubset<T, JobClassWeaponDeleteArgs<ExtArgs>>): Prisma__JobClassWeaponClient<$Result.GetResult<Prisma.$JobClassWeaponPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one JobClassWeapon.
+     * @param {JobClassWeaponUpdateArgs} args - Arguments to update one JobClassWeapon.
+     * @example
+     * // Update one JobClassWeapon
+     * const jobClassWeapon = await prisma.jobClassWeapon.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends JobClassWeaponUpdateArgs>(args: SelectSubset<T, JobClassWeaponUpdateArgs<ExtArgs>>): Prisma__JobClassWeaponClient<$Result.GetResult<Prisma.$JobClassWeaponPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more JobClassWeapons.
+     * @param {JobClassWeaponDeleteManyArgs} args - Arguments to filter JobClassWeapons to delete.
+     * @example
+     * // Delete a few JobClassWeapons
+     * const { count } = await prisma.jobClassWeapon.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends JobClassWeaponDeleteManyArgs>(args?: SelectSubset<T, JobClassWeaponDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JobClassWeapons.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassWeaponUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many JobClassWeapons
+     * const jobClassWeapon = await prisma.jobClassWeapon.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends JobClassWeaponUpdateManyArgs>(args: SelectSubset<T, JobClassWeaponUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JobClassWeapons and returns the data updated in the database.
+     * @param {JobClassWeaponUpdateManyAndReturnArgs} args - Arguments to update many JobClassWeapons.
+     * @example
+     * // Update many JobClassWeapons
+     * const jobClassWeapon = await prisma.jobClassWeapon.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more JobClassWeapons and only return the `classId`
+     * const jobClassWeaponWithClassIdOnly = await prisma.jobClassWeapon.updateManyAndReturn({
+     *   select: { classId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends JobClassWeaponUpdateManyAndReturnArgs>(args: SelectSubset<T, JobClassWeaponUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassWeaponPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one JobClassWeapon.
+     * @param {JobClassWeaponUpsertArgs} args - Arguments to update or create a JobClassWeapon.
+     * @example
+     * // Update or create a JobClassWeapon
+     * const jobClassWeapon = await prisma.jobClassWeapon.upsert({
+     *   create: {
+     *     // ... data to create a JobClassWeapon
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the JobClassWeapon we want to update
+     *   }
+     * })
+     */
+    upsert<T extends JobClassWeaponUpsertArgs>(args: SelectSubset<T, JobClassWeaponUpsertArgs<ExtArgs>>): Prisma__JobClassWeaponClient<$Result.GetResult<Prisma.$JobClassWeaponPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of JobClassWeapons.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassWeaponCountArgs} args - Arguments to filter JobClassWeapons to count.
+     * @example
+     * // Count the number of JobClassWeapons
+     * const count = await prisma.jobClassWeapon.count({
+     *   where: {
+     *     // ... the filter for the JobClassWeapons we want to count
+     *   }
+     * })
+    **/
+    count<T extends JobClassWeaponCountArgs>(
+      args?: Subset<T, JobClassWeaponCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], JobClassWeaponCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a JobClassWeapon.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassWeaponAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends JobClassWeaponAggregateArgs>(args: Subset<T, JobClassWeaponAggregateArgs>): Prisma.PrismaPromise<GetJobClassWeaponAggregateType<T>>
+
+    /**
+     * Group by JobClassWeapon.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassWeaponGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends JobClassWeaponGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: JobClassWeaponGroupByArgs['orderBy'] }
+        : { orderBy?: JobClassWeaponGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, JobClassWeaponGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetJobClassWeaponGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the JobClassWeapon model
+   */
+  readonly fields: JobClassWeaponFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for JobClassWeapon.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__JobClassWeaponClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    jobClass<T extends JobClassDefaultArgs<ExtArgs> = {}>(args?: Subset<T, JobClassDefaultArgs<ExtArgs>>): Prisma__JobClassClient<$Result.GetResult<Prisma.$JobClassPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    weaponType<T extends WeaponTypeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, WeaponTypeDefaultArgs<ExtArgs>>): Prisma__WeaponTypeClient<$Result.GetResult<Prisma.$WeaponTypePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the JobClassWeapon model
+   */
+  interface JobClassWeaponFieldRefs {
+    readonly classId: FieldRef<"JobClassWeapon", 'BigInt'>
+    readonly weaponTypeId: FieldRef<"JobClassWeapon", 'BigInt'>
+    readonly slot: FieldRef<"JobClassWeapon", 'String'>
+    readonly sortOrder: FieldRef<"JobClassWeapon", 'Int'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * JobClassWeapon findUnique
+   */
+  export type JobClassWeaponFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassWeapon
+     */
+    select?: JobClassWeaponSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassWeapon
+     */
+    omit?: JobClassWeaponOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassWeaponInclude<ExtArgs> | null
+    /**
+     * Filter, which JobClassWeapon to fetch.
+     */
+    where: JobClassWeaponWhereUniqueInput
+  }
+
+  /**
+   * JobClassWeapon findUniqueOrThrow
+   */
+  export type JobClassWeaponFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassWeapon
+     */
+    select?: JobClassWeaponSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassWeapon
+     */
+    omit?: JobClassWeaponOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassWeaponInclude<ExtArgs> | null
+    /**
+     * Filter, which JobClassWeapon to fetch.
+     */
+    where: JobClassWeaponWhereUniqueInput
+  }
+
+  /**
+   * JobClassWeapon findFirst
+   */
+  export type JobClassWeaponFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassWeapon
+     */
+    select?: JobClassWeaponSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassWeapon
+     */
+    omit?: JobClassWeaponOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassWeaponInclude<ExtArgs> | null
+    /**
+     * Filter, which JobClassWeapon to fetch.
+     */
+    where?: JobClassWeaponWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobClassWeapons to fetch.
+     */
+    orderBy?: JobClassWeaponOrderByWithRelationInput | JobClassWeaponOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for JobClassWeapons.
+     */
+    cursor?: JobClassWeaponWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobClassWeapons from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobClassWeapons.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of JobClassWeapons.
+     */
+    distinct?: JobClassWeaponScalarFieldEnum | JobClassWeaponScalarFieldEnum[]
+  }
+
+  /**
+   * JobClassWeapon findFirstOrThrow
+   */
+  export type JobClassWeaponFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassWeapon
+     */
+    select?: JobClassWeaponSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassWeapon
+     */
+    omit?: JobClassWeaponOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassWeaponInclude<ExtArgs> | null
+    /**
+     * Filter, which JobClassWeapon to fetch.
+     */
+    where?: JobClassWeaponWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobClassWeapons to fetch.
+     */
+    orderBy?: JobClassWeaponOrderByWithRelationInput | JobClassWeaponOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for JobClassWeapons.
+     */
+    cursor?: JobClassWeaponWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobClassWeapons from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobClassWeapons.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of JobClassWeapons.
+     */
+    distinct?: JobClassWeaponScalarFieldEnum | JobClassWeaponScalarFieldEnum[]
+  }
+
+  /**
+   * JobClassWeapon findMany
+   */
+  export type JobClassWeaponFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassWeapon
+     */
+    select?: JobClassWeaponSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassWeapon
+     */
+    omit?: JobClassWeaponOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassWeaponInclude<ExtArgs> | null
+    /**
+     * Filter, which JobClassWeapons to fetch.
+     */
+    where?: JobClassWeaponWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobClassWeapons to fetch.
+     */
+    orderBy?: JobClassWeaponOrderByWithRelationInput | JobClassWeaponOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing JobClassWeapons.
+     */
+    cursor?: JobClassWeaponWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobClassWeapons from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobClassWeapons.
+     */
+    skip?: number
+    distinct?: JobClassWeaponScalarFieldEnum | JobClassWeaponScalarFieldEnum[]
+  }
+
+  /**
+   * JobClassWeapon create
+   */
+  export type JobClassWeaponCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassWeapon
+     */
+    select?: JobClassWeaponSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassWeapon
+     */
+    omit?: JobClassWeaponOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassWeaponInclude<ExtArgs> | null
+    /**
+     * The data needed to create a JobClassWeapon.
+     */
+    data: XOR<JobClassWeaponCreateInput, JobClassWeaponUncheckedCreateInput>
+  }
+
+  /**
+   * JobClassWeapon createMany
+   */
+  export type JobClassWeaponCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many JobClassWeapons.
+     */
+    data: JobClassWeaponCreateManyInput | JobClassWeaponCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * JobClassWeapon createManyAndReturn
+   */
+  export type JobClassWeaponCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassWeapon
+     */
+    select?: JobClassWeaponSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassWeapon
+     */
+    omit?: JobClassWeaponOmit<ExtArgs> | null
+    /**
+     * The data used to create many JobClassWeapons.
+     */
+    data: JobClassWeaponCreateManyInput | JobClassWeaponCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassWeaponIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * JobClassWeapon update
+   */
+  export type JobClassWeaponUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassWeapon
+     */
+    select?: JobClassWeaponSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassWeapon
+     */
+    omit?: JobClassWeaponOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassWeaponInclude<ExtArgs> | null
+    /**
+     * The data needed to update a JobClassWeapon.
+     */
+    data: XOR<JobClassWeaponUpdateInput, JobClassWeaponUncheckedUpdateInput>
+    /**
+     * Choose, which JobClassWeapon to update.
+     */
+    where: JobClassWeaponWhereUniqueInput
+  }
+
+  /**
+   * JobClassWeapon updateMany
+   */
+  export type JobClassWeaponUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update JobClassWeapons.
+     */
+    data: XOR<JobClassWeaponUpdateManyMutationInput, JobClassWeaponUncheckedUpdateManyInput>
+    /**
+     * Filter which JobClassWeapons to update
+     */
+    where?: JobClassWeaponWhereInput
+    /**
+     * Limit how many JobClassWeapons to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobClassWeapon updateManyAndReturn
+   */
+  export type JobClassWeaponUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassWeapon
+     */
+    select?: JobClassWeaponSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassWeapon
+     */
+    omit?: JobClassWeaponOmit<ExtArgs> | null
+    /**
+     * The data used to update JobClassWeapons.
+     */
+    data: XOR<JobClassWeaponUpdateManyMutationInput, JobClassWeaponUncheckedUpdateManyInput>
+    /**
+     * Filter which JobClassWeapons to update
+     */
+    where?: JobClassWeaponWhereInput
+    /**
+     * Limit how many JobClassWeapons to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassWeaponIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * JobClassWeapon upsert
+   */
+  export type JobClassWeaponUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassWeapon
+     */
+    select?: JobClassWeaponSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassWeapon
+     */
+    omit?: JobClassWeaponOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassWeaponInclude<ExtArgs> | null
+    /**
+     * The filter to search for the JobClassWeapon to update in case it exists.
+     */
+    where: JobClassWeaponWhereUniqueInput
+    /**
+     * In case the JobClassWeapon found by the `where` argument doesn't exist, create a new JobClassWeapon with this data.
+     */
+    create: XOR<JobClassWeaponCreateInput, JobClassWeaponUncheckedCreateInput>
+    /**
+     * In case the JobClassWeapon was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<JobClassWeaponUpdateInput, JobClassWeaponUncheckedUpdateInput>
+  }
+
+  /**
+   * JobClassWeapon delete
+   */
+  export type JobClassWeaponDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassWeapon
+     */
+    select?: JobClassWeaponSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassWeapon
+     */
+    omit?: JobClassWeaponOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassWeaponInclude<ExtArgs> | null
+    /**
+     * Filter which JobClassWeapon to delete.
+     */
+    where: JobClassWeaponWhereUniqueInput
+  }
+
+  /**
+   * JobClassWeapon deleteMany
+   */
+  export type JobClassWeaponDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JobClassWeapons to delete
+     */
+    where?: JobClassWeaponWhereInput
+    /**
+     * Limit how many JobClassWeapons to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobClassWeapon without action
+   */
+  export type JobClassWeaponDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassWeapon
+     */
+    select?: JobClassWeaponSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassWeapon
+     */
+    omit?: JobClassWeaponOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassWeaponInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model JobAffiliation
+   */
+
+  export type AggregateJobAffiliation = {
+    _count: JobAffiliationCountAggregateOutputType | null
+    _avg: JobAffiliationAvgAggregateOutputType | null
+    _sum: JobAffiliationSumAggregateOutputType | null
+    _min: JobAffiliationMinAggregateOutputType | null
+    _max: JobAffiliationMaxAggregateOutputType | null
+  }
+
+  export type JobAffiliationAvgAggregateOutputType = {
+    sortOrder: number | null
+  }
+
+  export type JobAffiliationSumAggregateOutputType = {
+    sortOrder: number | null
+  }
+
+  export type JobAffiliationMinAggregateOutputType = {
+    key: string | null
+    label: string | null
+    sortOrder: number | null
+    source: string | null
+    createdAt: Date | null
+  }
+
+  export type JobAffiliationMaxAggregateOutputType = {
+    key: string | null
+    label: string | null
+    sortOrder: number | null
+    source: string | null
+    createdAt: Date | null
+  }
+
+  export type JobAffiliationCountAggregateOutputType = {
+    key: number
+    label: number
+    sortOrder: number
+    source: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type JobAffiliationAvgAggregateInputType = {
+    sortOrder?: true
+  }
+
+  export type JobAffiliationSumAggregateInputType = {
+    sortOrder?: true
+  }
+
+  export type JobAffiliationMinAggregateInputType = {
+    key?: true
+    label?: true
+    sortOrder?: true
+    source?: true
+    createdAt?: true
+  }
+
+  export type JobAffiliationMaxAggregateInputType = {
+    key?: true
+    label?: true
+    sortOrder?: true
+    source?: true
+    createdAt?: true
+  }
+
+  export type JobAffiliationCountAggregateInputType = {
+    key?: true
+    label?: true
+    sortOrder?: true
+    source?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type JobAffiliationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JobAffiliation to aggregate.
+     */
+    where?: JobAffiliationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobAffiliations to fetch.
+     */
+    orderBy?: JobAffiliationOrderByWithRelationInput | JobAffiliationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: JobAffiliationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobAffiliations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobAffiliations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned JobAffiliations
+    **/
+    _count?: true | JobAffiliationCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: JobAffiliationAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: JobAffiliationSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: JobAffiliationMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: JobAffiliationMaxAggregateInputType
+  }
+
+  export type GetJobAffiliationAggregateType<T extends JobAffiliationAggregateArgs> = {
+        [P in keyof T & keyof AggregateJobAffiliation]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateJobAffiliation[P]>
+      : GetScalarType<T[P], AggregateJobAffiliation[P]>
+  }
+
+
+
+
+  export type JobAffiliationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: JobAffiliationWhereInput
+    orderBy?: JobAffiliationOrderByWithAggregationInput | JobAffiliationOrderByWithAggregationInput[]
+    by: JobAffiliationScalarFieldEnum[] | JobAffiliationScalarFieldEnum
+    having?: JobAffiliationScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: JobAffiliationCountAggregateInputType | true
+    _avg?: JobAffiliationAvgAggregateInputType
+    _sum?: JobAffiliationSumAggregateInputType
+    _min?: JobAffiliationMinAggregateInputType
+    _max?: JobAffiliationMaxAggregateInputType
+  }
+
+  export type JobAffiliationGroupByOutputType = {
+    key: string
+    label: string
+    sortOrder: number
+    source: string
+    createdAt: Date
+    _count: JobAffiliationCountAggregateOutputType | null
+    _avg: JobAffiliationAvgAggregateOutputType | null
+    _sum: JobAffiliationSumAggregateOutputType | null
+    _min: JobAffiliationMinAggregateOutputType | null
+    _max: JobAffiliationMaxAggregateOutputType | null
+  }
+
+  type GetJobAffiliationGroupByPayload<T extends JobAffiliationGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<JobAffiliationGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof JobAffiliationGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], JobAffiliationGroupByOutputType[P]>
+            : GetScalarType<T[P], JobAffiliationGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type JobAffiliationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    label?: boolean
+    sortOrder?: boolean
+    source?: boolean
+    createdAt?: boolean
+    classes?: boolean | JobAffiliation$classesArgs<ExtArgs>
+    _count?: boolean | JobAffiliationCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["jobAffiliation"]>
+
+  export type JobAffiliationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    label?: boolean
+    sortOrder?: boolean
+    source?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["jobAffiliation"]>
+
+  export type JobAffiliationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    label?: boolean
+    sortOrder?: boolean
+    source?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["jobAffiliation"]>
+
+  export type JobAffiliationSelectScalar = {
+    key?: boolean
+    label?: boolean
+    sortOrder?: boolean
+    source?: boolean
+    createdAt?: boolean
+  }
+
+  export type JobAffiliationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"key" | "label" | "sortOrder" | "source" | "createdAt", ExtArgs["result"]["jobAffiliation"]>
+  export type JobAffiliationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    classes?: boolean | JobAffiliation$classesArgs<ExtArgs>
+    _count?: boolean | JobAffiliationCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type JobAffiliationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type JobAffiliationIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $JobAffiliationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "JobAffiliation"
+    objects: {
+      classes: Prisma.$JobClassPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      key: string
+      label: string
+      sortOrder: number
+      source: string
+      createdAt: Date
+    }, ExtArgs["result"]["jobAffiliation"]>
+    composites: {}
+  }
+
+  type JobAffiliationGetPayload<S extends boolean | null | undefined | JobAffiliationDefaultArgs> = $Result.GetResult<Prisma.$JobAffiliationPayload, S>
+
+  type JobAffiliationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<JobAffiliationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: JobAffiliationCountAggregateInputType | true
+    }
+
+  export interface JobAffiliationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['JobAffiliation'], meta: { name: 'JobAffiliation' } }
+    /**
+     * Find zero or one JobAffiliation that matches the filter.
+     * @param {JobAffiliationFindUniqueArgs} args - Arguments to find a JobAffiliation
+     * @example
+     * // Get one JobAffiliation
+     * const jobAffiliation = await prisma.jobAffiliation.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends JobAffiliationFindUniqueArgs>(args: SelectSubset<T, JobAffiliationFindUniqueArgs<ExtArgs>>): Prisma__JobAffiliationClient<$Result.GetResult<Prisma.$JobAffiliationPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one JobAffiliation that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {JobAffiliationFindUniqueOrThrowArgs} args - Arguments to find a JobAffiliation
+     * @example
+     * // Get one JobAffiliation
+     * const jobAffiliation = await prisma.jobAffiliation.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends JobAffiliationFindUniqueOrThrowArgs>(args: SelectSubset<T, JobAffiliationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__JobAffiliationClient<$Result.GetResult<Prisma.$JobAffiliationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first JobAffiliation that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobAffiliationFindFirstArgs} args - Arguments to find a JobAffiliation
+     * @example
+     * // Get one JobAffiliation
+     * const jobAffiliation = await prisma.jobAffiliation.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends JobAffiliationFindFirstArgs>(args?: SelectSubset<T, JobAffiliationFindFirstArgs<ExtArgs>>): Prisma__JobAffiliationClient<$Result.GetResult<Prisma.$JobAffiliationPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first JobAffiliation that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobAffiliationFindFirstOrThrowArgs} args - Arguments to find a JobAffiliation
+     * @example
+     * // Get one JobAffiliation
+     * const jobAffiliation = await prisma.jobAffiliation.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends JobAffiliationFindFirstOrThrowArgs>(args?: SelectSubset<T, JobAffiliationFindFirstOrThrowArgs<ExtArgs>>): Prisma__JobAffiliationClient<$Result.GetResult<Prisma.$JobAffiliationPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more JobAffiliations that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobAffiliationFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all JobAffiliations
+     * const jobAffiliations = await prisma.jobAffiliation.findMany()
+     *
+     * // Get first 10 JobAffiliations
+     * const jobAffiliations = await prisma.jobAffiliation.findMany({ take: 10 })
+     *
+     * // Only select the `key`
+     * const jobAffiliationWithKeyOnly = await prisma.jobAffiliation.findMany({ select: { key: true } })
+     *
+     */
+    findMany<T extends JobAffiliationFindManyArgs>(args?: SelectSubset<T, JobAffiliationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobAffiliationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a JobAffiliation.
+     * @param {JobAffiliationCreateArgs} args - Arguments to create a JobAffiliation.
+     * @example
+     * // Create one JobAffiliation
+     * const JobAffiliation = await prisma.jobAffiliation.create({
+     *   data: {
+     *     // ... data to create a JobAffiliation
+     *   }
+     * })
+     *
+     */
+    create<T extends JobAffiliationCreateArgs>(args: SelectSubset<T, JobAffiliationCreateArgs<ExtArgs>>): Prisma__JobAffiliationClient<$Result.GetResult<Prisma.$JobAffiliationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many JobAffiliations.
+     * @param {JobAffiliationCreateManyArgs} args - Arguments to create many JobAffiliations.
+     * @example
+     * // Create many JobAffiliations
+     * const jobAffiliation = await prisma.jobAffiliation.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends JobAffiliationCreateManyArgs>(args?: SelectSubset<T, JobAffiliationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many JobAffiliations and returns the data saved in the database.
+     * @param {JobAffiliationCreateManyAndReturnArgs} args - Arguments to create many JobAffiliations.
+     * @example
+     * // Create many JobAffiliations
+     * const jobAffiliation = await prisma.jobAffiliation.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many JobAffiliations and only return the `key`
+     * const jobAffiliationWithKeyOnly = await prisma.jobAffiliation.createManyAndReturn({
+     *   select: { key: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends JobAffiliationCreateManyAndReturnArgs>(args?: SelectSubset<T, JobAffiliationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobAffiliationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a JobAffiliation.
+     * @param {JobAffiliationDeleteArgs} args - Arguments to delete one JobAffiliation.
+     * @example
+     * // Delete one JobAffiliation
+     * const JobAffiliation = await prisma.jobAffiliation.delete({
+     *   where: {
+     *     // ... filter to delete one JobAffiliation
+     *   }
+     * })
+     *
+     */
+    delete<T extends JobAffiliationDeleteArgs>(args: SelectSubset<T, JobAffiliationDeleteArgs<ExtArgs>>): Prisma__JobAffiliationClient<$Result.GetResult<Prisma.$JobAffiliationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one JobAffiliation.
+     * @param {JobAffiliationUpdateArgs} args - Arguments to update one JobAffiliation.
+     * @example
+     * // Update one JobAffiliation
+     * const jobAffiliation = await prisma.jobAffiliation.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends JobAffiliationUpdateArgs>(args: SelectSubset<T, JobAffiliationUpdateArgs<ExtArgs>>): Prisma__JobAffiliationClient<$Result.GetResult<Prisma.$JobAffiliationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more JobAffiliations.
+     * @param {JobAffiliationDeleteManyArgs} args - Arguments to filter JobAffiliations to delete.
+     * @example
+     * // Delete a few JobAffiliations
+     * const { count } = await prisma.jobAffiliation.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends JobAffiliationDeleteManyArgs>(args?: SelectSubset<T, JobAffiliationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JobAffiliations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobAffiliationUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many JobAffiliations
+     * const jobAffiliation = await prisma.jobAffiliation.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends JobAffiliationUpdateManyArgs>(args: SelectSubset<T, JobAffiliationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JobAffiliations and returns the data updated in the database.
+     * @param {JobAffiliationUpdateManyAndReturnArgs} args - Arguments to update many JobAffiliations.
+     * @example
+     * // Update many JobAffiliations
+     * const jobAffiliation = await prisma.jobAffiliation.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more JobAffiliations and only return the `key`
+     * const jobAffiliationWithKeyOnly = await prisma.jobAffiliation.updateManyAndReturn({
+     *   select: { key: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends JobAffiliationUpdateManyAndReturnArgs>(args: SelectSubset<T, JobAffiliationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobAffiliationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one JobAffiliation.
+     * @param {JobAffiliationUpsertArgs} args - Arguments to update or create a JobAffiliation.
+     * @example
+     * // Update or create a JobAffiliation
+     * const jobAffiliation = await prisma.jobAffiliation.upsert({
+     *   create: {
+     *     // ... data to create a JobAffiliation
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the JobAffiliation we want to update
+     *   }
+     * })
+     */
+    upsert<T extends JobAffiliationUpsertArgs>(args: SelectSubset<T, JobAffiliationUpsertArgs<ExtArgs>>): Prisma__JobAffiliationClient<$Result.GetResult<Prisma.$JobAffiliationPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of JobAffiliations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobAffiliationCountArgs} args - Arguments to filter JobAffiliations to count.
+     * @example
+     * // Count the number of JobAffiliations
+     * const count = await prisma.jobAffiliation.count({
+     *   where: {
+     *     // ... the filter for the JobAffiliations we want to count
+     *   }
+     * })
+    **/
+    count<T extends JobAffiliationCountArgs>(
+      args?: Subset<T, JobAffiliationCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], JobAffiliationCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a JobAffiliation.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobAffiliationAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends JobAffiliationAggregateArgs>(args: Subset<T, JobAffiliationAggregateArgs>): Prisma.PrismaPromise<GetJobAffiliationAggregateType<T>>
+
+    /**
+     * Group by JobAffiliation.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobAffiliationGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends JobAffiliationGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: JobAffiliationGroupByArgs['orderBy'] }
+        : { orderBy?: JobAffiliationGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, JobAffiliationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetJobAffiliationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the JobAffiliation model
+   */
+  readonly fields: JobAffiliationFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for JobAffiliation.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__JobAffiliationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    classes<T extends JobAffiliation$classesArgs<ExtArgs> = {}>(args?: Subset<T, JobAffiliation$classesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the JobAffiliation model
+   */
+  interface JobAffiliationFieldRefs {
+    readonly key: FieldRef<"JobAffiliation", 'String'>
+    readonly label: FieldRef<"JobAffiliation", 'String'>
+    readonly sortOrder: FieldRef<"JobAffiliation", 'Int'>
+    readonly source: FieldRef<"JobAffiliation", 'String'>
+    readonly createdAt: FieldRef<"JobAffiliation", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * JobAffiliation findUnique
+   */
+  export type JobAffiliationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobAffiliation
+     */
+    select?: JobAffiliationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobAffiliation
+     */
+    omit?: JobAffiliationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobAffiliationInclude<ExtArgs> | null
+    /**
+     * Filter, which JobAffiliation to fetch.
+     */
+    where: JobAffiliationWhereUniqueInput
+  }
+
+  /**
+   * JobAffiliation findUniqueOrThrow
+   */
+  export type JobAffiliationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobAffiliation
+     */
+    select?: JobAffiliationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobAffiliation
+     */
+    omit?: JobAffiliationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobAffiliationInclude<ExtArgs> | null
+    /**
+     * Filter, which JobAffiliation to fetch.
+     */
+    where: JobAffiliationWhereUniqueInput
+  }
+
+  /**
+   * JobAffiliation findFirst
+   */
+  export type JobAffiliationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobAffiliation
+     */
+    select?: JobAffiliationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobAffiliation
+     */
+    omit?: JobAffiliationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobAffiliationInclude<ExtArgs> | null
+    /**
+     * Filter, which JobAffiliation to fetch.
+     */
+    where?: JobAffiliationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobAffiliations to fetch.
+     */
+    orderBy?: JobAffiliationOrderByWithRelationInput | JobAffiliationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for JobAffiliations.
+     */
+    cursor?: JobAffiliationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobAffiliations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobAffiliations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of JobAffiliations.
+     */
+    distinct?: JobAffiliationScalarFieldEnum | JobAffiliationScalarFieldEnum[]
+  }
+
+  /**
+   * JobAffiliation findFirstOrThrow
+   */
+  export type JobAffiliationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobAffiliation
+     */
+    select?: JobAffiliationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobAffiliation
+     */
+    omit?: JobAffiliationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobAffiliationInclude<ExtArgs> | null
+    /**
+     * Filter, which JobAffiliation to fetch.
+     */
+    where?: JobAffiliationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobAffiliations to fetch.
+     */
+    orderBy?: JobAffiliationOrderByWithRelationInput | JobAffiliationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for JobAffiliations.
+     */
+    cursor?: JobAffiliationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobAffiliations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobAffiliations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of JobAffiliations.
+     */
+    distinct?: JobAffiliationScalarFieldEnum | JobAffiliationScalarFieldEnum[]
+  }
+
+  /**
+   * JobAffiliation findMany
+   */
+  export type JobAffiliationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobAffiliation
+     */
+    select?: JobAffiliationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobAffiliation
+     */
+    omit?: JobAffiliationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobAffiliationInclude<ExtArgs> | null
+    /**
+     * Filter, which JobAffiliations to fetch.
+     */
+    where?: JobAffiliationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobAffiliations to fetch.
+     */
+    orderBy?: JobAffiliationOrderByWithRelationInput | JobAffiliationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing JobAffiliations.
+     */
+    cursor?: JobAffiliationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobAffiliations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobAffiliations.
+     */
+    skip?: number
+    distinct?: JobAffiliationScalarFieldEnum | JobAffiliationScalarFieldEnum[]
+  }
+
+  /**
+   * JobAffiliation create
+   */
+  export type JobAffiliationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobAffiliation
+     */
+    select?: JobAffiliationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobAffiliation
+     */
+    omit?: JobAffiliationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobAffiliationInclude<ExtArgs> | null
+    /**
+     * The data needed to create a JobAffiliation.
+     */
+    data: XOR<JobAffiliationCreateInput, JobAffiliationUncheckedCreateInput>
+  }
+
+  /**
+   * JobAffiliation createMany
+   */
+  export type JobAffiliationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many JobAffiliations.
+     */
+    data: JobAffiliationCreateManyInput | JobAffiliationCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * JobAffiliation createManyAndReturn
+   */
+  export type JobAffiliationCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobAffiliation
+     */
+    select?: JobAffiliationSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobAffiliation
+     */
+    omit?: JobAffiliationOmit<ExtArgs> | null
+    /**
+     * The data used to create many JobAffiliations.
+     */
+    data: JobAffiliationCreateManyInput | JobAffiliationCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * JobAffiliation update
+   */
+  export type JobAffiliationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobAffiliation
+     */
+    select?: JobAffiliationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobAffiliation
+     */
+    omit?: JobAffiliationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobAffiliationInclude<ExtArgs> | null
+    /**
+     * The data needed to update a JobAffiliation.
+     */
+    data: XOR<JobAffiliationUpdateInput, JobAffiliationUncheckedUpdateInput>
+    /**
+     * Choose, which JobAffiliation to update.
+     */
+    where: JobAffiliationWhereUniqueInput
+  }
+
+  /**
+   * JobAffiliation updateMany
+   */
+  export type JobAffiliationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update JobAffiliations.
+     */
+    data: XOR<JobAffiliationUpdateManyMutationInput, JobAffiliationUncheckedUpdateManyInput>
+    /**
+     * Filter which JobAffiliations to update
+     */
+    where?: JobAffiliationWhereInput
+    /**
+     * Limit how many JobAffiliations to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobAffiliation updateManyAndReturn
+   */
+  export type JobAffiliationUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobAffiliation
+     */
+    select?: JobAffiliationSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobAffiliation
+     */
+    omit?: JobAffiliationOmit<ExtArgs> | null
+    /**
+     * The data used to update JobAffiliations.
+     */
+    data: XOR<JobAffiliationUpdateManyMutationInput, JobAffiliationUncheckedUpdateManyInput>
+    /**
+     * Filter which JobAffiliations to update
+     */
+    where?: JobAffiliationWhereInput
+    /**
+     * Limit how many JobAffiliations to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobAffiliation upsert
+   */
+  export type JobAffiliationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobAffiliation
+     */
+    select?: JobAffiliationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobAffiliation
+     */
+    omit?: JobAffiliationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobAffiliationInclude<ExtArgs> | null
+    /**
+     * The filter to search for the JobAffiliation to update in case it exists.
+     */
+    where: JobAffiliationWhereUniqueInput
+    /**
+     * In case the JobAffiliation found by the `where` argument doesn't exist, create a new JobAffiliation with this data.
+     */
+    create: XOR<JobAffiliationCreateInput, JobAffiliationUncheckedCreateInput>
+    /**
+     * In case the JobAffiliation was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<JobAffiliationUpdateInput, JobAffiliationUncheckedUpdateInput>
+  }
+
+  /**
+   * JobAffiliation delete
+   */
+  export type JobAffiliationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobAffiliation
+     */
+    select?: JobAffiliationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobAffiliation
+     */
+    omit?: JobAffiliationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobAffiliationInclude<ExtArgs> | null
+    /**
+     * Filter which JobAffiliation to delete.
+     */
+    where: JobAffiliationWhereUniqueInput
+  }
+
+  /**
+   * JobAffiliation deleteMany
+   */
+  export type JobAffiliationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JobAffiliations to delete
+     */
+    where?: JobAffiliationWhereInput
+    /**
+     * Limit how many JobAffiliations to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobAffiliation.classes
+   */
+  export type JobAffiliation$classesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClass
+     */
+    select?: JobClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClass
+     */
+    omit?: JobClassOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassInclude<ExtArgs> | null
+    where?: JobClassWhereInput
+    orderBy?: JobClassOrderByWithRelationInput | JobClassOrderByWithRelationInput[]
+    cursor?: JobClassWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: JobClassScalarFieldEnum | JobClassScalarFieldEnum[]
+  }
+
+  /**
+   * JobAffiliation without action
+   */
+  export type JobAffiliationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobAffiliation
+     */
+    select?: JobAffiliationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobAffiliation
+     */
+    omit?: JobAffiliationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobAffiliationInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model JobRace
+   */
+
+  export type AggregateJobRace = {
+    _count: JobRaceCountAggregateOutputType | null
+    _avg: JobRaceAvgAggregateOutputType | null
+    _sum: JobRaceSumAggregateOutputType | null
+    _min: JobRaceMinAggregateOutputType | null
+    _max: JobRaceMaxAggregateOutputType | null
+  }
+
+  export type JobRaceAvgAggregateOutputType = {
+    sortOrder: number | null
+  }
+
+  export type JobRaceSumAggregateOutputType = {
+    sortOrder: number | null
+  }
+
+  export type JobRaceMinAggregateOutputType = {
+    key: string | null
+    label: string | null
+    sortOrder: number | null
+    source: string | null
+    createdAt: Date | null
+  }
+
+  export type JobRaceMaxAggregateOutputType = {
+    key: string | null
+    label: string | null
+    sortOrder: number | null
+    source: string | null
+    createdAt: Date | null
+  }
+
+  export type JobRaceCountAggregateOutputType = {
+    key: number
+    label: number
+    sortOrder: number
+    source: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type JobRaceAvgAggregateInputType = {
+    sortOrder?: true
+  }
+
+  export type JobRaceSumAggregateInputType = {
+    sortOrder?: true
+  }
+
+  export type JobRaceMinAggregateInputType = {
+    key?: true
+    label?: true
+    sortOrder?: true
+    source?: true
+    createdAt?: true
+  }
+
+  export type JobRaceMaxAggregateInputType = {
+    key?: true
+    label?: true
+    sortOrder?: true
+    source?: true
+    createdAt?: true
+  }
+
+  export type JobRaceCountAggregateInputType = {
+    key?: true
+    label?: true
+    sortOrder?: true
+    source?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type JobRaceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JobRace to aggregate.
+     */
+    where?: JobRaceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobRaces to fetch.
+     */
+    orderBy?: JobRaceOrderByWithRelationInput | JobRaceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: JobRaceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobRaces from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobRaces.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned JobRaces
+    **/
+    _count?: true | JobRaceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: JobRaceAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: JobRaceSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: JobRaceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: JobRaceMaxAggregateInputType
+  }
+
+  export type GetJobRaceAggregateType<T extends JobRaceAggregateArgs> = {
+        [P in keyof T & keyof AggregateJobRace]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateJobRace[P]>
+      : GetScalarType<T[P], AggregateJobRace[P]>
+  }
+
+
+
+
+  export type JobRaceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: JobRaceWhereInput
+    orderBy?: JobRaceOrderByWithAggregationInput | JobRaceOrderByWithAggregationInput[]
+    by: JobRaceScalarFieldEnum[] | JobRaceScalarFieldEnum
+    having?: JobRaceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: JobRaceCountAggregateInputType | true
+    _avg?: JobRaceAvgAggregateInputType
+    _sum?: JobRaceSumAggregateInputType
+    _min?: JobRaceMinAggregateInputType
+    _max?: JobRaceMaxAggregateInputType
+  }
+
+  export type JobRaceGroupByOutputType = {
+    key: string
+    label: string
+    sortOrder: number
+    source: string
+    createdAt: Date
+    _count: JobRaceCountAggregateOutputType | null
+    _avg: JobRaceAvgAggregateOutputType | null
+    _sum: JobRaceSumAggregateOutputType | null
+    _min: JobRaceMinAggregateOutputType | null
+    _max: JobRaceMaxAggregateOutputType | null
+  }
+
+  type GetJobRaceGroupByPayload<T extends JobRaceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<JobRaceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof JobRaceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], JobRaceGroupByOutputType[P]>
+            : GetScalarType<T[P], JobRaceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type JobRaceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    label?: boolean
+    sortOrder?: boolean
+    source?: boolean
+    createdAt?: boolean
+    classes?: boolean | JobRace$classesArgs<ExtArgs>
+    _count?: boolean | JobRaceCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["jobRace"]>
+
+  export type JobRaceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    label?: boolean
+    sortOrder?: boolean
+    source?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["jobRace"]>
+
+  export type JobRaceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    label?: boolean
+    sortOrder?: boolean
+    source?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["jobRace"]>
+
+  export type JobRaceSelectScalar = {
+    key?: boolean
+    label?: boolean
+    sortOrder?: boolean
+    source?: boolean
+    createdAt?: boolean
+  }
+
+  export type JobRaceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"key" | "label" | "sortOrder" | "source" | "createdAt", ExtArgs["result"]["jobRace"]>
+  export type JobRaceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    classes?: boolean | JobRace$classesArgs<ExtArgs>
+    _count?: boolean | JobRaceCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type JobRaceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type JobRaceIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $JobRacePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "JobRace"
+    objects: {
+      classes: Prisma.$JobClassPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      key: string
+      label: string
+      sortOrder: number
+      source: string
+      createdAt: Date
+    }, ExtArgs["result"]["jobRace"]>
+    composites: {}
+  }
+
+  type JobRaceGetPayload<S extends boolean | null | undefined | JobRaceDefaultArgs> = $Result.GetResult<Prisma.$JobRacePayload, S>
+
+  type JobRaceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<JobRaceFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: JobRaceCountAggregateInputType | true
+    }
+
+  export interface JobRaceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['JobRace'], meta: { name: 'JobRace' } }
+    /**
+     * Find zero or one JobRace that matches the filter.
+     * @param {JobRaceFindUniqueArgs} args - Arguments to find a JobRace
+     * @example
+     * // Get one JobRace
+     * const jobRace = await prisma.jobRace.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends JobRaceFindUniqueArgs>(args: SelectSubset<T, JobRaceFindUniqueArgs<ExtArgs>>): Prisma__JobRaceClient<$Result.GetResult<Prisma.$JobRacePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one JobRace that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {JobRaceFindUniqueOrThrowArgs} args - Arguments to find a JobRace
+     * @example
+     * // Get one JobRace
+     * const jobRace = await prisma.jobRace.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends JobRaceFindUniqueOrThrowArgs>(args: SelectSubset<T, JobRaceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__JobRaceClient<$Result.GetResult<Prisma.$JobRacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first JobRace that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobRaceFindFirstArgs} args - Arguments to find a JobRace
+     * @example
+     * // Get one JobRace
+     * const jobRace = await prisma.jobRace.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends JobRaceFindFirstArgs>(args?: SelectSubset<T, JobRaceFindFirstArgs<ExtArgs>>): Prisma__JobRaceClient<$Result.GetResult<Prisma.$JobRacePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first JobRace that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobRaceFindFirstOrThrowArgs} args - Arguments to find a JobRace
+     * @example
+     * // Get one JobRace
+     * const jobRace = await prisma.jobRace.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends JobRaceFindFirstOrThrowArgs>(args?: SelectSubset<T, JobRaceFindFirstOrThrowArgs<ExtArgs>>): Prisma__JobRaceClient<$Result.GetResult<Prisma.$JobRacePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more JobRaces that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobRaceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all JobRaces
+     * const jobRaces = await prisma.jobRace.findMany()
+     *
+     * // Get first 10 JobRaces
+     * const jobRaces = await prisma.jobRace.findMany({ take: 10 })
+     *
+     * // Only select the `key`
+     * const jobRaceWithKeyOnly = await prisma.jobRace.findMany({ select: { key: true } })
+     *
+     */
+    findMany<T extends JobRaceFindManyArgs>(args?: SelectSubset<T, JobRaceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobRacePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a JobRace.
+     * @param {JobRaceCreateArgs} args - Arguments to create a JobRace.
+     * @example
+     * // Create one JobRace
+     * const JobRace = await prisma.jobRace.create({
+     *   data: {
+     *     // ... data to create a JobRace
+     *   }
+     * })
+     *
+     */
+    create<T extends JobRaceCreateArgs>(args: SelectSubset<T, JobRaceCreateArgs<ExtArgs>>): Prisma__JobRaceClient<$Result.GetResult<Prisma.$JobRacePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many JobRaces.
+     * @param {JobRaceCreateManyArgs} args - Arguments to create many JobRaces.
+     * @example
+     * // Create many JobRaces
+     * const jobRace = await prisma.jobRace.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends JobRaceCreateManyArgs>(args?: SelectSubset<T, JobRaceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many JobRaces and returns the data saved in the database.
+     * @param {JobRaceCreateManyAndReturnArgs} args - Arguments to create many JobRaces.
+     * @example
+     * // Create many JobRaces
+     * const jobRace = await prisma.jobRace.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many JobRaces and only return the `key`
+     * const jobRaceWithKeyOnly = await prisma.jobRace.createManyAndReturn({
+     *   select: { key: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends JobRaceCreateManyAndReturnArgs>(args?: SelectSubset<T, JobRaceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobRacePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a JobRace.
+     * @param {JobRaceDeleteArgs} args - Arguments to delete one JobRace.
+     * @example
+     * // Delete one JobRace
+     * const JobRace = await prisma.jobRace.delete({
+     *   where: {
+     *     // ... filter to delete one JobRace
+     *   }
+     * })
+     *
+     */
+    delete<T extends JobRaceDeleteArgs>(args: SelectSubset<T, JobRaceDeleteArgs<ExtArgs>>): Prisma__JobRaceClient<$Result.GetResult<Prisma.$JobRacePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one JobRace.
+     * @param {JobRaceUpdateArgs} args - Arguments to update one JobRace.
+     * @example
+     * // Update one JobRace
+     * const jobRace = await prisma.jobRace.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends JobRaceUpdateArgs>(args: SelectSubset<T, JobRaceUpdateArgs<ExtArgs>>): Prisma__JobRaceClient<$Result.GetResult<Prisma.$JobRacePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more JobRaces.
+     * @param {JobRaceDeleteManyArgs} args - Arguments to filter JobRaces to delete.
+     * @example
+     * // Delete a few JobRaces
+     * const { count } = await prisma.jobRace.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends JobRaceDeleteManyArgs>(args?: SelectSubset<T, JobRaceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JobRaces.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobRaceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many JobRaces
+     * const jobRace = await prisma.jobRace.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends JobRaceUpdateManyArgs>(args: SelectSubset<T, JobRaceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JobRaces and returns the data updated in the database.
+     * @param {JobRaceUpdateManyAndReturnArgs} args - Arguments to update many JobRaces.
+     * @example
+     * // Update many JobRaces
+     * const jobRace = await prisma.jobRace.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more JobRaces and only return the `key`
+     * const jobRaceWithKeyOnly = await prisma.jobRace.updateManyAndReturn({
+     *   select: { key: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends JobRaceUpdateManyAndReturnArgs>(args: SelectSubset<T, JobRaceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobRacePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one JobRace.
+     * @param {JobRaceUpsertArgs} args - Arguments to update or create a JobRace.
+     * @example
+     * // Update or create a JobRace
+     * const jobRace = await prisma.jobRace.upsert({
+     *   create: {
+     *     // ... data to create a JobRace
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the JobRace we want to update
+     *   }
+     * })
+     */
+    upsert<T extends JobRaceUpsertArgs>(args: SelectSubset<T, JobRaceUpsertArgs<ExtArgs>>): Prisma__JobRaceClient<$Result.GetResult<Prisma.$JobRacePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of JobRaces.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobRaceCountArgs} args - Arguments to filter JobRaces to count.
+     * @example
+     * // Count the number of JobRaces
+     * const count = await prisma.jobRace.count({
+     *   where: {
+     *     // ... the filter for the JobRaces we want to count
+     *   }
+     * })
+    **/
+    count<T extends JobRaceCountArgs>(
+      args?: Subset<T, JobRaceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], JobRaceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a JobRace.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobRaceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends JobRaceAggregateArgs>(args: Subset<T, JobRaceAggregateArgs>): Prisma.PrismaPromise<GetJobRaceAggregateType<T>>
+
+    /**
+     * Group by JobRace.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobRaceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends JobRaceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: JobRaceGroupByArgs['orderBy'] }
+        : { orderBy?: JobRaceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, JobRaceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetJobRaceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the JobRace model
+   */
+  readonly fields: JobRaceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for JobRace.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__JobRaceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    classes<T extends JobRace$classesArgs<ExtArgs> = {}>(args?: Subset<T, JobRace$classesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the JobRace model
+   */
+  interface JobRaceFieldRefs {
+    readonly key: FieldRef<"JobRace", 'String'>
+    readonly label: FieldRef<"JobRace", 'String'>
+    readonly sortOrder: FieldRef<"JobRace", 'Int'>
+    readonly source: FieldRef<"JobRace", 'String'>
+    readonly createdAt: FieldRef<"JobRace", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * JobRace findUnique
+   */
+  export type JobRaceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobRace
+     */
+    select?: JobRaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobRace
+     */
+    omit?: JobRaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobRaceInclude<ExtArgs> | null
+    /**
+     * Filter, which JobRace to fetch.
+     */
+    where: JobRaceWhereUniqueInput
+  }
+
+  /**
+   * JobRace findUniqueOrThrow
+   */
+  export type JobRaceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobRace
+     */
+    select?: JobRaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobRace
+     */
+    omit?: JobRaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobRaceInclude<ExtArgs> | null
+    /**
+     * Filter, which JobRace to fetch.
+     */
+    where: JobRaceWhereUniqueInput
+  }
+
+  /**
+   * JobRace findFirst
+   */
+  export type JobRaceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobRace
+     */
+    select?: JobRaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobRace
+     */
+    omit?: JobRaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobRaceInclude<ExtArgs> | null
+    /**
+     * Filter, which JobRace to fetch.
+     */
+    where?: JobRaceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobRaces to fetch.
+     */
+    orderBy?: JobRaceOrderByWithRelationInput | JobRaceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for JobRaces.
+     */
+    cursor?: JobRaceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobRaces from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobRaces.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of JobRaces.
+     */
+    distinct?: JobRaceScalarFieldEnum | JobRaceScalarFieldEnum[]
+  }
+
+  /**
+   * JobRace findFirstOrThrow
+   */
+  export type JobRaceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobRace
+     */
+    select?: JobRaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobRace
+     */
+    omit?: JobRaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobRaceInclude<ExtArgs> | null
+    /**
+     * Filter, which JobRace to fetch.
+     */
+    where?: JobRaceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobRaces to fetch.
+     */
+    orderBy?: JobRaceOrderByWithRelationInput | JobRaceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for JobRaces.
+     */
+    cursor?: JobRaceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobRaces from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobRaces.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of JobRaces.
+     */
+    distinct?: JobRaceScalarFieldEnum | JobRaceScalarFieldEnum[]
+  }
+
+  /**
+   * JobRace findMany
+   */
+  export type JobRaceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobRace
+     */
+    select?: JobRaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobRace
+     */
+    omit?: JobRaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobRaceInclude<ExtArgs> | null
+    /**
+     * Filter, which JobRaces to fetch.
+     */
+    where?: JobRaceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobRaces to fetch.
+     */
+    orderBy?: JobRaceOrderByWithRelationInput | JobRaceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing JobRaces.
+     */
+    cursor?: JobRaceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobRaces from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobRaces.
+     */
+    skip?: number
+    distinct?: JobRaceScalarFieldEnum | JobRaceScalarFieldEnum[]
+  }
+
+  /**
+   * JobRace create
+   */
+  export type JobRaceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobRace
+     */
+    select?: JobRaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobRace
+     */
+    omit?: JobRaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobRaceInclude<ExtArgs> | null
+    /**
+     * The data needed to create a JobRace.
+     */
+    data: XOR<JobRaceCreateInput, JobRaceUncheckedCreateInput>
+  }
+
+  /**
+   * JobRace createMany
+   */
+  export type JobRaceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many JobRaces.
+     */
+    data: JobRaceCreateManyInput | JobRaceCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * JobRace createManyAndReturn
+   */
+  export type JobRaceCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobRace
+     */
+    select?: JobRaceSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobRace
+     */
+    omit?: JobRaceOmit<ExtArgs> | null
+    /**
+     * The data used to create many JobRaces.
+     */
+    data: JobRaceCreateManyInput | JobRaceCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * JobRace update
+   */
+  export type JobRaceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobRace
+     */
+    select?: JobRaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobRace
+     */
+    omit?: JobRaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobRaceInclude<ExtArgs> | null
+    /**
+     * The data needed to update a JobRace.
+     */
+    data: XOR<JobRaceUpdateInput, JobRaceUncheckedUpdateInput>
+    /**
+     * Choose, which JobRace to update.
+     */
+    where: JobRaceWhereUniqueInput
+  }
+
+  /**
+   * JobRace updateMany
+   */
+  export type JobRaceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update JobRaces.
+     */
+    data: XOR<JobRaceUpdateManyMutationInput, JobRaceUncheckedUpdateManyInput>
+    /**
+     * Filter which JobRaces to update
+     */
+    where?: JobRaceWhereInput
+    /**
+     * Limit how many JobRaces to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobRace updateManyAndReturn
+   */
+  export type JobRaceUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobRace
+     */
+    select?: JobRaceSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobRace
+     */
+    omit?: JobRaceOmit<ExtArgs> | null
+    /**
+     * The data used to update JobRaces.
+     */
+    data: XOR<JobRaceUpdateManyMutationInput, JobRaceUncheckedUpdateManyInput>
+    /**
+     * Filter which JobRaces to update
+     */
+    where?: JobRaceWhereInput
+    /**
+     * Limit how many JobRaces to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobRace upsert
+   */
+  export type JobRaceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobRace
+     */
+    select?: JobRaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobRace
+     */
+    omit?: JobRaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobRaceInclude<ExtArgs> | null
+    /**
+     * The filter to search for the JobRace to update in case it exists.
+     */
+    where: JobRaceWhereUniqueInput
+    /**
+     * In case the JobRace found by the `where` argument doesn't exist, create a new JobRace with this data.
+     */
+    create: XOR<JobRaceCreateInput, JobRaceUncheckedCreateInput>
+    /**
+     * In case the JobRace was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<JobRaceUpdateInput, JobRaceUncheckedUpdateInput>
+  }
+
+  /**
+   * JobRace delete
+   */
+  export type JobRaceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobRace
+     */
+    select?: JobRaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobRace
+     */
+    omit?: JobRaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobRaceInclude<ExtArgs> | null
+    /**
+     * Filter which JobRace to delete.
+     */
+    where: JobRaceWhereUniqueInput
+  }
+
+  /**
+   * JobRace deleteMany
+   */
+  export type JobRaceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JobRaces to delete
+     */
+    where?: JobRaceWhereInput
+    /**
+     * Limit how many JobRaces to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobRace.classes
+   */
+  export type JobRace$classesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClass
+     */
+    select?: JobClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClass
+     */
+    omit?: JobClassOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobClassInclude<ExtArgs> | null
+    where?: JobClassWhereInput
+    orderBy?: JobClassOrderByWithRelationInput | JobClassOrderByWithRelationInput[]
+    cursor?: JobClassWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: JobClassScalarFieldEnum | JobClassScalarFieldEnum[]
+  }
+
+  /**
+   * JobRace without action
+   */
+  export type JobRaceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobRace
+     */
+    select?: JobRaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobRace
+     */
+    omit?: JobRaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobRaceInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model JobClassRevision
+   */
+
+  export type AggregateJobClassRevision = {
+    _count: JobClassRevisionCountAggregateOutputType | null
+    _avg: JobClassRevisionAvgAggregateOutputType | null
+    _sum: JobClassRevisionSumAggregateOutputType | null
+    _min: JobClassRevisionMinAggregateOutputType | null
+    _max: JobClassRevisionMaxAggregateOutputType | null
+  }
+
+  export type JobClassRevisionAvgAggregateOutputType = {
+    id: number | null
+    revision: number | null
+  }
+
+  export type JobClassRevisionSumAggregateOutputType = {
+    id: bigint | null
+    revision: number | null
+  }
+
+  export type JobClassRevisionMinAggregateOutputType = {
+    id: bigint | null
+    classKey: string | null
+    revision: number | null
+    action: string | null
+    reason: string | null
+    createdAt: Date | null
+  }
+
+  export type JobClassRevisionMaxAggregateOutputType = {
+    id: bigint | null
+    classKey: string | null
+    revision: number | null
+    action: string | null
+    reason: string | null
+    createdAt: Date | null
+  }
+
+  export type JobClassRevisionCountAggregateOutputType = {
+    id: number
+    classKey: number
+    revision: number
+    action: number
+    before: number
+    after: number
+    reason: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type JobClassRevisionAvgAggregateInputType = {
+    id?: true
+    revision?: true
+  }
+
+  export type JobClassRevisionSumAggregateInputType = {
+    id?: true
+    revision?: true
+  }
+
+  export type JobClassRevisionMinAggregateInputType = {
+    id?: true
+    classKey?: true
+    revision?: true
+    action?: true
+    reason?: true
+    createdAt?: true
+  }
+
+  export type JobClassRevisionMaxAggregateInputType = {
+    id?: true
+    classKey?: true
+    revision?: true
+    action?: true
+    reason?: true
+    createdAt?: true
+  }
+
+  export type JobClassRevisionCountAggregateInputType = {
+    id?: true
+    classKey?: true
+    revision?: true
+    action?: true
+    before?: true
+    after?: true
+    reason?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type JobClassRevisionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JobClassRevision to aggregate.
+     */
+    where?: JobClassRevisionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobClassRevisions to fetch.
+     */
+    orderBy?: JobClassRevisionOrderByWithRelationInput | JobClassRevisionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: JobClassRevisionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobClassRevisions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobClassRevisions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned JobClassRevisions
+    **/
+    _count?: true | JobClassRevisionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: JobClassRevisionAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: JobClassRevisionSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: JobClassRevisionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: JobClassRevisionMaxAggregateInputType
+  }
+
+  export type GetJobClassRevisionAggregateType<T extends JobClassRevisionAggregateArgs> = {
+        [P in keyof T & keyof AggregateJobClassRevision]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateJobClassRevision[P]>
+      : GetScalarType<T[P], AggregateJobClassRevision[P]>
+  }
+
+
+
+
+  export type JobClassRevisionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: JobClassRevisionWhereInput
+    orderBy?: JobClassRevisionOrderByWithAggregationInput | JobClassRevisionOrderByWithAggregationInput[]
+    by: JobClassRevisionScalarFieldEnum[] | JobClassRevisionScalarFieldEnum
+    having?: JobClassRevisionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: JobClassRevisionCountAggregateInputType | true
+    _avg?: JobClassRevisionAvgAggregateInputType
+    _sum?: JobClassRevisionSumAggregateInputType
+    _min?: JobClassRevisionMinAggregateInputType
+    _max?: JobClassRevisionMaxAggregateInputType
+  }
+
+  export type JobClassRevisionGroupByOutputType = {
+    id: bigint
+    classKey: string
+    revision: number
+    action: string
+    before: JsonValue | null
+    after: JsonValue
+    reason: string | null
+    createdAt: Date
+    _count: JobClassRevisionCountAggregateOutputType | null
+    _avg: JobClassRevisionAvgAggregateOutputType | null
+    _sum: JobClassRevisionSumAggregateOutputType | null
+    _min: JobClassRevisionMinAggregateOutputType | null
+    _max: JobClassRevisionMaxAggregateOutputType | null
+  }
+
+  type GetJobClassRevisionGroupByPayload<T extends JobClassRevisionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<JobClassRevisionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof JobClassRevisionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], JobClassRevisionGroupByOutputType[P]>
+            : GetScalarType<T[P], JobClassRevisionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type JobClassRevisionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    classKey?: boolean
+    revision?: boolean
+    action?: boolean
+    before?: boolean
+    after?: boolean
+    reason?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["jobClassRevision"]>
+
+  export type JobClassRevisionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    classKey?: boolean
+    revision?: boolean
+    action?: boolean
+    before?: boolean
+    after?: boolean
+    reason?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["jobClassRevision"]>
+
+  export type JobClassRevisionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    classKey?: boolean
+    revision?: boolean
+    action?: boolean
+    before?: boolean
+    after?: boolean
+    reason?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["jobClassRevision"]>
+
+  export type JobClassRevisionSelectScalar = {
+    id?: boolean
+    classKey?: boolean
+    revision?: boolean
+    action?: boolean
+    before?: boolean
+    after?: boolean
+    reason?: boolean
+    createdAt?: boolean
+  }
+
+  export type JobClassRevisionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "classKey" | "revision" | "action" | "before" | "after" | "reason" | "createdAt", ExtArgs["result"]["jobClassRevision"]>
+
+  export type $JobClassRevisionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "JobClassRevision"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: bigint
+      classKey: string
+      revision: number
+      action: string
+      before: Prisma.JsonValue | null
+      after: Prisma.JsonValue
+      reason: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["jobClassRevision"]>
+    composites: {}
+  }
+
+  type JobClassRevisionGetPayload<S extends boolean | null | undefined | JobClassRevisionDefaultArgs> = $Result.GetResult<Prisma.$JobClassRevisionPayload, S>
+
+  type JobClassRevisionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<JobClassRevisionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: JobClassRevisionCountAggregateInputType | true
+    }
+
+  export interface JobClassRevisionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['JobClassRevision'], meta: { name: 'JobClassRevision' } }
+    /**
+     * Find zero or one JobClassRevision that matches the filter.
+     * @param {JobClassRevisionFindUniqueArgs} args - Arguments to find a JobClassRevision
+     * @example
+     * // Get one JobClassRevision
+     * const jobClassRevision = await prisma.jobClassRevision.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends JobClassRevisionFindUniqueArgs>(args: SelectSubset<T, JobClassRevisionFindUniqueArgs<ExtArgs>>): Prisma__JobClassRevisionClient<$Result.GetResult<Prisma.$JobClassRevisionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one JobClassRevision that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {JobClassRevisionFindUniqueOrThrowArgs} args - Arguments to find a JobClassRevision
+     * @example
+     * // Get one JobClassRevision
+     * const jobClassRevision = await prisma.jobClassRevision.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends JobClassRevisionFindUniqueOrThrowArgs>(args: SelectSubset<T, JobClassRevisionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__JobClassRevisionClient<$Result.GetResult<Prisma.$JobClassRevisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first JobClassRevision that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassRevisionFindFirstArgs} args - Arguments to find a JobClassRevision
+     * @example
+     * // Get one JobClassRevision
+     * const jobClassRevision = await prisma.jobClassRevision.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends JobClassRevisionFindFirstArgs>(args?: SelectSubset<T, JobClassRevisionFindFirstArgs<ExtArgs>>): Prisma__JobClassRevisionClient<$Result.GetResult<Prisma.$JobClassRevisionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first JobClassRevision that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassRevisionFindFirstOrThrowArgs} args - Arguments to find a JobClassRevision
+     * @example
+     * // Get one JobClassRevision
+     * const jobClassRevision = await prisma.jobClassRevision.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends JobClassRevisionFindFirstOrThrowArgs>(args?: SelectSubset<T, JobClassRevisionFindFirstOrThrowArgs<ExtArgs>>): Prisma__JobClassRevisionClient<$Result.GetResult<Prisma.$JobClassRevisionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more JobClassRevisions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassRevisionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all JobClassRevisions
+     * const jobClassRevisions = await prisma.jobClassRevision.findMany()
+     *
+     * // Get first 10 JobClassRevisions
+     * const jobClassRevisions = await prisma.jobClassRevision.findMany({ take: 10 })
+     *
+     * // Only select the `id`
+     * const jobClassRevisionWithIdOnly = await prisma.jobClassRevision.findMany({ select: { id: true } })
+     *
+     */
+    findMany<T extends JobClassRevisionFindManyArgs>(args?: SelectSubset<T, JobClassRevisionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassRevisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a JobClassRevision.
+     * @param {JobClassRevisionCreateArgs} args - Arguments to create a JobClassRevision.
+     * @example
+     * // Create one JobClassRevision
+     * const JobClassRevision = await prisma.jobClassRevision.create({
+     *   data: {
+     *     // ... data to create a JobClassRevision
+     *   }
+     * })
+     *
+     */
+    create<T extends JobClassRevisionCreateArgs>(args: SelectSubset<T, JobClassRevisionCreateArgs<ExtArgs>>): Prisma__JobClassRevisionClient<$Result.GetResult<Prisma.$JobClassRevisionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many JobClassRevisions.
+     * @param {JobClassRevisionCreateManyArgs} args - Arguments to create many JobClassRevisions.
+     * @example
+     * // Create many JobClassRevisions
+     * const jobClassRevision = await prisma.jobClassRevision.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends JobClassRevisionCreateManyArgs>(args?: SelectSubset<T, JobClassRevisionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many JobClassRevisions and returns the data saved in the database.
+     * @param {JobClassRevisionCreateManyAndReturnArgs} args - Arguments to create many JobClassRevisions.
+     * @example
+     * // Create many JobClassRevisions
+     * const jobClassRevision = await prisma.jobClassRevision.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many JobClassRevisions and only return the `id`
+     * const jobClassRevisionWithIdOnly = await prisma.jobClassRevision.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends JobClassRevisionCreateManyAndReturnArgs>(args?: SelectSubset<T, JobClassRevisionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassRevisionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a JobClassRevision.
+     * @param {JobClassRevisionDeleteArgs} args - Arguments to delete one JobClassRevision.
+     * @example
+     * // Delete one JobClassRevision
+     * const JobClassRevision = await prisma.jobClassRevision.delete({
+     *   where: {
+     *     // ... filter to delete one JobClassRevision
+     *   }
+     * })
+     *
+     */
+    delete<T extends JobClassRevisionDeleteArgs>(args: SelectSubset<T, JobClassRevisionDeleteArgs<ExtArgs>>): Prisma__JobClassRevisionClient<$Result.GetResult<Prisma.$JobClassRevisionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one JobClassRevision.
+     * @param {JobClassRevisionUpdateArgs} args - Arguments to update one JobClassRevision.
+     * @example
+     * // Update one JobClassRevision
+     * const jobClassRevision = await prisma.jobClassRevision.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends JobClassRevisionUpdateArgs>(args: SelectSubset<T, JobClassRevisionUpdateArgs<ExtArgs>>): Prisma__JobClassRevisionClient<$Result.GetResult<Prisma.$JobClassRevisionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more JobClassRevisions.
+     * @param {JobClassRevisionDeleteManyArgs} args - Arguments to filter JobClassRevisions to delete.
+     * @example
+     * // Delete a few JobClassRevisions
+     * const { count } = await prisma.jobClassRevision.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends JobClassRevisionDeleteManyArgs>(args?: SelectSubset<T, JobClassRevisionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JobClassRevisions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassRevisionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many JobClassRevisions
+     * const jobClassRevision = await prisma.jobClassRevision.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends JobClassRevisionUpdateManyArgs>(args: SelectSubset<T, JobClassRevisionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JobClassRevisions and returns the data updated in the database.
+     * @param {JobClassRevisionUpdateManyAndReturnArgs} args - Arguments to update many JobClassRevisions.
+     * @example
+     * // Update many JobClassRevisions
+     * const jobClassRevision = await prisma.jobClassRevision.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more JobClassRevisions and only return the `id`
+     * const jobClassRevisionWithIdOnly = await prisma.jobClassRevision.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends JobClassRevisionUpdateManyAndReturnArgs>(args: SelectSubset<T, JobClassRevisionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobClassRevisionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one JobClassRevision.
+     * @param {JobClassRevisionUpsertArgs} args - Arguments to update or create a JobClassRevision.
+     * @example
+     * // Update or create a JobClassRevision
+     * const jobClassRevision = await prisma.jobClassRevision.upsert({
+     *   create: {
+     *     // ... data to create a JobClassRevision
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the JobClassRevision we want to update
+     *   }
+     * })
+     */
+    upsert<T extends JobClassRevisionUpsertArgs>(args: SelectSubset<T, JobClassRevisionUpsertArgs<ExtArgs>>): Prisma__JobClassRevisionClient<$Result.GetResult<Prisma.$JobClassRevisionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of JobClassRevisions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassRevisionCountArgs} args - Arguments to filter JobClassRevisions to count.
+     * @example
+     * // Count the number of JobClassRevisions
+     * const count = await prisma.jobClassRevision.count({
+     *   where: {
+     *     // ... the filter for the JobClassRevisions we want to count
+     *   }
+     * })
+    **/
+    count<T extends JobClassRevisionCountArgs>(
+      args?: Subset<T, JobClassRevisionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], JobClassRevisionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a JobClassRevision.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassRevisionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends JobClassRevisionAggregateArgs>(args: Subset<T, JobClassRevisionAggregateArgs>): Prisma.PrismaPromise<GetJobClassRevisionAggregateType<T>>
+
+    /**
+     * Group by JobClassRevision.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobClassRevisionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends JobClassRevisionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: JobClassRevisionGroupByArgs['orderBy'] }
+        : { orderBy?: JobClassRevisionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, JobClassRevisionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetJobClassRevisionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the JobClassRevision model
+   */
+  readonly fields: JobClassRevisionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for JobClassRevision.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__JobClassRevisionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the JobClassRevision model
+   */
+  interface JobClassRevisionFieldRefs {
+    readonly id: FieldRef<"JobClassRevision", 'BigInt'>
+    readonly classKey: FieldRef<"JobClassRevision", 'String'>
+    readonly revision: FieldRef<"JobClassRevision", 'Int'>
+    readonly action: FieldRef<"JobClassRevision", 'String'>
+    readonly before: FieldRef<"JobClassRevision", 'Json'>
+    readonly after: FieldRef<"JobClassRevision", 'Json'>
+    readonly reason: FieldRef<"JobClassRevision", 'String'>
+    readonly createdAt: FieldRef<"JobClassRevision", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * JobClassRevision findUnique
+   */
+  export type JobClassRevisionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassRevision
+     */
+    select?: JobClassRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassRevision
+     */
+    omit?: JobClassRevisionOmit<ExtArgs> | null
+    /**
+     * Filter, which JobClassRevision to fetch.
+     */
+    where: JobClassRevisionWhereUniqueInput
+  }
+
+  /**
+   * JobClassRevision findUniqueOrThrow
+   */
+  export type JobClassRevisionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassRevision
+     */
+    select?: JobClassRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassRevision
+     */
+    omit?: JobClassRevisionOmit<ExtArgs> | null
+    /**
+     * Filter, which JobClassRevision to fetch.
+     */
+    where: JobClassRevisionWhereUniqueInput
+  }
+
+  /**
+   * JobClassRevision findFirst
+   */
+  export type JobClassRevisionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassRevision
+     */
+    select?: JobClassRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassRevision
+     */
+    omit?: JobClassRevisionOmit<ExtArgs> | null
+    /**
+     * Filter, which JobClassRevision to fetch.
+     */
+    where?: JobClassRevisionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobClassRevisions to fetch.
+     */
+    orderBy?: JobClassRevisionOrderByWithRelationInput | JobClassRevisionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for JobClassRevisions.
+     */
+    cursor?: JobClassRevisionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobClassRevisions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobClassRevisions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of JobClassRevisions.
+     */
+    distinct?: JobClassRevisionScalarFieldEnum | JobClassRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * JobClassRevision findFirstOrThrow
+   */
+  export type JobClassRevisionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassRevision
+     */
+    select?: JobClassRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassRevision
+     */
+    omit?: JobClassRevisionOmit<ExtArgs> | null
+    /**
+     * Filter, which JobClassRevision to fetch.
+     */
+    where?: JobClassRevisionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobClassRevisions to fetch.
+     */
+    orderBy?: JobClassRevisionOrderByWithRelationInput | JobClassRevisionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for JobClassRevisions.
+     */
+    cursor?: JobClassRevisionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobClassRevisions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobClassRevisions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of JobClassRevisions.
+     */
+    distinct?: JobClassRevisionScalarFieldEnum | JobClassRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * JobClassRevision findMany
+   */
+  export type JobClassRevisionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassRevision
+     */
+    select?: JobClassRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassRevision
+     */
+    omit?: JobClassRevisionOmit<ExtArgs> | null
+    /**
+     * Filter, which JobClassRevisions to fetch.
+     */
+    where?: JobClassRevisionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobClassRevisions to fetch.
+     */
+    orderBy?: JobClassRevisionOrderByWithRelationInput | JobClassRevisionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing JobClassRevisions.
+     */
+    cursor?: JobClassRevisionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobClassRevisions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobClassRevisions.
+     */
+    skip?: number
+    distinct?: JobClassRevisionScalarFieldEnum | JobClassRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * JobClassRevision create
+   */
+  export type JobClassRevisionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassRevision
+     */
+    select?: JobClassRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassRevision
+     */
+    omit?: JobClassRevisionOmit<ExtArgs> | null
+    /**
+     * The data needed to create a JobClassRevision.
+     */
+    data: XOR<JobClassRevisionCreateInput, JobClassRevisionUncheckedCreateInput>
+  }
+
+  /**
+   * JobClassRevision createMany
+   */
+  export type JobClassRevisionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many JobClassRevisions.
+     */
+    data: JobClassRevisionCreateManyInput | JobClassRevisionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * JobClassRevision createManyAndReturn
+   */
+  export type JobClassRevisionCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassRevision
+     */
+    select?: JobClassRevisionSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassRevision
+     */
+    omit?: JobClassRevisionOmit<ExtArgs> | null
+    /**
+     * The data used to create many JobClassRevisions.
+     */
+    data: JobClassRevisionCreateManyInput | JobClassRevisionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * JobClassRevision update
+   */
+  export type JobClassRevisionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassRevision
+     */
+    select?: JobClassRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassRevision
+     */
+    omit?: JobClassRevisionOmit<ExtArgs> | null
+    /**
+     * The data needed to update a JobClassRevision.
+     */
+    data: XOR<JobClassRevisionUpdateInput, JobClassRevisionUncheckedUpdateInput>
+    /**
+     * Choose, which JobClassRevision to update.
+     */
+    where: JobClassRevisionWhereUniqueInput
+  }
+
+  /**
+   * JobClassRevision updateMany
+   */
+  export type JobClassRevisionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update JobClassRevisions.
+     */
+    data: XOR<JobClassRevisionUpdateManyMutationInput, JobClassRevisionUncheckedUpdateManyInput>
+    /**
+     * Filter which JobClassRevisions to update
+     */
+    where?: JobClassRevisionWhereInput
+    /**
+     * Limit how many JobClassRevisions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobClassRevision updateManyAndReturn
+   */
+  export type JobClassRevisionUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassRevision
+     */
+    select?: JobClassRevisionSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassRevision
+     */
+    omit?: JobClassRevisionOmit<ExtArgs> | null
+    /**
+     * The data used to update JobClassRevisions.
+     */
+    data: XOR<JobClassRevisionUpdateManyMutationInput, JobClassRevisionUncheckedUpdateManyInput>
+    /**
+     * Filter which JobClassRevisions to update
+     */
+    where?: JobClassRevisionWhereInput
+    /**
+     * Limit how many JobClassRevisions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobClassRevision upsert
+   */
+  export type JobClassRevisionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassRevision
+     */
+    select?: JobClassRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassRevision
+     */
+    omit?: JobClassRevisionOmit<ExtArgs> | null
+    /**
+     * The filter to search for the JobClassRevision to update in case it exists.
+     */
+    where: JobClassRevisionWhereUniqueInput
+    /**
+     * In case the JobClassRevision found by the `where` argument doesn't exist, create a new JobClassRevision with this data.
+     */
+    create: XOR<JobClassRevisionCreateInput, JobClassRevisionUncheckedCreateInput>
+    /**
+     * In case the JobClassRevision was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<JobClassRevisionUpdateInput, JobClassRevisionUncheckedUpdateInput>
+  }
+
+  /**
+   * JobClassRevision delete
+   */
+  export type JobClassRevisionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassRevision
+     */
+    select?: JobClassRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassRevision
+     */
+    omit?: JobClassRevisionOmit<ExtArgs> | null
+    /**
+     * Filter which JobClassRevision to delete.
+     */
+    where: JobClassRevisionWhereUniqueInput
+  }
+
+  /**
+   * JobClassRevision deleteMany
+   */
+  export type JobClassRevisionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JobClassRevisions to delete
+     */
+    where?: JobClassRevisionWhereInput
+    /**
+     * Limit how many JobClassRevisions to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobClassRevision without action
+   */
+  export type JobClassRevisionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobClassRevision
+     */
+    select?: JobClassRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobClassRevision
+     */
+    omit?: JobClassRevisionOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -35002,6 +42433,81 @@ export namespace Prisma {
   };
 
   export type SkillInjectionRuleRevisionScalarFieldEnum = (typeof SkillInjectionRuleRevisionScalarFieldEnum)[keyof typeof SkillInjectionRuleRevisionScalarFieldEnum]
+
+
+  export const JobClassScalarFieldEnum: {
+    id: 'id',
+    key: 'key',
+    source: 'source',
+    displayName: 'displayName',
+    englishName: 'englishName',
+    classGroupKey: 'classGroupKey',
+    affiliationKey: 'affiliationKey',
+    raceKey: 'raceKey',
+    mainStats: 'mainStats',
+    subStats: 'subStats',
+    active: 'active',
+    revision: 'revision',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type JobClassScalarFieldEnum = (typeof JobClassScalarFieldEnum)[keyof typeof JobClassScalarFieldEnum]
+
+
+  export const JobClassAdvancementScalarFieldEnum: {
+    classId: 'classId',
+    jobId: 'jobId',
+    stage: 'stage'
+  };
+
+  export type JobClassAdvancementScalarFieldEnum = (typeof JobClassAdvancementScalarFieldEnum)[keyof typeof JobClassAdvancementScalarFieldEnum]
+
+
+  export const JobClassWeaponScalarFieldEnum: {
+    classId: 'classId',
+    weaponTypeId: 'weaponTypeId',
+    slot: 'slot',
+    sortOrder: 'sortOrder'
+  };
+
+  export type JobClassWeaponScalarFieldEnum = (typeof JobClassWeaponScalarFieldEnum)[keyof typeof JobClassWeaponScalarFieldEnum]
+
+
+  export const JobAffiliationScalarFieldEnum: {
+    key: 'key',
+    label: 'label',
+    sortOrder: 'sortOrder',
+    source: 'source',
+    createdAt: 'createdAt'
+  };
+
+  export type JobAffiliationScalarFieldEnum = (typeof JobAffiliationScalarFieldEnum)[keyof typeof JobAffiliationScalarFieldEnum]
+
+
+  export const JobRaceScalarFieldEnum: {
+    key: 'key',
+    label: 'label',
+    sortOrder: 'sortOrder',
+    source: 'source',
+    createdAt: 'createdAt'
+  };
+
+  export type JobRaceScalarFieldEnum = (typeof JobRaceScalarFieldEnum)[keyof typeof JobRaceScalarFieldEnum]
+
+
+  export const JobClassRevisionScalarFieldEnum: {
+    id: 'id',
+    classKey: 'classKey',
+    revision: 'revision',
+    action: 'action',
+    before: 'before',
+    after: 'after',
+    reason: 'reason',
+    createdAt: 'createdAt'
+  };
+
+  export type JobClassRevisionScalarFieldEnum = (typeof JobClassRevisionScalarFieldEnum)[keyof typeof JobClassRevisionScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -37049,6 +44555,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"WeaponType"> | Date | string
     updatedAt?: DateTimeFilter<"WeaponType"> | Date | string
     equipmentItems?: EquipmentItemListRelationFilter
+    jobClassWeapons?: JobClassWeaponListRelationFilter
   }
 
   export type WeaponTypeOrderByWithRelationInput = {
@@ -37067,6 +44574,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     equipmentItems?: EquipmentItemOrderByRelationAggregateInput
+    jobClassWeapons?: JobClassWeaponOrderByRelationAggregateInput
   }
 
   export type WeaponTypeWhereUniqueInput = Prisma.AtLeast<{
@@ -37089,6 +44597,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"WeaponType"> | Date | string
     updatedAt?: DateTimeFilter<"WeaponType"> | Date | string
     equipmentItems?: EquipmentItemListRelationFilter
+    jobClassWeapons?: JobClassWeaponListRelationFilter
   }, "id" | "category_normalizedPart">
 
   export type WeaponTypeOrderByWithAggregationInput = {
@@ -37435,6 +44944,406 @@ export namespace Prisma {
     after?: JsonWithAggregatesFilter<"SkillInjectionRuleRevision">
     reason?: StringNullableWithAggregatesFilter<"SkillInjectionRuleRevision"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"SkillInjectionRuleRevision"> | Date | string
+  }
+
+  export type JobClassWhereInput = {
+    AND?: JobClassWhereInput | JobClassWhereInput[]
+    OR?: JobClassWhereInput[]
+    NOT?: JobClassWhereInput | JobClassWhereInput[]
+    id?: BigIntFilter<"JobClass"> | bigint | number
+    key?: StringFilter<"JobClass"> | string
+    source?: StringFilter<"JobClass"> | string
+    displayName?: StringFilter<"JobClass"> | string
+    englishName?: StringNullableFilter<"JobClass"> | string | null
+    classGroupKey?: StringNullableFilter<"JobClass"> | string | null
+    affiliationKey?: StringNullableFilter<"JobClass"> | string | null
+    raceKey?: StringNullableFilter<"JobClass"> | string | null
+    mainStats?: StringNullableListFilter<"JobClass">
+    subStats?: StringNullableListFilter<"JobClass">
+    active?: BoolFilter<"JobClass"> | boolean
+    revision?: IntFilter<"JobClass"> | number
+    createdAt?: DateTimeFilter<"JobClass"> | Date | string
+    updatedAt?: DateTimeFilter<"JobClass"> | Date | string
+    affiliation?: XOR<JobAffiliationNullableScalarRelationFilter, JobAffiliationWhereInput> | null
+    race?: XOR<JobRaceNullableScalarRelationFilter, JobRaceWhereInput> | null
+    advancements?: JobClassAdvancementListRelationFilter
+    weapons?: JobClassWeaponListRelationFilter
+  }
+
+  export type JobClassOrderByWithRelationInput = {
+    id?: SortOrder
+    key?: SortOrder
+    source?: SortOrder
+    displayName?: SortOrder
+    englishName?: SortOrderInput | SortOrder
+    classGroupKey?: SortOrderInput | SortOrder
+    affiliationKey?: SortOrderInput | SortOrder
+    raceKey?: SortOrderInput | SortOrder
+    mainStats?: SortOrder
+    subStats?: SortOrder
+    active?: SortOrder
+    revision?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    affiliation?: JobAffiliationOrderByWithRelationInput
+    race?: JobRaceOrderByWithRelationInput
+    advancements?: JobClassAdvancementOrderByRelationAggregateInput
+    weapons?: JobClassWeaponOrderByRelationAggregateInput
+  }
+
+  export type JobClassWhereUniqueInput = Prisma.AtLeast<{
+    id?: bigint | number
+    key?: string
+    AND?: JobClassWhereInput | JobClassWhereInput[]
+    OR?: JobClassWhereInput[]
+    NOT?: JobClassWhereInput | JobClassWhereInput[]
+    source?: StringFilter<"JobClass"> | string
+    displayName?: StringFilter<"JobClass"> | string
+    englishName?: StringNullableFilter<"JobClass"> | string | null
+    classGroupKey?: StringNullableFilter<"JobClass"> | string | null
+    affiliationKey?: StringNullableFilter<"JobClass"> | string | null
+    raceKey?: StringNullableFilter<"JobClass"> | string | null
+    mainStats?: StringNullableListFilter<"JobClass">
+    subStats?: StringNullableListFilter<"JobClass">
+    active?: BoolFilter<"JobClass"> | boolean
+    revision?: IntFilter<"JobClass"> | number
+    createdAt?: DateTimeFilter<"JobClass"> | Date | string
+    updatedAt?: DateTimeFilter<"JobClass"> | Date | string
+    affiliation?: XOR<JobAffiliationNullableScalarRelationFilter, JobAffiliationWhereInput> | null
+    race?: XOR<JobRaceNullableScalarRelationFilter, JobRaceWhereInput> | null
+    advancements?: JobClassAdvancementListRelationFilter
+    weapons?: JobClassWeaponListRelationFilter
+  }, "id" | "key">
+
+  export type JobClassOrderByWithAggregationInput = {
+    id?: SortOrder
+    key?: SortOrder
+    source?: SortOrder
+    displayName?: SortOrder
+    englishName?: SortOrderInput | SortOrder
+    classGroupKey?: SortOrderInput | SortOrder
+    affiliationKey?: SortOrderInput | SortOrder
+    raceKey?: SortOrderInput | SortOrder
+    mainStats?: SortOrder
+    subStats?: SortOrder
+    active?: SortOrder
+    revision?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: JobClassCountOrderByAggregateInput
+    _avg?: JobClassAvgOrderByAggregateInput
+    _max?: JobClassMaxOrderByAggregateInput
+    _min?: JobClassMinOrderByAggregateInput
+    _sum?: JobClassSumOrderByAggregateInput
+  }
+
+  export type JobClassScalarWhereWithAggregatesInput = {
+    AND?: JobClassScalarWhereWithAggregatesInput | JobClassScalarWhereWithAggregatesInput[]
+    OR?: JobClassScalarWhereWithAggregatesInput[]
+    NOT?: JobClassScalarWhereWithAggregatesInput | JobClassScalarWhereWithAggregatesInput[]
+    id?: BigIntWithAggregatesFilter<"JobClass"> | bigint | number
+    key?: StringWithAggregatesFilter<"JobClass"> | string
+    source?: StringWithAggregatesFilter<"JobClass"> | string
+    displayName?: StringWithAggregatesFilter<"JobClass"> | string
+    englishName?: StringNullableWithAggregatesFilter<"JobClass"> | string | null
+    classGroupKey?: StringNullableWithAggregatesFilter<"JobClass"> | string | null
+    affiliationKey?: StringNullableWithAggregatesFilter<"JobClass"> | string | null
+    raceKey?: StringNullableWithAggregatesFilter<"JobClass"> | string | null
+    mainStats?: StringNullableListFilter<"JobClass">
+    subStats?: StringNullableListFilter<"JobClass">
+    active?: BoolWithAggregatesFilter<"JobClass"> | boolean
+    revision?: IntWithAggregatesFilter<"JobClass"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"JobClass"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"JobClass"> | Date | string
+  }
+
+  export type JobClassAdvancementWhereInput = {
+    AND?: JobClassAdvancementWhereInput | JobClassAdvancementWhereInput[]
+    OR?: JobClassAdvancementWhereInput[]
+    NOT?: JobClassAdvancementWhereInput | JobClassAdvancementWhereInput[]
+    classId?: BigIntFilter<"JobClassAdvancement"> | bigint | number
+    jobId?: StringFilter<"JobClassAdvancement"> | string
+    stage?: DecimalFilter<"JobClassAdvancement"> | Decimal | DecimalJsLike | number | string
+    jobClass?: XOR<JobClassScalarRelationFilter, JobClassWhereInput>
+  }
+
+  export type JobClassAdvancementOrderByWithRelationInput = {
+    classId?: SortOrder
+    jobId?: SortOrder
+    stage?: SortOrder
+    jobClass?: JobClassOrderByWithRelationInput
+  }
+
+  export type JobClassAdvancementWhereUniqueInput = Prisma.AtLeast<{
+    classId_stage?: JobClassAdvancementClassIdStageCompoundUniqueInput
+    classId_jobId?: JobClassAdvancementClassIdJobIdCompoundUniqueInput
+    AND?: JobClassAdvancementWhereInput | JobClassAdvancementWhereInput[]
+    OR?: JobClassAdvancementWhereInput[]
+    NOT?: JobClassAdvancementWhereInput | JobClassAdvancementWhereInput[]
+    classId?: BigIntFilter<"JobClassAdvancement"> | bigint | number
+    jobId?: StringFilter<"JobClassAdvancement"> | string
+    stage?: DecimalFilter<"JobClassAdvancement"> | Decimal | DecimalJsLike | number | string
+    jobClass?: XOR<JobClassScalarRelationFilter, JobClassWhereInput>
+  }, "classId_stage" | "classId_jobId">
+
+  export type JobClassAdvancementOrderByWithAggregationInput = {
+    classId?: SortOrder
+    jobId?: SortOrder
+    stage?: SortOrder
+    _count?: JobClassAdvancementCountOrderByAggregateInput
+    _avg?: JobClassAdvancementAvgOrderByAggregateInput
+    _max?: JobClassAdvancementMaxOrderByAggregateInput
+    _min?: JobClassAdvancementMinOrderByAggregateInput
+    _sum?: JobClassAdvancementSumOrderByAggregateInput
+  }
+
+  export type JobClassAdvancementScalarWhereWithAggregatesInput = {
+    AND?: JobClassAdvancementScalarWhereWithAggregatesInput | JobClassAdvancementScalarWhereWithAggregatesInput[]
+    OR?: JobClassAdvancementScalarWhereWithAggregatesInput[]
+    NOT?: JobClassAdvancementScalarWhereWithAggregatesInput | JobClassAdvancementScalarWhereWithAggregatesInput[]
+    classId?: BigIntWithAggregatesFilter<"JobClassAdvancement"> | bigint | number
+    jobId?: StringWithAggregatesFilter<"JobClassAdvancement"> | string
+    stage?: DecimalWithAggregatesFilter<"JobClassAdvancement"> | Decimal | DecimalJsLike | number | string
+  }
+
+  export type JobClassWeaponWhereInput = {
+    AND?: JobClassWeaponWhereInput | JobClassWeaponWhereInput[]
+    OR?: JobClassWeaponWhereInput[]
+    NOT?: JobClassWeaponWhereInput | JobClassWeaponWhereInput[]
+    classId?: BigIntFilter<"JobClassWeapon"> | bigint | number
+    weaponTypeId?: BigIntFilter<"JobClassWeapon"> | bigint | number
+    slot?: StringFilter<"JobClassWeapon"> | string
+    sortOrder?: IntFilter<"JobClassWeapon"> | number
+    jobClass?: XOR<JobClassScalarRelationFilter, JobClassWhereInput>
+    weaponType?: XOR<WeaponTypeScalarRelationFilter, WeaponTypeWhereInput>
+  }
+
+  export type JobClassWeaponOrderByWithRelationInput = {
+    classId?: SortOrder
+    weaponTypeId?: SortOrder
+    slot?: SortOrder
+    sortOrder?: SortOrder
+    jobClass?: JobClassOrderByWithRelationInput
+    weaponType?: WeaponTypeOrderByWithRelationInput
+  }
+
+  export type JobClassWeaponWhereUniqueInput = Prisma.AtLeast<{
+    classId_weaponTypeId?: JobClassWeaponClassIdWeaponTypeIdCompoundUniqueInput
+    AND?: JobClassWeaponWhereInput | JobClassWeaponWhereInput[]
+    OR?: JobClassWeaponWhereInput[]
+    NOT?: JobClassWeaponWhereInput | JobClassWeaponWhereInput[]
+    classId?: BigIntFilter<"JobClassWeapon"> | bigint | number
+    weaponTypeId?: BigIntFilter<"JobClassWeapon"> | bigint | number
+    slot?: StringFilter<"JobClassWeapon"> | string
+    sortOrder?: IntFilter<"JobClassWeapon"> | number
+    jobClass?: XOR<JobClassScalarRelationFilter, JobClassWhereInput>
+    weaponType?: XOR<WeaponTypeScalarRelationFilter, WeaponTypeWhereInput>
+  }, "classId_weaponTypeId">
+
+  export type JobClassWeaponOrderByWithAggregationInput = {
+    classId?: SortOrder
+    weaponTypeId?: SortOrder
+    slot?: SortOrder
+    sortOrder?: SortOrder
+    _count?: JobClassWeaponCountOrderByAggregateInput
+    _avg?: JobClassWeaponAvgOrderByAggregateInput
+    _max?: JobClassWeaponMaxOrderByAggregateInput
+    _min?: JobClassWeaponMinOrderByAggregateInput
+    _sum?: JobClassWeaponSumOrderByAggregateInput
+  }
+
+  export type JobClassWeaponScalarWhereWithAggregatesInput = {
+    AND?: JobClassWeaponScalarWhereWithAggregatesInput | JobClassWeaponScalarWhereWithAggregatesInput[]
+    OR?: JobClassWeaponScalarWhereWithAggregatesInput[]
+    NOT?: JobClassWeaponScalarWhereWithAggregatesInput | JobClassWeaponScalarWhereWithAggregatesInput[]
+    classId?: BigIntWithAggregatesFilter<"JobClassWeapon"> | bigint | number
+    weaponTypeId?: BigIntWithAggregatesFilter<"JobClassWeapon"> | bigint | number
+    slot?: StringWithAggregatesFilter<"JobClassWeapon"> | string
+    sortOrder?: IntWithAggregatesFilter<"JobClassWeapon"> | number
+  }
+
+  export type JobAffiliationWhereInput = {
+    AND?: JobAffiliationWhereInput | JobAffiliationWhereInput[]
+    OR?: JobAffiliationWhereInput[]
+    NOT?: JobAffiliationWhereInput | JobAffiliationWhereInput[]
+    key?: StringFilter<"JobAffiliation"> | string
+    label?: StringFilter<"JobAffiliation"> | string
+    sortOrder?: IntFilter<"JobAffiliation"> | number
+    source?: StringFilter<"JobAffiliation"> | string
+    createdAt?: DateTimeFilter<"JobAffiliation"> | Date | string
+    classes?: JobClassListRelationFilter
+  }
+
+  export type JobAffiliationOrderByWithRelationInput = {
+    key?: SortOrder
+    label?: SortOrder
+    sortOrder?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+    classes?: JobClassOrderByRelationAggregateInput
+  }
+
+  export type JobAffiliationWhereUniqueInput = Prisma.AtLeast<{
+    key?: string
+    label?: string
+    AND?: JobAffiliationWhereInput | JobAffiliationWhereInput[]
+    OR?: JobAffiliationWhereInput[]
+    NOT?: JobAffiliationWhereInput | JobAffiliationWhereInput[]
+    sortOrder?: IntFilter<"JobAffiliation"> | number
+    source?: StringFilter<"JobAffiliation"> | string
+    createdAt?: DateTimeFilter<"JobAffiliation"> | Date | string
+    classes?: JobClassListRelationFilter
+  }, "key" | "label">
+
+  export type JobAffiliationOrderByWithAggregationInput = {
+    key?: SortOrder
+    label?: SortOrder
+    sortOrder?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+    _count?: JobAffiliationCountOrderByAggregateInput
+    _avg?: JobAffiliationAvgOrderByAggregateInput
+    _max?: JobAffiliationMaxOrderByAggregateInput
+    _min?: JobAffiliationMinOrderByAggregateInput
+    _sum?: JobAffiliationSumOrderByAggregateInput
+  }
+
+  export type JobAffiliationScalarWhereWithAggregatesInput = {
+    AND?: JobAffiliationScalarWhereWithAggregatesInput | JobAffiliationScalarWhereWithAggregatesInput[]
+    OR?: JobAffiliationScalarWhereWithAggregatesInput[]
+    NOT?: JobAffiliationScalarWhereWithAggregatesInput | JobAffiliationScalarWhereWithAggregatesInput[]
+    key?: StringWithAggregatesFilter<"JobAffiliation"> | string
+    label?: StringWithAggregatesFilter<"JobAffiliation"> | string
+    sortOrder?: IntWithAggregatesFilter<"JobAffiliation"> | number
+    source?: StringWithAggregatesFilter<"JobAffiliation"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"JobAffiliation"> | Date | string
+  }
+
+  export type JobRaceWhereInput = {
+    AND?: JobRaceWhereInput | JobRaceWhereInput[]
+    OR?: JobRaceWhereInput[]
+    NOT?: JobRaceWhereInput | JobRaceWhereInput[]
+    key?: StringFilter<"JobRace"> | string
+    label?: StringFilter<"JobRace"> | string
+    sortOrder?: IntFilter<"JobRace"> | number
+    source?: StringFilter<"JobRace"> | string
+    createdAt?: DateTimeFilter<"JobRace"> | Date | string
+    classes?: JobClassListRelationFilter
+  }
+
+  export type JobRaceOrderByWithRelationInput = {
+    key?: SortOrder
+    label?: SortOrder
+    sortOrder?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+    classes?: JobClassOrderByRelationAggregateInput
+  }
+
+  export type JobRaceWhereUniqueInput = Prisma.AtLeast<{
+    key?: string
+    label?: string
+    AND?: JobRaceWhereInput | JobRaceWhereInput[]
+    OR?: JobRaceWhereInput[]
+    NOT?: JobRaceWhereInput | JobRaceWhereInput[]
+    sortOrder?: IntFilter<"JobRace"> | number
+    source?: StringFilter<"JobRace"> | string
+    createdAt?: DateTimeFilter<"JobRace"> | Date | string
+    classes?: JobClassListRelationFilter
+  }, "key" | "label">
+
+  export type JobRaceOrderByWithAggregationInput = {
+    key?: SortOrder
+    label?: SortOrder
+    sortOrder?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+    _count?: JobRaceCountOrderByAggregateInput
+    _avg?: JobRaceAvgOrderByAggregateInput
+    _max?: JobRaceMaxOrderByAggregateInput
+    _min?: JobRaceMinOrderByAggregateInput
+    _sum?: JobRaceSumOrderByAggregateInput
+  }
+
+  export type JobRaceScalarWhereWithAggregatesInput = {
+    AND?: JobRaceScalarWhereWithAggregatesInput | JobRaceScalarWhereWithAggregatesInput[]
+    OR?: JobRaceScalarWhereWithAggregatesInput[]
+    NOT?: JobRaceScalarWhereWithAggregatesInput | JobRaceScalarWhereWithAggregatesInput[]
+    key?: StringWithAggregatesFilter<"JobRace"> | string
+    label?: StringWithAggregatesFilter<"JobRace"> | string
+    sortOrder?: IntWithAggregatesFilter<"JobRace"> | number
+    source?: StringWithAggregatesFilter<"JobRace"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"JobRace"> | Date | string
+  }
+
+  export type JobClassRevisionWhereInput = {
+    AND?: JobClassRevisionWhereInput | JobClassRevisionWhereInput[]
+    OR?: JobClassRevisionWhereInput[]
+    NOT?: JobClassRevisionWhereInput | JobClassRevisionWhereInput[]
+    id?: BigIntFilter<"JobClassRevision"> | bigint | number
+    classKey?: StringFilter<"JobClassRevision"> | string
+    revision?: IntFilter<"JobClassRevision"> | number
+    action?: StringFilter<"JobClassRevision"> | string
+    before?: JsonNullableFilter<"JobClassRevision">
+    after?: JsonFilter<"JobClassRevision">
+    reason?: StringNullableFilter<"JobClassRevision"> | string | null
+    createdAt?: DateTimeFilter<"JobClassRevision"> | Date | string
+  }
+
+  export type JobClassRevisionOrderByWithRelationInput = {
+    id?: SortOrder
+    classKey?: SortOrder
+    revision?: SortOrder
+    action?: SortOrder
+    before?: SortOrderInput | SortOrder
+    after?: SortOrder
+    reason?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type JobClassRevisionWhereUniqueInput = Prisma.AtLeast<{
+    id?: bigint | number
+    classKey_revision?: JobClassRevisionClassKeyRevisionCompoundUniqueInput
+    AND?: JobClassRevisionWhereInput | JobClassRevisionWhereInput[]
+    OR?: JobClassRevisionWhereInput[]
+    NOT?: JobClassRevisionWhereInput | JobClassRevisionWhereInput[]
+    classKey?: StringFilter<"JobClassRevision"> | string
+    revision?: IntFilter<"JobClassRevision"> | number
+    action?: StringFilter<"JobClassRevision"> | string
+    before?: JsonNullableFilter<"JobClassRevision">
+    after?: JsonFilter<"JobClassRevision">
+    reason?: StringNullableFilter<"JobClassRevision"> | string | null
+    createdAt?: DateTimeFilter<"JobClassRevision"> | Date | string
+  }, "id" | "classKey_revision">
+
+  export type JobClassRevisionOrderByWithAggregationInput = {
+    id?: SortOrder
+    classKey?: SortOrder
+    revision?: SortOrder
+    action?: SortOrder
+    before?: SortOrderInput | SortOrder
+    after?: SortOrder
+    reason?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: JobClassRevisionCountOrderByAggregateInput
+    _avg?: JobClassRevisionAvgOrderByAggregateInput
+    _max?: JobClassRevisionMaxOrderByAggregateInput
+    _min?: JobClassRevisionMinOrderByAggregateInput
+    _sum?: JobClassRevisionSumOrderByAggregateInput
+  }
+
+  export type JobClassRevisionScalarWhereWithAggregatesInput = {
+    AND?: JobClassRevisionScalarWhereWithAggregatesInput | JobClassRevisionScalarWhereWithAggregatesInput[]
+    OR?: JobClassRevisionScalarWhereWithAggregatesInput[]
+    NOT?: JobClassRevisionScalarWhereWithAggregatesInput | JobClassRevisionScalarWhereWithAggregatesInput[]
+    id?: BigIntWithAggregatesFilter<"JobClassRevision"> | bigint | number
+    classKey?: StringWithAggregatesFilter<"JobClassRevision"> | string
+    revision?: IntWithAggregatesFilter<"JobClassRevision"> | number
+    action?: StringWithAggregatesFilter<"JobClassRevision"> | string
+    before?: JsonNullableWithAggregatesFilter<"JobClassRevision">
+    after?: JsonWithAggregatesFilter<"JobClassRevision">
+    reason?: StringNullableWithAggregatesFilter<"JobClassRevision"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"JobClassRevision"> | Date | string
   }
 
   export type RankingRunCreateInput = {
@@ -39513,6 +47422,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     equipmentItems?: EquipmentItemCreateNestedManyWithoutWeaponTypeInput
+    jobClassWeapons?: JobClassWeaponCreateNestedManyWithoutWeaponTypeInput
   }
 
   export type WeaponTypeUncheckedCreateInput = {
@@ -39531,6 +47441,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     equipmentItems?: EquipmentItemUncheckedCreateNestedManyWithoutWeaponTypeInput
+    jobClassWeapons?: JobClassWeaponUncheckedCreateNestedManyWithoutWeaponTypeInput
   }
 
   export type WeaponTypeUpdateInput = {
@@ -39549,6 +47460,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     equipmentItems?: EquipmentItemUpdateManyWithoutWeaponTypeNestedInput
+    jobClassWeapons?: JobClassWeaponUpdateManyWithoutWeaponTypeNestedInput
   }
 
   export type WeaponTypeUncheckedUpdateInput = {
@@ -39567,6 +47479,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     equipmentItems?: EquipmentItemUncheckedUpdateManyWithoutWeaponTypeNestedInput
+    jobClassWeapons?: JobClassWeaponUncheckedUpdateManyWithoutWeaponTypeNestedInput
   }
 
   export type WeaponTypeCreateManyInput = {
@@ -39951,6 +47864,416 @@ export namespace Prisma {
   export type SkillInjectionRuleRevisionUncheckedUpdateManyInput = {
     id?: BigIntFieldUpdateOperationsInput | bigint | number
     ruleKey?: StringFieldUpdateOperationsInput | string
+    revision?: IntFieldUpdateOperationsInput | number
+    action?: StringFieldUpdateOperationsInput | string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after?: JsonNullValueInput | InputJsonValue
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobClassCreateInput = {
+    id?: bigint | number
+    key: string
+    source: string
+    displayName: string
+    englishName?: string | null
+    classGroupKey?: string | null
+    mainStats?: JobClassCreatemainStatsInput | string[]
+    subStats?: JobClassCreatesubStatsInput | string[]
+    active?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    affiliation?: JobAffiliationCreateNestedOneWithoutClassesInput
+    race?: JobRaceCreateNestedOneWithoutClassesInput
+    advancements?: JobClassAdvancementCreateNestedManyWithoutJobClassInput
+    weapons?: JobClassWeaponCreateNestedManyWithoutJobClassInput
+  }
+
+  export type JobClassUncheckedCreateInput = {
+    id?: bigint | number
+    key: string
+    source: string
+    displayName: string
+    englishName?: string | null
+    classGroupKey?: string | null
+    affiliationKey?: string | null
+    raceKey?: string | null
+    mainStats?: JobClassCreatemainStatsInput | string[]
+    subStats?: JobClassCreatesubStatsInput | string[]
+    active?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    advancements?: JobClassAdvancementUncheckedCreateNestedManyWithoutJobClassInput
+    weapons?: JobClassWeaponUncheckedCreateNestedManyWithoutJobClassInput
+  }
+
+  export type JobClassUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    englishName?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mainStats?: JobClassUpdatemainStatsInput | string[]
+    subStats?: JobClassUpdatesubStatsInput | string[]
+    active?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    affiliation?: JobAffiliationUpdateOneWithoutClassesNestedInput
+    race?: JobRaceUpdateOneWithoutClassesNestedInput
+    advancements?: JobClassAdvancementUpdateManyWithoutJobClassNestedInput
+    weapons?: JobClassWeaponUpdateManyWithoutJobClassNestedInput
+  }
+
+  export type JobClassUncheckedUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    englishName?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    affiliationKey?: NullableStringFieldUpdateOperationsInput | string | null
+    raceKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mainStats?: JobClassUpdatemainStatsInput | string[]
+    subStats?: JobClassUpdatesubStatsInput | string[]
+    active?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    advancements?: JobClassAdvancementUncheckedUpdateManyWithoutJobClassNestedInput
+    weapons?: JobClassWeaponUncheckedUpdateManyWithoutJobClassNestedInput
+  }
+
+  export type JobClassCreateManyInput = {
+    id?: bigint | number
+    key: string
+    source: string
+    displayName: string
+    englishName?: string | null
+    classGroupKey?: string | null
+    affiliationKey?: string | null
+    raceKey?: string | null
+    mainStats?: JobClassCreatemainStatsInput | string[]
+    subStats?: JobClassCreatesubStatsInput | string[]
+    active?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type JobClassUpdateManyMutationInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    englishName?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mainStats?: JobClassUpdatemainStatsInput | string[]
+    subStats?: JobClassUpdatesubStatsInput | string[]
+    active?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobClassUncheckedUpdateManyInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    englishName?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    affiliationKey?: NullableStringFieldUpdateOperationsInput | string | null
+    raceKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mainStats?: JobClassUpdatemainStatsInput | string[]
+    subStats?: JobClassUpdatesubStatsInput | string[]
+    active?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobClassAdvancementCreateInput = {
+    jobId: string
+    stage: Decimal | DecimalJsLike | number | string
+    jobClass: JobClassCreateNestedOneWithoutAdvancementsInput
+  }
+
+  export type JobClassAdvancementUncheckedCreateInput = {
+    classId: bigint | number
+    jobId: string
+    stage: Decimal | DecimalJsLike | number | string
+  }
+
+  export type JobClassAdvancementUpdateInput = {
+    jobId?: StringFieldUpdateOperationsInput | string
+    stage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    jobClass?: JobClassUpdateOneRequiredWithoutAdvancementsNestedInput
+  }
+
+  export type JobClassAdvancementUncheckedUpdateInput = {
+    classId?: BigIntFieldUpdateOperationsInput | bigint | number
+    jobId?: StringFieldUpdateOperationsInput | string
+    stage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+  }
+
+  export type JobClassAdvancementCreateManyInput = {
+    classId: bigint | number
+    jobId: string
+    stage: Decimal | DecimalJsLike | number | string
+  }
+
+  export type JobClassAdvancementUpdateManyMutationInput = {
+    jobId?: StringFieldUpdateOperationsInput | string
+    stage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+  }
+
+  export type JobClassAdvancementUncheckedUpdateManyInput = {
+    classId?: BigIntFieldUpdateOperationsInput | bigint | number
+    jobId?: StringFieldUpdateOperationsInput | string
+    stage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+  }
+
+  export type JobClassWeaponCreateInput = {
+    slot: string
+    sortOrder: number
+    jobClass: JobClassCreateNestedOneWithoutWeaponsInput
+    weaponType: WeaponTypeCreateNestedOneWithoutJobClassWeaponsInput
+  }
+
+  export type JobClassWeaponUncheckedCreateInput = {
+    classId: bigint | number
+    weaponTypeId: bigint | number
+    slot: string
+    sortOrder: number
+  }
+
+  export type JobClassWeaponUpdateInput = {
+    slot?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    jobClass?: JobClassUpdateOneRequiredWithoutWeaponsNestedInput
+    weaponType?: WeaponTypeUpdateOneRequiredWithoutJobClassWeaponsNestedInput
+  }
+
+  export type JobClassWeaponUncheckedUpdateInput = {
+    classId?: BigIntFieldUpdateOperationsInput | bigint | number
+    weaponTypeId?: BigIntFieldUpdateOperationsInput | bigint | number
+    slot?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type JobClassWeaponCreateManyInput = {
+    classId: bigint | number
+    weaponTypeId: bigint | number
+    slot: string
+    sortOrder: number
+  }
+
+  export type JobClassWeaponUpdateManyMutationInput = {
+    slot?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type JobClassWeaponUncheckedUpdateManyInput = {
+    classId?: BigIntFieldUpdateOperationsInput | bigint | number
+    weaponTypeId?: BigIntFieldUpdateOperationsInput | bigint | number
+    slot?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type JobAffiliationCreateInput = {
+    key: string
+    label: string
+    sortOrder: number
+    source: string
+    createdAt?: Date | string
+    classes?: JobClassCreateNestedManyWithoutAffiliationInput
+  }
+
+  export type JobAffiliationUncheckedCreateInput = {
+    key: string
+    label: string
+    sortOrder: number
+    source: string
+    createdAt?: Date | string
+    classes?: JobClassUncheckedCreateNestedManyWithoutAffiliationInput
+  }
+
+  export type JobAffiliationUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    classes?: JobClassUpdateManyWithoutAffiliationNestedInput
+  }
+
+  export type JobAffiliationUncheckedUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    classes?: JobClassUncheckedUpdateManyWithoutAffiliationNestedInput
+  }
+
+  export type JobAffiliationCreateManyInput = {
+    key: string
+    label: string
+    sortOrder: number
+    source: string
+    createdAt?: Date | string
+  }
+
+  export type JobAffiliationUpdateManyMutationInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobAffiliationUncheckedUpdateManyInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobRaceCreateInput = {
+    key: string
+    label: string
+    sortOrder: number
+    source: string
+    createdAt?: Date | string
+    classes?: JobClassCreateNestedManyWithoutRaceInput
+  }
+
+  export type JobRaceUncheckedCreateInput = {
+    key: string
+    label: string
+    sortOrder: number
+    source: string
+    createdAt?: Date | string
+    classes?: JobClassUncheckedCreateNestedManyWithoutRaceInput
+  }
+
+  export type JobRaceUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    classes?: JobClassUpdateManyWithoutRaceNestedInput
+  }
+
+  export type JobRaceUncheckedUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    classes?: JobClassUncheckedUpdateManyWithoutRaceNestedInput
+  }
+
+  export type JobRaceCreateManyInput = {
+    key: string
+    label: string
+    sortOrder: number
+    source: string
+    createdAt?: Date | string
+  }
+
+  export type JobRaceUpdateManyMutationInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobRaceUncheckedUpdateManyInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobClassRevisionCreateInput = {
+    id?: bigint | number
+    classKey: string
+    revision: number
+    action: string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after: JsonNullValueInput | InputJsonValue
+    reason?: string | null
+    createdAt?: Date | string
+  }
+
+  export type JobClassRevisionUncheckedCreateInput = {
+    id?: bigint | number
+    classKey: string
+    revision: number
+    action: string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after: JsonNullValueInput | InputJsonValue
+    reason?: string | null
+    createdAt?: Date | string
+  }
+
+  export type JobClassRevisionUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    classKey?: StringFieldUpdateOperationsInput | string
+    revision?: IntFieldUpdateOperationsInput | number
+    action?: StringFieldUpdateOperationsInput | string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after?: JsonNullValueInput | InputJsonValue
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobClassRevisionUncheckedUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    classKey?: StringFieldUpdateOperationsInput | string
+    revision?: IntFieldUpdateOperationsInput | number
+    action?: StringFieldUpdateOperationsInput | string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after?: JsonNullValueInput | InputJsonValue
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobClassRevisionCreateManyInput = {
+    id?: bigint | number
+    classKey: string
+    revision: number
+    action: string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after: JsonNullValueInput | InputJsonValue
+    reason?: string | null
+    createdAt?: Date | string
+  }
+
+  export type JobClassRevisionUpdateManyMutationInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    classKey?: StringFieldUpdateOperationsInput | string
+    revision?: IntFieldUpdateOperationsInput | number
+    action?: StringFieldUpdateOperationsInput | string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after?: JsonNullValueInput | InputJsonValue
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobClassRevisionUncheckedUpdateManyInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    classKey?: StringFieldUpdateOperationsInput | string
     revision?: IntFieldUpdateOperationsInput | number
     action?: StringFieldUpdateOperationsInput | string
     before?: NullableJsonNullValueInput | InputJsonValue
@@ -41796,6 +50119,16 @@ export namespace Prisma {
     not?: NestedDecimalNullableFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
   }
 
+  export type JobClassWeaponListRelationFilter = {
+    every?: JobClassWeaponWhereInput
+    some?: JobClassWeaponWhereInput
+    none?: JobClassWeaponWhereInput
+  }
+
+  export type JobClassWeaponOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type WeaponTypeCategoryNormalizedPartCompoundUniqueInput = {
     category: string
     normalizedPart: string
@@ -42078,6 +50411,314 @@ export namespace Prisma {
   }
 
   export type SkillInjectionRuleRevisionSumOrderByAggregateInput = {
+    id?: SortOrder
+    revision?: SortOrder
+  }
+
+  export type JobAffiliationNullableScalarRelationFilter = {
+    is?: JobAffiliationWhereInput | null
+    isNot?: JobAffiliationWhereInput | null
+  }
+
+  export type JobRaceNullableScalarRelationFilter = {
+    is?: JobRaceWhereInput | null
+    isNot?: JobRaceWhereInput | null
+  }
+
+  export type JobClassAdvancementListRelationFilter = {
+    every?: JobClassAdvancementWhereInput
+    some?: JobClassAdvancementWhereInput
+    none?: JobClassAdvancementWhereInput
+  }
+
+  export type JobClassAdvancementOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type JobClassCountOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    source?: SortOrder
+    displayName?: SortOrder
+    englishName?: SortOrder
+    classGroupKey?: SortOrder
+    affiliationKey?: SortOrder
+    raceKey?: SortOrder
+    mainStats?: SortOrder
+    subStats?: SortOrder
+    active?: SortOrder
+    revision?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type JobClassAvgOrderByAggregateInput = {
+    id?: SortOrder
+    revision?: SortOrder
+  }
+
+  export type JobClassMaxOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    source?: SortOrder
+    displayName?: SortOrder
+    englishName?: SortOrder
+    classGroupKey?: SortOrder
+    affiliationKey?: SortOrder
+    raceKey?: SortOrder
+    active?: SortOrder
+    revision?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type JobClassMinOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    source?: SortOrder
+    displayName?: SortOrder
+    englishName?: SortOrder
+    classGroupKey?: SortOrder
+    affiliationKey?: SortOrder
+    raceKey?: SortOrder
+    active?: SortOrder
+    revision?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type JobClassSumOrderByAggregateInput = {
+    id?: SortOrder
+    revision?: SortOrder
+  }
+
+  export type DecimalFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+  }
+
+  export type JobClassScalarRelationFilter = {
+    is?: JobClassWhereInput
+    isNot?: JobClassWhereInput
+  }
+
+  export type JobClassAdvancementClassIdStageCompoundUniqueInput = {
+    classId: bigint | number
+    stage: Decimal | DecimalJsLike | number | string
+  }
+
+  export type JobClassAdvancementClassIdJobIdCompoundUniqueInput = {
+    classId: bigint | number
+    jobId: string
+  }
+
+  export type JobClassAdvancementCountOrderByAggregateInput = {
+    classId?: SortOrder
+    jobId?: SortOrder
+    stage?: SortOrder
+  }
+
+  export type JobClassAdvancementAvgOrderByAggregateInput = {
+    classId?: SortOrder
+    stage?: SortOrder
+  }
+
+  export type JobClassAdvancementMaxOrderByAggregateInput = {
+    classId?: SortOrder
+    jobId?: SortOrder
+    stage?: SortOrder
+  }
+
+  export type JobClassAdvancementMinOrderByAggregateInput = {
+    classId?: SortOrder
+    jobId?: SortOrder
+    stage?: SortOrder
+  }
+
+  export type JobClassAdvancementSumOrderByAggregateInput = {
+    classId?: SortOrder
+    stage?: SortOrder
+  }
+
+  export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalWithAggregatesFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedDecimalFilter<$PrismaModel>
+    _sum?: NestedDecimalFilter<$PrismaModel>
+    _min?: NestedDecimalFilter<$PrismaModel>
+    _max?: NestedDecimalFilter<$PrismaModel>
+  }
+
+  export type WeaponTypeScalarRelationFilter = {
+    is?: WeaponTypeWhereInput
+    isNot?: WeaponTypeWhereInput
+  }
+
+  export type JobClassWeaponClassIdWeaponTypeIdCompoundUniqueInput = {
+    classId: bigint | number
+    weaponTypeId: bigint | number
+  }
+
+  export type JobClassWeaponCountOrderByAggregateInput = {
+    classId?: SortOrder
+    weaponTypeId?: SortOrder
+    slot?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type JobClassWeaponAvgOrderByAggregateInput = {
+    classId?: SortOrder
+    weaponTypeId?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type JobClassWeaponMaxOrderByAggregateInput = {
+    classId?: SortOrder
+    weaponTypeId?: SortOrder
+    slot?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type JobClassWeaponMinOrderByAggregateInput = {
+    classId?: SortOrder
+    weaponTypeId?: SortOrder
+    slot?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type JobClassWeaponSumOrderByAggregateInput = {
+    classId?: SortOrder
+    weaponTypeId?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type JobClassListRelationFilter = {
+    every?: JobClassWhereInput
+    some?: JobClassWhereInput
+    none?: JobClassWhereInput
+  }
+
+  export type JobClassOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type JobAffiliationCountOrderByAggregateInput = {
+    key?: SortOrder
+    label?: SortOrder
+    sortOrder?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type JobAffiliationAvgOrderByAggregateInput = {
+    sortOrder?: SortOrder
+  }
+
+  export type JobAffiliationMaxOrderByAggregateInput = {
+    key?: SortOrder
+    label?: SortOrder
+    sortOrder?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type JobAffiliationMinOrderByAggregateInput = {
+    key?: SortOrder
+    label?: SortOrder
+    sortOrder?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type JobAffiliationSumOrderByAggregateInput = {
+    sortOrder?: SortOrder
+  }
+
+  export type JobRaceCountOrderByAggregateInput = {
+    key?: SortOrder
+    label?: SortOrder
+    sortOrder?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type JobRaceAvgOrderByAggregateInput = {
+    sortOrder?: SortOrder
+  }
+
+  export type JobRaceMaxOrderByAggregateInput = {
+    key?: SortOrder
+    label?: SortOrder
+    sortOrder?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type JobRaceMinOrderByAggregateInput = {
+    key?: SortOrder
+    label?: SortOrder
+    sortOrder?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type JobRaceSumOrderByAggregateInput = {
+    sortOrder?: SortOrder
+  }
+
+  export type JobClassRevisionClassKeyRevisionCompoundUniqueInput = {
+    classKey: string
+    revision: number
+  }
+
+  export type JobClassRevisionCountOrderByAggregateInput = {
+    id?: SortOrder
+    classKey?: SortOrder
+    revision?: SortOrder
+    action?: SortOrder
+    before?: SortOrder
+    after?: SortOrder
+    reason?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type JobClassRevisionAvgOrderByAggregateInput = {
+    id?: SortOrder
+    revision?: SortOrder
+  }
+
+  export type JobClassRevisionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    classKey?: SortOrder
+    revision?: SortOrder
+    action?: SortOrder
+    reason?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type JobClassRevisionMinOrderByAggregateInput = {
+    id?: SortOrder
+    classKey?: SortOrder
+    revision?: SortOrder
+    action?: SortOrder
+    reason?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type JobClassRevisionSumOrderByAggregateInput = {
     id?: SortOrder
     revision?: SortOrder
   }
@@ -43291,11 +51932,25 @@ export namespace Prisma {
     connect?: EquipmentItemWhereUniqueInput | EquipmentItemWhereUniqueInput[]
   }
 
+  export type JobClassWeaponCreateNestedManyWithoutWeaponTypeInput = {
+    create?: XOR<JobClassWeaponCreateWithoutWeaponTypeInput, JobClassWeaponUncheckedCreateWithoutWeaponTypeInput> | JobClassWeaponCreateWithoutWeaponTypeInput[] | JobClassWeaponUncheckedCreateWithoutWeaponTypeInput[]
+    connectOrCreate?: JobClassWeaponCreateOrConnectWithoutWeaponTypeInput | JobClassWeaponCreateOrConnectWithoutWeaponTypeInput[]
+    createMany?: JobClassWeaponCreateManyWeaponTypeInputEnvelope
+    connect?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+  }
+
   export type EquipmentItemUncheckedCreateNestedManyWithoutWeaponTypeInput = {
     create?: XOR<EquipmentItemCreateWithoutWeaponTypeInput, EquipmentItemUncheckedCreateWithoutWeaponTypeInput> | EquipmentItemCreateWithoutWeaponTypeInput[] | EquipmentItemUncheckedCreateWithoutWeaponTypeInput[]
     connectOrCreate?: EquipmentItemCreateOrConnectWithoutWeaponTypeInput | EquipmentItemCreateOrConnectWithoutWeaponTypeInput[]
     createMany?: EquipmentItemCreateManyWeaponTypeInputEnvelope
     connect?: EquipmentItemWhereUniqueInput | EquipmentItemWhereUniqueInput[]
+  }
+
+  export type JobClassWeaponUncheckedCreateNestedManyWithoutWeaponTypeInput = {
+    create?: XOR<JobClassWeaponCreateWithoutWeaponTypeInput, JobClassWeaponUncheckedCreateWithoutWeaponTypeInput> | JobClassWeaponCreateWithoutWeaponTypeInput[] | JobClassWeaponUncheckedCreateWithoutWeaponTypeInput[]
+    connectOrCreate?: JobClassWeaponCreateOrConnectWithoutWeaponTypeInput | JobClassWeaponCreateOrConnectWithoutWeaponTypeInput[]
+    createMany?: JobClassWeaponCreateManyWeaponTypeInputEnvelope
+    connect?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
   }
 
   export type WeaponTypeUpdateclassGroupKeysInput = {
@@ -43330,6 +51985,20 @@ export namespace Prisma {
     deleteMany?: EquipmentItemScalarWhereInput | EquipmentItemScalarWhereInput[]
   }
 
+  export type JobClassWeaponUpdateManyWithoutWeaponTypeNestedInput = {
+    create?: XOR<JobClassWeaponCreateWithoutWeaponTypeInput, JobClassWeaponUncheckedCreateWithoutWeaponTypeInput> | JobClassWeaponCreateWithoutWeaponTypeInput[] | JobClassWeaponUncheckedCreateWithoutWeaponTypeInput[]
+    connectOrCreate?: JobClassWeaponCreateOrConnectWithoutWeaponTypeInput | JobClassWeaponCreateOrConnectWithoutWeaponTypeInput[]
+    upsert?: JobClassWeaponUpsertWithWhereUniqueWithoutWeaponTypeInput | JobClassWeaponUpsertWithWhereUniqueWithoutWeaponTypeInput[]
+    createMany?: JobClassWeaponCreateManyWeaponTypeInputEnvelope
+    set?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+    disconnect?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+    delete?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+    connect?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+    update?: JobClassWeaponUpdateWithWhereUniqueWithoutWeaponTypeInput | JobClassWeaponUpdateWithWhereUniqueWithoutWeaponTypeInput[]
+    updateMany?: JobClassWeaponUpdateManyWithWhereWithoutWeaponTypeInput | JobClassWeaponUpdateManyWithWhereWithoutWeaponTypeInput[]
+    deleteMany?: JobClassWeaponScalarWhereInput | JobClassWeaponScalarWhereInput[]
+  }
+
   export type EquipmentItemUncheckedUpdateManyWithoutWeaponTypeNestedInput = {
     create?: XOR<EquipmentItemCreateWithoutWeaponTypeInput, EquipmentItemUncheckedCreateWithoutWeaponTypeInput> | EquipmentItemCreateWithoutWeaponTypeInput[] | EquipmentItemUncheckedCreateWithoutWeaponTypeInput[]
     connectOrCreate?: EquipmentItemCreateOrConnectWithoutWeaponTypeInput | EquipmentItemCreateOrConnectWithoutWeaponTypeInput[]
@@ -43342,6 +52011,20 @@ export namespace Prisma {
     update?: EquipmentItemUpdateWithWhereUniqueWithoutWeaponTypeInput | EquipmentItemUpdateWithWhereUniqueWithoutWeaponTypeInput[]
     updateMany?: EquipmentItemUpdateManyWithWhereWithoutWeaponTypeInput | EquipmentItemUpdateManyWithWhereWithoutWeaponTypeInput[]
     deleteMany?: EquipmentItemScalarWhereInput | EquipmentItemScalarWhereInput[]
+  }
+
+  export type JobClassWeaponUncheckedUpdateManyWithoutWeaponTypeNestedInput = {
+    create?: XOR<JobClassWeaponCreateWithoutWeaponTypeInput, JobClassWeaponUncheckedCreateWithoutWeaponTypeInput> | JobClassWeaponCreateWithoutWeaponTypeInput[] | JobClassWeaponUncheckedCreateWithoutWeaponTypeInput[]
+    connectOrCreate?: JobClassWeaponCreateOrConnectWithoutWeaponTypeInput | JobClassWeaponCreateOrConnectWithoutWeaponTypeInput[]
+    upsert?: JobClassWeaponUpsertWithWhereUniqueWithoutWeaponTypeInput | JobClassWeaponUpsertWithWhereUniqueWithoutWeaponTypeInput[]
+    createMany?: JobClassWeaponCreateManyWeaponTypeInputEnvelope
+    set?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+    disconnect?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+    delete?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+    connect?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+    update?: JobClassWeaponUpdateWithWhereUniqueWithoutWeaponTypeInput | JobClassWeaponUpdateWithWhereUniqueWithoutWeaponTypeInput[]
+    updateMany?: JobClassWeaponUpdateManyWithWhereWithoutWeaponTypeInput | JobClassWeaponUpdateManyWithWhereWithoutWeaponTypeInput[]
+    deleteMany?: JobClassWeaponScalarWhereInput | JobClassWeaponScalarWhereInput[]
   }
 
   export type SkillInjectionRuleCreateclassesInput = {
@@ -43416,6 +52099,274 @@ export namespace Prisma {
     upsert?: SkillInjectionRuleUpsertWithoutSkillsInput
     connect?: SkillInjectionRuleWhereUniqueInput
     update?: XOR<XOR<SkillInjectionRuleUpdateToOneWithWhereWithoutSkillsInput, SkillInjectionRuleUpdateWithoutSkillsInput>, SkillInjectionRuleUncheckedUpdateWithoutSkillsInput>
+  }
+
+  export type JobClassCreatemainStatsInput = {
+    set: string[]
+  }
+
+  export type JobClassCreatesubStatsInput = {
+    set: string[]
+  }
+
+  export type JobAffiliationCreateNestedOneWithoutClassesInput = {
+    create?: XOR<JobAffiliationCreateWithoutClassesInput, JobAffiliationUncheckedCreateWithoutClassesInput>
+    connectOrCreate?: JobAffiliationCreateOrConnectWithoutClassesInput
+    connect?: JobAffiliationWhereUniqueInput
+  }
+
+  export type JobRaceCreateNestedOneWithoutClassesInput = {
+    create?: XOR<JobRaceCreateWithoutClassesInput, JobRaceUncheckedCreateWithoutClassesInput>
+    connectOrCreate?: JobRaceCreateOrConnectWithoutClassesInput
+    connect?: JobRaceWhereUniqueInput
+  }
+
+  export type JobClassAdvancementCreateNestedManyWithoutJobClassInput = {
+    create?: XOR<JobClassAdvancementCreateWithoutJobClassInput, JobClassAdvancementUncheckedCreateWithoutJobClassInput> | JobClassAdvancementCreateWithoutJobClassInput[] | JobClassAdvancementUncheckedCreateWithoutJobClassInput[]
+    connectOrCreate?: JobClassAdvancementCreateOrConnectWithoutJobClassInput | JobClassAdvancementCreateOrConnectWithoutJobClassInput[]
+    createMany?: JobClassAdvancementCreateManyJobClassInputEnvelope
+    connect?: JobClassAdvancementWhereUniqueInput | JobClassAdvancementWhereUniqueInput[]
+  }
+
+  export type JobClassWeaponCreateNestedManyWithoutJobClassInput = {
+    create?: XOR<JobClassWeaponCreateWithoutJobClassInput, JobClassWeaponUncheckedCreateWithoutJobClassInput> | JobClassWeaponCreateWithoutJobClassInput[] | JobClassWeaponUncheckedCreateWithoutJobClassInput[]
+    connectOrCreate?: JobClassWeaponCreateOrConnectWithoutJobClassInput | JobClassWeaponCreateOrConnectWithoutJobClassInput[]
+    createMany?: JobClassWeaponCreateManyJobClassInputEnvelope
+    connect?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+  }
+
+  export type JobClassAdvancementUncheckedCreateNestedManyWithoutJobClassInput = {
+    create?: XOR<JobClassAdvancementCreateWithoutJobClassInput, JobClassAdvancementUncheckedCreateWithoutJobClassInput> | JobClassAdvancementCreateWithoutJobClassInput[] | JobClassAdvancementUncheckedCreateWithoutJobClassInput[]
+    connectOrCreate?: JobClassAdvancementCreateOrConnectWithoutJobClassInput | JobClassAdvancementCreateOrConnectWithoutJobClassInput[]
+    createMany?: JobClassAdvancementCreateManyJobClassInputEnvelope
+    connect?: JobClassAdvancementWhereUniqueInput | JobClassAdvancementWhereUniqueInput[]
+  }
+
+  export type JobClassWeaponUncheckedCreateNestedManyWithoutJobClassInput = {
+    create?: XOR<JobClassWeaponCreateWithoutJobClassInput, JobClassWeaponUncheckedCreateWithoutJobClassInput> | JobClassWeaponCreateWithoutJobClassInput[] | JobClassWeaponUncheckedCreateWithoutJobClassInput[]
+    connectOrCreate?: JobClassWeaponCreateOrConnectWithoutJobClassInput | JobClassWeaponCreateOrConnectWithoutJobClassInput[]
+    createMany?: JobClassWeaponCreateManyJobClassInputEnvelope
+    connect?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+  }
+
+  export type JobClassUpdatemainStatsInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type JobClassUpdatesubStatsInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type JobAffiliationUpdateOneWithoutClassesNestedInput = {
+    create?: XOR<JobAffiliationCreateWithoutClassesInput, JobAffiliationUncheckedCreateWithoutClassesInput>
+    connectOrCreate?: JobAffiliationCreateOrConnectWithoutClassesInput
+    upsert?: JobAffiliationUpsertWithoutClassesInput
+    disconnect?: JobAffiliationWhereInput | boolean
+    delete?: JobAffiliationWhereInput | boolean
+    connect?: JobAffiliationWhereUniqueInput
+    update?: XOR<XOR<JobAffiliationUpdateToOneWithWhereWithoutClassesInput, JobAffiliationUpdateWithoutClassesInput>, JobAffiliationUncheckedUpdateWithoutClassesInput>
+  }
+
+  export type JobRaceUpdateOneWithoutClassesNestedInput = {
+    create?: XOR<JobRaceCreateWithoutClassesInput, JobRaceUncheckedCreateWithoutClassesInput>
+    connectOrCreate?: JobRaceCreateOrConnectWithoutClassesInput
+    upsert?: JobRaceUpsertWithoutClassesInput
+    disconnect?: JobRaceWhereInput | boolean
+    delete?: JobRaceWhereInput | boolean
+    connect?: JobRaceWhereUniqueInput
+    update?: XOR<XOR<JobRaceUpdateToOneWithWhereWithoutClassesInput, JobRaceUpdateWithoutClassesInput>, JobRaceUncheckedUpdateWithoutClassesInput>
+  }
+
+  export type JobClassAdvancementUpdateManyWithoutJobClassNestedInput = {
+    create?: XOR<JobClassAdvancementCreateWithoutJobClassInput, JobClassAdvancementUncheckedCreateWithoutJobClassInput> | JobClassAdvancementCreateWithoutJobClassInput[] | JobClassAdvancementUncheckedCreateWithoutJobClassInput[]
+    connectOrCreate?: JobClassAdvancementCreateOrConnectWithoutJobClassInput | JobClassAdvancementCreateOrConnectWithoutJobClassInput[]
+    upsert?: JobClassAdvancementUpsertWithWhereUniqueWithoutJobClassInput | JobClassAdvancementUpsertWithWhereUniqueWithoutJobClassInput[]
+    createMany?: JobClassAdvancementCreateManyJobClassInputEnvelope
+    set?: JobClassAdvancementWhereUniqueInput | JobClassAdvancementWhereUniqueInput[]
+    disconnect?: JobClassAdvancementWhereUniqueInput | JobClassAdvancementWhereUniqueInput[]
+    delete?: JobClassAdvancementWhereUniqueInput | JobClassAdvancementWhereUniqueInput[]
+    connect?: JobClassAdvancementWhereUniqueInput | JobClassAdvancementWhereUniqueInput[]
+    update?: JobClassAdvancementUpdateWithWhereUniqueWithoutJobClassInput | JobClassAdvancementUpdateWithWhereUniqueWithoutJobClassInput[]
+    updateMany?: JobClassAdvancementUpdateManyWithWhereWithoutJobClassInput | JobClassAdvancementUpdateManyWithWhereWithoutJobClassInput[]
+    deleteMany?: JobClassAdvancementScalarWhereInput | JobClassAdvancementScalarWhereInput[]
+  }
+
+  export type JobClassWeaponUpdateManyWithoutJobClassNestedInput = {
+    create?: XOR<JobClassWeaponCreateWithoutJobClassInput, JobClassWeaponUncheckedCreateWithoutJobClassInput> | JobClassWeaponCreateWithoutJobClassInput[] | JobClassWeaponUncheckedCreateWithoutJobClassInput[]
+    connectOrCreate?: JobClassWeaponCreateOrConnectWithoutJobClassInput | JobClassWeaponCreateOrConnectWithoutJobClassInput[]
+    upsert?: JobClassWeaponUpsertWithWhereUniqueWithoutJobClassInput | JobClassWeaponUpsertWithWhereUniqueWithoutJobClassInput[]
+    createMany?: JobClassWeaponCreateManyJobClassInputEnvelope
+    set?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+    disconnect?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+    delete?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+    connect?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+    update?: JobClassWeaponUpdateWithWhereUniqueWithoutJobClassInput | JobClassWeaponUpdateWithWhereUniqueWithoutJobClassInput[]
+    updateMany?: JobClassWeaponUpdateManyWithWhereWithoutJobClassInput | JobClassWeaponUpdateManyWithWhereWithoutJobClassInput[]
+    deleteMany?: JobClassWeaponScalarWhereInput | JobClassWeaponScalarWhereInput[]
+  }
+
+  export type JobClassAdvancementUncheckedUpdateManyWithoutJobClassNestedInput = {
+    create?: XOR<JobClassAdvancementCreateWithoutJobClassInput, JobClassAdvancementUncheckedCreateWithoutJobClassInput> | JobClassAdvancementCreateWithoutJobClassInput[] | JobClassAdvancementUncheckedCreateWithoutJobClassInput[]
+    connectOrCreate?: JobClassAdvancementCreateOrConnectWithoutJobClassInput | JobClassAdvancementCreateOrConnectWithoutJobClassInput[]
+    upsert?: JobClassAdvancementUpsertWithWhereUniqueWithoutJobClassInput | JobClassAdvancementUpsertWithWhereUniqueWithoutJobClassInput[]
+    createMany?: JobClassAdvancementCreateManyJobClassInputEnvelope
+    set?: JobClassAdvancementWhereUniqueInput | JobClassAdvancementWhereUniqueInput[]
+    disconnect?: JobClassAdvancementWhereUniqueInput | JobClassAdvancementWhereUniqueInput[]
+    delete?: JobClassAdvancementWhereUniqueInput | JobClassAdvancementWhereUniqueInput[]
+    connect?: JobClassAdvancementWhereUniqueInput | JobClassAdvancementWhereUniqueInput[]
+    update?: JobClassAdvancementUpdateWithWhereUniqueWithoutJobClassInput | JobClassAdvancementUpdateWithWhereUniqueWithoutJobClassInput[]
+    updateMany?: JobClassAdvancementUpdateManyWithWhereWithoutJobClassInput | JobClassAdvancementUpdateManyWithWhereWithoutJobClassInput[]
+    deleteMany?: JobClassAdvancementScalarWhereInput | JobClassAdvancementScalarWhereInput[]
+  }
+
+  export type JobClassWeaponUncheckedUpdateManyWithoutJobClassNestedInput = {
+    create?: XOR<JobClassWeaponCreateWithoutJobClassInput, JobClassWeaponUncheckedCreateWithoutJobClassInput> | JobClassWeaponCreateWithoutJobClassInput[] | JobClassWeaponUncheckedCreateWithoutJobClassInput[]
+    connectOrCreate?: JobClassWeaponCreateOrConnectWithoutJobClassInput | JobClassWeaponCreateOrConnectWithoutJobClassInput[]
+    upsert?: JobClassWeaponUpsertWithWhereUniqueWithoutJobClassInput | JobClassWeaponUpsertWithWhereUniqueWithoutJobClassInput[]
+    createMany?: JobClassWeaponCreateManyJobClassInputEnvelope
+    set?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+    disconnect?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+    delete?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+    connect?: JobClassWeaponWhereUniqueInput | JobClassWeaponWhereUniqueInput[]
+    update?: JobClassWeaponUpdateWithWhereUniqueWithoutJobClassInput | JobClassWeaponUpdateWithWhereUniqueWithoutJobClassInput[]
+    updateMany?: JobClassWeaponUpdateManyWithWhereWithoutJobClassInput | JobClassWeaponUpdateManyWithWhereWithoutJobClassInput[]
+    deleteMany?: JobClassWeaponScalarWhereInput | JobClassWeaponScalarWhereInput[]
+  }
+
+  export type JobClassCreateNestedOneWithoutAdvancementsInput = {
+    create?: XOR<JobClassCreateWithoutAdvancementsInput, JobClassUncheckedCreateWithoutAdvancementsInput>
+    connectOrCreate?: JobClassCreateOrConnectWithoutAdvancementsInput
+    connect?: JobClassWhereUniqueInput
+  }
+
+  export type DecimalFieldUpdateOperationsInput = {
+    set?: Decimal | DecimalJsLike | number | string
+    increment?: Decimal | DecimalJsLike | number | string
+    decrement?: Decimal | DecimalJsLike | number | string
+    multiply?: Decimal | DecimalJsLike | number | string
+    divide?: Decimal | DecimalJsLike | number | string
+  }
+
+  export type JobClassUpdateOneRequiredWithoutAdvancementsNestedInput = {
+    create?: XOR<JobClassCreateWithoutAdvancementsInput, JobClassUncheckedCreateWithoutAdvancementsInput>
+    connectOrCreate?: JobClassCreateOrConnectWithoutAdvancementsInput
+    upsert?: JobClassUpsertWithoutAdvancementsInput
+    connect?: JobClassWhereUniqueInput
+    update?: XOR<XOR<JobClassUpdateToOneWithWhereWithoutAdvancementsInput, JobClassUpdateWithoutAdvancementsInput>, JobClassUncheckedUpdateWithoutAdvancementsInput>
+  }
+
+  export type JobClassCreateNestedOneWithoutWeaponsInput = {
+    create?: XOR<JobClassCreateWithoutWeaponsInput, JobClassUncheckedCreateWithoutWeaponsInput>
+    connectOrCreate?: JobClassCreateOrConnectWithoutWeaponsInput
+    connect?: JobClassWhereUniqueInput
+  }
+
+  export type WeaponTypeCreateNestedOneWithoutJobClassWeaponsInput = {
+    create?: XOR<WeaponTypeCreateWithoutJobClassWeaponsInput, WeaponTypeUncheckedCreateWithoutJobClassWeaponsInput>
+    connectOrCreate?: WeaponTypeCreateOrConnectWithoutJobClassWeaponsInput
+    connect?: WeaponTypeWhereUniqueInput
+  }
+
+  export type JobClassUpdateOneRequiredWithoutWeaponsNestedInput = {
+    create?: XOR<JobClassCreateWithoutWeaponsInput, JobClassUncheckedCreateWithoutWeaponsInput>
+    connectOrCreate?: JobClassCreateOrConnectWithoutWeaponsInput
+    upsert?: JobClassUpsertWithoutWeaponsInput
+    connect?: JobClassWhereUniqueInput
+    update?: XOR<XOR<JobClassUpdateToOneWithWhereWithoutWeaponsInput, JobClassUpdateWithoutWeaponsInput>, JobClassUncheckedUpdateWithoutWeaponsInput>
+  }
+
+  export type WeaponTypeUpdateOneRequiredWithoutJobClassWeaponsNestedInput = {
+    create?: XOR<WeaponTypeCreateWithoutJobClassWeaponsInput, WeaponTypeUncheckedCreateWithoutJobClassWeaponsInput>
+    connectOrCreate?: WeaponTypeCreateOrConnectWithoutJobClassWeaponsInput
+    upsert?: WeaponTypeUpsertWithoutJobClassWeaponsInput
+    connect?: WeaponTypeWhereUniqueInput
+    update?: XOR<XOR<WeaponTypeUpdateToOneWithWhereWithoutJobClassWeaponsInput, WeaponTypeUpdateWithoutJobClassWeaponsInput>, WeaponTypeUncheckedUpdateWithoutJobClassWeaponsInput>
+  }
+
+  export type JobClassCreateNestedManyWithoutAffiliationInput = {
+    create?: XOR<JobClassCreateWithoutAffiliationInput, JobClassUncheckedCreateWithoutAffiliationInput> | JobClassCreateWithoutAffiliationInput[] | JobClassUncheckedCreateWithoutAffiliationInput[]
+    connectOrCreate?: JobClassCreateOrConnectWithoutAffiliationInput | JobClassCreateOrConnectWithoutAffiliationInput[]
+    createMany?: JobClassCreateManyAffiliationInputEnvelope
+    connect?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+  }
+
+  export type JobClassUncheckedCreateNestedManyWithoutAffiliationInput = {
+    create?: XOR<JobClassCreateWithoutAffiliationInput, JobClassUncheckedCreateWithoutAffiliationInput> | JobClassCreateWithoutAffiliationInput[] | JobClassUncheckedCreateWithoutAffiliationInput[]
+    connectOrCreate?: JobClassCreateOrConnectWithoutAffiliationInput | JobClassCreateOrConnectWithoutAffiliationInput[]
+    createMany?: JobClassCreateManyAffiliationInputEnvelope
+    connect?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+  }
+
+  export type JobClassUpdateManyWithoutAffiliationNestedInput = {
+    create?: XOR<JobClassCreateWithoutAffiliationInput, JobClassUncheckedCreateWithoutAffiliationInput> | JobClassCreateWithoutAffiliationInput[] | JobClassUncheckedCreateWithoutAffiliationInput[]
+    connectOrCreate?: JobClassCreateOrConnectWithoutAffiliationInput | JobClassCreateOrConnectWithoutAffiliationInput[]
+    upsert?: JobClassUpsertWithWhereUniqueWithoutAffiliationInput | JobClassUpsertWithWhereUniqueWithoutAffiliationInput[]
+    createMany?: JobClassCreateManyAffiliationInputEnvelope
+    set?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+    disconnect?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+    delete?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+    connect?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+    update?: JobClassUpdateWithWhereUniqueWithoutAffiliationInput | JobClassUpdateWithWhereUniqueWithoutAffiliationInput[]
+    updateMany?: JobClassUpdateManyWithWhereWithoutAffiliationInput | JobClassUpdateManyWithWhereWithoutAffiliationInput[]
+    deleteMany?: JobClassScalarWhereInput | JobClassScalarWhereInput[]
+  }
+
+  export type JobClassUncheckedUpdateManyWithoutAffiliationNestedInput = {
+    create?: XOR<JobClassCreateWithoutAffiliationInput, JobClassUncheckedCreateWithoutAffiliationInput> | JobClassCreateWithoutAffiliationInput[] | JobClassUncheckedCreateWithoutAffiliationInput[]
+    connectOrCreate?: JobClassCreateOrConnectWithoutAffiliationInput | JobClassCreateOrConnectWithoutAffiliationInput[]
+    upsert?: JobClassUpsertWithWhereUniqueWithoutAffiliationInput | JobClassUpsertWithWhereUniqueWithoutAffiliationInput[]
+    createMany?: JobClassCreateManyAffiliationInputEnvelope
+    set?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+    disconnect?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+    delete?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+    connect?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+    update?: JobClassUpdateWithWhereUniqueWithoutAffiliationInput | JobClassUpdateWithWhereUniqueWithoutAffiliationInput[]
+    updateMany?: JobClassUpdateManyWithWhereWithoutAffiliationInput | JobClassUpdateManyWithWhereWithoutAffiliationInput[]
+    deleteMany?: JobClassScalarWhereInput | JobClassScalarWhereInput[]
+  }
+
+  export type JobClassCreateNestedManyWithoutRaceInput = {
+    create?: XOR<JobClassCreateWithoutRaceInput, JobClassUncheckedCreateWithoutRaceInput> | JobClassCreateWithoutRaceInput[] | JobClassUncheckedCreateWithoutRaceInput[]
+    connectOrCreate?: JobClassCreateOrConnectWithoutRaceInput | JobClassCreateOrConnectWithoutRaceInput[]
+    createMany?: JobClassCreateManyRaceInputEnvelope
+    connect?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+  }
+
+  export type JobClassUncheckedCreateNestedManyWithoutRaceInput = {
+    create?: XOR<JobClassCreateWithoutRaceInput, JobClassUncheckedCreateWithoutRaceInput> | JobClassCreateWithoutRaceInput[] | JobClassUncheckedCreateWithoutRaceInput[]
+    connectOrCreate?: JobClassCreateOrConnectWithoutRaceInput | JobClassCreateOrConnectWithoutRaceInput[]
+    createMany?: JobClassCreateManyRaceInputEnvelope
+    connect?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+  }
+
+  export type JobClassUpdateManyWithoutRaceNestedInput = {
+    create?: XOR<JobClassCreateWithoutRaceInput, JobClassUncheckedCreateWithoutRaceInput> | JobClassCreateWithoutRaceInput[] | JobClassUncheckedCreateWithoutRaceInput[]
+    connectOrCreate?: JobClassCreateOrConnectWithoutRaceInput | JobClassCreateOrConnectWithoutRaceInput[]
+    upsert?: JobClassUpsertWithWhereUniqueWithoutRaceInput | JobClassUpsertWithWhereUniqueWithoutRaceInput[]
+    createMany?: JobClassCreateManyRaceInputEnvelope
+    set?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+    disconnect?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+    delete?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+    connect?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+    update?: JobClassUpdateWithWhereUniqueWithoutRaceInput | JobClassUpdateWithWhereUniqueWithoutRaceInput[]
+    updateMany?: JobClassUpdateManyWithWhereWithoutRaceInput | JobClassUpdateManyWithWhereWithoutRaceInput[]
+    deleteMany?: JobClassScalarWhereInput | JobClassScalarWhereInput[]
+  }
+
+  export type JobClassUncheckedUpdateManyWithoutRaceNestedInput = {
+    create?: XOR<JobClassCreateWithoutRaceInput, JobClassUncheckedCreateWithoutRaceInput> | JobClassCreateWithoutRaceInput[] | JobClassUncheckedCreateWithoutRaceInput[]
+    connectOrCreate?: JobClassCreateOrConnectWithoutRaceInput | JobClassCreateOrConnectWithoutRaceInput[]
+    upsert?: JobClassUpsertWithWhereUniqueWithoutRaceInput | JobClassUpsertWithWhereUniqueWithoutRaceInput[]
+    createMany?: JobClassCreateManyRaceInputEnvelope
+    set?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+    disconnect?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+    delete?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+    connect?: JobClassWhereUniqueInput | JobClassWhereUniqueInput[]
+    update?: JobClassUpdateWithWhereUniqueWithoutRaceInput | JobClassUpdateWithWhereUniqueWithoutRaceInput[]
+    updateMany?: JobClassUpdateManyWithWhereWithoutRaceInput | JobClassUpdateManyWithWhereWithoutRaceInput[]
+    deleteMany?: JobClassScalarWhereInput | JobClassScalarWhereInput[]
   }
 
   export type NestedBigIntFilter<$PrismaModel = never> = {
@@ -43773,6 +52724,33 @@ export namespace Prisma {
     _sum?: NestedDecimalNullableFilter<$PrismaModel>
     _min?: NestedDecimalNullableFilter<$PrismaModel>
     _max?: NestedDecimalNullableFilter<$PrismaModel>
+  }
+
+  export type NestedDecimalFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+  }
+
+  export type NestedDecimalWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalWithAggregatesFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedDecimalFilter<$PrismaModel>
+    _sum?: NestedDecimalFilter<$PrismaModel>
+    _min?: NestedDecimalFilter<$PrismaModel>
+    _max?: NestedDecimalFilter<$PrismaModel>
   }
 
   export type RankingRawPageCreateWithoutRunInput = {
@@ -46646,6 +55624,7 @@ export namespace Prisma {
     attackSpeed?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    jobClassWeapons?: JobClassWeaponCreateNestedManyWithoutWeaponTypeInput
   }
 
   export type WeaponTypeUncheckedCreateWithoutEquipmentItemsInput = {
@@ -46663,6 +55642,7 @@ export namespace Prisma {
     attackSpeed?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    jobClassWeapons?: JobClassWeaponUncheckedCreateNestedManyWithoutWeaponTypeInput
   }
 
   export type WeaponTypeCreateOrConnectWithoutEquipmentItemsInput = {
@@ -46737,6 +55717,7 @@ export namespace Prisma {
     attackSpeed?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    jobClassWeapons?: JobClassWeaponUpdateManyWithoutWeaponTypeNestedInput
   }
 
   export type WeaponTypeUncheckedUpdateWithoutEquipmentItemsInput = {
@@ -46754,6 +55735,7 @@ export namespace Prisma {
     attackSpeed?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    jobClassWeapons?: JobClassWeaponUncheckedUpdateManyWithoutWeaponTypeNestedInput
   }
 
   export type EquipmentItemCreateWithoutWeaponTypeInput = {
@@ -46862,6 +55844,28 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type JobClassWeaponCreateWithoutWeaponTypeInput = {
+    slot: string
+    sortOrder: number
+    jobClass: JobClassCreateNestedOneWithoutWeaponsInput
+  }
+
+  export type JobClassWeaponUncheckedCreateWithoutWeaponTypeInput = {
+    classId: bigint | number
+    slot: string
+    sortOrder: number
+  }
+
+  export type JobClassWeaponCreateOrConnectWithoutWeaponTypeInput = {
+    where: JobClassWeaponWhereUniqueInput
+    create: XOR<JobClassWeaponCreateWithoutWeaponTypeInput, JobClassWeaponUncheckedCreateWithoutWeaponTypeInput>
+  }
+
+  export type JobClassWeaponCreateManyWeaponTypeInputEnvelope = {
+    data: JobClassWeaponCreateManyWeaponTypeInput | JobClassWeaponCreateManyWeaponTypeInput[]
+    skipDuplicates?: boolean
+  }
+
   export type EquipmentItemUpsertWithWhereUniqueWithoutWeaponTypeInput = {
     where: EquipmentItemWhereUniqueInput
     update: XOR<EquipmentItemUpdateWithoutWeaponTypeInput, EquipmentItemUncheckedUpdateWithoutWeaponTypeInput>
@@ -46876,6 +55880,32 @@ export namespace Prisma {
   export type EquipmentItemUpdateManyWithWhereWithoutWeaponTypeInput = {
     where: EquipmentItemScalarWhereInput
     data: XOR<EquipmentItemUpdateManyMutationInput, EquipmentItemUncheckedUpdateManyWithoutWeaponTypeInput>
+  }
+
+  export type JobClassWeaponUpsertWithWhereUniqueWithoutWeaponTypeInput = {
+    where: JobClassWeaponWhereUniqueInput
+    update: XOR<JobClassWeaponUpdateWithoutWeaponTypeInput, JobClassWeaponUncheckedUpdateWithoutWeaponTypeInput>
+    create: XOR<JobClassWeaponCreateWithoutWeaponTypeInput, JobClassWeaponUncheckedCreateWithoutWeaponTypeInput>
+  }
+
+  export type JobClassWeaponUpdateWithWhereUniqueWithoutWeaponTypeInput = {
+    where: JobClassWeaponWhereUniqueInput
+    data: XOR<JobClassWeaponUpdateWithoutWeaponTypeInput, JobClassWeaponUncheckedUpdateWithoutWeaponTypeInput>
+  }
+
+  export type JobClassWeaponUpdateManyWithWhereWithoutWeaponTypeInput = {
+    where: JobClassWeaponScalarWhereInput
+    data: XOR<JobClassWeaponUpdateManyMutationInput, JobClassWeaponUncheckedUpdateManyWithoutWeaponTypeInput>
+  }
+
+  export type JobClassWeaponScalarWhereInput = {
+    AND?: JobClassWeaponScalarWhereInput | JobClassWeaponScalarWhereInput[]
+    OR?: JobClassWeaponScalarWhereInput[]
+    NOT?: JobClassWeaponScalarWhereInput | JobClassWeaponScalarWhereInput[]
+    classId?: BigIntFilter<"JobClassWeapon"> | bigint | number
+    weaponTypeId?: BigIntFilter<"JobClassWeapon"> | bigint | number
+    slot?: StringFilter<"JobClassWeapon"> | string
+    sortOrder?: IntFilter<"JobClassWeapon"> | number
   }
 
   export type SkillInjectionRuleSkillCreateWithoutRuleInput = {
@@ -47012,6 +56042,593 @@ export namespace Prisma {
     revision?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobAffiliationCreateWithoutClassesInput = {
+    key: string
+    label: string
+    sortOrder: number
+    source: string
+    createdAt?: Date | string
+  }
+
+  export type JobAffiliationUncheckedCreateWithoutClassesInput = {
+    key: string
+    label: string
+    sortOrder: number
+    source: string
+    createdAt?: Date | string
+  }
+
+  export type JobAffiliationCreateOrConnectWithoutClassesInput = {
+    where: JobAffiliationWhereUniqueInput
+    create: XOR<JobAffiliationCreateWithoutClassesInput, JobAffiliationUncheckedCreateWithoutClassesInput>
+  }
+
+  export type JobRaceCreateWithoutClassesInput = {
+    key: string
+    label: string
+    sortOrder: number
+    source: string
+    createdAt?: Date | string
+  }
+
+  export type JobRaceUncheckedCreateWithoutClassesInput = {
+    key: string
+    label: string
+    sortOrder: number
+    source: string
+    createdAt?: Date | string
+  }
+
+  export type JobRaceCreateOrConnectWithoutClassesInput = {
+    where: JobRaceWhereUniqueInput
+    create: XOR<JobRaceCreateWithoutClassesInput, JobRaceUncheckedCreateWithoutClassesInput>
+  }
+
+  export type JobClassAdvancementCreateWithoutJobClassInput = {
+    jobId: string
+    stage: Decimal | DecimalJsLike | number | string
+  }
+
+  export type JobClassAdvancementUncheckedCreateWithoutJobClassInput = {
+    jobId: string
+    stage: Decimal | DecimalJsLike | number | string
+  }
+
+  export type JobClassAdvancementCreateOrConnectWithoutJobClassInput = {
+    where: JobClassAdvancementWhereUniqueInput
+    create: XOR<JobClassAdvancementCreateWithoutJobClassInput, JobClassAdvancementUncheckedCreateWithoutJobClassInput>
+  }
+
+  export type JobClassAdvancementCreateManyJobClassInputEnvelope = {
+    data: JobClassAdvancementCreateManyJobClassInput | JobClassAdvancementCreateManyJobClassInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type JobClassWeaponCreateWithoutJobClassInput = {
+    slot: string
+    sortOrder: number
+    weaponType: WeaponTypeCreateNestedOneWithoutJobClassWeaponsInput
+  }
+
+  export type JobClassWeaponUncheckedCreateWithoutJobClassInput = {
+    weaponTypeId: bigint | number
+    slot: string
+    sortOrder: number
+  }
+
+  export type JobClassWeaponCreateOrConnectWithoutJobClassInput = {
+    where: JobClassWeaponWhereUniqueInput
+    create: XOR<JobClassWeaponCreateWithoutJobClassInput, JobClassWeaponUncheckedCreateWithoutJobClassInput>
+  }
+
+  export type JobClassWeaponCreateManyJobClassInputEnvelope = {
+    data: JobClassWeaponCreateManyJobClassInput | JobClassWeaponCreateManyJobClassInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type JobAffiliationUpsertWithoutClassesInput = {
+    update: XOR<JobAffiliationUpdateWithoutClassesInput, JobAffiliationUncheckedUpdateWithoutClassesInput>
+    create: XOR<JobAffiliationCreateWithoutClassesInput, JobAffiliationUncheckedCreateWithoutClassesInput>
+    where?: JobAffiliationWhereInput
+  }
+
+  export type JobAffiliationUpdateToOneWithWhereWithoutClassesInput = {
+    where?: JobAffiliationWhereInput
+    data: XOR<JobAffiliationUpdateWithoutClassesInput, JobAffiliationUncheckedUpdateWithoutClassesInput>
+  }
+
+  export type JobAffiliationUpdateWithoutClassesInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobAffiliationUncheckedUpdateWithoutClassesInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobRaceUpsertWithoutClassesInput = {
+    update: XOR<JobRaceUpdateWithoutClassesInput, JobRaceUncheckedUpdateWithoutClassesInput>
+    create: XOR<JobRaceCreateWithoutClassesInput, JobRaceUncheckedCreateWithoutClassesInput>
+    where?: JobRaceWhereInput
+  }
+
+  export type JobRaceUpdateToOneWithWhereWithoutClassesInput = {
+    where?: JobRaceWhereInput
+    data: XOR<JobRaceUpdateWithoutClassesInput, JobRaceUncheckedUpdateWithoutClassesInput>
+  }
+
+  export type JobRaceUpdateWithoutClassesInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobRaceUncheckedUpdateWithoutClassesInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobClassAdvancementUpsertWithWhereUniqueWithoutJobClassInput = {
+    where: JobClassAdvancementWhereUniqueInput
+    update: XOR<JobClassAdvancementUpdateWithoutJobClassInput, JobClassAdvancementUncheckedUpdateWithoutJobClassInput>
+    create: XOR<JobClassAdvancementCreateWithoutJobClassInput, JobClassAdvancementUncheckedCreateWithoutJobClassInput>
+  }
+
+  export type JobClassAdvancementUpdateWithWhereUniqueWithoutJobClassInput = {
+    where: JobClassAdvancementWhereUniqueInput
+    data: XOR<JobClassAdvancementUpdateWithoutJobClassInput, JobClassAdvancementUncheckedUpdateWithoutJobClassInput>
+  }
+
+  export type JobClassAdvancementUpdateManyWithWhereWithoutJobClassInput = {
+    where: JobClassAdvancementScalarWhereInput
+    data: XOR<JobClassAdvancementUpdateManyMutationInput, JobClassAdvancementUncheckedUpdateManyWithoutJobClassInput>
+  }
+
+  export type JobClassAdvancementScalarWhereInput = {
+    AND?: JobClassAdvancementScalarWhereInput | JobClassAdvancementScalarWhereInput[]
+    OR?: JobClassAdvancementScalarWhereInput[]
+    NOT?: JobClassAdvancementScalarWhereInput | JobClassAdvancementScalarWhereInput[]
+    classId?: BigIntFilter<"JobClassAdvancement"> | bigint | number
+    jobId?: StringFilter<"JobClassAdvancement"> | string
+    stage?: DecimalFilter<"JobClassAdvancement"> | Decimal | DecimalJsLike | number | string
+  }
+
+  export type JobClassWeaponUpsertWithWhereUniqueWithoutJobClassInput = {
+    where: JobClassWeaponWhereUniqueInput
+    update: XOR<JobClassWeaponUpdateWithoutJobClassInput, JobClassWeaponUncheckedUpdateWithoutJobClassInput>
+    create: XOR<JobClassWeaponCreateWithoutJobClassInput, JobClassWeaponUncheckedCreateWithoutJobClassInput>
+  }
+
+  export type JobClassWeaponUpdateWithWhereUniqueWithoutJobClassInput = {
+    where: JobClassWeaponWhereUniqueInput
+    data: XOR<JobClassWeaponUpdateWithoutJobClassInput, JobClassWeaponUncheckedUpdateWithoutJobClassInput>
+  }
+
+  export type JobClassWeaponUpdateManyWithWhereWithoutJobClassInput = {
+    where: JobClassWeaponScalarWhereInput
+    data: XOR<JobClassWeaponUpdateManyMutationInput, JobClassWeaponUncheckedUpdateManyWithoutJobClassInput>
+  }
+
+  export type JobClassCreateWithoutAdvancementsInput = {
+    id?: bigint | number
+    key: string
+    source: string
+    displayName: string
+    englishName?: string | null
+    classGroupKey?: string | null
+    mainStats?: JobClassCreatemainStatsInput | string[]
+    subStats?: JobClassCreatesubStatsInput | string[]
+    active?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    affiliation?: JobAffiliationCreateNestedOneWithoutClassesInput
+    race?: JobRaceCreateNestedOneWithoutClassesInput
+    weapons?: JobClassWeaponCreateNestedManyWithoutJobClassInput
+  }
+
+  export type JobClassUncheckedCreateWithoutAdvancementsInput = {
+    id?: bigint | number
+    key: string
+    source: string
+    displayName: string
+    englishName?: string | null
+    classGroupKey?: string | null
+    affiliationKey?: string | null
+    raceKey?: string | null
+    mainStats?: JobClassCreatemainStatsInput | string[]
+    subStats?: JobClassCreatesubStatsInput | string[]
+    active?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    weapons?: JobClassWeaponUncheckedCreateNestedManyWithoutJobClassInput
+  }
+
+  export type JobClassCreateOrConnectWithoutAdvancementsInput = {
+    where: JobClassWhereUniqueInput
+    create: XOR<JobClassCreateWithoutAdvancementsInput, JobClassUncheckedCreateWithoutAdvancementsInput>
+  }
+
+  export type JobClassUpsertWithoutAdvancementsInput = {
+    update: XOR<JobClassUpdateWithoutAdvancementsInput, JobClassUncheckedUpdateWithoutAdvancementsInput>
+    create: XOR<JobClassCreateWithoutAdvancementsInput, JobClassUncheckedCreateWithoutAdvancementsInput>
+    where?: JobClassWhereInput
+  }
+
+  export type JobClassUpdateToOneWithWhereWithoutAdvancementsInput = {
+    where?: JobClassWhereInput
+    data: XOR<JobClassUpdateWithoutAdvancementsInput, JobClassUncheckedUpdateWithoutAdvancementsInput>
+  }
+
+  export type JobClassUpdateWithoutAdvancementsInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    englishName?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mainStats?: JobClassUpdatemainStatsInput | string[]
+    subStats?: JobClassUpdatesubStatsInput | string[]
+    active?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    affiliation?: JobAffiliationUpdateOneWithoutClassesNestedInput
+    race?: JobRaceUpdateOneWithoutClassesNestedInput
+    weapons?: JobClassWeaponUpdateManyWithoutJobClassNestedInput
+  }
+
+  export type JobClassUncheckedUpdateWithoutAdvancementsInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    englishName?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    affiliationKey?: NullableStringFieldUpdateOperationsInput | string | null
+    raceKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mainStats?: JobClassUpdatemainStatsInput | string[]
+    subStats?: JobClassUpdatesubStatsInput | string[]
+    active?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    weapons?: JobClassWeaponUncheckedUpdateManyWithoutJobClassNestedInput
+  }
+
+  export type JobClassCreateWithoutWeaponsInput = {
+    id?: bigint | number
+    key: string
+    source: string
+    displayName: string
+    englishName?: string | null
+    classGroupKey?: string | null
+    mainStats?: JobClassCreatemainStatsInput | string[]
+    subStats?: JobClassCreatesubStatsInput | string[]
+    active?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    affiliation?: JobAffiliationCreateNestedOneWithoutClassesInput
+    race?: JobRaceCreateNestedOneWithoutClassesInput
+    advancements?: JobClassAdvancementCreateNestedManyWithoutJobClassInput
+  }
+
+  export type JobClassUncheckedCreateWithoutWeaponsInput = {
+    id?: bigint | number
+    key: string
+    source: string
+    displayName: string
+    englishName?: string | null
+    classGroupKey?: string | null
+    affiliationKey?: string | null
+    raceKey?: string | null
+    mainStats?: JobClassCreatemainStatsInput | string[]
+    subStats?: JobClassCreatesubStatsInput | string[]
+    active?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    advancements?: JobClassAdvancementUncheckedCreateNestedManyWithoutJobClassInput
+  }
+
+  export type JobClassCreateOrConnectWithoutWeaponsInput = {
+    where: JobClassWhereUniqueInput
+    create: XOR<JobClassCreateWithoutWeaponsInput, JobClassUncheckedCreateWithoutWeaponsInput>
+  }
+
+  export type WeaponTypeCreateWithoutJobClassWeaponsInput = {
+    id?: bigint | number
+    part: string
+    normalizedPart: string
+    category: string
+    classGroupKeys?: WeaponTypeCreateclassGroupKeysInput | string[]
+    allowedJobIds?: WeaponTypeCreateallowedJobIdsInput | string[]
+    availabilityMode: string
+    isDedicated: boolean
+    handType?: string | null
+    weaponConstant?: Decimal | DecimalJsLike | number | string | null
+    weaponConstantOverrides?: NullableJsonNullValueInput | InputJsonValue
+    attackSpeed?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    equipmentItems?: EquipmentItemCreateNestedManyWithoutWeaponTypeInput
+  }
+
+  export type WeaponTypeUncheckedCreateWithoutJobClassWeaponsInput = {
+    id?: bigint | number
+    part: string
+    normalizedPart: string
+    category: string
+    classGroupKeys?: WeaponTypeCreateclassGroupKeysInput | string[]
+    allowedJobIds?: WeaponTypeCreateallowedJobIdsInput | string[]
+    availabilityMode: string
+    isDedicated: boolean
+    handType?: string | null
+    weaponConstant?: Decimal | DecimalJsLike | number | string | null
+    weaponConstantOverrides?: NullableJsonNullValueInput | InputJsonValue
+    attackSpeed?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    equipmentItems?: EquipmentItemUncheckedCreateNestedManyWithoutWeaponTypeInput
+  }
+
+  export type WeaponTypeCreateOrConnectWithoutJobClassWeaponsInput = {
+    where: WeaponTypeWhereUniqueInput
+    create: XOR<WeaponTypeCreateWithoutJobClassWeaponsInput, WeaponTypeUncheckedCreateWithoutJobClassWeaponsInput>
+  }
+
+  export type JobClassUpsertWithoutWeaponsInput = {
+    update: XOR<JobClassUpdateWithoutWeaponsInput, JobClassUncheckedUpdateWithoutWeaponsInput>
+    create: XOR<JobClassCreateWithoutWeaponsInput, JobClassUncheckedCreateWithoutWeaponsInput>
+    where?: JobClassWhereInput
+  }
+
+  export type JobClassUpdateToOneWithWhereWithoutWeaponsInput = {
+    where?: JobClassWhereInput
+    data: XOR<JobClassUpdateWithoutWeaponsInput, JobClassUncheckedUpdateWithoutWeaponsInput>
+  }
+
+  export type JobClassUpdateWithoutWeaponsInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    englishName?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mainStats?: JobClassUpdatemainStatsInput | string[]
+    subStats?: JobClassUpdatesubStatsInput | string[]
+    active?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    affiliation?: JobAffiliationUpdateOneWithoutClassesNestedInput
+    race?: JobRaceUpdateOneWithoutClassesNestedInput
+    advancements?: JobClassAdvancementUpdateManyWithoutJobClassNestedInput
+  }
+
+  export type JobClassUncheckedUpdateWithoutWeaponsInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    englishName?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    affiliationKey?: NullableStringFieldUpdateOperationsInput | string | null
+    raceKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mainStats?: JobClassUpdatemainStatsInput | string[]
+    subStats?: JobClassUpdatesubStatsInput | string[]
+    active?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    advancements?: JobClassAdvancementUncheckedUpdateManyWithoutJobClassNestedInput
+  }
+
+  export type WeaponTypeUpsertWithoutJobClassWeaponsInput = {
+    update: XOR<WeaponTypeUpdateWithoutJobClassWeaponsInput, WeaponTypeUncheckedUpdateWithoutJobClassWeaponsInput>
+    create: XOR<WeaponTypeCreateWithoutJobClassWeaponsInput, WeaponTypeUncheckedCreateWithoutJobClassWeaponsInput>
+    where?: WeaponTypeWhereInput
+  }
+
+  export type WeaponTypeUpdateToOneWithWhereWithoutJobClassWeaponsInput = {
+    where?: WeaponTypeWhereInput
+    data: XOR<WeaponTypeUpdateWithoutJobClassWeaponsInput, WeaponTypeUncheckedUpdateWithoutJobClassWeaponsInput>
+  }
+
+  export type WeaponTypeUpdateWithoutJobClassWeaponsInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    part?: StringFieldUpdateOperationsInput | string
+    normalizedPart?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    classGroupKeys?: WeaponTypeUpdateclassGroupKeysInput | string[]
+    allowedJobIds?: WeaponTypeUpdateallowedJobIdsInput | string[]
+    availabilityMode?: StringFieldUpdateOperationsInput | string
+    isDedicated?: BoolFieldUpdateOperationsInput | boolean
+    handType?: NullableStringFieldUpdateOperationsInput | string | null
+    weaponConstant?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weaponConstantOverrides?: NullableJsonNullValueInput | InputJsonValue
+    attackSpeed?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    equipmentItems?: EquipmentItemUpdateManyWithoutWeaponTypeNestedInput
+  }
+
+  export type WeaponTypeUncheckedUpdateWithoutJobClassWeaponsInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    part?: StringFieldUpdateOperationsInput | string
+    normalizedPart?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    classGroupKeys?: WeaponTypeUpdateclassGroupKeysInput | string[]
+    allowedJobIds?: WeaponTypeUpdateallowedJobIdsInput | string[]
+    availabilityMode?: StringFieldUpdateOperationsInput | string
+    isDedicated?: BoolFieldUpdateOperationsInput | boolean
+    handType?: NullableStringFieldUpdateOperationsInput | string | null
+    weaponConstant?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weaponConstantOverrides?: NullableJsonNullValueInput | InputJsonValue
+    attackSpeed?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    equipmentItems?: EquipmentItemUncheckedUpdateManyWithoutWeaponTypeNestedInput
+  }
+
+  export type JobClassCreateWithoutAffiliationInput = {
+    id?: bigint | number
+    key: string
+    source: string
+    displayName: string
+    englishName?: string | null
+    classGroupKey?: string | null
+    mainStats?: JobClassCreatemainStatsInput | string[]
+    subStats?: JobClassCreatesubStatsInput | string[]
+    active?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    race?: JobRaceCreateNestedOneWithoutClassesInput
+    advancements?: JobClassAdvancementCreateNestedManyWithoutJobClassInput
+    weapons?: JobClassWeaponCreateNestedManyWithoutJobClassInput
+  }
+
+  export type JobClassUncheckedCreateWithoutAffiliationInput = {
+    id?: bigint | number
+    key: string
+    source: string
+    displayName: string
+    englishName?: string | null
+    classGroupKey?: string | null
+    raceKey?: string | null
+    mainStats?: JobClassCreatemainStatsInput | string[]
+    subStats?: JobClassCreatesubStatsInput | string[]
+    active?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    advancements?: JobClassAdvancementUncheckedCreateNestedManyWithoutJobClassInput
+    weapons?: JobClassWeaponUncheckedCreateNestedManyWithoutJobClassInput
+  }
+
+  export type JobClassCreateOrConnectWithoutAffiliationInput = {
+    where: JobClassWhereUniqueInput
+    create: XOR<JobClassCreateWithoutAffiliationInput, JobClassUncheckedCreateWithoutAffiliationInput>
+  }
+
+  export type JobClassCreateManyAffiliationInputEnvelope = {
+    data: JobClassCreateManyAffiliationInput | JobClassCreateManyAffiliationInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type JobClassUpsertWithWhereUniqueWithoutAffiliationInput = {
+    where: JobClassWhereUniqueInput
+    update: XOR<JobClassUpdateWithoutAffiliationInput, JobClassUncheckedUpdateWithoutAffiliationInput>
+    create: XOR<JobClassCreateWithoutAffiliationInput, JobClassUncheckedCreateWithoutAffiliationInput>
+  }
+
+  export type JobClassUpdateWithWhereUniqueWithoutAffiliationInput = {
+    where: JobClassWhereUniqueInput
+    data: XOR<JobClassUpdateWithoutAffiliationInput, JobClassUncheckedUpdateWithoutAffiliationInput>
+  }
+
+  export type JobClassUpdateManyWithWhereWithoutAffiliationInput = {
+    where: JobClassScalarWhereInput
+    data: XOR<JobClassUpdateManyMutationInput, JobClassUncheckedUpdateManyWithoutAffiliationInput>
+  }
+
+  export type JobClassScalarWhereInput = {
+    AND?: JobClassScalarWhereInput | JobClassScalarWhereInput[]
+    OR?: JobClassScalarWhereInput[]
+    NOT?: JobClassScalarWhereInput | JobClassScalarWhereInput[]
+    id?: BigIntFilter<"JobClass"> | bigint | number
+    key?: StringFilter<"JobClass"> | string
+    source?: StringFilter<"JobClass"> | string
+    displayName?: StringFilter<"JobClass"> | string
+    englishName?: StringNullableFilter<"JobClass"> | string | null
+    classGroupKey?: StringNullableFilter<"JobClass"> | string | null
+    affiliationKey?: StringNullableFilter<"JobClass"> | string | null
+    raceKey?: StringNullableFilter<"JobClass"> | string | null
+    mainStats?: StringNullableListFilter<"JobClass">
+    subStats?: StringNullableListFilter<"JobClass">
+    active?: BoolFilter<"JobClass"> | boolean
+    revision?: IntFilter<"JobClass"> | number
+    createdAt?: DateTimeFilter<"JobClass"> | Date | string
+    updatedAt?: DateTimeFilter<"JobClass"> | Date | string
+  }
+
+  export type JobClassCreateWithoutRaceInput = {
+    id?: bigint | number
+    key: string
+    source: string
+    displayName: string
+    englishName?: string | null
+    classGroupKey?: string | null
+    mainStats?: JobClassCreatemainStatsInput | string[]
+    subStats?: JobClassCreatesubStatsInput | string[]
+    active?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    affiliation?: JobAffiliationCreateNestedOneWithoutClassesInput
+    advancements?: JobClassAdvancementCreateNestedManyWithoutJobClassInput
+    weapons?: JobClassWeaponCreateNestedManyWithoutJobClassInput
+  }
+
+  export type JobClassUncheckedCreateWithoutRaceInput = {
+    id?: bigint | number
+    key: string
+    source: string
+    displayName: string
+    englishName?: string | null
+    classGroupKey?: string | null
+    affiliationKey?: string | null
+    mainStats?: JobClassCreatemainStatsInput | string[]
+    subStats?: JobClassCreatesubStatsInput | string[]
+    active?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    advancements?: JobClassAdvancementUncheckedCreateNestedManyWithoutJobClassInput
+    weapons?: JobClassWeaponUncheckedCreateNestedManyWithoutJobClassInput
+  }
+
+  export type JobClassCreateOrConnectWithoutRaceInput = {
+    where: JobClassWhereUniqueInput
+    create: XOR<JobClassCreateWithoutRaceInput, JobClassUncheckedCreateWithoutRaceInput>
+  }
+
+  export type JobClassCreateManyRaceInputEnvelope = {
+    data: JobClassCreateManyRaceInput | JobClassCreateManyRaceInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type JobClassUpsertWithWhereUniqueWithoutRaceInput = {
+    where: JobClassWhereUniqueInput
+    update: XOR<JobClassUpdateWithoutRaceInput, JobClassUncheckedUpdateWithoutRaceInput>
+    create: XOR<JobClassCreateWithoutRaceInput, JobClassUncheckedCreateWithoutRaceInput>
+  }
+
+  export type JobClassUpdateWithWhereUniqueWithoutRaceInput = {
+    where: JobClassWhereUniqueInput
+    data: XOR<JobClassUpdateWithoutRaceInput, JobClassUncheckedUpdateWithoutRaceInput>
+  }
+
+  export type JobClassUpdateManyWithWhereWithoutRaceInput = {
+    where: JobClassScalarWhereInput
+    data: XOR<JobClassUpdateManyMutationInput, JobClassUncheckedUpdateManyWithoutRaceInput>
   }
 
   export type RankingRawPageCreateManyRunInput = {
@@ -47984,6 +57601,12 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type JobClassWeaponCreateManyWeaponTypeInput = {
+    classId: bigint | number
+    slot: string
+    sortOrder: number
+  }
+
   export type EquipmentItemUpdateWithoutWeaponTypeInput = {
     id?: BigIntFieldUpdateOperationsInput | bigint | number
     name?: StringFieldUpdateOperationsInput | string
@@ -48128,6 +57751,24 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type JobClassWeaponUpdateWithoutWeaponTypeInput = {
+    slot?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    jobClass?: JobClassUpdateOneRequiredWithoutWeaponsNestedInput
+  }
+
+  export type JobClassWeaponUncheckedUpdateWithoutWeaponTypeInput = {
+    classId?: BigIntFieldUpdateOperationsInput | bigint | number
+    slot?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type JobClassWeaponUncheckedUpdateManyWithoutWeaponTypeInput = {
+    classId?: BigIntFieldUpdateOperationsInput | bigint | number
+    slot?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+  }
+
   export type SkillInjectionRuleSkillCreateManyRuleInput = {
     id?: bigint | number
     matchBy: string
@@ -48166,6 +57807,186 @@ export namespace Prisma {
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     sortOrder?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type JobClassAdvancementCreateManyJobClassInput = {
+    jobId: string
+    stage: Decimal | DecimalJsLike | number | string
+  }
+
+  export type JobClassWeaponCreateManyJobClassInput = {
+    weaponTypeId: bigint | number
+    slot: string
+    sortOrder: number
+  }
+
+  export type JobClassAdvancementUpdateWithoutJobClassInput = {
+    jobId?: StringFieldUpdateOperationsInput | string
+    stage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+  }
+
+  export type JobClassAdvancementUncheckedUpdateWithoutJobClassInput = {
+    jobId?: StringFieldUpdateOperationsInput | string
+    stage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+  }
+
+  export type JobClassAdvancementUncheckedUpdateManyWithoutJobClassInput = {
+    jobId?: StringFieldUpdateOperationsInput | string
+    stage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+  }
+
+  export type JobClassWeaponUpdateWithoutJobClassInput = {
+    slot?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    weaponType?: WeaponTypeUpdateOneRequiredWithoutJobClassWeaponsNestedInput
+  }
+
+  export type JobClassWeaponUncheckedUpdateWithoutJobClassInput = {
+    weaponTypeId?: BigIntFieldUpdateOperationsInput | bigint | number
+    slot?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type JobClassWeaponUncheckedUpdateManyWithoutJobClassInput = {
+    weaponTypeId?: BigIntFieldUpdateOperationsInput | bigint | number
+    slot?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type JobClassCreateManyAffiliationInput = {
+    id?: bigint | number
+    key: string
+    source: string
+    displayName: string
+    englishName?: string | null
+    classGroupKey?: string | null
+    raceKey?: string | null
+    mainStats?: JobClassCreatemainStatsInput | string[]
+    subStats?: JobClassCreatesubStatsInput | string[]
+    active?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type JobClassUpdateWithoutAffiliationInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    englishName?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mainStats?: JobClassUpdatemainStatsInput | string[]
+    subStats?: JobClassUpdatesubStatsInput | string[]
+    active?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    race?: JobRaceUpdateOneWithoutClassesNestedInput
+    advancements?: JobClassAdvancementUpdateManyWithoutJobClassNestedInput
+    weapons?: JobClassWeaponUpdateManyWithoutJobClassNestedInput
+  }
+
+  export type JobClassUncheckedUpdateWithoutAffiliationInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    englishName?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    raceKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mainStats?: JobClassUpdatemainStatsInput | string[]
+    subStats?: JobClassUpdatesubStatsInput | string[]
+    active?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    advancements?: JobClassAdvancementUncheckedUpdateManyWithoutJobClassNestedInput
+    weapons?: JobClassWeaponUncheckedUpdateManyWithoutJobClassNestedInput
+  }
+
+  export type JobClassUncheckedUpdateManyWithoutAffiliationInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    englishName?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    raceKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mainStats?: JobClassUpdatemainStatsInput | string[]
+    subStats?: JobClassUpdatesubStatsInput | string[]
+    active?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobClassCreateManyRaceInput = {
+    id?: bigint | number
+    key: string
+    source: string
+    displayName: string
+    englishName?: string | null
+    classGroupKey?: string | null
+    affiliationKey?: string | null
+    mainStats?: JobClassCreatemainStatsInput | string[]
+    subStats?: JobClassCreatesubStatsInput | string[]
+    active?: boolean
+    revision?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type JobClassUpdateWithoutRaceInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    englishName?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mainStats?: JobClassUpdatemainStatsInput | string[]
+    subStats?: JobClassUpdatesubStatsInput | string[]
+    active?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    affiliation?: JobAffiliationUpdateOneWithoutClassesNestedInput
+    advancements?: JobClassAdvancementUpdateManyWithoutJobClassNestedInput
+    weapons?: JobClassWeaponUpdateManyWithoutJobClassNestedInput
+  }
+
+  export type JobClassUncheckedUpdateWithoutRaceInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    englishName?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    affiliationKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mainStats?: JobClassUpdatemainStatsInput | string[]
+    subStats?: JobClassUpdatesubStatsInput | string[]
+    active?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    advancements?: JobClassAdvancementUncheckedUpdateManyWithoutJobClassNestedInput
+    weapons?: JobClassWeaponUncheckedUpdateManyWithoutJobClassNestedInput
+  }
+
+  export type JobClassUncheckedUpdateManyWithoutRaceInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    englishName?: NullableStringFieldUpdateOperationsInput | string | null
+    classGroupKey?: NullableStringFieldUpdateOperationsInput | string | null
+    affiliationKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mainStats?: JobClassUpdatemainStatsInput | string[]
+    subStats?: JobClassUpdatesubStatsInput | string[]
+    active?: BoolFieldUpdateOperationsInput | boolean
+    revision?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
 
