@@ -33,6 +33,7 @@ import { UnclassifiedJobTable } from './list/UnclassifiedJobTable'
 import { UndoToast } from './list/UndoToast'
 import { loadJobDataAfterCatalogWrites, useJobCatalog } from './list/use-job-catalog'
 import { useRowSelection } from './list/use-row-selection'
+import { useStoredFlag } from './list/use-stored-flag'
 
 export function JobDataView({
   version,
@@ -54,7 +55,7 @@ export function JobDataView({
   const [snapshot, setSnapshot] = useState<JobDataSnapshot | null>(null)
   const [selectedId, setSelectedId] = useState('')
   const [filters, setFilters] = useState(emptyJobFilters)
-  const [showHidden, setShowHidden] = useState(true)
+  const [showHidden, setShowHidden] = useStoredFlag('job-list-show-hidden', true)
   const [error, setError] = useState('')
   const [attaching, setAttaching] = useState(false)
   const [promoting, setPromoting] = useState<JobSummary[]>([])
