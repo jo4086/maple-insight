@@ -60,11 +60,11 @@ Electron 직업 정보가 직업 목록을 DB `game_rule.job_*`에서 읽고, �
 
 ## 정식 확정(잠금) (2026-12-14 사용자 결정, 미구현)
 
-- 배경: 공식 패치로 새 직업이 추가되면 미분류 jobID를 올린 뒤 정보를 채우고 정식으로 확정하는 단계가 필요하다. 첫 사례는 1.2.419의 레테다. 사용자가 미분류 탭에서 올린 직업이라 DB `source: 'app'`(`app-lete`)이고, 정식 직업 표에서 내리기 버튼이 열려 있다.
+- 배경: 공식 패치로 새 직업이 추가되면 미분류 jobID를 올린 뒤 정보를 채우고 정식으로 확정하는 단계가 필요하다. 첫 사례는 1.2.419의 레테다. 사용자가 미분류 탭에서 올린 직업이라 DB `source: 'app'`(키 `app-<uuid>`)이고, 정식 직업 표에서 내리기 버튼이 열려 있다.
 - 흐름: 미분류 jobID → 올리기(초안, 내리기 가능) → 정보 채우기 → 확정(정식, 내리기 잠금). 새 직업마다 같은 흐름을 쓴다.
 - 현재 판정: `ClassJobTable`의 `demotable = row.source === 'catalog' || row.appClass`. DB `source: 'taxonomy'` 직업과 패키지 taxonomy 직업만 잠금 아이콘이 된다. main도 `source !== 'app'` 직업의 내리기를 거부한다(`job-catalog.ts`, `job-db-preview.ts`).
 - 쓰지 않는 방법: 패키지 taxonomy에 레테를 추가하고 seed가 app 직업을 넘겨받게 하는 방법. seed는 같은 jobID를 app 직업이 가지고 있으면 건너뛰고(`advancementConflicts`), taxonomy 키는 `app-`으로 시작할 수 없어 키 변경이 따른다. 시드 이후 직업 목록의 원본은 DB다(루트 [SPEC](../../../../SPEC.md#직업-데이터의-원본)).
-- 결정: 정식 여부는 출처(`source`)와 분리된 DB 속성으로 둔다. 앱에서 app 직업을 「정식 확정」하면 잠기고, 키(`app-lete`)는 바꾸지 않는다.
+- 결정: 정식 여부는 출처(`source`)와 분리된 DB 속성으로 둔다. 앱에서 app 직업을 「정식 확정」하면 잠기고, 키는 바꾸지 않는다. 설계: [REQ003 정식 확정](../../../../packages/database/db/docs/REQUESTS/REQ003/job-class-confirmation.md).
 - 결정(2026-12-14 사용자 승인):
   - 확정 조건: 필수 정보(4차 jobID, 직업군, 소속, 주스탯)가 채워져야 확정할 수 있다.
   - 확정 뒤에도 필드 편집은 허용하고 내리기만 막는다. 공식 패치로 스탯·무기가 바뀔 수 있다.
