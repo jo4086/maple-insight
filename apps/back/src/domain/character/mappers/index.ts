@@ -3,7 +3,6 @@ import type { AndroidRaw, ItemEquipmentRaw } from '@maple/api-character';
 import type { CharacterApiEndpoint, CharacterEndpoint } from '../character.constants';
 
 import { toCharacterAbility } from './ability.mapper';
-// import { toCharacterAndroid } from '../legacy/mappers/android-equipment.mapper.2604110012';
 import { toCharacterBasic } from './basic.mapper';
 import { toCharacterBeauty } from './beauty-equipment.mapper';
 import { toCharacterCashItem } from './cashitem-equipment.mapper';
@@ -11,7 +10,6 @@ import { toCharacterDojang } from './dojang.mapper';
 import { toCharacterHexamatrixStat } from './hexamatrix-stat.mapper';
 import { toCharacterHexamatrix } from './hexamatrix.mapper';
 import { toCharacterHyperStat } from './hyper-stat.mapper';
-// import { toCharacterItem } from '../legacy/mappers/item-equipment.mapper.2604110009';
 import { toCharacterEquipment } from './item-equipment.mapper';
 import { toCharacterLinkSkill } from './link-skill.mapper';
 import { toCharacterOtherStat } from './other-stat.mapper';
