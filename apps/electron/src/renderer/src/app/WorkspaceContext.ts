@@ -10,6 +10,8 @@ import type { useWcr2 } from '../features/wcr2/useWcr2'
 
 import type { useTheme } from './useTheme'
 
+export type NavigationGuard = () => boolean | Promise<boolean>
+
 export type WorkspaceContextValue = {
   version: VersionContextValue
   dataImport: ReturnType<typeof useDataImport>
@@ -19,8 +21,8 @@ export type WorkspaceContextValue = {
   screenshot: ReturnType<typeof useScreenshot>
   appearance: ReturnType<typeof useTheme>
   wcr2: ReturnType<typeof useWcr2>
-  navigationGuard: string
-  setNavigationGuard: (message: string) => void
+  runWithNavigationGuard: (action: () => void) => Promise<void>
+  setNavigationGuard: (guard: NavigationGuard | null) => void
   error: string
   setError: (message: string) => void
 }

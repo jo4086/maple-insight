@@ -28,6 +28,36 @@ export function createMainWindow(options: MainWindowOptions): BrowserWindow {
     }
   })
 
+  const contents = mainWindow.webContents
+  let jobEditorCloseGuard = false
+  let jobEditorCloseRequested = false
+  contents.ipc.handle('job-editor:set-close-guard', (event, enabled: unknown) => {
+    if (event.senderFrame !== contents.mainFrame || typeof enabled !== 'boolean')
+      throw new Error('Invalid job editor close guard request')
+    jobEditorCloseGuard = enabled
+  })
+  contents.ipc.handle('job-editor:confirm-close', (event) => {
+    if (event.senderFrame !== contents.mainFrame || !jobEditorCloseRequested)
+      throw new Error('Invalid job editor close request')
+    jobEditorCloseRequested = false
+    jobEditorCloseGuard = false
+    mainWindow.close()
+  })
+  const resetCloseGuard = (): void => {
+    jobEditorCloseRequested = false
+    jobEditorCloseGuard = false
+  }
+  contents.on('did-start-navigation', (details) => {
+    if (details.isMainFrame && !details.isSameDocument) resetCloseGuard()
+  })
+  contents.on('render-process-gone', resetCloseGuard)
+  mainWindow.on('close', (event) => {
+    if (!jobEditorCloseGuard) return
+    event.preventDefault()
+    jobEditorCloseRequested = true
+    contents.send('job-editor:request-close')
+  })
+
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
   })

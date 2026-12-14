@@ -37,6 +37,11 @@ import type {
   SaveJobDraftRequest
 } from '../shared/job-data'
 import type { JobDbApplyResult, JobDbPreview } from '../shared/job-db'
+import type {
+  JobEditorDraft,
+  JobEditorDraftInput,
+  JobEditorDraftSummary
+} from '../shared/job-editor-drafts'
 import type { TaxonomyOption } from '../shared/job-taxonomy-options'
 import type {
   CompareRawDataRequest,
@@ -165,6 +170,23 @@ const api = {
     request: CopySelectedJobDraftRecoveryRequest
   ): Promise<CopySelectedJobDraftRecoveryResult> =>
     ipcRenderer.invoke('job-data:draft-recovery:copy-selected', request),
+  writeJobEditorDraft: (input: JobEditorDraftInput): Promise<void> =>
+    ipcRenderer.invoke('job-editor-drafts:write', input),
+  readJobEditorDraft: (classKey: string): Promise<JobEditorDraft | null> =>
+    ipcRenderer.invoke('job-editor-drafts:read', classKey),
+  clearJobEditorDraft: (classKey: string): Promise<void> =>
+    ipcRenderer.invoke('job-editor-drafts:clear', classKey),
+  listJobEditorDrafts: (): Promise<JobEditorDraftSummary[]> =>
+    ipcRenderer.invoke('job-editor-drafts:list'),
+  setJobEditorCloseGuard: (enabled: boolean): Promise<void> =>
+    ipcRenderer.invoke('job-editor:set-close-guard', enabled),
+  confirmJobEditorClose: (): Promise<void> => ipcRenderer.invoke('job-editor:confirm-close'),
+  onJobEditorCloseRequest: (listener: () => void): (() => void) => {
+    const channel = 'job-editor:request-close'
+    const onRequest = (): void => listener()
+    ipcRenderer.on(channel, onRequest)
+    return () => ipcRenderer.removeListener(channel, onRequest)
+  },
   savePendingJobEdit: (request: SaveJobDraftRequest): Promise<JobDraft> =>
     ipcRenderer.invoke('job-catalog:save-edit', request),
   clearPendingJobEdit: (classKey: string): Promise<JobCatalog> =>
