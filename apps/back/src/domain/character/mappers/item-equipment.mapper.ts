@@ -5,7 +5,7 @@ import { specialRingBaseItemNames } from '@maple/data-equipment';
 import { findEquipmentItemsByNormalizedNames } from '@maple/db/equipment';
 
 import { equipmentSlotMetaMap } from '../../equipment/equipment-slot-meta';
-import { getClassMeta } from '../constants/classMetaMap';
+import { getClassGroups } from '../constants/class-groups';
 import equipmentPotentialOptions from '../generated/equipment-potential-options.json';
 import { getMaxStarforceByBaseLevel } from '../utils/getMaxStarforceByBaseLevel';
 
@@ -33,14 +33,6 @@ const EMPTY_BEAUTY_STATE: AndroidEquipment['style'] = {
   face: null,
   skin: null,
 };
-
-const JOB_GROUP_CLASS_TYPE_MAP = {
-  warrior: '전사',
-  mage: '마법사',
-  archer: '궁수',
-  thief: '도적',
-  pirate: '해적',
-} as const;
 
 const POTENTIAL_GRADE_ORDER = ['normal', 'rare', 'epic', 'unique', 'legendary'] as const;
 const POTENTIAL_GRADE_KEY_MAP = {
@@ -120,14 +112,10 @@ function toEquipmentOption(raw: EquipmentOptionRaw) {
   };
 }
 
-function toClassType(characterClass: string | null | undefined): EquipmentClassType {
-  if (!characterClass) return '공용';
+function toClassTypes(characterClass: string | null | undefined): EquipmentClassType[] {
+  const classGroups = characterClass ? getClassGroups(characterClass) : [];
 
-  const classMeta = getClassMeta(characterClass);
-
-  if (classMeta) return JOB_GROUP_CLASS_TYPE_MAP[classMeta.primaryGroup];
-
-  return '공용';
+  return classGroups.length ? [...classGroups] : ['공용'];
 }
 
 function toRequiredClasses(value: unknown): readonly EquipmentClassType[] {
@@ -137,16 +125,16 @@ function toRequiredClasses(value: unknown): readonly EquipmentClassType[] {
   return value.filter((item): item is EquipmentClassType => typeof item === 'string');
 }
 
-function toEquipmentClassType(generatedMeta: EquipmentMetaRow | null, characterClass: string | null | undefined): EquipmentClassType {
-  if (!generatedMeta) return toClassType(characterClass);
+function toEquipmentClassTypes(generatedMeta: EquipmentMetaRow | null, characterClass: string | null | undefined): EquipmentClassType[] {
+  if (!generatedMeta) return toClassTypes(characterClass);
 
   const requiredClasses = toRequiredClasses(generatedMeta.requiredClass);
 
   if (requiredClasses.length === 1) {
-    return requiredClasses[0];
+    return [requiredClasses[0]];
   }
 
-  return (generatedMeta.classGroup as EquipmentClassType | null) ?? '공용';
+  return [(generatedMeta.classGroup as EquipmentClassType | null) ?? '공용'];
 }
 
 function toEquipmentCategory(slot: string | null | undefined): string {
@@ -375,7 +363,7 @@ function toBaseEquipment(raw: ItemRaw, characterClass: string | null | undefined
     grantedSkills: generatedMeta?.grantedSkills ?? [],
     part: raw.item_equipment_part ?? '',
     category: toEquipmentCategory(raw.item_equipment_slot),
-    classType: isMedalEquipment(raw) ? '공용' : toEquipmentClassType(generatedMeta, characterClass),
+    classTypes: isMedalEquipment(raw) ? (['공용'] satisfies EquipmentClassType[]) : toEquipmentClassTypes(generatedMeta, characterClass),
     slot: raw.item_equipment_slot ?? '',
     icon: raw.item_icon ?? '',
     description: raw.item_description,
