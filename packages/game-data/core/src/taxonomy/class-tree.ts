@@ -113,7 +113,7 @@ export const classTree: AffiliationClassTree[] = [
                 ],
               },
               {
-                className: '에이션트 아처',
+                className: '에인션트 아처',
                 children: [
                   {
                     className: '체이서',
