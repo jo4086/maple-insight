@@ -1,5 +1,16 @@
 # Database Review
 
+## 2026-12-15: REQ003 정식 확정 2단계 구현과 임시 DB 검증
+
+설계: [job-class-confirmation.md](./REQUESTS/REQ003/job-class-confirmation.md). 개발 DB(`maple_ingestor`)에는 migration·seed를 적용하지 않았다.
+
+- migration `20261215000000_add_job_class_confirmation`: `confirmed_at` 추가, taxonomy 행 `created_at`으로 보정, key CHECK 완화, taxonomy⇒확정·확정⇒임시 키 금지 CHECK, revision action에 `rename`·`confirm`·`unconfirm` 추가, 기존 이력 스냅샷에 `confirmed` 보정(`before`가 NULL이면 그대로).
+- repository: `keyChanges`·`confirmations`, 적용 순서 키 변경 → 저장 → 확정·해제 → 내리기. 같은 batch의 모든 항목은 batch 전의 revision을 `expectedRevision`으로 쓴다. 기존 직업의 `source` 변경은 거부한다. 필수 정보 판정은 `getJobClassConfirmationMissing`으로 공개했다(Electron 4단계에서 재사용).
+- seed: 새 taxonomy 행은 확정 상태로 넣고, 기존 행 비교에 확정 여부를 포함한다.
+- 검증: `prisma validate`, db·data-admin typecheck, 단위 테스트 db 20개·data-admin seed 2개 통과, `@maple/db` build 뒤 Electron typecheck 통과, `git diff --check` 통과.
+- 임시 DB: 같은 서버에 `maple_job_class_scratch`를 새로 만들어 전체 migration을 `migrate deploy`로 적용했고, `job-class.repo.scratch.test.ts` 4개 통과(키 변경 뒤 이력 `class_key` 이동, 확정 직업 내리기 거부, CHECK 제약 포함). 기존 행 보정 SQL은 Codex가 별도 로컬 인스턴스에서 확인했다. 임시 DB는 남겨 두었다.
+- 남은 일: 3단계 개발 DB 적용(별도 승인), 4단계 Electron.
+
 ## 2026-12-11: REQ003-P03 개발 DB 적용
 
 - 사용자가 직접 `prisma migrate deploy`(대기 migration은 `20261211000000_add_game_rule_job_class_metadata` 하나)와 `seed:job-classes` 2회를 실행했다. 2회째 결과는 직업 47·소속 9·종족 14 모두 `unchanged`, 충돌·미매칭 0.

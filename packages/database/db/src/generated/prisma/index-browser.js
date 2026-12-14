@@ -488,7 +488,8 @@ exports.Prisma.JobClassScalarFieldEnum = {
   active: 'active',
   revision: 'revision',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  confirmedAt: 'confirmedAt'
 };
 
 exports.Prisma.JobClassAdvancementScalarFieldEnum = {
