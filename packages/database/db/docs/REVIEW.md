@@ -1,5 +1,11 @@
 # Database Review
 
+## 2026-12-15: REQ003 정식 확정 3단계 개발 DB 적용
+
+- 사용자 승인 뒤 `prisma migrate status`로 대기 migration이 `20261215000000_add_job_class_confirmation` 하나뿐임을 확인하고 `prisma migrate deploy`를 실행했다. 사후 `migrate status`는 최신 상태.
+- 사후 확인(읽기 전용): taxonomy 직업 47 모두 확정, 앱 직업 1(레테, `app-<uuid>`, 영문명 `Lethe`) 미확정·활성. 이력 54행(`create` 48, `update` 6) 모두 `after.confirmed` 보유.
+- seed는 다시 실행하지 않았다.
+
 ## 2026-12-15: REQ003 정식 확정 2단계 구현과 임시 DB 검증
 
 설계: [job-class-confirmation.md](./REQUESTS/REQ003/job-class-confirmation.md). 개발 DB(`maple_ingestor`)에는 migration·seed를 적용하지 않았다.
