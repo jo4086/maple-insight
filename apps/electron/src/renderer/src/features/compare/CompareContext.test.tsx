@@ -15,7 +15,11 @@ it('renders a native button for each ID next to the original value', () => {
   const labels = new Map([[JSON.stringify({ field: 'jobID', id: '1412', deleted: true }), label]])
   const html = renderToStaticMarkup(
     <ReferenceLabels.Provider value={{ labels, select: vi.fn() }}>
-      <ResultCard item={{ kind: 'delete', key: '1', record: { jobID: '1412' } }} />
+      <ResultCard
+        baseVersion="1.2.419"
+        compareVersion="1.2.421"
+        item={{ kind: 'delete', key: '1', record: { jobID: '1412' } }}
+      />
     </ReferenceLabels.Provider>
   )
   expect(html).toMatch(/1412&quot;<button type="button".*나이트워커 · 4차<\/button>/)

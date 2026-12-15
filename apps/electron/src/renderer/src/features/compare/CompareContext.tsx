@@ -5,8 +5,10 @@ import type { ContextRequest, ContextResponse, Reference } from '../../../../sha
 import type { RawDataComparison } from '../../../../shared/raw-data-diff'
 
 import { useCompareSplitHandle } from './compare-split'
+import { VersionLabel } from './compare-versions'
 import type { ResultItem } from './CompareResultModel'
 import { ReferenceLabels } from './reference-labels'
+import { versionColumns, type VersionColumn } from './version-columns'
 
 function references(items: ResultItem[]): Reference[] {
   const refs: Reference[] = []
@@ -107,7 +109,12 @@ export function CompareContext({
           ) : detail && !response ? (
             <p>불러오는 중…</p>
           ) : (
-            <ContextPanel detail={response?.detail} />
+            <ContextPanel
+              detail={response?.detail}
+              columns={
+                result ? versionColumns(result.baseVersion, result.compareVersion) : undefined
+              }
+            />
           )}
         </div>
       </aside>
@@ -116,9 +123,11 @@ export function CompareContext({
 }
 
 export function ContextPanel({
-  detail
+  detail,
+  columns
 }: {
   detail?: ContextResponse['detail']
+  columns?: [VersionColumn, VersionColumn]
 }): React.JSX.Element {
   if (!detail)
     return <p className="text-app-muted">jobID나 skillID를 누르면 관련 정보가 여기에 표시됩니다.</p>
@@ -176,16 +185,29 @@ export function ContextPanel({
         <thead>
           <tr>
             <th>항목</th>
-            <th>기준</th>
-            <th>비교</th>
+            {columns ? (
+              columns.map((column) => (
+                <th key={column.side}>
+                  <VersionLabel column={column} />
+                </th>
+              ))
+            ) : (
+              <>
+                <th>이전</th>
+                <th>이후</th>
+              </>
+            )}
           </tr>
         </thead>
         <tbody>
           {detail.common.map((row) => (
             <tr key={row.name} className="border-t border-app-border align-top">
               <td className="py-2">{row.name}</td>
-              <td className="py-2">{row.base ?? '—'}</td>
-              <td className="py-2">{row.compare ?? '—'}</td>
+              {(columns?.map((column) => column.side) ?? ['before', 'after']).map((side) => (
+                <td className="py-2" key={side}>
+                  {(side === 'before' ? row.base : row.compare) ?? '—'}
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>

@@ -136,7 +136,12 @@ export function CompareDetailView({
           ) : (
             <div className="grid min-w-0 gap-3">
               {visibleItems.map((item) => (
-                <ResultCard item={item} key={item.key} />
+                <ResultCard
+                  item={item}
+                  key={item.key}
+                  baseVersion={result.baseVersion}
+                  compareVersion={result.compareVersion}
+                />
               ))}
             </div>
           )}
