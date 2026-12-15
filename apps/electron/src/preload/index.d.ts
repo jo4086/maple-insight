@@ -38,6 +38,9 @@ type MapleAdminApi = {
   onDataFileConversionProgress: (
     listener: (progress: DataFileConversionProgress) => void
   ) => () => void
+  registerSavedGameData: (
+    sessionId: string
+  ) => Promise<import('../shared/data-import').GameDataRegistration>
   convertDataDirectory: (
     request: DataDirectoryConversionRequest
   ) => Promise<DataDirectoryConversionResult>
@@ -48,6 +51,7 @@ type MapleAdminApi = {
   listJobData: (version: string) => Promise<JobDataSnapshot>
   previewJobDb: () => Promise<JobDbPreview>
   applyJobDb: (hash: string) => Promise<JobDbApplyResult>
+  acknowledgeJobChange: (version: string, jobId: string) => Promise<JobCatalog>
   getJobCatalog: () => Promise<JobCatalog>
   setJobsHidden: (request: SetJobsHiddenRequest) => Promise<JobCatalog>
   addAffiliation: (request: TaxonomyOption) => Promise<JobCatalog>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
+import type { GameDataRegistration } from '../../../../shared/data-import'
 import type { InstalledClientVersion } from '../../../../shared/skill-images'
 import { getErrorMessage } from '../../shared/lib/error-message'
 import type {
@@ -14,8 +15,10 @@ import { formatLocalDate } from './release-date'
 export function useDataImport(
   currentVersion: string,
   refreshVersions: (preferredCurrentVersion?: string) => Promise<void>,
-  setError: (message: string) => void
+  setError: (message: string) => void,
+  notify: (version: string, result: Extract<GameDataRegistration, { status: 'registered' }>) => void
 ) {
+  const [registration, setRegistration] = useState<GameDataRegistration | 'pending' | null>(null)
   const [directory, setDirectory] = useState<DataDirectoryInfo | null>(null)
   const [releasedOn, setReleasedOn] = useState('')
   const [activeConversionId, setActiveConversionId] = useState<string | null>(null)
@@ -60,6 +63,7 @@ export function useDataImport(
   const selectDirectory = (selected: DataDirectoryInfo): void => {
     setDirectory(selected)
     setConversionProgress(null)
+    setRegistration(null)
     setConversionResult(null)
     setReleasedOn(formatLocalDate(new Date()))
   }
@@ -92,6 +96,39 @@ export function useDataImport(
     }
   }
 
+  const register = async (sessionId: string, version: string): Promise<void> => {
+    setRegistration('pending')
+    setConversionProgress(null)
+    let result: GameDataRegistration
+    try {
+      result = await window.api.registerSavedGameData(sessionId)
+    } catch (caught) {
+      result = { status: 'failed', message: getErrorMessage(caught) }
+    }
+    setRegistration(result)
+    if (result.status === 'failed') return
+    await refreshVersions(version)
+    if (result.status === 'registered') notify(version, result)
+  }
+
+  const retry = async (): Promise<void> => {
+    if (
+      activeConversionIdRef.current ||
+      isExportingClient ||
+      conversionResult?.status !== 'success'
+    )
+      return
+    const { sessionId, targetVersion } = conversionResult.summary
+    activeConversionIdRef.current = sessionId
+    setActiveConversionId(sessionId)
+    try {
+      await register(sessionId, targetVersion)
+    } finally {
+      activeConversionIdRef.current = null
+      setActiveConversionId(null)
+    }
+  }
+
   const convert = async (): Promise<void> => {
     if (!directory || !targetVersion || activeConversionIdRef.current) return
 
@@ -99,6 +136,7 @@ export function useDataImport(
     activeConversionIdRef.current = sessionId
     setActiveConversionId(sessionId)
     setConversionProgress(null)
+    setRegistration(null)
     setConversionResult(null)
     setError('')
 
@@ -114,7 +152,7 @@ export function useDataImport(
         setConversionResult(result)
 
         if (result.status === 'success') {
-          await refreshVersions(result.summary.targetVersion)
+          await register(sessionId, result.summary.targetVersion)
         }
       }
     } catch (caught) {
@@ -145,6 +183,8 @@ export function useDataImport(
     clientExportProgress,
     exportFromClient,
     open,
+    registration,
+    retry,
     convert,
     cancel
   }

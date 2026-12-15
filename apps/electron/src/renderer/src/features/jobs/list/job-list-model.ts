@@ -1,5 +1,6 @@
 import { compareJobIds } from '../../../../../shared/job-catalog'
 import type {
+  JobChanges,
   JobDraft,
   JobGroup,
   JobSummary,
@@ -10,7 +11,8 @@ import { draftForGroup, weaponOptionLabel } from '../job-model'
 export function buildClassJobRows(
   groups: JobGroup[],
   drafts: JobDraft[],
-  weaponTypes: WeaponTypeOption[] = []
+  weaponTypes: WeaponTypeOption[] = [],
+  review?: { version: string; changes?: JobChanges | null; acknowledged?: string[] }
 ) {
   const weaponsByKey = new Map(weaponTypes.map((option) => [option.key, option]))
   const byId = new Map(drafts.map((draft) => [draft.jobId, draft]))
@@ -23,7 +25,14 @@ export function buildClassJobRows(
       const label = option ? weaponOptionLabel(option) : key
       return label ? label + (others.length ? ` +${others.length}` : '') : '—'
     }
+    const ids = new Set((group.attachmentStages ?? group.advancements).map(({ jobId }) => jobId))
+    const renamed = review?.changes?.renamed.filter(
+      ({ jobId }) => ids.has(jobId) && !review.acknowledged?.includes(review.version + ':' + jobId)
+    )
+    const removed = review?.changes?.removed.filter((id) => ids.has(id))
     return {
+      ...(renamed?.length ? { renamed } : {}),
+      ...(removed?.length ? { removed } : {}),
       classKey: group.classKey,
       source: group.source,
       confirmed: group.confirmed ?? group.source === 'taxonomy',
@@ -94,4 +103,8 @@ export function rowPromotionTargets(
   if (selectedIds.length < 2 || !selectedIds.includes(clickedRow.jobId)) return [clickedRow]
   const selected = new Set(selectedIds)
   return visibleRows.filter(({ jobId }) => selected.has(jobId))
+}
+
+export function missingGameDataNotice(version: string) {
+  return `${version} 게임 데이터가 DB에 없어 jobID를 연결할 수 없습니다. 직업 정보는 유지됩니다.`
 }

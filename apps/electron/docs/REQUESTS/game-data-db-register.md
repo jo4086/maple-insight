@@ -1,6 +1,6 @@
 # 게임 데이터 JSON 저장 뒤 DB 자동 등록과 직업 변화 알림
 
-상태: 설계 승인 (2026-12-15, 사용자). 우선순위 상.
+상태: 구현·자동 검증 (native 확인 대기, 2026-12-15). 우선순위 상.
 
 ## 배경
 
@@ -56,4 +56,11 @@
 
 ## REVIEW
 
-미구현.
+### 자동 검증 (2026-12-15)
+
+- 구현: 저장(`data-version-workspace.ts`)과 DB 등록(`game-data-sync.ts`)을 IPC 둘로 나눴다. 저장 직후 등록을 이어 하고, 재시도는 저장된 JSON으로 등록만 다시 한다. 등록은 `startGameDataVersionImport` → `seedGameData` → `completeGameDataVersionImport` 순서이고, 실패하면 `failGameDataVersionImport`로 표시한다.
+- 직업 비교는 직업 정보 목록을 읽을 때도 계산해 「확인 필요」(이름 변경)·없어진 jobID 경고를 행에 붙인다. 확인 기록은 카탈로그 v7 `acknowledgedJobChanges`.
+- 설계와 다른 점: 직전 등록 버전이 없으면 알림에 「직전 등록 버전 없음」을 보인다. 등록 성공 뒤 비교 조회만 실패하면 등록 성공을 유지하고 비교 실패를 따로 알린다.
+- Claude 검토 수정: 등록 성공 뒤 버전 상태를 `ready`로 바꾸는 호출이 빠져 `importing`에 머무르던 문제를 고치고 테스트에 넣었다.
+- 검증: `pnpm typecheck`, `pnpm test` 44파일·420개, 변경 파일 eslint·prettier, `pnpm build`, `git diff --check` 통과.
+- native 미확인: 1.2.421 「JSON으로 저장」 → "이미 저장됨" → DB 등록 → 1.2.419 대비 직업 변화 알림 → 직업 정보 jobID 연결, 확인 기록의 재시작 뒤 유지.

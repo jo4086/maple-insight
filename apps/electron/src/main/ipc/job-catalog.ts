@@ -7,6 +7,7 @@ import {
 } from '../../shared/job-catalog'
 import type { SaveJobDraftRequest } from '../../shared/job-data'
 import {
+  acknowledgeJobChange,
   addAffiliation,
   addRace,
   addPendingWeaponType,
@@ -86,6 +87,11 @@ export function registerJobCatalogHandlers({
     if (!isJobClassKey(classKey)) throw new Error('Invalid job class key')
     return clearPendingJobEdit(resolveManagedDataRoot(), classKey)
   })
+  ipcMain.handle('job-catalog:acknowledge', (_, version: unknown, jobId: unknown) => {
+    if (typeof version !== 'string' || !isVersion(version) || !isCatalogJobId(jobId))
+      throw new Error('Invalid job change')
+    return acknowledgeJobChange(resolveManagedDataRoot(), version, jobId)
+  })
   ipcMain.handle(GET_CHANNEL, () => readJobCatalog(resolveManagedDataRoot()))
   ipcMain.handle(SET_HIDDEN_CHANNEL, (_, request: unknown) => {
     if (!isRequest(request)) throw new Error('Invalid job catalog set-hidden request')
@@ -140,6 +146,7 @@ export function registerJobCatalogHandlers({
     addRace(resolveManagedDataRoot(), request, readJobClassDatabase)
   )
   return [
+    'job-catalog:acknowledge',
     GET_CHANNEL,
     SAVE_EDIT_CHANNEL,
     CLEAR_EDIT_CHANNEL,

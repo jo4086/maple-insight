@@ -26,6 +26,7 @@ import {
   weaponClassGroups,
   weaponIdentity
 } from '../../../shared/job-weapons'
+import { comparePreviousJobs, type JobHistory } from '../versions/game-data-sync'
 import {
   readCurrentJobMetadataForMigration,
   openOrCreateEditWorkbench,
@@ -65,6 +66,7 @@ export type DatabaseWeaponType = {
 }
 
 export type JobDataRepository = {
+  findGameDataVersions?: JobHistory['findGameDataVersions']
   findGameJobsByVersion(version: string): Promise<JobSummary[]>
   findGlobalWeaponTypes(): Promise<DatabaseWeaponType[]>
 }
@@ -353,6 +355,7 @@ async function repository(options: Pick<JobDataOptions, 'repository'>): Promise<
   const [data, admin] = await Promise.all([import('@maple/db'), import('@maple/db/admin')])
   return {
     findGameJobsByVersion: data.findGameJobsByVersion,
+    findGameDataVersions: admin.findGameDataVersions,
     findGlobalWeaponTypes: admin.listJobClassWeaponOptions
   }
 }
@@ -483,14 +486,30 @@ export async function listJobData(options: JobDataOptions): Promise<JobDataSnaps
   assertContext(options)
   const source = await repository(options)
   const [versionJobs, weaponTypes, metadata] = await Promise.all([
-    loadJobs(options, source).catch(() => null),
+    source.findGameJobsByVersion(options.version).catch(() => null),
     source
       .findGlobalWeaponTypes()
       .then(mapWeaponTypes)
       .catch(() => []),
     readJobClassDatabase(options)
   ])
-  const jobs = versionJobs ?? packageJobs()
+  const jobs = versionJobs?.filter(({ jobId }) => /^\d{1,5}$/.test(jobId)) ?? packageJobs()
+  let comparisonFailed = false
+  const jobChanges =
+    versionJobs?.length && source.findGameDataVersions
+      ? await comparePreviousJobs(
+          {
+            findGameDataVersions: source.findGameDataVersions,
+            findGameJobsByVersion: (v) => source.findGameJobsByVersion(v)
+          },
+          options.version,
+          options.environment,
+          versionJobs
+        ).catch(() => {
+          comparisonFailed = true
+          return null
+        })
+      : null
   const database = versionJobs ? metadata : null
   const { catalog, skipped } = versionJobs
     ? await migrateWorkbenchEdits(options, database, jobs)
@@ -498,6 +517,9 @@ export async function listJobData(options: JobDataOptions): Promise<JobDataSnaps
   const groups = databaseJobGroups(jobs, database, catalog, () => groupPackageJobs(jobs))
   const snapshot = {
     jobs,
+    jobChanges,
+    comparisonFailed,
+    missingGameData: versionJobs?.length === 0,
     ...groups,
     ...(database
       ? {

@@ -126,7 +126,16 @@ export type JobDraft = {
   pendingDbEdit?: boolean
 }
 
+export type JobChanges = {
+  previousVersion: string
+  added: string[]
+  removed: string[]
+  renamed: { jobId: string; oldName: string; jobName: string }[]
+}
 export type JobDataSnapshot = {
+  jobChanges?: JobChanges | null
+  missingGameData?: boolean
+  comparisonFailed?: boolean
   jobs: JobSummary[]
   jobGroups: JobGroup[]
   weaponTypes: WeaponTypeOption[]

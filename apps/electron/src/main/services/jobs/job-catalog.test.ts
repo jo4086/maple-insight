@@ -23,6 +23,7 @@ import {
 import type { NewWeaponType } from '../../../shared/job-data'
 
 import {
+  acknowledgeJobChange,
   addAffiliation,
   addRace,
   addPendingWeaponType,
@@ -64,7 +65,8 @@ afterEach(async () => {
 describe('job catalog', () => {
   it('returns an empty catalog without creating a file', async () => {
     expect(await readJobCatalog(root)).toEqual({
-      schemaVersion: 6,
+      schemaVersion: 7,
+      acknowledgedJobChanges: [],
       pendingConfirmations: {},
       pendingKeyChanges: {},
       pendingEdits: {},
@@ -113,7 +115,8 @@ describe('job catalog', () => {
     await writeFile(filename, contents)
     const catalog = await readJobCatalog(root)
     expect(catalog).toMatchObject({
-      schemaVersion: 6,
+      schemaVersion: 7,
+      acknowledgedJobChanges: [],
       pendingConfirmations: {},
       pendingKeyChanges: {},
       pendingEdits: {},
@@ -133,6 +136,7 @@ describe('job catalog', () => {
   it('reads v5 with empty confirmation and key change queues and preserves pending edits', async () => {
     await mkdir(directory)
     const {
+      acknowledgedJobChanges: _acknowledged,
       pendingConfirmations: _confirmations,
       pendingKeyChanges: _keys,
       ...empty
@@ -145,7 +149,8 @@ describe('job catalog', () => {
     await writeFile(filename, JSON.stringify(legacy))
     expect(await readJobCatalog(root)).toEqual({
       ...legacy,
-      schemaVersion: 6,
+      schemaVersion: 7,
+      acknowledgedJobChanges: [],
       pendingConfirmations: {},
       pendingKeyChanges: {}
     })
@@ -167,7 +172,8 @@ describe('job catalog', () => {
     await writeFile(filename, JSON.stringify(legacy))
     expect(await readJobCatalog(root)).toEqual({
       ...legacy,
-      schemaVersion: 6,
+      schemaVersion: 7,
+      acknowledgedJobChanges: [],
       pendingConfirmations: {},
       pendingKeyChanges: {},
       pendingEdits: {},
@@ -176,7 +182,8 @@ describe('job catalog', () => {
     expect(JSON.parse(await readFile(filename, 'utf8'))).toEqual(legacy)
     await setJobsHidden(root, { jobIds: ['101'], hidden: true })
     expect(JSON.parse(await readFile(filename, 'utf8'))).toMatchObject({
-      schemaVersion: 6,
+      schemaVersion: 7,
+      acknowledgedJobChanges: [],
       pendingConfirmations: {},
       pendingKeyChanges: {},
       pendingAttachments: legacy.pendingAttachments,
@@ -223,7 +230,7 @@ describe('job catalog', () => {
     }
     await writeFile(filename, JSON.stringify(legacy))
     const current = await readJobCatalog(root)
-    expect(current.schemaVersion).toBe(6)
+    expect(current.schemaVersion).toBe(7)
     expect(current.promotedClasses.map(({ classGroup }) => classGroup)).toEqual([['전사'], []])
     expect(JSON.parse(await readFile(filename, 'utf8'))).toEqual(legacy)
   })
@@ -293,7 +300,8 @@ describe('job catalog', () => {
       hidden: true
     })
     expect(await readFile(filename, 'utf8')).toBe(`{
-  "schemaVersion": 6,
+  "schemaVersion": 7,
+  "acknowledgedJobChanges": [],
   "pendingConfirmations": {},
   "pendingKeyChanges": {},
   "pendingEdits": {},
@@ -545,7 +553,8 @@ describe('pending weapons', () => {
     await writeFile(filename, contents)
     const legacy = await readJobCatalog(root)
     expect(legacy).toMatchObject({
-      schemaVersion: 6,
+      schemaVersion: 7,
+      acknowledgedJobChanges: [],
       pendingConfirmations: {},
       pendingKeyChanges: {},
       pendingEdits: {},
@@ -600,4 +609,21 @@ describe('pending weapons', () => {
       expect(await readFile(filename, 'utf8')).toBe(contents)
     }
   )
+})
+
+it('migrates v6 without losing confirmations and persists acknowledgements once', async () => {
+  const { acknowledgedJobChanges: _old, ...empty } = await readJobCatalog(root)
+  await mkdir(directory)
+  await writeFile(
+    filename,
+    JSON.stringify({ ...empty, schemaVersion: 6, pendingConfirmations: { hero: true } })
+  )
+  expect(await readJobCatalog(root)).toMatchObject({
+    schemaVersion: 7,
+    acknowledgedJobChanges: [],
+    pendingConfirmations: { hero: true }
+  })
+  await acknowledgeJobChange(root, '1.2.421', '112')
+  await acknowledgeJobChange(root, '1.2.421', '112')
+  expect((await readJobCatalog(root)).acknowledgedJobChanges).toEqual(['1.2.421:112'])
 })

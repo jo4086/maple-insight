@@ -38,6 +38,8 @@ export function UploadPage(): React.JSX.Element {
         isExportingClient={dataImport.isExportingClient}
         clientExportProgress={dataImport.clientExportProgress}
         onExportFromClient={dataImport.exportFromClient}
+        registration={dataImport.registration}
+        onRetry={dataImport.retry}
         onConvert={dataImport.convert}
         onCancelConversion={dataImport.cancel}
       />

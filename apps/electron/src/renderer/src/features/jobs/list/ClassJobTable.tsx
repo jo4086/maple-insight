@@ -24,6 +24,7 @@ type Props = {
   onDemote: (classKey: string) => void
   canConfirm: boolean
   pendingConfirmations?: Record<string, boolean>
+  onAcknowledge?: (id: string) => void
   onConfirmation: (classKey: string, confirmed: boolean | null) => void
 }
 
@@ -63,6 +64,7 @@ export function ClassJobTable({
   onDemote,
   canConfirm,
   pendingConfirmations,
+  onAcknowledge,
   onConfirmation
 }: Props): React.JSX.Element {
   const layout = useFillColumnWidths({
@@ -161,6 +163,23 @@ export function ClassJobTable({
                     jobName={jobName}
                     labels={rowLabels?.get(jobId)}
                   />
+                  {row.renamed?.map(({ jobId: id, oldName, jobName: newName }) => (
+                    <button
+                      key={id}
+                      data-row-action
+                      className="mr-2 text-caption font-semibold text-app-warning underline"
+                      disabled={!onAcknowledge}
+                      title={`${id} · ${oldName} → ${newName}`}
+                      onClick={() => onAcknowledge?.(id)}
+                    >
+                      확인 필요 · {id}
+                    </button>
+                  ))}
+                  {row.removed && (
+                    <div className="text-caption text-app-danger">
+                      이 버전에 없는 jobID · {row.removed.join(', ')}
+                    </div>
+                  )}
                 </td>
                 <td className="truncate px-2 py-2 text-app-muted">
                   <Fit column={2}>{affiliation}</Fit>

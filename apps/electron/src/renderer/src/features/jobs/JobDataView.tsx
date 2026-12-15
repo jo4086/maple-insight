@@ -23,6 +23,7 @@ import { JobDbChanges } from './JobDbChanges'
 import { BulkActionBar } from './list/BulkActionBar'
 import { ClassJobTable } from './list/ClassJobTable'
 import {
+  missingGameDataNotice,
   buildClassJobRows,
   buildUnclassifiedJobRows,
   visibleUnclassifiedRows
@@ -109,9 +110,14 @@ export function JobDataView({
     return buildClassJobRows(
       filterJobGroups(groups, drafts, filters),
       drafts,
-      snapshot?.weaponTypes
+      snapshot?.weaponTypes,
+      {
+        version,
+        changes: snapshot?.jobChanges,
+        acknowledged: catalog.catalog?.acknowledgedJobChanges
+      }
     )
-  }, [groups, snapshot, filters])
+  }, [groups, snapshot, filters, version, catalog.catalog])
   const unclassifiedRows = useMemo(
     () =>
       buildUnclassifiedJobRows(
@@ -189,6 +195,16 @@ export function JobDataView({
               setCatalogRevision((revision) => revision + 1)
             }}
           />
+        )}
+        {snapshot?.missingGameData && (
+          <p className="border-b border-app-border py-3 text-small text-app-warning">
+            {missingGameDataNotice(version)}
+          </p>
+        )}
+        {snapshot?.comparisonFailed && (
+          <p className="py-3 text-small text-app-warning">
+            직전 버전과 직업 변화를 비교하지 못했습니다.
+          </p>
         )}
         {snapshot?.databaseFallback && (
           <p className="my-3 text-small text-app-warning" role="status">
@@ -281,6 +297,7 @@ export function JobDataView({
               <ClassJobTable
                 headingId="job-data-tab-formal"
                 canDemote={catalog.canSetHidden}
+                onAcknowledge={catalog.canSetHidden ? catalog.acknowledge : undefined}
                 onDemote={catalog.demote}
                 canConfirm={catalog.canSetHidden && !snapshot.databaseFallback}
                 pendingConfirmations={catalog.catalog?.pendingConfirmations}

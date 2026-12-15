@@ -115,7 +115,8 @@ export type PendingJobEdit = {
 }
 
 export type JobCatalog = {
-  schemaVersion: 6
+  schemaVersion: 7
+  acknowledgedJobChanges: string[]
   pendingConfirmations: Record<string, boolean>
   pendingKeyChanges: Record<string, string>
   pendingEdits: Record<string, PendingJobEdit>

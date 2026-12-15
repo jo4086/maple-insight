@@ -47,6 +47,7 @@ export function databaseJobGroups(
     const after = before && { ...before, ...fields }
     return {
       ...group,
+      ...(promoted ? { attachmentStages: promoted.stages } : {}),
       ...(pendingClassKey ? { pendingClassKey } : {}),
       representativeName: after?.displayName ?? group.representativeName,
       confirmed: group.confirmed ?? group.source === 'taxonomy',

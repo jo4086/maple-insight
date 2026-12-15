@@ -6,6 +6,7 @@ import { emptyJobDraft } from '../job-model'
 
 import {
   buildClassJobRows,
+  missingGameDataNotice,
   buildUnclassifiedJobRows,
   rowPromotionTargets,
   toggleSelection,
@@ -179,4 +180,36 @@ describe('row promotion targets', () => {
     expect(rowPromotionTargets(rows[2], rows, ['111'])).toEqual([rows[2]])
     expect(rowPromotionTargets(rows[2], rows, [])).toEqual([rows[2]])
   })
+})
+
+it('shows renamed stages until acknowledged for this version and keeps missing stage warnings', () => {
+  const group: JobGroup = {
+    source: 'database',
+    classKey: 'hero',
+    representativeName: '히어로',
+    representativeJobId: '112',
+    affiliation: '',
+    classGroup: [],
+    advancements: [],
+    attachmentStages: [
+      { jobId: '100', stage: 1 },
+      { jobId: '112', stage: 4 }
+    ]
+  }
+  const changes = {
+    previousVersion: '1.2.420',
+    added: [],
+    removed: ['112'],
+    renamed: [{ jobId: '100', oldName: '검사', jobName: '전사' }]
+  }
+  const row = (acknowledged: string[]) =>
+    buildClassJobRows([group], [], [], { version: '1.2.421', changes, acknowledged })[0]
+  expect(row(['1.2.420:100']).renamed).toEqual(changes.renamed)
+  expect(row(['1.2.421:100']).renamed).toBeUndefined()
+  expect(row(['1.2.421:100']).removed).toEqual(['112'])
+})
+it('explains why IDs cannot be connected for an empty version', () => {
+  expect(missingGameDataNotice('1.2.421')).toBe(
+    '1.2.421 게임 데이터가 DB에 없어 jobID를 연결할 수 없습니다. 직업 정보는 유지됩니다.'
+  )
 })

@@ -1,4 +1,4 @@
-import { open, rm, stat } from 'node:fs/promises'
+import { open, readFile, rm, stat } from 'node:fs/promises'
 import { basename, dirname, extname } from 'node:path'
 
 import { app, dialog } from 'electron'
@@ -28,10 +28,7 @@ import {
   prepareDataVersionWorkspace,
   type PreparedDataVersionWorkspace
 } from '../services/versions/data-version-workspace'
-import {
-  markGameDataVersionImportFailed,
-  registerGameDataVersionImport
-} from '../services/versions/game-data-version-registration'
+import { registerSavedGameData, type SavedGameData } from '../services/versions/game-data-sync'
 
 import type { MainIpcContext } from './register'
 
@@ -95,6 +92,12 @@ function isDirectoryConversionRequest(value: unknown): value is DataDirectoryCon
   )
 }
 
+async function readSavedReleasedOn(manifestPath: string): Promise<string | null> {
+  const manifest: unknown = JSON.parse(await readFile(manifestPath, 'utf8'))
+  const value = (manifest as { releasedOn?: unknown } | null)?.releasedOn
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null
+}
+
 export function registerDataImportHandlers(context: MainIpcContext): string[] {
   const {
     ipcMain,
@@ -103,6 +106,25 @@ export function registerDataImportHandlers(context: MainIpcContext): string[] {
     activeConversions,
     resolveManagedDataRoot
   } = context
+
+  const saved = new WeakMap<Electron.WebContents, SavedGameData & { sessionId: string }>()
+  const registering = new Set<string>()
+  ipcMain.handle('data-directory:register', async (event, sessionId: unknown) => {
+    const data = saved.get(event.sender)
+    if (!data || data.sessionId !== sessionId) throw new Error('저장한 버전을 찾을 수 없습니다.')
+    if (registering.has(data.version)) throw new Error('이미 DB 등록 중입니다.')
+    registering.add(data.version)
+    try {
+      return await registerSavedGameData(data)
+    } catch {
+      return {
+        status: 'failed',
+        message: 'DB 등록에 실패했습니다. DB 연결과 저장된 게임 데이터 파일을 확인해 주세요.'
+      }
+    } finally {
+      registering.delete(data.version)
+    }
+  })
 
   ipcMain.handle(OPEN_DATA_FILE_CHANNEL, async (): Promise<DataFileInfo | null> => {
     const result = await dialog.showOpenDialog({
@@ -247,7 +269,6 @@ export function registerDataImportHandlers(context: MainIpcContext): string[] {
       event.sender.once('destroyed', abortWhenRendererCloses)
       let prepared: PreparedDataVersionWorkspace | undefined
       let temporarySessionDirectory: string | undefined
-      let versionImportStarted = false
 
       try {
         const { parseGameDataReleaseDate, resolveGameDataVersion } =
@@ -276,12 +297,18 @@ export function registerDataImportHandlers(context: MainIpcContext): string[] {
           releasedOn: request.releasedOn
         })
 
-        await registerGameDataVersionImport({
-          version: request.targetVersion,
-          releasedOn: request.releasedOn
-        })
-        versionImportStarted = true
         await commitDataVersionWorkspace(prepared)
+        // An already saved version keeps the release date recorded when it was first saved.
+        const releasedOn = prepared.alreadySaved
+          ? await readSavedReleasedOn(prepared.manifestPath)
+          : request.releasedOn
+        saved.set(event.sender, {
+          sessionId: request.sessionId,
+          version: request.targetVersion,
+          environment: version.environment,
+          releasedOn,
+          dir: prepared.jsonDirectory
+        })
 
         return {
           status: 'success',
@@ -295,17 +322,13 @@ export function registerDataImportHandlers(context: MainIpcContext): string[] {
             },
             versionRegistration: {
               environment: version.environment,
-              releasedOn: request.releasedOn,
-              status: 'importing'
+              releasedOn,
+              alreadySaved: !!prepared.alreadySaved
             }
           }
         }
       } catch (error) {
         if (prepared) await discardDataVersionWorkspace(prepared)
-        if (versionImportStarted) {
-          await markGameDataVersionImportFailed(request.targetVersion).catch(() => undefined)
-        }
-
         if (error instanceof DataFileConversionError) {
           const cancelled = error.issues.some(({ code }) => code === 'CANCELLED')
           return {
@@ -380,6 +403,7 @@ export function registerDataImportHandlers(context: MainIpcContext): string[] {
   })
 
   return [
+    'data-directory:register',
     EXPORT_CLIENT_SKILL_TABLES_CHANNEL,
     OPEN_DATA_FILE_CHANNEL,
     OPEN_DATA_DIRECTORY_CHANNEL,
