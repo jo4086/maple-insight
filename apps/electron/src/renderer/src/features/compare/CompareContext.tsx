@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 
 import type { ContextRequest, ContextResponse, Reference } from '../../../../shared/compare-context'
-import type { RawDataComparison } from '../../../../shared/raw-data-diff'
+import type { RawDataComparison, RawDataRecord } from '../../../../shared/raw-data-diff'
 
 import { useCompareSplitHandle } from './compare-split'
 import { VersionLabel } from './compare-versions'
@@ -10,7 +10,9 @@ import type { ResultItem } from './CompareResultModel'
 import { ReferenceLabels } from './reference-labels'
 import { versionColumns, type VersionColumn } from './version-columns'
 
-function references(items: ResultItem[]): Reference[] {
+function references(
+  items: (ResultItem | { kind: 'preview'; record: RawDataRecord })[]
+): Reference[] {
   const refs: Reference[] = []
   for (const item of items) {
     const records =
@@ -37,12 +39,14 @@ function references(items: ResultItem[]): Reference[] {
 
 export function CompareContext({
   items,
+  current,
   result,
   children,
   countsRevision
 }: {
-  items: ResultItem[]
-  result: RawDataComparison | null
+  items: (ResultItem | { kind: 'preview'; record: RawDataRecord })[]
+  result: Pick<RawDataComparison, 'baseVersion' | 'compareVersion'> | null
+  current?: boolean
   children: React.ReactNode
   countsRevision?: string
 }): React.JSX.Element {
@@ -112,7 +116,11 @@ export function CompareContext({
             <ContextPanel
               detail={response?.detail}
               columns={
-                result ? versionColumns(result.baseVersion, result.compareVersion) : undefined
+                result?.baseVersion === result?.compareVersion && result
+                  ? [{ version: result.baseVersion, side: 'after', current: !!current }]
+                  : result
+                    ? versionColumns(result.baseVersion, result.compareVersion)
+                    : undefined
               }
             />
           )}
@@ -127,7 +135,7 @@ export function ContextPanel({
   columns
 }: {
   detail?: ContextResponse['detail']
-  columns?: [VersionColumn, VersionColumn]
+  columns?: VersionColumn[]
 }): React.JSX.Element {
   if (!detail)
     return <p className="text-app-muted">jobID나 skillID를 누르면 관련 정보가 여기에 표시됩니다.</p>
@@ -150,17 +158,19 @@ export function ContextPanel({
             </ul>
           </div>
         )}
-        <div>
-          <h3 className="field-label">파일별 변경 수</h3>
-          <dl className="divide-y divide-app-border">
-            {detail.counts.map(({ filename, count }) => (
-              <div className="flex justify-between gap-1 py-2 text-caption" key={filename}>
-                <dt>{filename}</dt>
-                <dd>{count === null ? '—' : count + '건'}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        {detail.counts.length > 0 && (
+          <div>
+            <h3 className="field-label">파일별 변경 수</h3>
+            <dl className="divide-y divide-app-border">
+              {detail.counts.map(({ filename, count }) => (
+                <div className="flex justify-between gap-1 py-2 text-caption" key={filename}>
+                  <dt>{filename}</dt>
+                  <dd>{count === null ? '—' : count + '건'}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
         <Link className="action-secondary" to={'/class?' + params}>
           직업 정보 열기
         </Link>

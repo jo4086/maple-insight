@@ -24,7 +24,7 @@ export function WorkspaceLayout(): React.JSX.Element {
   return (
     <AppShell
       layout={
-        view === 'compare'
+        view === 'compare' || view === 'version-preview'
           ? 'workspace'
           : view === 'class' || view === 'class-editor' || view.startsWith('skill-')
             ? 'document'

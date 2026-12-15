@@ -20,6 +20,7 @@ import {
   assertNoSymlinks,
   assertRequestVersions,
   readRawInput,
+  resolveRawVersion,
   readStoredComparison
 } from './raw-data-diff-service'
 
@@ -202,7 +203,11 @@ export function createContextReader() {
     request: ContextRequest,
     resolveVersion?: Parameters<typeof assertRequestVersions>[1]
   ): Promise<ContextResponse> => {
-    const versions = await assertRequestVersions(request, resolveVersion)
+    const single = request.baseVersion === request.compareVersion
+    const location = single ? await resolveRawVersion(request.baseVersion, resolveVersion) : null
+    const versions = location
+      ? { base: location, compare: location }
+      : await assertRequestVersions(request, resolveVersion)
     const path = (side: Side, file: FileName) =>
       join(root, versions[side].environment, versions[side].version, 'json', file)
     const stamps = await Promise.all(
@@ -238,25 +243,27 @@ export function createContextReader() {
     const detail = request.detail
     if (detail?.field === 'skillID') response.detail = await index.skillDetail(detail)
     if (detail?.field === 'jobID') {
-      const rows = await Promise.all(
-        comparisonFiles.map(async (filename) => {
-          const signature = await stamp(
-            root,
-            join(root, 'diff', request.baseVersion + '_to_' + request.compareVersion, filename)
+      const rows = single
+        ? []
+        : await Promise.all(
+            comparisonFiles.map(async (filename) => {
+              const signature = await stamp(
+                root,
+                join(root, 'diff', request.baseVersion + '_to_' + request.compareVersion, filename)
+              )
+              let item = entry === cached ? counts.get(filename) : undefined
+              if (item?.stamp !== signature) {
+                const result = await readStoredComparison(root, {
+                  baseVersion: request.baseVersion,
+                  compareVersion: request.compareVersion,
+                  filename
+                }).catch(() => null)
+                item = { stamp: signature, values: result ? index.changeCounts(result) : null }
+                if (entry === cached) counts.set(filename, item)
+              }
+              return { filename, count: item.values ? (item.values.get(detail.id) ?? 0) : null }
+            })
           )
-          let item = entry === cached ? counts.get(filename) : undefined
-          if (item?.stamp !== signature) {
-            const result = await readStoredComparison(root, {
-              baseVersion: request.baseVersion,
-              compareVersion: request.compareVersion,
-              filename
-            }).catch(() => null)
-            item = { stamp: signature, values: result ? index.changeCounts(result) : null }
-            if (entry === cached) counts.set(filename, item)
-          }
-          return { filename, count: item.values ? (item.values.get(detail.id) ?? 0) : null }
-        })
-      )
       response.detail = index.jobDetail(detail, rows)
     }
     return response

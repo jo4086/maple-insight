@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router'
 
 import { useWorkspace } from '../app/WorkspaceContext'
 import { CompareView } from '../features/compare/CompareView'
+import { VersionPreviewView } from '../features/compare/VersionPreviewView'
 import { Dashboard } from '../features/dashboard/Dashboard'
 import { VersionedDataView } from '../features/data-management/VersionedDataView'
 import { JobDataView } from '../features/jobs/JobDataView'
@@ -47,10 +48,19 @@ export function UploadPage(): React.JSX.Element {
   )
 }
 
+export function VersionPreviewPage(): React.JSX.Element {
+  const { version } = useWorkspace()
+  return <VersionPreviewView {...version} />
+}
+
 export function VersionListPage(): React.JSX.Element {
+  const navigate = useNavigate()
   const { version, versionActions } = useWorkspace()
   return (
     <VersionListView
+      onPreview={(value) =>
+        navigate(viewPaths['version-preview'] + '?' + new URLSearchParams({ version: value }))
+      }
       currentVersion={version.currentVersion}
       registeredVersions={version.registeredVersions}
       versionStatus={version.versionStatus}

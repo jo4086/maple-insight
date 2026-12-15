@@ -6,6 +6,7 @@ export function VersionSelect({
   versions,
   excludedVersion,
   onChange,
+  emptyLabel = '버전 없음',
   compact = false
 }: {
   label: string
@@ -13,6 +14,7 @@ export function VersionSelect({
   versions: string[]
   excludedVersion?: string
   onChange: (version: string) => void
+  emptyLabel?: string
   compact?: boolean
 }): React.JSX.Element {
   return (
@@ -27,7 +29,7 @@ export function VersionSelect({
           disabled={versions.length === 0}
           onChange={(event) => onChange(event.target.value)}
         >
-          {versions.length === 0 && <option value="">버전 없음</option>}
+          {versions.length === 0 && <option value="">{emptyLabel}</option>}
           {versions.length > 0 && value === '' && (
             <option value="" disabled>
               버전 선택

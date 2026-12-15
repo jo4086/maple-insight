@@ -50,6 +50,7 @@ import type {
   RawDataComparison,
   SaveRawDataDiffRequest
 } from '../shared/raw-data-diff'
+import type { ListPreviewFiles, ReadPreview } from '../shared/raw-data-preview'
 import type { ScreenshotCaptureEvent, ScreenshotCaptureResult } from '../shared/screenshot'
 import type {
   ListSkillDataRequest,
@@ -142,6 +143,10 @@ const api = {
     ipcRenderer.invoke('job-catalog:demote', classKey),
   listSkillData: (request: ListSkillDataRequest): Promise<SkillSummary[]> =>
     ipcRenderer.invoke('skill-data:list', request),
+  listPreviewFiles: ((request) =>
+    ipcRenderer.invoke('raw-data-preview:list-files', request)) satisfies ListPreviewFiles,
+  readPreview: ((request) =>
+    ipcRenderer.invoke('raw-data-preview:read', request)) satisfies ReadPreview,
   readCompareContext: ((request) =>
     ipcRenderer.invoke('raw-data-diff:context', request)) satisfies ReadContext,
   listSkillLevels: (request: ListSkillLevelsRequest): Promise<SkillLevel[]> =>

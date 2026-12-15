@@ -64,6 +64,8 @@ type MapleAdminApi = {
   changeJobClassKey: (from: string, to: string) => Promise<JobCatalog>
   demoteClass: (classKey: string) => Promise<JobCatalog>
   listSkillData: (request: ListSkillDataRequest) => Promise<SkillSummary[]>
+  listPreviewFiles: ListPreviewFiles
+  readPreview: ReadPreview
   readCompareContext: ReadContext
   listSkillLevels: (request: ListSkillLevelsRequest) => Promise<SkillLevel[]>
   listSkillImages: (request: ListSkillImagesRequest) => Promise<SkillImageData[]>
@@ -180,3 +182,4 @@ import type {
   DataValidationReportUpdate,
   DataValidationWarningAcknowledgementRequest
 } from '../shared/data-validation'
+import type { ListPreviewFiles, ReadPreview } from '../shared/raw-data-preview'

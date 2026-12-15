@@ -15,6 +15,7 @@ const viewLabels = {
   upload: '데이터 업로드',
   'version-list': '리스트',
   compare: '비교',
+  'version-preview': '미리보기',
   equipment: '장비 데이터',
   class: '직업 데이터',
   'skill-list': '스킬 목록',
@@ -95,7 +96,11 @@ async function applyTheme(page, theme) {
 
 async function navigateToView(page, view) {
   const navigation = page.getByRole('navigation', { name: '주 탐색' })
-  const nestedView = view === 'version-list' || view === 'compare' || view.startsWith('skill-')
+  const nestedView =
+    view === 'version-list' ||
+    view === 'compare' ||
+    view === 'version-preview' ||
+    view.startsWith('skill-')
   if (nestedView) {
     const groupNavigation = navigation.getByRole('button', {
       name: view.startsWith('skill-') ? /스킬 데이터/ : /버전 관리/

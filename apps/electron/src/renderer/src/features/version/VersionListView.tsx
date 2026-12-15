@@ -59,6 +59,7 @@ export function VersionListView({
   busy = false,
   error = null,
   onUpdateReleasedOn,
+  onPreview,
   onCopyVersion,
   onDeleteVersion
 }: {
@@ -68,6 +69,7 @@ export function VersionListView({
   busy?: boolean
   error?: string | null
   onUpdateReleasedOn?: (version: string, releasedOn: string | null) => Promise<void> | void
+  onPreview?: (version: string) => void
   onCopyVersion?: (sourceVersion: string, targetVersion: string) => Promise<void> | void
   onDeleteVersion?: (version: string) => Promise<void> | void
 }): React.JSX.Element {
@@ -241,6 +243,14 @@ export function VersionListView({
                   >
                     <td className="px-5 py-4 font-mono font-semibold">
                       {registeredVersion.version}
+                      {onPreview && (
+                        <button
+                          className="ml-2 font-sans text-caption text-app-accent hover:underline"
+                          onClick={() => onPreview(registeredVersion.version)}
+                        >
+                          미리보기
+                        </button>
+                      )}
                       {current && (
                         <span className="ml-2 rounded bg-app-accent px-1.5 py-0.5 font-sans text-caption text-app-accent-contrast">
                           현재

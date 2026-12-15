@@ -215,7 +215,7 @@ export function AppShell({
   children: ReactNode
 }): React.JSX.Element {
   const [versionExpanded, setVersionExpanded] = useState(
-    () => view === 'version-list' || view === 'compare'
+    () => view === 'version-list' || view === 'compare' || view === 'version-preview'
   )
   const [jobExpanded, setJobExpanded] = useState(() => view === 'class' || view === 'class-editor')
   const [skillExpanded, setSkillExpanded] = useState(() => view.startsWith('skill-'))

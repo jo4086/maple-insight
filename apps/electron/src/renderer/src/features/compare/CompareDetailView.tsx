@@ -1,12 +1,12 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 
 import type { RawDataComparison } from '../../../../shared/raw-data-diff'
+import { pageSize } from '../../../../shared/raw-data-preview'
 
 import { CompareContext } from './CompareContext'
 import { ResultCard } from './CompareResult'
 import { filterResultItems, type ResultCategory } from './CompareResultModel'
-
-const pageSize = 10
+import { ResultToolbar } from './ResultToolbar'
 
 type CompareDetailViewProps = {
   result: RawDataComparison | null
@@ -66,42 +66,14 @@ export function CompareDetailView({
       countsRevision={countsRevision}
     >
       <section className="flex min-h-[420px] min-w-0 flex-col overflow-hidden border-x border-app-border bg-app-surface xl:h-full xl:min-h-0">
-        <div className="shrink-0 border-b border-app-border bg-app-surface p-4">
-          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end">
-            <label className="grid min-w-0 flex-1 gap-1 text-caption text-app-muted">
-              결과 검색
-              <input
-                className="h-9 min-w-0 rounded border border-app-border bg-app-input px-2 text-small text-app-text outline-none focus:border-app-accent"
-                value={query}
-                onChange={(event) => {
-                  setQueryState({ selectionKey, query: event.target.value })
-                  setPage(1)
-                }}
-                placeholder="식별자, 변경·미변경 필드 또는 값 검색"
-              />
-            </label>
-            <div className="flex shrink-0 flex-wrap items-center gap-2 text-small">
-              <button
-                className="action-secondary"
-                disabled={currentPage <= 1}
-                onClick={() => setPage((value) => Math.max(1, value - 1))}
-              >
-                이전
-              </button>
-              <span className="whitespace-nowrap text-app-muted" aria-live="polite">
-                {currentPage} / {totalPages} 페이지 · {items.length.toLocaleString('ko-KR')}건
-              </span>
-              <button
-                className="action-secondary"
-                disabled={currentPage >= totalPages}
-                onClick={() => setPage((value) => Math.min(totalPages, value + 1))}
-              >
-                다음
-              </button>
-            </div>
-          </div>
-        </div>
-
+        <ResultToolbar
+          query={query}
+          onQuery={(value) => setQueryState({ selectionKey, query: value })}
+          currentPage={currentPage}
+          total={items.length}
+          totalPages={totalPages}
+          onPage={setPage}
+        />
         <div className="min-h-0 flex-1 overflow-y-auto p-4" aria-busy={isBusy}>
           {error && (
             <div
