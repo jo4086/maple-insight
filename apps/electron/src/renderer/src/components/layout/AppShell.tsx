@@ -227,7 +227,7 @@ export function AppShell({
       className={`grid min-h-screen max-[767px]:grid-cols-1 ${sidebarCollapsed ? 'grid-cols-[72px_1fr]' : 'grid-cols-[244px_1fr]'}`}
     >
       <aside
-        className={`fixed inset-y-0 left-0 z-10 flex flex-col border-r border-app-border bg-app-sidebar py-7 max-[767px]:static max-[767px]:w-full max-[767px]:border-r-0 max-[767px]:border-b ${sidebarCollapsed ? 'w-[72px] px-3' : 'w-[244px] px-[17px]'}`}
+        className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-app-border bg-app-sidebar py-7 max-[767px]:static max-[767px]:w-full max-[767px]:border-r-0 max-[767px]:border-b ${sidebarCollapsed ? 'w-[72px] px-3' : 'w-[244px] px-[17px]'}`}
       >
         <div
           className={`flex items-center pb-8 ${sidebarCollapsed ? 'flex-col gap-4' : 'gap-3 px-2.5'}`}
@@ -269,18 +269,52 @@ export function AppShell({
               const childrenId = `${item.children[0]?.id}-navigation-children`
 
               return (
-                <div key={item.label}>
+                <div
+                  className={sidebarCollapsed ? 'group/flyout relative' : undefined}
+                  key={item.label}
+                >
                   {sidebarCollapsed ? (
-                    <button
-                      aria-current={active ? 'page' : undefined}
-                      aria-label={item.label}
-                      className={`grid h-11 w-full place-items-center rounded-lg border-0 ${active ? 'bg-app-accent-bg text-app-accent' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
-                      title={item.label}
-                      type="button"
-                      onClick={() => onNavigate(item.children[0].id)}
-                    >
-                      <Icon aria-hidden="true" size={19} />
-                    </button>
+                    <>
+                      <button
+                        aria-current={active ? 'page' : undefined}
+                        aria-haspopup="menu"
+                        aria-label={item.label}
+                        className={`grid h-11 w-full place-items-center rounded-lg border-0 ${active ? 'bg-app-accent-bg text-app-accent' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
+                        type="button"
+                        onClick={() => onNavigate(item.children[0].id)}
+                      >
+                        <Icon aria-hidden="true" size={19} />
+                      </button>
+                      <div className="absolute top-0 left-full hidden pl-2 group-focus-within/flyout:block group-hover/flyout:block">
+                        <div
+                          aria-label={`${item.label} 하위 탐색`}
+                          className="grid min-w-40 gap-0.5 rounded-lg border border-app-border-strong bg-app-surface p-1.5 shadow-xl"
+                          role="menu"
+                        >
+                          <span className="px-3 pt-1.5 pb-1 text-[10px] font-semibold text-app-subtle">
+                            {item.label}
+                          </span>
+                          {item.children.map((child) => {
+                            const childActive = view === child.id
+                            return (
+                              <button
+                                aria-current={childActive ? 'page' : undefined}
+                                className={`rounded-md border-0 px-3 py-2 text-left text-[11px] font-semibold whitespace-nowrap transition-colors ${childActive ? 'bg-app-accent-bg text-app-text' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
+                                key={child.id}
+                                role="menuitem"
+                                type="button"
+                                onClick={(event) => {
+                                  event.currentTarget.blur()
+                                  onNavigate(child.id)
+                                }}
+                              >
+                                {child.label}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    </>
                   ) : (
                     <button
                       aria-controls={childrenId}

@@ -133,6 +133,26 @@ describe('version navigation', () => {
     expect(button(root, '비교')).toBeDefined()
   })
 
+  it('keeps child destinations reachable from the collapsed sidebar', () => {
+    const onNavigate = vi.fn()
+    let root = render('overview', onNavigate)
+    const collapse = buttons(root).find(
+      (candidate) =>
+        (candidate.props as { 'aria-label'?: string })['aria-label'] === '사이드바 접기'
+    )
+    collapse?.props.onClick?.()
+    root = render('overview', onNavigate)
+
+    expect(renderToStaticMarkup(root)).toContain('group-hover/flyout:block')
+    const compare = button(root, '비교') as ReactElement<{
+      role?: string
+      onClick?: (event: { currentTarget: { blur: () => void } }) => void
+    }>
+    expect(compare.props.role).toBe('menuitem')
+    compare.props.onClick?.({ currentTarget: { blur: () => {} } })
+    expect(onNavigate).toHaveBeenCalledWith('compare')
+  })
+
   it('starts expanded on comparison and derives its label from navigation', () => {
     const root = render('compare')
     const markup = renderToStaticMarkup(root)
