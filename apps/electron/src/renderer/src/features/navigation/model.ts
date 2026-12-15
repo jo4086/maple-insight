@@ -8,6 +8,7 @@ export type View =
   | 'class'
   | 'class-editor'
   | 'skill-list'
+  | 'skill-groups'
   | 'skill-editor'
   | 'operations'
 
@@ -41,6 +42,7 @@ export const navigation: NavigationItem[] = [
     icon: '06',
     children: [
       { id: 'skill-list', label: '스킬 목록' },
+      { id: 'skill-groups', label: '스킬 묶음' },
       { id: 'skill-editor', label: '스킬 에디터' }
     ]
   },

@@ -58,6 +58,7 @@ import type {
   SkillLevel,
   SkillSummary
 } from '../shared/skill-data'
+import type { GroupAction, GroupResult, GroupData } from '../shared/skill-groups'
 import type {
   ExtractAllSkillImagesRequest,
   ExtractSkillImagesRequest,
@@ -141,6 +142,10 @@ const api = {
     ipcRenderer.invoke('job-catalog:change-key', from, to),
   demoteClass: (classKey: string): Promise<JobCatalog> =>
     ipcRenderer.invoke('job-catalog:demote', classKey),
+  listSkillGroups: (version?: string): Promise<GroupData> =>
+    ipcRenderer.invoke('skill-groups:list', version),
+  applySkillGroupChanges: (version: string, action: GroupAction): Promise<GroupResult> =>
+    ipcRenderer.invoke('skill-groups:apply', version, action),
   listSkillData: (request: ListSkillDataRequest): Promise<SkillSummary[]> =>
     ipcRenderer.invoke('skill-data:list', request),
   listPreviewFiles: ((request) =>

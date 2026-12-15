@@ -1,11 +1,17 @@
+import { Link } from 'react-router'
+
 import type { JobGroup } from '../../../../shared/job-data'
 import type { SkillSummary } from '../../../../shared/skill-data'
 import type { SkillImageData } from '../../../../shared/skill-images'
 
+import type { visibility } from './group-model'
 import { stageLabel } from './skill-stage'
 import { SkillIcon } from './SkillIcon'
 
 type SkillTableProps = {
+  state: ReturnType<typeof visibility>
+  checked: string[]
+  onCheck: (ids: string[], value: boolean) => void
   skills: SkillSummary[]
   hasFilteredSkills: boolean
   selectedStage: string
@@ -16,6 +22,9 @@ type SkillTableProps = {
 }
 
 export function SkillTable({
+  state,
+  checked,
+  onCheck,
   skills,
   hasFilteredSkills,
   selectedStage,
@@ -28,15 +37,29 @@ export function SkillTable({
     <div className="-mr-4 overflow-x-auto">
       <table className="w-full min-w-[680px] table-fixed border-collapse text-left text-small">
         <colgroup>
+          <col className="w-8" />
           <col className="w-[96px]" />
           <col className="w-[64px]" />
           <col />
-          <col className="w-[170px]" />
-          <col className="w-[80px]" />
+          <col className="w-[145px]" />
+          <col className="w-[50px]" />
           <col className="w-[64px]" />
         </colgroup>
         <thead className="bg-app-surface-2 text-app-muted">
           <tr>
+            <th>
+              <input
+                type="checkbox"
+                aria-label="현재 페이지 전체 선택"
+                checked={skills.length > 0 && skills.every((s) => checked.includes(s.skillId))}
+                onChange={(e) =>
+                  onCheck(
+                    skills.map((s) => s.skillId),
+                    e.target.checked
+                  )
+                }
+              />
+            </th>
             <th className="px-1 py-2">스킬 ID</th>
             <th className="px-0 py-2 text-center">아이콘</th>
             <th className="px-3 py-2">스킬명</th>
@@ -47,21 +70,33 @@ export function SkillTable({
         </thead>
         <tbody>
           {skills.map((skill) => {
+            const hidden = state.hidden.has(skill.skillId)
+            const owner = state.owners.get(skill.skillId)
             const job = selectedGroup?.advancements.find(({ jobId }) => jobId === skill.jobId)
             return (
               <tr
                 aria-selected={selectedSkillId === skill.skillId}
-                className={`cursor-pointer border-b border-app-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-app-accent ${selectedSkillId === skill.skillId ? 'bg-app-accent-bg' : 'hover:bg-app-surface-hover'}`}
+                className={`${hidden ? 'opacity-55' : ''} cursor-pointer border-b border-app-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-app-accent ${selectedSkillId === skill.skillId ? 'bg-app-accent-bg' : 'hover:bg-app-surface-hover'}`}
                 key={skill.skillId}
                 tabIndex={0}
                 onClick={() => onSelectSkill(skill.skillId)}
                 onKeyDown={(event) => {
+                  if (event.target !== event.currentTarget) return
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault()
                     onSelectSkill(skill.skillId)
                   }
                 }}
               >
+                <td>
+                  <input
+                    type="checkbox"
+                    aria-label={skill.skillName + ' 선택'}
+                    checked={checked.includes(skill.skillId)}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={(e) => onCheck([skill.skillId], e.target.checked)}
+                  />
+                </td>
                 <td className="truncate px-1 py-3 font-mono text-[10px]" title={skill.skillId}>
                   {skill.skillId}
                 </td>
@@ -70,6 +105,17 @@ export function SkillTable({
                 </td>
                 <td className="px-3 py-3 font-semibold">
                   <span className="block truncate">{skill.skillName}</span>
+                  {hidden && <span className="mr-2 text-caption">숨김</span>}
+                  {owner && (
+                    <Link
+                      className="text-caption text-app-accent underline"
+                      title={owner.name}
+                      to={'/skill-groups?group=' + owner.key}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      묶음 · {owner.name}
+                    </Link>
+                  )}
                 </td>
                 <td className="truncate px-3 py-3 text-app-muted">
                   {job

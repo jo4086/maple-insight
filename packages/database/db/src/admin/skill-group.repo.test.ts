@@ -113,3 +113,15 @@ test('adding a hidden skill transfers visibility and preserves the original key'
   await apply({ delete: [{ ...ref, expectedRevision: 3 }] });
   assert.deepEqual(db.actions.slice(-2), ['show', 'delete']);
 });
+
+test('creation can hide the new group and keep its note in one transaction', async (t) => {
+  const db = fake();
+  t.after(db.restore);
+  const { groups } = await apply({ create: [{ ...create[0], hidden: true, hiddenReason: '탈것', note: '메모' }] });
+  assert.equal(db.calls(), 1);
+  assert.equal(groups[0].hidden, true);
+  assert.equal(groups[0].hiddenReason, '탈것');
+  assert.equal(groups[0].note, '메모');
+  assert.ok(groups[0].updatedAt instanceof Date);
+  await assert.rejects(apply({ create: [{ ...create[0], hidden: 'yes' as unknown as boolean }] }), SkillGroupValidationError);
+});

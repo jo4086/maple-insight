@@ -5,7 +5,7 @@ export type SkillGroupMember = { skillId: string; skillName: string; jobId: stri
 type Target = { key: string; expectedRevision: number };
 type Visibility = Target & { reason?: string | null };
 export type SkillGroupChanges = {
-  create?: { name: string; members: SkillGroupMember[] }[];
+  create?: { name: string; members: SkillGroupMember[]; hidden?: boolean; hiddenReason?: string | null; note?: string | null }[];
   update?: (Target & { name?: string; note?: string | null; addMembers?: SkillGroupMember[]; removeMembers?: string[] })[];
   delete?: Target[];
   hideGroups?: Visibility[];
@@ -42,10 +42,20 @@ const groupSelect = {
   hiddenReason: true,
   note: true,
   revision: true,
+  updatedAt: true,
   members: { select: { skillId: true, skillName: true, jobId: true }, orderBy: { skillId: 'asc' } },
 } as const;
 
-export type SkillGroup = { key: string; name: string; hidden: boolean; hiddenReason: string | null; note: string | null; revision: number; members: SkillGroupMember[] };
+export type SkillGroup = {
+  key: string;
+  name: string;
+  hidden: boolean;
+  hiddenReason: string | null;
+  note: string | null;
+  revision: number;
+  updatedAt: Date;
+  members: SkillGroupMember[];
+};
 export type HiddenSkill = { skillId: string; skillName: string; jobId: string; reason: string | null };
 
 function groups(db: Prisma.TransactionClient): Promise<SkillGroup[]> {
@@ -124,7 +134,16 @@ function normalize(input: SkillGroupChanges) {
       const items = members(v?.members, path);
       check(items.length >= 2, path, 'expected at least two members');
       const first = items.map((m) => m.skillId).reduce((a, b) => (BigInt(a) < BigInt(b) || (BigInt(a) === BigInt(b) && a < b) ? a : b));
-      return { key: 'g' + first, name: name(v.name, path), members: items };
+      check(v.hidden === undefined || typeof v.hidden === 'boolean', path, 'expected boolean hidden');
+      const hidden = v.hidden === true;
+      return {
+        key: 'g' + first,
+        name: name(v.name, path),
+        members: items,
+        hidden,
+        hiddenReason: hidden ? optionalText(v.hiddenReason, path) : null,
+        note: optionalText(v.note, path),
+      };
     }),
     update: (input.update ?? []).map((v, i) => {
       const path = `update[${i}]`;
@@ -180,7 +199,9 @@ export async function applySkillGroupChanges(input: SkillGroupChanges) {
         const key = (after ?? before)!.key;
         if (after) {
           after.members.sort((a, b) => a.skillId.localeCompare(b.skillId));
-          const { members, ...fields } = after;
+          after.updatedAt = new Date();
+          // updated_at은 DB(@updatedAt)가 정한다.
+          const { members, updatedAt: _updatedAt, ...fields } = after;
           if (!before) {
             await tx.skillGroup.create({ data: { ...fields, members: { create: members } } });
           } else {
@@ -260,7 +281,7 @@ export async function applySkillGroupChanges(input: SkillGroupChanges) {
       for (const group of changes.create) {
         check(!current.has(group.key), group.key, 'group key already exists');
         const visibility = await absorb(group.key, group.members);
-        await save('create', undefined, { ...group, revision: 1, note: null, hidden: false, hiddenReason: null, ...visibility });
+        await save('create', undefined, { ...group, revision: 1, updatedAt: new Date(), ...(!group.hidden && visibility) });
       }
       for (const [hide, entries] of [
         [true, changes.hideGroups],

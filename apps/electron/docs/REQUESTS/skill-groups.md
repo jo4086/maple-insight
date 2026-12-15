@@ -1,6 +1,6 @@
 # 스킬 묶음·숨김
 
-상태: 설계 승인 (2026-12-15, 사용자). 우선순위 상(스킬 작업의 1차 필터, 공용 스킬 분류·시뮬레이션의 선행).
+상태: 구현·자동 검증 (native 확인 대기, 2026-12-15). 우선순위 상(스킬 작업의 1차 필터, 공용 스킬 분류·시뮬레이션의 선행).
 
 DB 설계: [REQ004 스킬 묶음·숨김](../../../../packages/database/db/docs/REQUESTS/REQ004/skill-groups.md)
 
@@ -35,4 +35,16 @@ DB 설계: [REQ004 스킬 묶음·숨김](../../../../packages/database/db/docs/
 
 ## REVIEW
 
-미구현.
+### 2026-12-15 자동 검증 (Codex 구현, Claude 검토)
+
+- main `services/skill-groups.ts`(현재 버전 `ms_skill`·`ms_skillCommon`·`ms_job`으로 후보 계산, 버전별 캐시), IPC `skill-groups:list`·`skill-groups:apply`(현재 버전 skillID 확인, DB 오류 문구 변환), renderer `SkillGroupsView`·`useSkillGroups`·`group-model`, 스킬 목록 숨김 필터·체크박스·일괄 막대·묶음 표시·도우미 필터·상세 단건 숨김.
+- 「묶고 숨기기」와 해체 되돌리기는 DB `create`의 `hidden`·`hiddenReason`·`note`로 한 transaction에 처리한다(Claude가 DB API에 추가). 묶음 수정일은 DB `updatedAt`.
+- Electron typecheck, 테스트 53파일·453개, eslint·prettier, build, `git diff --check` 통과.
+- Playwright(개발 DB·1.2.421 데이터, 읽기만): 스킬 묶음 후보 468개와 형태·jobID 수·invisible 비율, 스킬 목록 `숨김 0개`·도우미 필터·체크박스·상세 「숨기기」 표시 확인.
+- 스킬 에디터는 아직 빈 화면이라 숨김 적용 대상이 없다(에디터 구현 때 적용).
+- 해체 뒤 되돌리기는 대표 skillID로 키를 다시 만들어, 구성이 바뀐 적 있는 묶음은 키가 달라질 수 있다.
+
+### native 확인 대기
+
+- [ ] 후보 묶기·묶고 숨기기·되돌리기, 묶음 이름·구성 수정·해체
+- [ ] 스킬 목록 숨기기·보이기(묶음 소속 확인창)와 숨김 항목 보기

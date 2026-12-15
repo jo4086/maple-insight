@@ -7,6 +7,7 @@ import {
   JobEditPage,
   OperationsPage,
   SkillListPage,
+  SkillGroupsPage,
   UploadPage,
   VersionedDataPage,
   VersionPreviewPage,
@@ -28,6 +29,7 @@ const routes: RouteObject[] = [
       { path: 'class/editor', element: <JobEditPage /> },
       { path: 'class/edit/:jobId', element: <JobEditPage /> },
       { path: 'skill', element: <SkillListPage /> },
+      { path: 'skill-groups', element: <SkillGroupsPage /> },
       { path: 'skill/editor', element: null },
       { path: 'operations', element: <OperationsPage /> },
       { path: '*', element: <DashboardPage /> }

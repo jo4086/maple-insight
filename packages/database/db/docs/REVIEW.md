@@ -287,3 +287,5 @@
 - `prisma validate`·`generate`, typecheck, lint, build, 단위 테스트 68개(신규 4), `git diff --check` 통과. 생성 client의 줄 끝 공백은 추가된 줄만 정리했다.
 - 임시 DB(`maple_job_class_scratch`): `migrate deploy`로 새 migration 적용, scratch 테스트 skill-group 1·job-class 4·skill-injection 3 통과. `migrate diff`로 새 테이블이 schema와 일치함을 확인(남은 차이 `game_data_versions.updated_at` 기본값은 이번 변경 전부터 있다).
 - 개발 DB 적용은 하지 않았다(별도 승인 대기). REQ004 GOAL·ROADMAP은 완료 처리하지 않는다.
+- 2026-12-15 사용자 승인으로 개발 DB에 `migrate deploy` 적용. `migrate status` up to date, 새 테이블 5개 생성·빈 상태를 읽기 전용으로 확인했다.
+- 이어서 `create`에 `hidden`·`hiddenReason`·`note`를 받고 목록에 `updatedAt`을 돌려주게 했다(「묶고 숨기기」 한 transaction). `updated_at`은 DB가 정한다. 단위 5개, 임시 DB scratch 1개, typecheck·lint·build 통과.
