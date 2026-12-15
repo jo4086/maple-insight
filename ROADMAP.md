@@ -100,9 +100,8 @@ Electron과 병행한다. 실제 API 표시 작업은 Electron publish의 선행
 
 - [x] `refactor/back-legacy-cleanup` 병합(#26, 2026-12-15): 패스파인더 2차 전직 이름 `에인션트 아처` 수정, back 직업 트리를 `@maple/data-class`로 대체, 장비 `classTypes` 배열(제논 → 도적·해적). 실제 캐릭터 조회 화면 확인은 하지 않았다.
 - [x] 참조 없는 Git 추적 legacy 파일 삭제(#26, 2026-12-15). 패키지 전체 build와 back·frontend·ingestor·erd typecheck 통과.
-- [ ] Git 미추적 legacy 폴더 정리: 사용자 확인 대기. 커밋 기록이 없어 지우면 휴지통이 유일한 사본이다.
-  - `legacy/`(94MB: `apps/ricemc`·`apps/note`, 예전 `db`(prisma), `packages/*`), `apps/legacy`(Vite 템플릿 README 1개)
-  - `apps/erd/legacy`(문서·roadmap), `apps/ingestor/legacy`, `apps/ingestor/src/legacy`, `packages/contracts/domain/src/character/legacy`
+- [x] Git 미추적 legacy 폴더 정리(2026-12-15): `legacy/`(`apps/ricemc`·`apps/note`·예전 `db`·`packages/*`), `apps/legacy`, `apps/erd/legacy`, `apps/ingestor/legacy`, `apps/ingestor/src/legacy`, `packages/contracts/domain/src/character/legacy`를 저장소 밖 `~/archive/maple_repo-legacy-2026-12-15.tar.gz`(로컬 전용, `.env` 포함, `node_modules`·`dist`·prisma 생성물 제외)로 보관하고 지웠다. 저장소가 공개라 커밋하지 않는다.
+- [x] 쓰지 않는 `apps/erd` 앱 삭제(#32).
 
 ## 앱 문서
 
