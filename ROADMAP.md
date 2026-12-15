@@ -98,12 +98,11 @@ Electron과 병행한다. 실제 API 표시 작업은 Electron publish의 선행
 
 ## 정리 대기
 
-- [ ] `refactor/back-legacy-cleanup` 브랜치(미병합, 2026-12-14): 패스파인더 2차 전직 이름 `에인션트 아처` 수정, back 직업 트리를 `@maple/data-class`로 대체, 장비 `classType`을 `classTypes` 배열로 변경(제논 → 도적·해적). 실제 캐릭터 조회 화면 확인은 하지 않았다.
-- [ ] 참조 없는 Git 추적 legacy 파일 삭제. 2026-12-14에 import·참조가 없고 tsconfig에서 제외됨을 확인했다. 다른 앱·패키지 파일이므로 범위 확인 뒤 진행한다.
-  - `packages/game-data/core/src/legacy/`, `packages/game-data/equipment/src/rule/weapon/weapon.legacy.ts`
-  - `packages/contracts/domain/src/character/class/legacy.ts`, `packages/contracts/domain/src/character/item-equipment.legacy`
-  - `apps/ingestor/src/config/env.legacy.ts`, `apps/ingestor/src/errors/app-error.legacy.ts`, `apps/erd/src/layout/EditorLayout/index.legacy.tsx`, `apps/frontend/tsconfig.{app,node}.legacy`
-- [ ] Git 미추적 legacy 폴더(`apps/erd/legacy`, `apps/ingestor/legacy`, `apps/ingestor/src/legacy`, `apps/legacy`, `legacy/`, `packages/contracts/domain/src/character/legacy`)의 사용 여부 확인. 삭제하면 휴지통으로만 복원된다.
+- [x] `refactor/back-legacy-cleanup` 병합(#26, 2026-12-15): 패스파인더 2차 전직 이름 `에인션트 아처` 수정, back 직업 트리를 `@maple/data-class`로 대체, 장비 `classTypes` 배열(제논 → 도적·해적). 실제 캐릭터 조회 화면 확인은 하지 않았다.
+- [x] 참조 없는 Git 추적 legacy 파일 삭제(#26, 2026-12-15). 패키지 전체 build와 back·frontend·ingestor·erd typecheck 통과.
+- [ ] Git 미추적 legacy 폴더 정리: 사용자 확인 대기. 커밋 기록이 없어 지우면 휴지통이 유일한 사본이다.
+  - `legacy/`(94MB: `apps/ricemc`·`apps/note`, 예전 `db`(prisma), `packages/*`), `apps/legacy`(Vite 템플릿 README 1개)
+  - `apps/erd/legacy`(문서·roadmap), `apps/ingestor/legacy`, `apps/ingestor/src/legacy`, `packages/contracts/domain/src/character/legacy`
 
 ## 앱 문서
 
