@@ -10,7 +10,7 @@ import type {
   DataDirectoryInfo
 } from '../../shared/types/data-file'
 
-import { formatLocalDate } from './release-date'
+import { uploadDate } from './release-date'
 
 export function useDataImport(
   currentVersion: string,
@@ -65,7 +65,7 @@ export function useDataImport(
     setConversionProgress(null)
     setRegistration(null)
     setConversionResult(null)
-    setReleasedOn(formatLocalDate(new Date()))
+    setReleasedOn(uploadDate(selected.clientPatch).date)
   }
 
   /** 설치된 클라이언트에서 CSV 6개를 추출해 그 폴더를 선택한 상태로 만든다. 변환은 사용자가 이어서 누른다. */
@@ -106,7 +106,10 @@ export function useDataImport(
       result = { status: 'failed', message: getErrorMessage(caught) }
     }
     setRegistration(result)
-    if (result.status === 'failed') return
+    if (result.status === 'failed') {
+      if (directory?.clientPatch) await refreshVersions()
+      return
+    }
     await refreshVersions(version)
     if (result.status === 'registered') notify(version, result)
   }
@@ -153,7 +156,7 @@ export function useDataImport(
 
         if (result.status === 'success') {
           await register(sessionId, result.summary.targetVersion)
-        }
+        } else if (directory.clientPatch && result.status === 'failed') await refreshVersions()
       }
     } catch (caught) {
       setError(getErrorMessage(caught))

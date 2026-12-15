@@ -1,4 +1,4 @@
-import { open, readFile, rm, stat } from 'node:fs/promises'
+import { open, rm, stat } from 'node:fs/promises'
 import { basename, dirname, extname } from 'node:path'
 
 import { app, dialog } from 'electron'
@@ -29,6 +29,7 @@ import {
   type PreparedDataVersionWorkspace
 } from '../services/versions/data-version-workspace'
 import { registerSavedGameData, type SavedGameData } from '../services/versions/game-data-sync'
+import { savedPatchInfo } from '../services/versions/patch-history'
 
 import type { MainIpcContext } from './register'
 
@@ -92,12 +93,6 @@ function isDirectoryConversionRequest(value: unknown): value is DataDirectoryCon
   )
 }
 
-async function readSavedReleasedOn(manifestPath: string): Promise<string | null> {
-  const manifest: unknown = JSON.parse(await readFile(manifestPath, 'utf8'))
-  const value = (manifest as { releasedOn?: unknown } | null)?.releasedOn
-  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null
-}
-
 export function registerDataImportHandlers(context: MainIpcContext): string[] {
   const {
     ipcMain,
@@ -107,6 +102,8 @@ export function registerDataImportHandlers(context: MainIpcContext): string[] {
     resolveManagedDataRoot
   } = context
 
+  let extraction:
+    { directory: string; version: string; minor: number; patchedAt: string } | undefined
   const saved = new WeakMap<Electron.WebContents, SavedGameData & { sessionId: string }>()
   const registering = new Set<string>()
   ipcMain.handle('data-directory:register', async (event, sessionId: unknown) => {
@@ -162,6 +159,7 @@ export function registerDataImportHandlers(context: MainIpcContext): string[] {
     const directory = await inspectDataDirectory(directoryPath)
     const { resolveGameDataVersion } = await import('@maple/db/game-data-version')
     const version = resolveGameDataVersion(directory.name)
+    extraction = undefined
     selectedDataDirectoryPaths.clear()
     selectedDataDirectoryPaths.add(directoryPath)
     return {
@@ -258,6 +256,11 @@ export function registerDataImportHandlers(context: MainIpcContext): string[] {
         throw new Error('Native dialog에서 선택하지 않은 폴더는 변환할 수 없습니다.')
       }
 
+      const patch =
+        extraction?.directory === request.directoryPath &&
+        extraction.version === request.targetVersion
+          ? extraction
+          : undefined
       const key = operationKey(event.sender.id, request.sessionId)
       if (activeConversions.has(key)) {
         throw new Error('이미 실행 중인 폴더 변환 세션입니다.')
@@ -288,19 +291,26 @@ export function registerDataImportHandlers(context: MainIpcContext): string[] {
           }
         })
         temporarySessionDirectory = dirname(summary.outputPath)
-        prepared = await prepareDataVersionWorkspace({
-          dataRoot: resolveManagedDataRoot(),
-          sessionId: request.sessionId,
-          sourceDirectory: request.directoryPath,
-          conversion: summary,
-          environment: version.environment,
-          releasedOn: request.releasedOn
-        })
+        prepared = await context.serializeVersionMutation(async () => {
+          const workspace = await prepareDataVersionWorkspace({
+            patch,
+            dataRoot: resolveManagedDataRoot(),
+            sessionId: request.sessionId,
+            sourceDirectory: request.directoryPath,
+            conversion: summary,
+            environment: version.environment,
+            releasedOn: request.releasedOn
+          })
 
-        await commitDataVersionWorkspace(prepared)
+          await commitDataVersionWorkspace(workspace).catch(async (error) => {
+            await discardDataVersionWorkspace(workspace)
+            throw error
+          })
+          return workspace
+        })
         // An already saved version keeps the release date recorded when it was first saved.
         const releasedOn = prepared.alreadySaved
-          ? await readSavedReleasedOn(prepared.manifestPath)
+          ? (prepared.savedReleasedOn ?? null)
           : request.releasedOn
         saved.set(event.sender, {
           sessionId: request.sessionId,
@@ -394,9 +404,24 @@ export function registerDataImportHandlers(context: MainIpcContext): string[] {
         }
       )
       const directory = await inspectDataDirectory(result.directory)
+      const info = await savedPatchInfo(
+        resolveManagedDataRoot(),
+        version.environment,
+        version.version
+      )
+      const { minor, patchedAt, patchKind } = client
+      extraction =
+        minor !== null && patchedAt
+          ? { directory: result.directory, version: version.version, minor, patchedAt }
+          : undefined
       selectedDataDirectoryPaths.clear()
       selectedDataDirectoryPaths.add(result.directory)
-      return { ...directory, detectedVersion: version.version, environment: version.environment }
+      return {
+        ...directory,
+        clientPatch: { minor, patchedAt, patchKind, savedReleasedOn: info?.releasedOn },
+        detectedVersion: version.version,
+        environment: version.environment
+      }
     } finally {
       clientExportActive = false
     }

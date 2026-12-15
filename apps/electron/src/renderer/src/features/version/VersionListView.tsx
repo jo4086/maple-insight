@@ -2,13 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 
 import { PageHeader } from '../../components/ui/PageHeader'
 
-export type RegisteredVersion = {
-  version: string
-  releasedOn: string | null
-  createdAt: string
-  environment: 'test' | 'production' | 'copy'
-  status: 'ready' | 'importing'
-}
+export type RegisteredVersion = import('../../../../shared/data-versions').RegisteredDataVersion
 
 function formatReleasedOn(value: string | null): string {
   if (!value) return '미등록'
@@ -251,6 +245,14 @@ export function VersionListView({
                         <span className="ml-2 rounded bg-app-accent px-1.5 py-0.5 font-sans text-caption text-app-accent-contrast">
                           현재
                         </span>
+                      )}
+                      {registeredVersion.lastMinorPatch && (
+                        <div className="mt-1 font-sans text-caption font-normal text-app-muted">
+                          마이너 {registeredVersion.lastMinorPatch.minor} ·{' '}
+                          {registeredVersion.lastMinorPatch.result === 'changed'
+                            ? '데이터 변경'
+                            : '변화 없음'}
+                        </div>
                       )}
                     </td>
                     <td className="w-[400px] px-5 py-0 text-app-muted">

@@ -7,7 +7,27 @@ import type { InstalledClientVersion } from '../../../shared/skill-images'
 
 const execFileAsync = promisify(execFile)
 const patchUrlPattern = /\/(Patch|PatchT)\/(\d{3,5})\//g
-const patchStepPattern = /->\s*(\d{3,5})_\d+\)/g
+const patchStepPattern = /\((\d{3,5})_\d+\s*->\s*(\d{3,5})_(\d+)\)/g
+
+export function parsePatchDetails(text: string, modified: Date) {
+  const step = [...text.matchAll(patchStepPattern)].at(-1)
+  const minor = step ? Number(step[3]) : null
+  const patchKind =
+    minor && step && Number(step[1]) === Number(step[2]) ? ('minor' as const) : ('regular' as const)
+  const stamp = /\b(\d{2}-\d{2})[ \t]+\d{2}:\d{2}\b/.exec(text)
+  const today = [modified.getMonth() + 1, modified.getDate()]
+    .map((n) => String(n).padStart(2, '0'))
+    .join('-')
+  const day = stamp?.[1] ?? today
+  const year = modified.getFullYear() - Number(day > today)
+  const candidate = year + '-' + day
+  const date = new Date(candidate)
+  const patchedAt =
+    Number.isFinite(date.getTime()) && date.toISOString().startsWith(candidate)
+      ? candidate
+      : modified.getFullYear() + '-' + today
+  return { minor, patchKind, patchedAt }
+}
 
 export type PatcherLogVersion =
   | { server: 'live' | 'test'; version: string }
@@ -30,7 +50,7 @@ export function parsePatcherLogVersion(text: string): PatcherLogVersion | null {
       ? { server: 'test', version: `1.2.${patch - 1000}` }
       : { server: 'test', version: null, patch: String(patch) }
   }
-  const step = [...text.matchAll(patchStepPattern)].at(-1)?.[1]
+  const step = [...text.matchAll(patchStepPattern)].at(-1)?.[2]
   return step === undefined ? null : { server: 'live', version: `1.2.${Number(step)}` }
 }
 
@@ -57,7 +77,8 @@ export async function detectInstalledClientVersion(
   }
   try {
     const [bytes, stats] = await Promise.all([readFile(logPath), stat(logPath)])
-    const parsed = parsePatcherLogVersion(bytes.toString('latin1'))
+    const text = bytes.toString('latin1')
+    const parsed = parsePatcherLogVersion(text)
     if (!parsed)
       return { status: 'unknown', reason: 'Patcher.log에서 패치 번호를 찾지 못했습니다.' }
     if (parsed.version === null)
@@ -69,6 +90,7 @@ export async function detectInstalledClientVersion(
       status: 'detected',
       server: parsed.server,
       version: parsed.version,
+      ...parsePatchDetails(text, stats.mtime),
       loggedAt: stats.mtime.toISOString()
     }
   } catch (error) {

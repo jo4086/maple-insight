@@ -47,6 +47,13 @@ describe('VersionListView', () => {
             releasedOn: '2026-10-15T00:00:00.000Z',
             createdAt: '2026-10-15T00:00:00.000Z',
             environment: 'production',
+            lastMinorPatch: {
+              minor: 4,
+              result: 'unchanged',
+              patchedAt: '2026-11-24',
+              checkedAt: '2026-11-25',
+              files: []
+            },
             status: 'ready'
           }
         ]}
@@ -54,6 +61,7 @@ describe('VersionListView', () => {
       />
     )
 
+    expect(markup).toContain('마이너 4 · 변화 없음')
     expect(markup).toContain('2026. 10. 15.')
   })
 

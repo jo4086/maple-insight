@@ -15,6 +15,7 @@ import {
   listSkillImageData,
   resolveWzPath
 } from '../services/skills/skill-images'
+import { savedPatchInfo } from '../services/versions/patch-history'
 
 import type { MainIpcContext } from './register'
 
@@ -132,7 +133,17 @@ export function registerSkillImageHandlers(context: MainIpcContext): string[] {
     } catch (error) {
       return { status: 'unknown', reason: (error as Error).message }
     }
-    return detectInstalledClientVersion(wzPath)
+    const client = await detectInstalledClientVersion(wzPath)
+    if (client.status !== 'detected' || client.minor === null) return client
+    const info = await savedPatchInfo(
+      context.resolveManagedDataRoot(),
+      client.server === 'test' ? 'test' : 'production',
+      client.version
+    )
+    return {
+      ...client,
+      needsPatchCheck: !!info && !info.patches.some((p) => p.minor === client.minor)
+    }
   })
 
   return [listChannel, extractChannel, extractAllChannel, clientVersionChannel]

@@ -13,7 +13,16 @@ export type DeleteDataVersionRequest = {
   confirmationVersion: string
 }
 
+export type MinorPatch = {
+  minor: number
+  patchedAt: string
+  checkedAt: string
+  result: 'unchanged' | 'changed'
+  files: string[]
+}
+
 export type RegisteredDataVersion = {
+  lastMinorPatch?: MinorPatch
   version: string
   environment: 'production' | 'test' | 'copy'
   releasedOn: string | null
