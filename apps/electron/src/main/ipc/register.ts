@@ -7,6 +7,7 @@ import { registerDataVersionHandlers } from './data-versions'
 import { registerJobCatalogHandlers } from './job-catalog'
 import { registerJobDataHandlers } from './job-data'
 import { registerJobDbHandlers } from './job-db'
+import { registerJobEditorDraftHandlers } from './job-editor-drafts'
 import { registerRawDataDiffHandlers } from './raw-data-diff'
 import { registerScreenshotHandlers } from './screenshot'
 import { registerSkillDataHandlers } from './skill-data'
@@ -23,6 +24,7 @@ export function registerIpcHandlers(context: MainIpcContext): () => void {
     ...registerJobDataHandlers(context),
     ...registerJobCatalogHandlers(context),
     ...registerJobDbHandlers(context),
+    ...registerJobEditorDraftHandlers(context),
     ...registerSkillDataHandlers(context),
     ...registerSkillImageHandlers(context),
     ...registerRawDataDiffHandlers(context),

@@ -1,22 +1,24 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 
-import { useWorkspace } from '../../app/WorkspaceContext'
+import { useWorkspace, type NavigationGuard } from '../../app/WorkspaceContext'
 
-export function useNavigationWarning(message: string): void {
+export function useNavigationWarning(message: string, guard?: NavigationGuard): void {
   const { setNavigationGuard } = useWorkspace()
 
-  useEffect(() => {
-    setNavigationGuard(message)
+  useLayoutEffect(() => {
     if (!message) return
+    setNavigationGuard(guard ?? (() => window.confirm(message)))
 
     const warn = (event: BeforeUnloadEvent): void => {
       event.preventDefault()
       event.returnValue = message
     }
-    window.addEventListener('beforeunload', warn)
+    // The job editor coordinates native closing through main. Other editors
+    // still rely on beforeunload to protect unsaved inline changes.
+    if (!guard) window.addEventListener('beforeunload', warn)
     return () => {
-      window.removeEventListener('beforeunload', warn)
-      setNavigationGuard('')
+      if (!guard) window.removeEventListener('beforeunload', warn)
+      setNavigationGuard(null)
     }
-  }, [message, setNavigationGuard])
+  }, [guard, message, setNavigationGuard])
 }

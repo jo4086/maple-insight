@@ -1,3 +1,8 @@
+import type {
+  JobEditorDraft,
+  JobEditorDraftInput,
+  JobEditorDraftSummary
+} from '../shared/job-editor-drafts'
 import type { JobDbApplyResult, JobDbPreview } from '../shared/job-db'
 type DataFileInfo = {
   name: string
@@ -69,6 +74,13 @@ type MapleAdminApi = {
   copySelectedJobDraftRecovery: (
     request: CopySelectedJobDraftRecoveryRequest
   ) => Promise<CopySelectedJobDraftRecoveryResult>
+  writeJobEditorDraft: (input: JobEditorDraftInput) => Promise<void>
+  readJobEditorDraft: (classKey: string) => Promise<JobEditorDraft | null>
+  clearJobEditorDraft: (classKey: string) => Promise<void>
+  listJobEditorDrafts: () => Promise<JobEditorDraftSummary[]>
+  setJobEditorCloseGuard: (enabled: boolean) => Promise<void>
+  confirmJobEditorClose: () => Promise<void>
+  onJobEditorCloseRequest: (listener: () => void) => () => void
   savePendingJobEdit: (request: SaveJobDraftRequest) => Promise<JobDraft>
   clearPendingJobEdit: (classKey: string) => Promise<JobCatalog>
   listRegisteredDataVersions: () => Promise<RegisteredDataVersion[]>

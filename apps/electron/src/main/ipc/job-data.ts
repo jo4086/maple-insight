@@ -4,6 +4,7 @@ import type {
   JobDataSnapshot,
   JobDraftRecoveryPreview
 } from '../../shared/job-data'
+import { isJobDataVersion as isVersion } from '../../shared/job-editor-drafts'
 import {
   copySelectedJobDraftRecovery,
   listJobData,
@@ -11,6 +12,8 @@ import {
 } from '../services/jobs/job-data'
 
 import type { MainIpcContext } from './register'
+
+export { isVersion }
 
 const LIST_JOB_DATA_CHANNEL = 'job-data:list'
 const PREVIEW_JOB_DRAFT_RECOVERY_CHANNEL = 'job-data:draft-recovery:preview'
@@ -39,19 +42,6 @@ function isCopySelectedJobDraftRecoveryRequest(
     SHA256_PATTERN.test(value.sourceSha256) &&
     typeof value.jobId === 'string' &&
     JOB_ID_PATTERN.test(value.jobId)
-  )
-}
-
-export function isVersion(value: unknown): value is string {
-  return (
-    typeof value === 'string' &&
-    /^\d+\.\d+\.\d+$/.test(value) &&
-    value.split('.').every((part) => Number.isSafeInteger(Number(part))) &&
-    value ===
-      value
-        .split('.')
-        .map((part) => String(Number(part)))
-        .join('.')
   )
 }
 

@@ -1,14 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 
 import type { JobDataSnapshot, JobDraft } from '../../../../shared/job-data'
+import type { JobEditorDraft } from '../../../../shared/job-editor-drafts'
 import { pendingWeaponOption } from '../../../../shared/job-weapons'
 import { getErrorMessage } from '../../shared/lib/error-message'
 
 import { ClassGroupPicker } from './ClassGroupPicker'
 import { DraftRecoveryReview } from './editor/DraftRecoveryReview'
+import { JobEditorCloseDialog } from './editor/JobEditorCloseDialog'
 import { JobLoadDialog } from './editor/JobLoadDialog'
 import { WeaponPicker } from './editor/WeaponPicker'
+import { scheduleJobEditorTempSave } from './job-editor-temp-save'
 import {
   decodeJobId,
   draftForGroup,
@@ -17,7 +20,6 @@ import {
   jobDraftChanged,
   jobDraftForSave,
   jobEditPath,
-  mergeSavedDraft,
   rebaseJobDraft,
   validateJobDraft,
   withPersistedRevision
@@ -44,176 +46,263 @@ function LabeledField({
   )
 }
 
+const discardWarning = '저장하지 않은 변경이 있습니다. 변경을 버리고 나갈까요?'
+
 export function JobEditView({ version }: { version: string }): React.JSX.Element {
-  const navigate = useNavigate()
   const { jobId: encodedJobId } = useParams()
   const jobId = decodeJobId(encodedJobId)
-  const editorIdentity = `${version}:${jobId}`
-  const editorContext = useRef({ generation: 0, identity: editorIdentity })
-  if (editorContext.current.identity !== editorIdentity) {
-    editorContext.current = {
-      generation: editorContext.current.generation + 1,
-      identity: editorIdentity
-    }
-  }
-  const editorGeneration = editorContext.current.generation
+  return <JobEditor key={`${version}:${jobId}`} version={version} jobId={jobId} />
+}
+
+function JobEditor({ version, jobId }: { version: string; jobId: string }): React.JSX.Element {
+  const navigate = useNavigate()
   const [snapshot, setSnapshot] = useState<JobDataSnapshot | null>(null)
   const [loadOpen, setLoadOpen] = useState(false)
   const taxonomy = useJobCatalog(version, undefined, snapshot?.taxonomy)
   const [draft, setDraft] = useState<JobDraft | null>(null)
+  const [baseline, setBaseline] = useState<JobDraft | null>(null)
+  const [recovery, setRecovery] = useState<JobEditorDraft | null>(null)
+  const [tempSavedDraft, setTempSavedDraft] = useState<JobDraft | null>(null)
+  const [tempError, setTempError] = useState('')
+  const [cleanupNeeded, setCleanupNeeded] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [closeOpen, setCloseOpen] = useState(false)
   const [staleConflict, setStaleConflict] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const hydrated = useRef(false)
-  const editSequence = useRef(0)
-  const saveChain = useRef<Promise<void>>(Promise.resolve())
-  const pendingSaves = useRef(new Map<number, number>())
-  const persistedDrafts = useRef(new Map<number, JobDraft>())
-  const persistedDraft = useRef<JobDraft | null>(null)
-  const lastQueuedSequence = useRef(-1)
+  const busy = useRef(false)
+  const hasTemp = useRef(false)
+  const cancelTempSave = useRef<(() => void) | null>(null)
+  const group = editableJobGroup(snapshot, jobId)
+  const classKey = group?.classKey
   const dirty = Boolean(
-    draft &&
-    persistedDraft.current &&
-    jobDraftChanged(
-      withPersistedRevision(persistedDraft.current, 0),
-      withPersistedRevision(draft, 0)
-    )
+    draft && baseline && jobDraftChanged(baseline, withPersistedRevision(draft, baseline.revision))
   )
-  const warning =
-    dirty || saving
-      ? '자동 저장이 끝나지 않았습니다. 이동하면 최근 변경사항이 사라질 수 있습니다.'
-      : ''
-  useNavigationWarning(warning)
+  const recoveryChanged = Boolean(
+    recovery &&
+    baseline &&
+    (recovery.version !== version ||
+      recovery.baseline.revision !== (group?.databaseRevision ?? 0) ||
+      recovery.baseline.jobName !== baseline.jobName ||
+      Boolean(recovery.baseline.pendingDbEdit) !== Boolean(baseline.pendingDbEdit) ||
+      jobDraftChanged(recovery.baseline, baseline))
+  )
 
   useEffect(() => {
-    let active = true
-    const isCurrentEditor = (): boolean =>
-      active &&
-      editorContext.current.generation === editorGeneration &&
-      editorContext.current.identity === editorIdentity
-
-    hydrated.current = false
-    editSequence.current = 0
-    persistedDraft.current = null
-    persistedDrafts.current.delete(editorGeneration)
-    pendingSaves.current.set(editorGeneration, 0)
-    setSnapshot(null)
-    setDraft(null)
-    setSaving(false)
-    setStaleConflict(false)
-    setMessage('')
-    setError('')
     if (!version) return
+    let active = true
     void loadJobDataAfterCatalogWrites(version)
-      .then((next) => {
-        if (!isCurrentEditor()) return
-        if (!jobId) {
-          setSnapshot(next)
-          return
-        }
-        const savedDraft = next.drafts.find((candidate) => candidate.jobId === jobId)
-        const job = next.jobs.find((candidate) => candidate.jobId === jobId) ?? null
-        const representativeGroup = editableJobGroup(next, jobId)
-        if (!job || !representativeGroup) {
-          setSnapshot(next)
-          setError('현재 버전에서 편집할 대표 직업을 찾을 수 없습니다.')
-          return
-        }
-        const loaded = savedDraft ?? draftForGroup(job, representativeGroup)
-        persistedDrafts.current.set(editorGeneration, loaded)
-        persistedDraft.current = loaded
-        lastQueuedSequence.current = -1
+      .then(async (next) => {
+        if (!active) return
         setSnapshot(next)
+        if (!jobId) return
+
+        const job = next.jobs.find((candidate) => candidate.jobId === jobId)
+        const representativeGroup = editableJobGroup(next, jobId)
+        if (!job || !representativeGroup)
+          throw new Error('현재 버전에서 편집할 대표 직업을 찾을 수 없습니다.')
+
+        const loaded =
+          next.drafts.find((candidate) => candidate.jobId === jobId) ??
+          draftForGroup(job, representativeGroup)
+        const stored = await window.api.readJobEditorDraft(representativeGroup.classKey)
+        if (!active) return
+        hasTemp.current = Boolean(stored)
+        setRecovery(stored)
+        setBaseline(loaded)
         setDraft(loaded)
-        queueMicrotask(() => {
-          if (isCurrentEditor()) hydrated.current = true
-        })
       })
       .catch((caught: unknown) => {
-        if (isCurrentEditor()) setError(getErrorMessage(caught))
+        if (active) setError(getErrorMessage(caught))
       })
     return () => {
       active = false
     }
-  }, [editorGeneration, editorIdentity, jobId, version])
+  }, [jobId, version])
 
-  const save = useCallback(
-    (candidate: JobDraft, sequence: number, announce: boolean): void => {
-      const isCurrentEditor = (): boolean =>
-        editorContext.current.generation === editorGeneration &&
-        editorContext.current.identity === editorIdentity
-      if (!isCurrentEditor()) return
-      const validationErrors = validateJobDraft(candidate)
-      if (validationErrors.length) {
-        setError(validationErrors.join(' '))
-        return
-      }
+  const clearTemp = useCallback(async (key: string): Promise<void> => {
+    await window.api.clearJobEditorDraft(key)
+    hasTemp.current = false
+    setTempSavedDraft(null)
+    setTempError('')
+    setCleanupNeeded(false)
+  }, [])
 
-      pendingSaves.current.set(
-        editorGeneration,
-        (pendingSaves.current.get(editorGeneration) ?? 0) + 1
-      )
-      setSaving(true)
-      setError('')
-      saveChain.current = saveChain.current.then(async () => {
+  const runOperation = useCallback(async (operation: () => Promise<void>): Promise<boolean> => {
+    if (busy.current) return false
+    busy.current = true
+    cancelTempSave.current?.()
+    setSaving(true)
+    setError('')
+    try {
+      await operation()
+      return true
+    } catch (caught) {
+      setError(getErrorMessage(caught))
+      return false
+    } finally {
+      busy.current = false
+      setSaving(false)
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    if (!draft || !baseline || !classKey || saving || recovery) return
+    if (!dirty) {
+      // Returning all fields to their original values also removes any prior autosave.
+      if (!hasTemp.current || cleanupNeeded) return
+      void runOperation(async () => {
         try {
-          if (!isCurrentEditor()) return
-          const revision =
-            persistedDrafts.current.get(editorGeneration)?.revision ?? candidate.revision
-          const requestDraft = jobDraftForSave(candidate, revision)
-          const group = editableJobGroup(snapshot, candidate.jobId)
-          if (!group) throw new Error('편집할 대표 직업을 찾을 수 없습니다.')
-          const saved = await window.api.savePendingJobEdit({
-            version,
-            classKey: group.classKey,
-            draft: requestDraft
-          })
-          if (!isCurrentEditor()) return
-          persistedDrafts.current.set(editorGeneration, saved)
-          persistedDraft.current = saved
-          setDraft((current) =>
-            current && sequence !== editSequence.current ? mergeSavedDraft(current, saved) : saved
-          )
-          setError('')
-          if (announce && sequence === editSequence.current) {
-            setMessage('작업본을 저장했습니다.')
-          }
+          await clearTemp(classKey)
         } catch (caught) {
-          if (!isCurrentEditor()) return
-          const stale = isStaleJobDraftError(caught)
-          setStaleConflict(stale)
-          setError(
-            stale
-              ? '편집을 시작한 뒤 DB revision이 바뀌었습니다. 현재 입력은 유지되며 사용자 선택 전에는 자동 재시도하지 않습니다.'
-              : `${getErrorMessage(caught)} 저장하기를 눌러 다시 시도하세요.`
-          )
-        } finally {
-          const remaining = Math.max(0, (pendingSaves.current.get(editorGeneration) ?? 1) - 1)
-          pendingSaves.current.set(editorGeneration, remaining)
-          if (isCurrentEditor() && remaining === 0) setSaving(false)
+          setCleanupNeeded(true)
+          throw caught
         }
       })
-    },
-    [editorGeneration, editorIdentity, snapshot, version]
-  )
+      return
+    }
+    if (tempSavedDraft === draft) return
+    cancelTempSave.current = scheduleJobEditorTempSave(
+      window.api,
+      { jobId, classKey, version, draft, baseline },
+      () => {
+        hasTemp.current = true
+      },
+      () => {
+        setTempSavedDraft(draft)
+        setTempError('')
+      },
+      (caught) => setTempError(getErrorMessage(caught))
+    )
+    return () => {
+      cancelTempSave.current?.()
+      cancelTempSave.current = null
+    }
+  }, [
+    baseline,
+    classKey,
+    cleanupNeeded,
+    clearTemp,
+    dirty,
+    draft,
+    jobId,
+    recovery,
+    runOperation,
+    saving,
+    tempSavedDraft,
+    version
+  ])
 
-  useEffect(() => {
-    if (!hydrated.current || !dirty || !draft || error || staleConflict) return
-    const sequence = editSequence.current
-    if (lastQueuedSequence.current === sequence) return
-    const timer = window.setTimeout(() => {
-      if (lastQueuedSequence.current === sequence) return
-      lastQueuedSequence.current = sequence
-      save(draft, sequence, false)
-    }, 700)
-    return () => window.clearTimeout(timer)
-  }, [dirty, draft, error, save, staleConflict])
+  const discardChanges = useCallback(async (): Promise<boolean> => {
+    if (!classKey) return false
+    return runOperation(async () => {
+      await clearTemp(classKey)
+      setDraft(baseline)
+      setRecovery(null)
+      setStaleConflict(false)
+    })
+  }, [baseline, classKey, clearTemp, runOperation])
+
+  const confirmNavigation = useCallback((): boolean | Promise<boolean> => {
+    if (busy.current) return false
+    if (!dirty && !cleanupNeeded) return true
+    return window.confirm(discardWarning) && discardChanges()
+  }, [cleanupNeeded, dirty, discardChanges])
+  const guarded = dirty || saving || cleanupNeeded
+  useNavigationWarning(guarded ? discardWarning : '', confirmNavigation)
+
+  useLayoutEffect(() => window.api.onJobEditorCloseRequest(() => setCloseOpen(true)), [])
+  useLayoutEffect(() => {
+    const setGuard = (enabled: boolean): void => {
+      void window.api.setJobEditorCloseGuard(enabled).catch((caught: unknown) => {
+        if (enabled) setError(getErrorMessage(caught))
+      })
+    }
+    if (guarded) setGuard(true)
+    return () => {
+      if (guarded) setGuard(false)
+    }
+  }, [guarded])
+
+  const commitDraft = async (
+    candidate: JobDraft,
+    key: string,
+    successMessage: string
+  ): Promise<void> => {
+    const validationErrors = validateJobDraft(candidate)
+    if (validationErrors.length) throw new Error(validationErrors.join(' '))
+    let saved: JobDraft
+    try {
+      saved = await window.api.savePendingJobEdit({
+        version,
+        classKey: key,
+        draft: jobDraftForSave(candidate)
+      })
+    } catch (caught) {
+      const stale = isStaleJobDraftError(caught)
+      setStaleConflict(stale)
+      if (stale)
+        throw new Error('편집을 시작한 뒤 DB revision이 바뀌었습니다. 현재 입력을 유지했습니다.')
+      throw caught
+    }
+    setBaseline(saved)
+    setDraft(saved)
+    setStaleConflict(false)
+    try {
+      await clearTemp(key)
+    } catch (caught) {
+      setCleanupNeeded(true)
+      throw new Error(
+        `작업본을 저장했지만 임시 저장을 지우지 못했습니다. ${getErrorMessage(caught)}`
+      )
+    }
+    setMessage(successMessage)
+  }
+
+  const explicitSave = async (): Promise<boolean> => {
+    if (!draft || !classKey) return false
+    if (staleConflict) {
+      setError('최신 기준으로 재시도한 뒤 창을 닫아 주세요.')
+      return false
+    }
+    if (!dirty && !cleanupNeeded) return true
+    return runOperation(async () => {
+      if (dirty) await commitDraft(draft, classKey, '작업본을 저장했습니다.')
+      else await clearTemp(classKey)
+    })
+  }
+
+  const refreshLatest = async (retry: boolean): Promise<void> => {
+    if (!version || !draft || !baseline) return
+    if (!retry && !window.confirm('현재 입력을 버리고 최신 작업본을 불러올까요?')) return
+    await runOperation(async () => {
+      const next = await window.api.listJobData(version)
+      const latestGroup = editableJobGroup(next, jobId)
+      const job = next.jobs.find((item) => item.jobId === jobId)
+      if (!latestGroup || !job) throw new Error('편집할 대표 직업을 찾을 수 없습니다.')
+      const latest = withPersistedRevision(
+        next.drafts.find((item) => item.jobId === jobId) ?? draftForGroup(job, latestGroup),
+        latestGroup.databaseRevision ?? 0
+      )
+      if (classKey && (!retry || classKey !== latestGroup.classKey)) await clearTemp(classKey)
+      setSnapshot(next)
+      setBaseline(latest)
+      setStaleConflict(false)
+      if (retry) {
+        const candidate = rebaseJobDraft(baseline, draft, latest)
+        setDraft(candidate)
+        await commitDraft(candidate, latestGroup.classKey, '최신 기준으로 작업본을 저장했습니다.')
+      } else {
+        setDraft(latest)
+        setMessage('최신 작업본을 불러왔습니다.')
+      }
+    })
+  }
 
   const update = <K extends keyof JobDraft>(key: K, value: JobDraft[K]): void => {
-    if (!draft || editorContext.current.generation !== editorGeneration) return
-    editSequence.current += 1
+    if (busy.current || recovery) return
     setMessage('')
+    setTempError('')
     if (!staleConflict) setError('')
     setDraft((current) => (current ? { ...current, [key]: value } : current))
   }
@@ -231,82 +320,31 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
       ]
     : snapshotWeapons
 
-  const explicitSave = (): void => {
-    if (!draft || !dirty || saving) return
-    const errors = validateJobDraft(draft)
-    if (errors.length) {
-      setError(errors.join(' '))
-      return
-    }
-    setError('')
-    lastQueuedSequence.current = editSequence.current
-    save(draft, editSequence.current, true)
-  }
-
-  const refreshLatest = async (retry: boolean): Promise<void> => {
-    const baseline = persistedDraft.current
-    if (!version || !draft || !baseline) return
-    if (!retry && !window.confirm('현재 입력을 버리고 최신 작업본을 불러올까요?')) return
-    const generation = editorGeneration
-    const identity = editorIdentity
-    const isCurrentEditor = (): boolean =>
-      editorContext.current.generation === generation && editorContext.current.identity === identity
-    setSaving(true)
-    try {
-      const next = await window.api.listJobData(version)
-      if (!isCurrentEditor()) return
-      const group = editableJobGroup(next, jobId)
-      const job = next.jobs.find((item) => item.jobId === jobId)
-      if (!group || !job) throw new Error('편집할 대표 직업을 찾을 수 없습니다.')
-      const latest = withPersistedRevision(
-        next.drafts.find((item) => item.jobId === jobId) ?? draftForGroup(job, group),
-        group.databaseRevision ?? 0
-      )
-      setSnapshot(next)
-      persistedDrafts.current.set(generation, latest)
-      persistedDraft.current = latest
-      setStaleConflict(false)
-      setError('')
-      if (retry) {
-        const candidate = jobDraftForSave(rebaseJobDraft(baseline, draft, latest))
-        const validationErrors = validateJobDraft(candidate)
-        if (validationErrors.length) throw new Error(validationErrors.join(' '))
-        setDraft(candidate)
-        const sequence = editSequence.current
-        lastQueuedSequence.current = sequence
-        const saved = await window.api.savePendingJobEdit({
-          version,
-          classKey: group.classKey,
-          draft: candidate
-        })
-        if (!isCurrentEditor()) return
-        persistedDrafts.current.set(generation, saved)
-        persistedDraft.current = saved
-        setDraft((current) =>
-          current && sequence !== editSequence.current ? mergeSavedDraft(current, saved) : saved
-        )
-        setMessage('최신 기준으로 작업본을 저장했습니다.')
-      } else {
-        setDraft(latest)
-        setMessage('최신 작업본을 불러왔습니다.')
-      }
-    } catch (caught) {
-      if (!isCurrentEditor()) return
-      setStaleConflict(isStaleJobDraftError(caught))
-      setError(getErrorMessage(caught))
-    } finally {
-      if (isCurrentEditor()) setSaving(false)
-    }
-  }
-
-  const confirmNavigation = (message: string): boolean => !warning || window.confirm(message)
-
-  const loadJob = (nextJobId: string): void => {
+  const loadJob = async (nextJobId: string): Promise<void> => {
     if (nextJobId !== jobId) {
-      if (!confirmNavigation(warning)) return
+      const allowed = confirmNavigation()
+      if (!(await allowed)) {
+        if (typeof allowed !== 'boolean') setLoadOpen(false)
+        return
+      }
       navigate(jobEditPath(nextJobId))
     }
     setLoadOpen(false)
+  }
+
+  const closeWindow = async (save: boolean): Promise<void> => {
+    if (busy.current) return
+    setCloseOpen(false)
+    const canClose = save ? await explicitSave() : await discardChanges()
+    if (!canClose) {
+      setLoadOpen(false)
+      return
+    }
+    try {
+      await window.api.confirmJobEditorClose()
+    } catch (caught) {
+      setError(getErrorMessage(caught))
+    }
   }
 
   return (
@@ -318,7 +356,8 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
           </p>
           <h1 className="my-2 text-page-title font-bold tracking-page-title">직업 에디터</h1>
           <p className="m-0 text-small text-app-muted">
-            변경사항은 DB 반영 대기 목록에 자동 저장됩니다.
+            「저장하기」를 눌러야 DB 반영 대기 목록에 등록됩니다. 입력 중인 내용은 임시 저장되어
+            앱이 비정상 종료되면 복구할 수 있습니다.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -327,9 +366,9 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
               className={`text-small ${dirty || saving ? 'text-app-warning' : 'text-app-accent'}`}
             >
               {saving
-                ? '자동 저장 중...'
+                ? '저장 중...'
                 : dirty
-                  ? '자동 저장 대기'
+                  ? `저장하지 않은 변경 · ${tempError ? '임시 저장 실패' : tempSavedDraft === draft ? '임시 저장됨' : '임시 저장 대기'}`
                   : `저장됨 · revision ${draft.revision}`}
             </span>
           )}
@@ -341,16 +380,64 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
 
       {loadOpen && (
         <JobLoadDialog
-          key={editorIdentity}
           snapshot={snapshot}
           loading={!snapshot && Boolean(version) && !error}
           error={snapshot ? '' : error}
           currentJobId={jobId}
           onClose={() => setLoadOpen(false)}
-          onConfirm={loadJob}
+          onConfirm={(nextJobId) => void loadJob(nextJobId)}
         />
       )}
 
+      {closeOpen && (
+        <JobEditorCloseDialog
+          saving={saving}
+          onSave={() => void closeWindow(true)}
+          onDiscard={() => void closeWindow(false)}
+          onCancel={() => setCloseOpen(false)}
+        />
+      )}
+
+      {recovery && baseline && (
+        <div
+          className="mb-4 flex flex-wrap items-center gap-2 rounded-sm border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning"
+          role="status"
+        >
+          <span>저장하지 않은 변경이 있습니다. 복구할까요?</span>
+          {recoveryChanged && <span>그 사이 저장된 내용이 바뀌었습니다.</span>}
+          <button
+            className="action-primary"
+            type="button"
+            disabled={saving}
+            onClick={() => {
+              if (recoveryChanged) {
+                const latest = withPersistedRevision(baseline, group?.databaseRevision ?? 0)
+                setBaseline(latest)
+                setDraft(rebaseJobDraft(recovery.baseline, recovery.draft, latest))
+              } else {
+                setTempSavedDraft(recovery.draft)
+                setDraft(recovery.draft)
+              }
+              setRecovery(null)
+            }}
+          >
+            복구
+          </button>
+          <button
+            className="action-secondary"
+            type="button"
+            disabled={saving}
+            onClick={() => void discardChanges()}
+          >
+            버리기
+          </button>
+        </div>
+      )}
+      {tempError && (
+        <p className="text-small text-app-danger" role="alert">
+          임시 저장 실패 · {tempError}
+        </p>
+      )}
       {error && (
         <div
           className="mb-4 rounded-sm border border-app-danger-border bg-app-danger-bg p-3 text-small text-app-danger"
@@ -374,7 +461,7 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
       {jobId && draft?.jobId !== jobId && !error && (
         <p className="m-0 text-body text-app-muted">직업 정보를 불러오는 중입니다.</p>
       )}
-      {draft && draft.jobId === jobId && (
+      {draft && draft.jobId === jobId && !recovery && (
         <>
           {staleConflict && (
             <div
@@ -522,7 +609,6 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
               직업군에 맞는 무기가 목록에 표시됩니다.
             </p>
             <WeaponPicker
-              key={`primary:${editorIdentity}`}
               label="주무기"
               category="weapon"
               selected={draft.primaryWeapons}
@@ -534,7 +620,6 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
               onChange={(keys) => update('primaryWeapons', keys)}
             />
             <WeaponPicker
-              key={`secondary:${editorIdentity}`}
               label="보조무기"
               category="subWeapon"
               selected={draft.secondaryWeapons}
@@ -557,22 +642,17 @@ export function JobEditView({ version }: { version: string }): React.JSX.Element
               className="action-secondary"
               disabled={saving}
               type="button"
-              onClick={() => {
-                if (
-                  confirmNavigation(
-                    '자동 저장이 끝나지 않았습니다. 변경사항을 버리고 목록으로 돌아갈까요?'
-                  )
-                )
-                  navigate('/class')
+              onClick={async () => {
+                if (await confirmNavigation()) navigate('/class')
               }}
             >
               목록으로
             </button>
             <button
               className="action-primary"
-              disabled={!dirty || saving || staleConflict}
+              disabled={(!dirty && !cleanupNeeded) || saving || staleConflict}
               type="button"
-              onClick={explicitSave}
+              onClick={() => void explicitSave()}
             >
               {saving ? '저장 중...' : '저장하기'}
             </button>

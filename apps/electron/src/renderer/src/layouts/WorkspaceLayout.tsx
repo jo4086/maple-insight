@@ -6,12 +6,19 @@ import { ComparePage } from '../pages/WorkspacePages'
 import { viewFromPath, viewPaths } from '../routes/paths'
 
 export function WorkspaceLayout(): React.JSX.Element {
-  const { version, notifications, screenshot, appearance, navigationGuard, error, setError } =
-    useWorkspace()
+  const {
+    version,
+    notifications,
+    screenshot,
+    appearance,
+    runWithNavigationGuard,
+    error,
+    setError
+  } = useWorkspace()
   const navigate = useNavigate()
   const view = viewFromPath(useLocation().pathname)
   const navigateWithGuard = (path: string): void => {
-    if (!navigationGuard || window.confirm(navigationGuard)) navigate(path)
+    void runWithNavigationGuard(() => navigate(path))
   }
 
   return (
@@ -28,8 +35,8 @@ export function WorkspaceLayout(): React.JSX.Element {
       versions={version.versions}
       onNavigate={(nextView) => navigateWithGuard(viewPaths[nextView])}
       onCurrentVersionChange={(nextVersion) => {
-        if (!navigationGuard || window.confirm(navigationGuard))
-          version.changeCurrentVersion(nextVersion)
+        if (nextVersion !== version.currentVersion)
+          void runWithNavigationGuard(() => version.changeCurrentVersion(nextVersion))
       }}
       onCaptureScreenshot={screenshot.capture}
       isCapturingScreenshot={screenshot.isCapturing}
