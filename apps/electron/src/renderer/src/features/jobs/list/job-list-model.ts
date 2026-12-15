@@ -26,6 +26,8 @@ export function buildClassJobRows(
     return {
       classKey: group.classKey,
       source: group.source,
+      confirmed: group.confirmed ?? group.source === 'taxonomy',
+      confirmationMissing: group.confirmationMissing ?? [],
       ...(group.appClass ? { appClass: true } : {}),
       mainStat: draft?.mainStat.trim() || '—',
       subStat: draft?.subStat.trim() || '—',

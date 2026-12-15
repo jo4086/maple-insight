@@ -60,15 +60,14 @@ export function JobDataView({
   const [attaching, setAttaching] = useState(false)
   const [promoting, setPromoting] = useState<JobSummary[]>([])
   const [catalogRevision, setCatalogRevision] = useState(0)
-  const catalog = useJobCatalog(
-    version,
-    () => setCatalogRevision((revision) => revision + 1),
-    snapshot?.taxonomy
-  )
+  const reloadGroups = () => setCatalogRevision((revision) => revision + 1)
+  const catalog = useJobCatalog(version, reloadGroups, snapshot?.taxonomy)
   const pendingCount = catalog.catalog
     ? catalog.catalog.promotedClasses.length +
       catalog.catalog.pendingAttachments.length +
       catalog.catalog.pendingDeactivations.length +
+      Object.keys(catalog.catalog.pendingConfirmations).length +
+      Object.keys(catalog.catalog.pendingKeyChanges).length +
       catalog.catalog.customAffiliations.length +
       catalog.catalog.customRaces.length +
       catalog.catalog.pendingWeaponTypes.length
@@ -138,7 +137,14 @@ export function JobDataView({
   const selectedJob = selectedGroup
     ? { jobId: selectedId, jobName: selectedGroup.representativeName }
     : (fallback.find(({ jobId }) => jobId === selectedId) ?? null)
-  const edit = useInlineJobEdit(version, selectedId, selectedJob, snapshot, setSnapshot)
+  const edit = useInlineJobEdit(
+    version,
+    selectedId,
+    selectedJob,
+    snapshot,
+    setSnapshot,
+    reloadGroups
+  )
   const editableIds = new Set(
     snapshot?.jobs
       .filter(({ jobId }) => editableJobGroup(snapshot, jobId))
@@ -276,6 +282,12 @@ export function JobDataView({
                 headingId="job-data-tab-formal"
                 canDemote={catalog.canSetHidden}
                 onDemote={catalog.demote}
+                canConfirm={catalog.canSetHidden && !snapshot.databaseFallback}
+                pendingConfirmations={catalog.catalog?.pendingConfirmations}
+                onConfirmation={(key, confirmed) => {
+                  if (confirmed !== false || window.confirm('이 직업의 정식 확정을 해제할까요?'))
+                    catalog.setConfirmation(key, confirmed)
+                }}
                 canEdit={(id) => editableIds.has(id)}
                 rows={classRows}
                 selectedId={selectedId}

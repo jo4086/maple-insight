@@ -11,7 +11,11 @@ const labels = {
   affiliation: '새 소속',
   race: '새 종족',
   weapon: '새 무기',
-  conflict: 'DB revision 충돌'
+  conflict: 'DB revision 충돌',
+  'key-change': 'Key 변경',
+  confirmation: '정식 확정',
+  unconfirmation: '확정 해제',
+  'confirmation-error': '정식 확정 오류'
 }
 
 export function JobDbChanges({
@@ -162,7 +166,12 @@ export function JobDbChanges({
             <button
               className="action-primary"
               type="button"
-              disabled={busy || preview.changes.some(({ kind }) => kind === 'conflict')}
+              disabled={
+                busy ||
+                preview.changes.some(
+                  ({ kind }) => kind === 'conflict' || kind === 'confirmation-error'
+                )
+              }
               onClick={() => void apply()}
             >
               반영 확인

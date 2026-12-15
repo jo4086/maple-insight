@@ -28,7 +28,8 @@ export function useInlineJobEdit(
   selectedId: string,
   selectedJob: JobSummary | null,
   snapshot: JobDataSnapshot | null,
-  setSnapshot: Dispatch<SetStateAction<JobDataSnapshot | null>>
+  setSnapshot: Dispatch<SetStateAction<JobDataSnapshot | null>>,
+  onSaved: () => void
 ) {
   const [editing, setEditing] = useState<JobDraft | null>(null)
   const [editBaseline, setEditBaseline] = useState<JobDraft | null>(null)
@@ -112,10 +113,11 @@ export function useInlineJobEdit(
     classKey: string,
     operation: InlineOperation
   ): Promise<void> => {
+    const { classKey: _key, ...draft } = jobDraftForSave(candidate)
     const saved = await window.api.savePendingJobEdit({
       version: operation.version,
       classKey,
-      draft: jobDraftForSave(candidate)
+      draft
     })
     if (!isCurrentInlineOperation(operation)) return
     setSnapshot((current) =>
@@ -129,6 +131,7 @@ export function useInlineJobEdit(
     setEditing(null)
     setEditBaseline(null)
     setStaleConflict(false)
+    onSaved()
   }
 
   const saveInline = async (): Promise<void> => {

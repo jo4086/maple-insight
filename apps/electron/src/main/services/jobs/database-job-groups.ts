@@ -1,7 +1,8 @@
-import { compareJobIds, type JobCatalog } from '../../../shared/job-catalog'
+import { compareJobIds, jobCatalogEntry, type JobCatalog } from '../../../shared/job-catalog'
 import type { JobGroup, JobSummary } from '../../../shared/job-data'
 import { weaponClassGroups } from '../../../shared/job-weapons'
 
+import { jobConfirmationMissing, promotedJobMetadata } from './job-db-fields'
 import type { DatabaseJobClass, JobClassDatabase } from './job-db-repository'
 import { mergePromotedJobGroups } from './promoted-job-groups'
 
@@ -10,6 +11,7 @@ export function databaseJobMetadata(
   database: JobClassDatabase
 ): NonNullable<JobGroup['databaseMetadata']> {
   return {
+    displayName: row.displayName,
     englishName: row.englishName ?? '',
     classGroup: row.classGroupKeys.flatMap((key) => {
       const group = weaponClassGroups.find((group) => group.key === key)
@@ -35,12 +37,35 @@ export function databaseJobGroups(
   fallback: () => JobGroup[]
 ): { jobGroups: JobGroup[]; databaseFallback: boolean } {
   const active = database?.classes.filter(({ active }) => active) ?? []
-  if (!database || !active.length) {
+  const databaseFallback = !database || !active.length
+  const withConfirmation = (group: JobGroup): JobGroup => {
+    const promoted = catalog.promotedClasses.find(({ classKey }) => classKey === group.classKey)
+    const before = promoted ? promotedJobMetadata(promoted) : group.databaseMetadata
+    const fields =
+      promoted?.pendingFields ?? jobCatalogEntry(catalog.pendingEdits, group.classKey)?.fields
+    const pendingClassKey = jobCatalogEntry(catalog.pendingKeyChanges, group.classKey)
+    const after = before && { ...before, ...fields }
+    return {
+      ...group,
+      ...(pendingClassKey ? { pendingClassKey } : {}),
+      representativeName: after?.displayName ?? group.representativeName,
+      confirmed: group.confirmed ?? group.source === 'taxonomy',
+      confirmationMissing: after
+        ? jobConfirmationMissing(
+            pendingClassKey ?? group.classKey,
+            after,
+            group.attachmentStages ?? promoted?.stages ?? [],
+            [...(database?.affiliations ?? []), ...catalog.customAffiliations]
+          )
+        : []
+    }
+  }
+  if (databaseFallback) {
     return {
       jobGroups: byRepresentativeJobId(
-        mergePromotedJobGroups(jobs, fallback(), catalog.promotedClasses)
+        mergePromotedJobGroups(jobs, fallback(), catalog.promotedClasses).map(withConfirmation)
       ),
-      databaseFallback: true
+      databaseFallback
     }
   }
   const jobsById = new Map(jobs.map((job) => [job.jobId, job]))
@@ -58,6 +83,7 @@ export function databaseJobGroups(
       return {
         source: 'database',
         appClass: row.source === 'app',
+        confirmed: row.confirmedAt != null,
         classKey: row.key,
         representativeJobId: representative ?? row.key,
         representativeUnavailable: !representative || !jobsById.has(representative),
@@ -85,7 +111,9 @@ export function databaseJobGroups(
       }
     })
   return {
-    jobGroups: byRepresentativeJobId(mergePromotedJobGroups(jobs, groups, catalog.promotedClasses)),
+    jobGroups: byRepresentativeJobId(
+      mergePromotedJobGroups(jobs, groups, catalog.promotedClasses).map(withConfirmation)
+    ),
     databaseFallback: false
   }
 }

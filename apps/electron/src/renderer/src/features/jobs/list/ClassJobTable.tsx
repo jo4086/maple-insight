@@ -1,4 +1,7 @@
-import { ArrowDown, Lock, Pencil } from 'lucide-react'
+import { ArrowDown, Check, Lock, LockOpen, Pencil } from 'lucide-react'
+
+import { jobCatalogEntry } from '../../../../../shared/job-catalog'
+import { describeConfirmationMissing } from '../../../../../shared/job-db'
 
 import { ColumnResizeHandle } from './ColumnResizeHandle'
 import type { ClassJobRow } from './job-list-model'
@@ -19,6 +22,9 @@ type Props = {
   onEdit: (row: ClassJobRow) => void
   canDemote: boolean
   onDemote: (classKey: string) => void
+  canConfirm: boolean
+  pendingConfirmations?: Record<string, boolean>
+  onConfirmation: (classKey: string, confirmed: boolean | null) => void
 }
 
 const CHECKBOX_WIDTH = 32
@@ -32,7 +38,7 @@ const columns = [
   '주무기',
   '보조무기',
   '연결 jobID',
-  '내리기',
+  '정식 상태',
   '편집'
 ] as const
 /** 최종직업명 takes the width the other columns leave. */
@@ -54,7 +60,10 @@ export function ClassJobTable({
   canEdit,
   onEdit,
   canDemote,
-  onDemote
+  onDemote,
+  canConfirm,
+  pendingConfirmations,
+  onConfirmation
 }: Props): React.JSX.Element {
   const layout = useFillColumnWidths({
     storageKey: 'job-list-formal-column-widths',
@@ -113,8 +122,14 @@ export function ClassJobTable({
           {rows.map((row) => {
             const { jobId, jobName, affiliation, classGroup, linkedJobIds } = row
             const visibleId = row.representativeUnavailable ? '' : jobId
-            const demotable = row.source === 'catalog' || row.appClass
-            const DemoteIcon = demotable ? ArrowDown : Lock
+            const appClass = row.source === 'catalog' || row.appClass
+            const pendingConfirmation =
+              pendingConfirmations && jobCatalogEntry(pendingConfirmations, row.classKey)
+            const missing = describeConfirmationMissing(row.confirmationMissing)
+            const confirmationLabel = row.confirmed ? '확정 해제' : '정식 확정'
+            const ConfirmationIcon = row.confirmed ? LockOpen : Check
+            const actionClass =
+              'inline-grid size-8 place-items-center rounded text-app-muted enabled:hover:bg-app-surface-hover enabled:hover:text-app-accent disabled:opacity-60'
             const demoteLabel = `${jobName} 내리기`
             const editable = canEdit(jobId)
             const active = selectedId === jobId
@@ -180,17 +195,62 @@ export function ClassJobTable({
                   </div>
                 </td>
                 <td className="text-center">
-                  <button
+                  <span
+                    className="inline-flex items-center gap-1 whitespace-nowrap"
                     data-cell-content={9}
-                    aria-label={demoteLabel}
-                    data-row-action
-                    className="inline-grid size-8 place-items-center rounded text-app-muted enabled:hover:bg-app-surface-hover enabled:hover:text-app-accent disabled:opacity-60"
-                    disabled={!demotable || !canDemote}
-                    type="button"
-                    onClick={() => onDemote(row.classKey)}
                   >
-                    <DemoteIcon aria-hidden="true" size={16} strokeWidth={1.75} />
-                  </button>
+                    {row.confirmed ? (
+                      <span
+                        className="inline-grid size-8 place-items-center text-app-muted"
+                        title="정식 확정"
+                      >
+                        <Lock aria-label="정식 확정" role="img" size={16} strokeWidth={1.75} />
+                      </span>
+                    ) : (
+                      <button
+                        aria-label={demoteLabel}
+                        data-row-action
+                        className={actionClass}
+                        disabled={!appClass || !canDemote || pendingConfirmation !== undefined}
+                        type="button"
+                        onClick={() => onDemote(row.classKey)}
+                      >
+                        <ArrowDown aria-hidden="true" size={16} strokeWidth={1.75} />
+                      </button>
+                    )}
+                    {pendingConfirmation !== undefined ? (
+                      <button
+                        type="button"
+                        className="action-secondary"
+                        data-row-action
+                        disabled={!canDemote}
+                        onClick={() => onConfirmation(row.classKey, null)}
+                      >
+                        {pendingConfirmation ? '확정 대기' : '해제 대기'} 취소
+                      </button>
+                    ) : (
+                      appClass && (
+                        <span
+                          title={
+                            !row.confirmed && missing
+                              ? `필수 정보 누락 · ${missing}`
+                              : confirmationLabel
+                          }
+                        >
+                          <button
+                            aria-label={`${jobName} ${confirmationLabel}`}
+                            data-row-action
+                            className={actionClass}
+                            disabled={!canConfirm || (!row.confirmed && Boolean(missing))}
+                            type="button"
+                            onClick={() => onConfirmation(row.classKey, !row.confirmed)}
+                          >
+                            <ConfirmationIcon aria-hidden="true" size={16} strokeWidth={1.75} />
+                          </button>
+                        </span>
+                      )
+                    )}
+                  </span>
                 </td>
                 <td className="text-center">
                   <button

@@ -116,3 +116,79 @@ test('allows shared taxonomy advancements and preserves exclusive app advancemen
   assert.equal(stored?.revision, 1);
   assert.deepEqual(stored.advancements, []);
 });
+
+test('renames history and confirms from the saved metadata in one batch', async (t) => {
+  if (!enabled) return t.skip('not a _scratch database');
+  const uuid = randomUUID();
+  const numericId = BigInt(`0x${uuid.replaceAll('-', '')}`).toString();
+  const draft: JobClassInput = {
+    key: `app-${uuid}`,
+    source: 'app',
+    displayName: '테스트 직업',
+    englishName: null,
+    classGroupKeys: [],
+    affiliationKey: null,
+    raceKey: null,
+    mainStats: [],
+    subStats: [],
+    advancements: [],
+    weapons: [],
+  };
+  const created = await saveJobClass({ jobClass: draft, expectedRevision: 0 });
+  const key = `scratch-class-${uuid}`;
+  const batch = {
+    keyChanges: [{ from: draft.key, to: key, expectedRevision: 1 }],
+    confirmations: [{ key, confirmed: true, expectedRevision: 1 }],
+    classes: [],
+  };
+  await assert.rejects(applyJobClassChanges(batch), { name: 'JobClassConfirmationError' });
+  assert.equal((await listJobClassRevisions(draft.key)).length, 1);
+  assert.deepEqual(await listJobClassRevisions(key), []);
+
+  const affiliationKey = `scratch-${uuid.replaceAll('-', '').replace(/\d/g, (digit) => 'ghijklmnop'[Number(digit)])}`;
+  const jobClass: JobClassInput = {
+    ...draft,
+    key,
+    englishName: 'Scratch Class',
+    classGroupKeys: ['warrior'],
+    affiliationKey,
+    mainStats: ['STR'],
+    advancements: [{ jobId: numericId, stage: 4 }],
+  };
+  const [confirmed] = await applyJobClassChanges({
+    ...batch,
+    affiliations: [{ key: affiliationKey, label: `Scratch ${uuid}`, sortOrder: 0 }],
+    classes: [{ jobClass, expectedRevision: 1 }],
+  });
+  assert.equal(confirmed.id, created.id);
+  assert.equal(confirmed.revision, 4);
+  assert.ok(confirmed.confirmedAt instanceof Date);
+  assert.deepEqual(await listJobClassRevisions(draft.key), []);
+  const history = await listJobClassRevisions(key);
+  assert.deepEqual(
+    history.map(({ classKey, action, revision, after }) => [classKey, action, revision, (after as { confirmed: boolean }).confirmed]),
+    [[key, 'confirm', 4, true], [key, 'update', 3, false], [key, 'rename', 2, false], [key, 'create', 1, false]],
+  );
+  await assert.rejects(deactivateJobClass({ key, expectedRevision: 4 }), /Only existing unconfirmed app/);
+  const [inactive] = await applyJobClassChanges({
+    classes: [],
+    confirmations: [{ key, confirmed: false, expectedRevision: 4 }],
+    deactivations: [{ key, expectedRevision: 4 }],
+  });
+  assert.equal(inactive.revision, 6);
+  assert.equal(inactive.active, false);
+  assert.equal(inactive.confirmedAt, null);
+});
+
+test('enforces confirmation and key CHECK constraints in PostgreSQL', async (t) => {
+  if (!enabled) return t.skip('not a _scratch database');
+  const uuid = randomUUID();
+  const insert = (key: string, source: string, confirmedAt: Date | null) =>
+    prisma.$executeRaw`INSERT INTO game_rule.job_classes (key, source, display_name, confirmed_at, updated_at)
+      VALUES (${key}, ${source}, 'Scratch CHECK', ${confirmedAt}, now())`;
+  await assert.rejects(insert(`taxonomy-${uuid}`, 'taxonomy', null), /job_classes_taxonomy_confirmed_check/);
+  await assert.rejects(insert(`app-${uuid}`, 'app', new Date()), /job_classes_confirmed_key_check/);
+  await assert.rejects(insert(`Invalid-${uuid}`, 'app', null), /job_classes_key_check/);
+  assert.equal(await insert(`app-${uuid}`, 'app', null), 1);
+  assert.equal(await insert(`scratch-${uuid}`, 'app', new Date()), 1);
+});

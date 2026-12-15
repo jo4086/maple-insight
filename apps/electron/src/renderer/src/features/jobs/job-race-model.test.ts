@@ -21,7 +21,9 @@ const promoted: JobGroup = {
   race: 'demon-race'
 }
 const catalog: JobCatalog = {
-  schemaVersion: 5,
+  schemaVersion: 6,
+  pendingConfirmations: {},
+  pendingKeyChanges: {},
   pendingEdits: {},
   migratedJobRecords: [],
   pendingAttachments: [],

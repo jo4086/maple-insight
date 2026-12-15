@@ -62,6 +62,8 @@ describe('job list rows', () => {
       {
         jobId: '112',
         classKey: 'hero',
+        confirmed: true,
+        confirmationMissing: [],
         source: 'taxonomy',
         mainStat: 'STR',
         subStat: 'DEX',

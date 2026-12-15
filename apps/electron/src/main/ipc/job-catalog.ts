@@ -15,6 +15,8 @@ import {
   clearPendingJobEdit,
   isJobClassKey,
   promoteJobs,
+  queueJobClassKeyChange,
+  setJobConfirmation,
   readJobCatalog,
   setJobsHidden
 } from '../services/jobs/job-catalog'
@@ -37,6 +39,8 @@ const SAVE_EDIT_CHANNEL = 'job-catalog:save-edit'
 const CLEAR_EDIT_CHANNEL = 'job-catalog:clear-edit'
 const GET_CHANNEL = 'job-catalog:get'
 const PROMOTE_CHANNEL = 'job-catalog:promote'
+const CONFIRMATION_CHANNEL = 'job-catalog:set-confirmation'
+const KEY_CHANGE_CHANNEL = 'job-catalog:change-key'
 const DEMOTE_CHANNEL = 'job-catalog:demote'
 const SET_HIDDEN_CHANNEL = 'job-catalog:set-hidden'
 
@@ -115,6 +119,16 @@ export function registerJobCatalogHandlers({
     const dataRoot = resolveManagedDataRoot()
     return addPendingWeaponType(dataRoot, request, await listDatabaseWeaponTypes())
   })
+  ipcMain.handle(CONFIRMATION_CHANNEL, (_, classKey: unknown, confirmed: unknown) => {
+    if (!isJobClassKey(classKey) || (confirmed !== null && typeof confirmed !== 'boolean'))
+      throw new Error('Invalid job confirmation request')
+    return setJobConfirmation(resolveManagedDataRoot(), classKey, confirmed, readJobClassDatabase)
+  })
+  ipcMain.handle(KEY_CHANGE_CHANNEL, (_, from: unknown, to: unknown) => {
+    if (!isJobClassKey(from) || typeof to !== 'string')
+      throw new Error('Invalid job key change request')
+    return queueJobClassKeyChange(resolveManagedDataRoot(), from, to, readJobClassDatabase)
+  })
   ipcMain.handle(DEMOTE_CHANNEL, (_, classKey: unknown) => {
     if (typeof classKey !== 'string') throw new Error('unknown-class-key')
     return demoteClass(resolveManagedDataRoot(), classKey, readJobClassDatabase)
@@ -134,6 +148,8 @@ export function registerJobCatalogHandlers({
     ATTACH_CHANNEL,
     ADD_WEAPON_CHANNEL,
     DEMOTE_CHANNEL,
+    CONFIRMATION_CHANNEL,
+    KEY_CHANGE_CHANNEL,
     ADD_AFFILIATION_CHANNEL,
     ADD_RACE_CHANNEL
   ]

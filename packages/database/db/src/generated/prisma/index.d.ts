@@ -35278,6 +35278,7 @@ export namespace Prisma {
     revision: number | null
     createdAt: Date | null
     updatedAt: Date | null
+    confirmedAt: Date | null
   }
 
   export type JobClassMaxAggregateOutputType = {
@@ -35292,6 +35293,7 @@ export namespace Prisma {
     revision: number | null
     createdAt: Date | null
     updatedAt: Date | null
+    confirmedAt: Date | null
   }
 
   export type JobClassCountAggregateOutputType = {
@@ -35309,6 +35311,7 @@ export namespace Prisma {
     revision: number
     createdAt: number
     updatedAt: number
+    confirmedAt: number
     _all: number
   }
 
@@ -35335,6 +35338,7 @@ export namespace Prisma {
     revision?: true
     createdAt?: true
     updatedAt?: true
+    confirmedAt?: true
   }
 
   export type JobClassMaxAggregateInputType = {
@@ -35349,6 +35353,7 @@ export namespace Prisma {
     revision?: true
     createdAt?: true
     updatedAt?: true
+    confirmedAt?: true
   }
 
   export type JobClassCountAggregateInputType = {
@@ -35366,6 +35371,7 @@ export namespace Prisma {
     revision?: true
     createdAt?: true
     updatedAt?: true
+    confirmedAt?: true
     _all?: true
   }
 
@@ -35470,6 +35476,7 @@ export namespace Prisma {
     revision: number
     createdAt: Date
     updatedAt: Date
+    confirmedAt: Date | null
     _count: JobClassCountAggregateOutputType | null
     _avg: JobClassAvgAggregateOutputType | null
     _sum: JobClassSumAggregateOutputType | null
@@ -35506,6 +35513,7 @@ export namespace Prisma {
     revision?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    confirmedAt?: boolean
     affiliation?: boolean | JobClass$affiliationArgs<ExtArgs>
     race?: boolean | JobClass$raceArgs<ExtArgs>
     advancements?: boolean | JobClass$advancementsArgs<ExtArgs>
@@ -35528,6 +35536,7 @@ export namespace Prisma {
     revision?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    confirmedAt?: boolean
     affiliation?: boolean | JobClass$affiliationArgs<ExtArgs>
     race?: boolean | JobClass$raceArgs<ExtArgs>
   }, ExtArgs["result"]["jobClass"]>
@@ -35547,6 +35556,7 @@ export namespace Prisma {
     revision?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    confirmedAt?: boolean
     affiliation?: boolean | JobClass$affiliationArgs<ExtArgs>
     race?: boolean | JobClass$raceArgs<ExtArgs>
   }, ExtArgs["result"]["jobClass"]>
@@ -35566,9 +35576,10 @@ export namespace Prisma {
     revision?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    confirmedAt?: boolean
   }
 
-  export type JobClassOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "source" | "displayName" | "englishName" | "classGroupKeys" | "affiliationKey" | "raceKey" | "mainStats" | "subStats" | "active" | "revision" | "createdAt" | "updatedAt", ExtArgs["result"]["jobClass"]>
+  export type JobClassOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "source" | "displayName" | "englishName" | "classGroupKeys" | "affiliationKey" | "raceKey" | "mainStats" | "subStats" | "active" | "revision" | "createdAt" | "updatedAt" | "confirmedAt", ExtArgs["result"]["jobClass"]>
   export type JobClassInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     affiliation?: boolean | JobClass$affiliationArgs<ExtArgs>
     race?: boolean | JobClass$raceArgs<ExtArgs>
@@ -35608,6 +35619,7 @@ export namespace Prisma {
       revision: number
       createdAt: Date
       updatedAt: Date
+      confirmedAt: Date | null
     }, ExtArgs["result"]["jobClass"]>
     composites: {}
   }
@@ -36049,6 +36061,7 @@ export namespace Prisma {
     readonly revision: FieldRef<"JobClass", 'Int'>
     readonly createdAt: FieldRef<"JobClass", 'DateTime'>
     readonly updatedAt: FieldRef<"JobClass", 'DateTime'>
+    readonly confirmedAt: FieldRef<"JobClass", 'DateTime'>
   }
 
 
@@ -42445,7 +42458,8 @@ export namespace Prisma {
     active: 'active',
     revision: 'revision',
     createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
+    updatedAt: 'updatedAt',
+    confirmedAt: 'confirmedAt'
   };
 
   export type JobClassScalarFieldEnum = (typeof JobClassScalarFieldEnum)[keyof typeof JobClassScalarFieldEnum]
@@ -44960,6 +44974,7 @@ export namespace Prisma {
     revision?: IntFilter<"JobClass"> | number
     createdAt?: DateTimeFilter<"JobClass"> | Date | string
     updatedAt?: DateTimeFilter<"JobClass"> | Date | string
+    confirmedAt?: DateTimeNullableFilter<"JobClass"> | Date | string | null
     affiliation?: XOR<JobAffiliationNullableScalarRelationFilter, JobAffiliationWhereInput> | null
     race?: XOR<JobRaceNullableScalarRelationFilter, JobRaceWhereInput> | null
     advancements?: JobClassAdvancementListRelationFilter
@@ -44981,6 +44996,7 @@ export namespace Prisma {
     revision?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    confirmedAt?: SortOrderInput | SortOrder
     affiliation?: JobAffiliationOrderByWithRelationInput
     race?: JobRaceOrderByWithRelationInput
     advancements?: JobClassAdvancementOrderByRelationAggregateInput
@@ -45005,6 +45021,7 @@ export namespace Prisma {
     revision?: IntFilter<"JobClass"> | number
     createdAt?: DateTimeFilter<"JobClass"> | Date | string
     updatedAt?: DateTimeFilter<"JobClass"> | Date | string
+    confirmedAt?: DateTimeNullableFilter<"JobClass"> | Date | string | null
     affiliation?: XOR<JobAffiliationNullableScalarRelationFilter, JobAffiliationWhereInput> | null
     race?: XOR<JobRaceNullableScalarRelationFilter, JobRaceWhereInput> | null
     advancements?: JobClassAdvancementListRelationFilter
@@ -45026,6 +45043,7 @@ export namespace Prisma {
     revision?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    confirmedAt?: SortOrderInput | SortOrder
     _count?: JobClassCountOrderByAggregateInput
     _avg?: JobClassAvgOrderByAggregateInput
     _max?: JobClassMaxOrderByAggregateInput
@@ -45051,6 +45069,7 @@ export namespace Prisma {
     revision?: IntWithAggregatesFilter<"JobClass"> | number
     createdAt?: DateTimeWithAggregatesFilter<"JobClass"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"JobClass"> | Date | string
+    confirmedAt?: DateTimeNullableWithAggregatesFilter<"JobClass"> | Date | string | null
   }
 
   export type JobClassAdvancementWhereInput = {
@@ -47881,6 +47900,7 @@ export namespace Prisma {
     revision?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    confirmedAt?: Date | string | null
     affiliation?: JobAffiliationCreateNestedOneWithoutClassesInput
     race?: JobRaceCreateNestedOneWithoutClassesInput
     advancements?: JobClassAdvancementCreateNestedManyWithoutJobClassInput
@@ -47902,6 +47922,7 @@ export namespace Prisma {
     revision?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    confirmedAt?: Date | string | null
     advancements?: JobClassAdvancementUncheckedCreateNestedManyWithoutJobClassInput
     weapons?: JobClassWeaponUncheckedCreateNestedManyWithoutJobClassInput
   }
@@ -47919,6 +47940,7 @@ export namespace Prisma {
     revision?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     affiliation?: JobAffiliationUpdateOneWithoutClassesNestedInput
     race?: JobRaceUpdateOneWithoutClassesNestedInput
     advancements?: JobClassAdvancementUpdateManyWithoutJobClassNestedInput
@@ -47940,6 +47962,7 @@ export namespace Prisma {
     revision?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     advancements?: JobClassAdvancementUncheckedUpdateManyWithoutJobClassNestedInput
     weapons?: JobClassWeaponUncheckedUpdateManyWithoutJobClassNestedInput
   }
@@ -47959,6 +47982,7 @@ export namespace Prisma {
     revision?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    confirmedAt?: Date | string | null
   }
 
   export type JobClassUpdateManyMutationInput = {
@@ -47974,6 +47998,7 @@ export namespace Prisma {
     revision?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type JobClassUncheckedUpdateManyInput = {
@@ -47991,6 +48016,7 @@ export namespace Prisma {
     revision?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type JobClassAdvancementCreateInput = {
@@ -50446,6 +50472,7 @@ export namespace Prisma {
     revision?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    confirmedAt?: SortOrder
   }
 
   export type JobClassAvgOrderByAggregateInput = {
@@ -50465,6 +50492,7 @@ export namespace Prisma {
     revision?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    confirmedAt?: SortOrder
   }
 
   export type JobClassMinOrderByAggregateInput = {
@@ -50479,6 +50507,7 @@ export namespace Prisma {
     revision?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    confirmedAt?: SortOrder
   }
 
   export type JobClassSumOrderByAggregateInput = {
@@ -56239,6 +56268,7 @@ export namespace Prisma {
     revision?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    confirmedAt?: Date | string | null
     affiliation?: JobAffiliationCreateNestedOneWithoutClassesInput
     race?: JobRaceCreateNestedOneWithoutClassesInput
     weapons?: JobClassWeaponCreateNestedManyWithoutJobClassInput
@@ -56259,6 +56289,7 @@ export namespace Prisma {
     revision?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    confirmedAt?: Date | string | null
     weapons?: JobClassWeaponUncheckedCreateNestedManyWithoutJobClassInput
   }
 
@@ -56291,6 +56322,7 @@ export namespace Prisma {
     revision?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     affiliation?: JobAffiliationUpdateOneWithoutClassesNestedInput
     race?: JobRaceUpdateOneWithoutClassesNestedInput
     weapons?: JobClassWeaponUpdateManyWithoutJobClassNestedInput
@@ -56311,6 +56343,7 @@ export namespace Prisma {
     revision?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     weapons?: JobClassWeaponUncheckedUpdateManyWithoutJobClassNestedInput
   }
 
@@ -56327,6 +56360,7 @@ export namespace Prisma {
     revision?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    confirmedAt?: Date | string | null
     affiliation?: JobAffiliationCreateNestedOneWithoutClassesInput
     race?: JobRaceCreateNestedOneWithoutClassesInput
     advancements?: JobClassAdvancementCreateNestedManyWithoutJobClassInput
@@ -56347,6 +56381,7 @@ export namespace Prisma {
     revision?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    confirmedAt?: Date | string | null
     advancements?: JobClassAdvancementUncheckedCreateNestedManyWithoutJobClassInput
   }
 
@@ -56420,6 +56455,7 @@ export namespace Prisma {
     revision?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     affiliation?: JobAffiliationUpdateOneWithoutClassesNestedInput
     race?: JobRaceUpdateOneWithoutClassesNestedInput
     advancements?: JobClassAdvancementUpdateManyWithoutJobClassNestedInput
@@ -56440,6 +56476,7 @@ export namespace Prisma {
     revision?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     advancements?: JobClassAdvancementUncheckedUpdateManyWithoutJobClassNestedInput
   }
 
@@ -56503,6 +56540,7 @@ export namespace Prisma {
     revision?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    confirmedAt?: Date | string | null
     race?: JobRaceCreateNestedOneWithoutClassesInput
     advancements?: JobClassAdvancementCreateNestedManyWithoutJobClassInput
     weapons?: JobClassWeaponCreateNestedManyWithoutJobClassInput
@@ -56522,6 +56560,7 @@ export namespace Prisma {
     revision?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    confirmedAt?: Date | string | null
     advancements?: JobClassAdvancementUncheckedCreateNestedManyWithoutJobClassInput
     weapons?: JobClassWeaponUncheckedCreateNestedManyWithoutJobClassInput
   }
@@ -56570,6 +56609,7 @@ export namespace Prisma {
     revision?: IntFilter<"JobClass"> | number
     createdAt?: DateTimeFilter<"JobClass"> | Date | string
     updatedAt?: DateTimeFilter<"JobClass"> | Date | string
+    confirmedAt?: DateTimeNullableFilter<"JobClass"> | Date | string | null
   }
 
   export type JobClassCreateWithoutRaceInput = {
@@ -56585,6 +56625,7 @@ export namespace Prisma {
     revision?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    confirmedAt?: Date | string | null
     affiliation?: JobAffiliationCreateNestedOneWithoutClassesInput
     advancements?: JobClassAdvancementCreateNestedManyWithoutJobClassInput
     weapons?: JobClassWeaponCreateNestedManyWithoutJobClassInput
@@ -56604,6 +56645,7 @@ export namespace Prisma {
     revision?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    confirmedAt?: Date | string | null
     advancements?: JobClassAdvancementUncheckedCreateNestedManyWithoutJobClassInput
     weapons?: JobClassWeaponUncheckedCreateNestedManyWithoutJobClassInput
   }
@@ -57870,6 +57912,7 @@ export namespace Prisma {
     revision?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    confirmedAt?: Date | string | null
   }
 
   export type JobClassUpdateWithoutAffiliationInput = {
@@ -57885,6 +57928,7 @@ export namespace Prisma {
     revision?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     race?: JobRaceUpdateOneWithoutClassesNestedInput
     advancements?: JobClassAdvancementUpdateManyWithoutJobClassNestedInput
     weapons?: JobClassWeaponUpdateManyWithoutJobClassNestedInput
@@ -57904,6 +57948,7 @@ export namespace Prisma {
     revision?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     advancements?: JobClassAdvancementUncheckedUpdateManyWithoutJobClassNestedInput
     weapons?: JobClassWeaponUncheckedUpdateManyWithoutJobClassNestedInput
   }
@@ -57922,6 +57967,7 @@ export namespace Prisma {
     revision?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type JobClassCreateManyRaceInput = {
@@ -57938,6 +57984,7 @@ export namespace Prisma {
     revision?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    confirmedAt?: Date | string | null
   }
 
   export type JobClassUpdateWithoutRaceInput = {
@@ -57953,6 +58000,7 @@ export namespace Prisma {
     revision?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     affiliation?: JobAffiliationUpdateOneWithoutClassesNestedInput
     advancements?: JobClassAdvancementUpdateManyWithoutJobClassNestedInput
     weapons?: JobClassWeaponUpdateManyWithoutJobClassNestedInput
@@ -57972,6 +58020,7 @@ export namespace Prisma {
     revision?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     advancements?: JobClassAdvancementUncheckedUpdateManyWithoutJobClassNestedInput
     weapons?: JobClassWeaponUncheckedUpdateManyWithoutJobClassNestedInput
   }
@@ -57990,6 +58039,7 @@ export namespace Prisma {
     revision?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
 

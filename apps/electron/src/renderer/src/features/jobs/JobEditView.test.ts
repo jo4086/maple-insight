@@ -144,7 +144,7 @@ async function openEditor(): Promise<void> {
 
 function englishName(): HTMLInputElement {
   const field = Array.from(container.querySelectorAll('label')).find((label) =>
-    label.textContent?.includes('직업 영문명')
+    label.textContent?.includes('영어')
   )
   const input = field?.querySelector('input')
   if (!input) throw new Error('직업 영문명 입력이 없습니다.')

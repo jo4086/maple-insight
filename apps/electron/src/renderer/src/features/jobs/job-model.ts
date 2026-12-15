@@ -1,6 +1,6 @@
 import { allClassKeys, classifyJobId } from '@maple/data-core'
 
-import type { PromotedClass } from '../../../../shared/job-catalog'
+import { jobClassKeyPattern, type PromotedClass } from '../../../../shared/job-catalog'
 import {
   defaultJobStats,
   parseJobStats,
@@ -53,6 +53,8 @@ export function jobDraftForSave(draft: JobDraft, revision = draft.revision): Job
 export function rebaseJobDraft(before: JobDraft, edited: JobDraft, latest: JobDraft): JobDraft {
   const rebased = { ...latest }
   const fields = [
+    'displayName',
+    'classKey',
     'englishName',
     'classGroup',
     'affiliation',
@@ -63,7 +65,10 @@ export function rebaseJobDraft(before: JobDraft, edited: JobDraft, latest: JobDr
     'secondaryWeapons'
   ] as const
   for (const field of fields) {
-    if (JSON.stringify(before[field]) !== JSON.stringify(edited[field]))
+    if (
+      edited[field] !== undefined &&
+      JSON.stringify(before[field]) !== JSON.stringify(edited[field])
+    )
       Object.assign(rebased, { [field]: edited[field] })
   }
   return rebased
@@ -83,6 +88,8 @@ export function jobsWithDrafts(jobs: JobSummary[], drafts: JobDraft[]): JobSumma
 function comparableDraft(draft: JobDraft): unknown[] {
   return [
     draft.jobId,
+    draft.displayName,
+    draft.classKey,
     draft.englishName,
     draft.classGroup,
     draft.affiliation,
@@ -178,9 +185,19 @@ export function editableJobGroup(snapshot: JobDataSnapshot | null, jobId: string
   return group?.source === 'catalog' || group?.databaseRevision !== undefined ? group : undefined
 }
 
+export function canEditJobClassKey(group: JobGroup | undefined): boolean {
+  return Boolean(group && !group.confirmed && (group.appClass || group.source === 'catalog'))
+}
+
 export function draftForGroup(job: JobSummary, group?: JobGroup | null): JobDraft {
-  const draft = { ...emptyJobDraft(job, group?.classKey), revision: group?.databaseRevision ?? 0 }
-  if (group?.databaseMetadata) return { ...draft, ...group.databaseMetadata }
+  const draft = {
+    ...emptyJobDraft(job, group?.classKey),
+    classKey: group?.pendingClassKey ?? group?.classKey,
+    displayName: group?.representativeName ?? job.jobName,
+    revision: group?.databaseRevision ?? 0
+  }
+  if (group?.databaseMetadata)
+    return { ...draft, ...group.databaseMetadata, displayName: group.representativeName }
   if (group && group.source !== 'taxonomy') {
     return {
       ...draft,
@@ -369,6 +386,10 @@ export function validateJobDraft(draft: JobDraft): string[] {
 
   if (!numericId || (!userId && !systemId)) errors.push('jobID는 유효한 숫자 문자열이어야 합니다.')
   if (!draft.jobName.trim()) errors.push('직업 이름을 입력하세요.')
+  if (draft.displayName !== undefined && !draft.displayName.trim())
+    errors.push('한글명을 입력하세요.')
+  if (draft.classKey !== undefined && !jobClassKeyPattern.test(draft.classKey))
+    errors.push('Key는 소문자로 시작하고 소문자, 숫자, 하이픈만 사용할 수 있습니다.')
   if (!draft.englishName.trim()) errors.push('영문 이름을 입력하세요.')
   if (!draft.classGroup.length) errors.push('직업군을 선택하세요.')
   if (!draft.affiliation.trim()) errors.push('소속을 선택하세요.')

@@ -1,6 +1,10 @@
 import { isDeepStrictEqual } from 'node:util'
 
-import type { JobClassChanges, JobClassInput } from '@maple/db/admin'
+import {
+  getJobClassConfirmationMissing,
+  type JobClassChanges,
+  type JobClassInput
+} from '@maple/db/admin'
 
 import {
   isPromotionStage,
@@ -122,10 +126,15 @@ export function metadataInput(
   }
 }
 
-export function normalizedMetadata(record: JobMetadataRecord, race: string): JobDbMetadata {
+export function normalizedMetadata(
+  record: JobMetadataRecord,
+  race: string,
+  displayName: string
+): JobDbMetadata {
   const { after } = record
   return {
     ...after,
+    displayName,
     englishName: after.englishName.trim(),
     classGroup: migrateClassGroups(after.classGroup).map(
       (value) => weaponClassGroups.find(({ key }) => key === value)?.label ?? value
@@ -138,6 +147,7 @@ export function normalizedMetadata(record: JobMetadataRecord, race: string): Job
 
 export function promotedJobMetadata(created: PromotedClass): JobDbMetadata {
   return {
+    displayName: created.displayName,
     englishName: '',
     classGroup: created.classGroup,
     affiliation: created.affiliation,
@@ -157,4 +167,24 @@ export function changedJobFields(
       .filter((field) => !isDeepStrictEqual(before[field], after[field]))
       .map((field) => [field, after[field]])
   )
+}
+
+export function jobConfirmationMissing(
+  key: string,
+  metadata: JobDbMetadata,
+  stages: readonly { jobId: string; stage: number }[],
+  affiliations: readonly TaxonomyOption[]
+): string[] {
+  return getJobClassConfirmationMissing({
+    key,
+    displayName: metadata.displayName,
+    englishName: metadata.englishName,
+    advancements: stages,
+    classGroupKeys: metadata.classGroup.flatMap((label) => {
+      const group = weaponClassGroups.find((item) => item.label === label || item.key === label)
+      return group ? [group.key] : []
+    }),
+    affiliationKey: affiliations.find(({ label }) => label === metadata.affiliation)?.key ?? null,
+    mainStats: parseJobStats(metadata.mainStat) ?? []
+  })
 }

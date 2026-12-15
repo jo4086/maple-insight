@@ -37,6 +37,8 @@ export type JobClassCatalogInput = { key: string; label: string; sortOrder: numb
 type SaveInput = { jobClass: JobClassInput; expectedRevision: number; reason?: string };
 type DeactivationInput = { key: string; expectedRevision: number; reason?: string };
 export type JobClassChanges = {
+  keyChanges?: { from: string; to: string; expectedRevision: number; reason?: string }[];
+  confirmations?: (DeactivationInput & { confirmed: boolean })[];
   deactivations?: DeactivationInput[];
   weaponTypes?: { key: string; weaponType: JobClassWeaponTypeInput }[];
   affiliations?: JobClassCatalogInput[];
@@ -52,6 +54,33 @@ export class JobClassConflictError extends Error {
   ) {
     super(`Job class ${key} revision is ${actualRevision}, expected ${expectedRevision}`);
     this.name = 'JobClassConflictError';
+  }
+}
+
+type ConfirmationInput = Pick<JobClassInput, 'key' | 'displayName' | 'englishName' | 'classGroupKeys' | 'affiliationKey' | 'mainStats'> & {
+  advancements: readonly { jobId: string; stage: number }[];
+};
+type ConfirmationField = keyof Omit<ConfirmationInput, 'advancements'> | 'stage4JobId';
+
+export function getJobClassConfirmationMissing(input: ConfirmationInput): ConfirmationField[] {
+  const missing: ConfirmationField[] = [];
+  if (!input.displayName.trim()) missing.push('displayName');
+  if (!input.englishName?.trim()) missing.push('englishName');
+  if (!classKeyPattern.test(input.key) || appKeyPattern.test(input.key)) missing.push('key');
+  if (!input.advancements.some(({ stage, jobId }) => stage === 4 && /^[0-9]+$/.test(jobId))) missing.push('stage4JobId');
+  if (!input.classGroupKeys.length) missing.push('classGroupKeys');
+  if (!input.affiliationKey?.trim()) missing.push('affiliationKey');
+  if (!input.mainStats.length) missing.push('mainStats');
+  return missing;
+}
+
+export class JobClassConfirmationError extends Error {
+  constructor(
+    readonly key: string,
+    readonly missing: ConfirmationField[],
+  ) {
+    super(`Job class ${key} cannot be confirmed: missing ${missing.join(', ')}`);
+    this.name = 'JobClassConfirmationError';
   }
 }
 
@@ -103,7 +132,7 @@ function validateCatalog(input: JobClassCatalogInput): JobClassCatalogInput {
 
 export function validateJobClassInput(input: JobClassInput): JobClassInput {
   const { key, source, displayName, englishName, classGroupKeys, affiliationKey, raceKey, mainStats, subStats, advancements, weapons } = input;
-  const validKey = source === 'app' ? appKeyPattern.test(key) : source === 'taxonomy' && classKeyPattern.test(key) && !key.startsWith('app-');
+  const validKey = (source === 'app' || source === 'taxonomy') && classKeyPattern.test(key);
   if (!validKey) throw new Error(`Invalid job class source or key: ${key}`);
   if (!displayName.trim()) throw new Error(`Job class ${key} requires a display name`);
   if (!Array.isArray(classGroupKeys) || [...classGroupKeys].some((key) => !WEAPON_CLASS_GROUP_KEYS.some((group) => group === key))) {
@@ -165,10 +194,11 @@ function classData(row: ClassData): ClassData {
   return { key, source, displayName, englishName, classGroupKeys, affiliationKey, raceKey, mainStats, subStats };
 }
 
-function snapshot(data: ClassData, active: boolean, advancements: Advancement[], weapons: ResolvedWeapon[]) {
+function snapshot(data: ClassData, active: boolean, confirmed: boolean, advancements: Advancement[], weapons: ResolvedWeapon[]) {
   return {
     ...classData(data),
     active,
+    confirmed,
     advancements,
     weapons: weapons.map(({ weaponTypeId, slot, sortOrder }) => ({ weaponTypeId: weaponTypeId.toString(), slot, sortOrder })),
   };
@@ -178,6 +208,7 @@ function snapshotOf(row: ClassRow) {
   return snapshot(
     row as ClassRow & ClassData,
     row.active,
+    row.confirmedAt != null,
     row.advancements.map(({ jobId, stage }) => ({ jobId, stage: stage.toNumber() as Advancement['stage'] })),
     row.weapons.map(({ weaponTypeId, slot, sortOrder }) => ({ weaponTypeId, slot: slot as WeaponSlot, sortOrder })),
   );
@@ -269,22 +300,31 @@ export async function applyJobClassChanges(batch: JobClassChanges) {
     if (!isNonnegativeInt(expectedRevision)) throw new Error(`Invalid expected revision: ${expectedRevision}`);
     return { jobClass: validateJobClassInput(jobClass), expectedRevision, reason };
   });
+  const keyChanges = batch.keyChanges ?? [];
+  const confirmations = batch.confirmations ?? [];
   const deactivations = batch.deactivations ?? [];
-  for (const { key, expectedRevision } of deactivations) {
-    if (!isNonnegativeInt(expectedRevision)) throw new Error(`Invalid expected revision: ${expectedRevision} for ${key}`);
+  for (const { to, from } of keyChanges) {
+    if (!classKeyPattern.test(to) || from === to) throw new Error(`Invalid new job class key: ${to}`);
+  }
+  for (const { expectedRevision } of [...keyChanges, ...confirmations, ...deactivations]) {
+    if (!isNonnegativeInt(expectedRevision)) throw new Error(`Invalid expected revision: ${expectedRevision}`);
   }
   const updatedKeys = changes.map(({ jobClass }) => jobClass.key);
+  const confirmedKeys = confirmations.map(({ key }) => key);
   const deactivatedKeys = deactivations.map(({ key }) => key);
+  assertUnique(keyChanges.map(({ from }) => from), 'original job class keys');
+  assertUnique(keyChanges.map(({ to }) => to), 'new job class keys');
   assertUnique(updatedKeys, 'job class keys');
+  assertUnique(confirmedKeys, 'confirmation keys');
   assertUnique(deactivatedKeys, 'deactivation keys');
-  const keys = [...new Set([...updatedKeys, ...deactivatedKeys])];
+  const keys = [...new Set([...updatedKeys, ...confirmedKeys, ...deactivatedKeys])];
   assertUnique(batch.weaponTypes?.map(({ key }) => key) ?? [], 'pending weapon keys');
   const affiliations = batch.affiliations?.map(validateCatalog) ?? [];
   const races = batch.races?.map(validateCatalog) ?? [];
 
   return prisma.$transaction(
     async (tx) => {
-      if (keys.length) await lockJobClassAdvancements(tx);
+      if (keys.length || keyChanges.length) await lockJobClassAdvancements(tx);
       const pending = new Map<string, bigint>();
       for (const { key, weaponType } of batch.weaponTypes ?? []) {
         if (!key.trim()) throw new Error('Pending weapon key is required');
@@ -294,30 +334,60 @@ export async function applyJobClassChanges(batch: JobClassChanges) {
       if (affiliations.length) await tx.jobAffiliation.createMany({ data: affiliations.map((row) => ({ ...row, source: 'app' })) });
       if (races.length) await tx.jobRace.createMany({ data: races.map((row) => ({ ...row, source: 'app' })) });
 
+      // Each operation uses the revision the caller saw before the batch.
+      const originalRevisions = new Map<string, number>();
+      const renamedKeys = new Set<string>();
+      const checkRevision = (key: string, expected: number, current: ClassRow | null) =>
+        assertRevision(key, expected, { revision: originalRevisions.get(key) ?? current?.revision ?? 0 });
+
+      for (const { from, to, expectedRevision, reason } of keyChanges) {
+        const current = await findClass(tx, from);
+        checkRevision(from, expectedRevision, current);
+        if (!current || current.source !== 'app' || current.confirmedAt != null) {
+          throw new Error(`Only unconfirmed app job classes can be renamed: ${from}`);
+        }
+        if (await findClass(tx, to)) throw new Error(`Duplicate job class key: ${to}`);
+        await updateClass(tx, from, current.revision, { key: to });
+        await tx.jobClassRevision.updateMany({ where: { classKey: from }, data: { classKey: to } });
+        const before = snapshotOf(current);
+        await tx.jobClassRevision.create({
+          data: { classKey: to, revision: current.revision + 1, action: 'rename', before, after: { ...before, key: to }, reason },
+        });
+        originalRevisions.delete(from);
+        originalRevisions.set(to, expectedRevision);
+        renamedKeys.delete(from);
+        renamedKeys.add(to);
+      }
+
       const writes = [];
       for (const { jobClass, expectedRevision, reason } of changes) {
         const { key } = jobClass;
         const current = await findClass(tx, key);
-        assertRevision(key, expectedRevision, current);
+        checkRevision(key, expectedRevision, current);
+        if (current && current.source !== jobClass.source) {
+          throw new Error(`Job class source cannot be changed: ${key}`);
+        }
         const before = current && snapshotOf(current);
         const weapons = await resolveWeapons(tx, jobClass.weapons, pending);
-        const after = snapshot(jobClass, current?.active ?? true, jobClass.advancements, weapons);
+        const confirmedAt = current?.confirmedAt ?? (jobClass.source === 'taxonomy' ? new Date() : null);
+        const after = snapshot(jobClass, current?.active ?? true, confirmedAt !== null, jobClass.advancements, weapons);
         if (isDeepStrictEqual(before, after)) continue;
 
         let id: bigint;
         if (current) {
-          await updateClass(tx, key, expectedRevision, classData(jobClass));
+          await updateClass(tx, key, current.revision, { ...classData(jobClass), confirmedAt });
           id = current.id;
         } else {
           // Skip concurrent inserts without aborting the transaction, then report their revision.
-          const [created] = await tx.jobClass.createManyAndReturn({ data: [classData(jobClass)], skipDuplicates: true });
+          const [created] = await tx.jobClass.createManyAndReturn({ data: [{ ...classData(jobClass), confirmedAt }], skipDuplicates: true });
           if (!created) {
             const concurrent = await tx.jobClass.findUnique({ where: { key }, select: { revision: true } });
             throw new JobClassConflictError(key, expectedRevision, concurrent?.revision ?? 0);
           }
           id = created.id;
         }
-        writes.push({ id, key, source: jobClass.source, before, after, advancements: jobClass.advancements, weapons, revision: expectedRevision + 1, reason });
+        originalRevisions.set(key, expectedRevision);
+        writes.push({ id, key, source: jobClass.source, before, after, advancements: jobClass.advancements, weapons, revision: (current?.revision ?? 0) + 1, reason });
       }
 
       const ids = writes.filter(({ before }) => before !== null).map(({ id }) => id);
@@ -329,32 +399,51 @@ export async function applyJobClassChanges(batch: JobClassChanges) {
         await assertAdvancementsAvailable(tx, id, key, source, advancements);
         await replaceChildren(tx, id, advancements, weapons);
       }
-      const writtenByKey = new Map(writes.map((write) => [write.key, write]));
-      const deactivated = [];
-      for (const { key, expectedRevision, reason } of deactivations) {
-        const current = await findClass(tx, key);
-        const write = writtenByKey.get(key);
-        // An update and a deactivation in this batch both refer to the original revision.
-        assertRevision(key, expectedRevision, write ? { revision: write.revision - 1 } : current);
-        if (!current || current.source !== 'app' || (write && !write.before)) {
-          throw new Error(`Only existing app job classes can be deactivated: ${key}`);
-        }
-        if (!current.active) continue;
-        await updateClass(tx, key, current.revision, { active: false });
-        const before = snapshotOf(current);
-        deactivated.push({ key, revision: current.revision + 1, reason, before });
-      }
       for (const { key, before, after, revision, reason } of writes) {
         await tx.jobClassRevision.create({
           data: { classKey: key, revision, action: before ? 'update' : 'create', ...(before ? { before } : {}), after, reason },
         });
       }
-      for (const { key, revision, reason, before } of deactivated) {
+      for (const { key, confirmed, expectedRevision, reason } of confirmations) {
+        const current = await findClass(tx, key);
+        checkRevision(key, expectedRevision, current);
+        if (!current) throw new Error(`Unknown job class: ${key}`);
+        if (!confirmed && current.source !== 'app') {
+          throw new Error(`Only app job classes can be unconfirmed: ${key}`);
+        }
+        const before = snapshotOf(current);
+        if (confirmed) {
+          const missing = getJobClassConfirmationMissing(before);
+          if (missing.length) throw new JobClassConfirmationError(key, missing);
+        }
+        const confirmedAt = confirmed ? (current.confirmedAt ?? new Date()) : null;
+        await updateClass(tx, key, current.revision, { confirmedAt });
+        originalRevisions.set(key, expectedRevision);
         await tx.jobClassRevision.create({
-          data: { classKey: key, revision, action: 'deactivate', before, after: { ...before, active: false }, reason },
+          data: {
+            classKey: key,
+            revision: current.revision + 1,
+            action: confirmed ? 'confirm' : 'unconfirm',
+            before,
+            after: { ...before, confirmed },
+            reason,
+          },
         });
       }
-      return Promise.all(keys.map((key) => tx.jobClass.findUniqueOrThrow({ where: { key }, include: classInclude })));
+      for (const { key, expectedRevision, reason } of deactivations) {
+        const current = await findClass(tx, key);
+        checkRevision(key, expectedRevision, current);
+        if (!current || current.source !== 'app' || current.confirmedAt != null || expectedRevision === 0) {
+          throw new Error(`Only existing unconfirmed app job classes can be deactivated: ${key}`);
+        }
+        if (!current.active) continue;
+        await updateClass(tx, key, current.revision, { active: false });
+        const before = snapshotOf(current);
+        await tx.jobClassRevision.create({
+          data: { classKey: key, revision: current.revision + 1, action: 'deactivate', before, after: { ...before, active: false }, reason },
+        });
+      }
+      return Promise.all([...new Set([...keys, ...renamedKeys])].map((key) => tx.jobClass.findUniqueOrThrow({ where: { key }, include: classInclude })));
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 30_000 },
   );
@@ -463,7 +552,7 @@ export async function seedJobClasses(input: JobClassSeedInput) {
       for (const jobClass of classes) {
         const { key, affiliationKey, raceKey, advancements } = jobClass;
         const weapons = links.get(key) ?? [];
-        const after = snapshot(jobClass, true, advancements, weapons);
+        const after = snapshot(jobClass, true, true, advancements, weapons);
         const existing = await findClass(tx, key);
         if (existing) {
           (isDeepStrictEqual(snapshotOf(existing), after) ? result.unchanged : result.differing).push(key);
@@ -478,7 +567,7 @@ export async function seedJobClasses(input: JobClassSeedInput) {
           result.differing.push(key);
           continue;
         }
-        const created = await tx.jobClass.create({ data: classData(jobClass) });
+        const created = await tx.jobClass.create({ data: { ...classData(jobClass), confirmedAt: new Date() } });
         await replaceChildren(tx, created.id, advancements, weapons);
         await tx.jobClassRevision.create({ data: { classKey: key, revision: 1, action: 'create', after, reason: 'Package seed' } });
         result.inserted.push(key);

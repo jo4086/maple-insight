@@ -365,6 +365,8 @@ describe('job data grouping', () => {
     expect(snapshot.jobGroups).toEqual([
       {
         classKey: 'hero',
+        confirmed: true,
+        confirmationMissing: [],
         source: 'taxonomy',
         representativeJobId: '00112',
         representativeName: '히어로',
@@ -921,6 +923,7 @@ async function editorOptions(source = repository) {
   const row: DatabaseJobClass = {
     key: 'hero',
     source: 'taxonomy',
+    confirmedAt: new Date(0),
     displayName: '히어로',
     englishName: 'Before',
     classGroupKeys: ['warrior'],
@@ -965,6 +968,35 @@ describe('job data catalog editor', () => {
     expect(await readFile(legacy, 'utf8')).toBe(source)
     await savePendingJobEdit(options, saveRequest(options, editorDraft({ englishName: 'Before' })))
     expect((await readJobCatalog(options.dataRoot)).pendingEdits).toEqual({})
+  })
+
+  it('saves the Korean name of a confirmed job and preserves the original name', async () => {
+    const options = await editorOptions()
+    const request = saveRequest(
+      options,
+      editorDraft({
+        classKey: 'hero',
+        displayName: '새 한글명'
+      })
+    )
+    const saved = await savePendingJobEdit(options, request)
+    expect(saved).toMatchObject({
+      classKey: 'hero',
+      displayName: '새 한글명',
+      jobName: request.draft.jobName
+    })
+    const snapshot = await listJobData(options)
+    expect(snapshot.jobGroups[0]).toMatchObject({
+      confirmed: true,
+      representativeName: '새 한글명'
+    })
+    expect(snapshot.drafts).toEqual([saved])
+    await expect(
+      savePendingJobEdit(options, {
+        ...request,
+        draft: { ...request.draft, displayName: ' ' }
+      })
+    ).rejects.toThrow()
   })
 
   it('saves and reopens a pending weapon only in its registered category', async () => {

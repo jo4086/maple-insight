@@ -216,6 +216,8 @@ export function useJobCatalog(
     addOption,
     addPendingWeapon,
     demote,
+    setConfirmation: (classKey: string, confirmed: boolean | null) =>
+      void changeGroups(() => window.api.setJobConfirmation(classKey, confirmed)),
     undo
   }
 }

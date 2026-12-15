@@ -677,6 +677,7 @@ model JobClass {
   revision       Int                   @default(1)
   createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  confirmedAt    DateTime?             @map("confirmed_at") @db.Timestamptz(3)
   affiliation    JobAffiliation?       @relation(fields: [affiliationKey], references: [key], onDelete: Restrict)
   race           JobRace?              @relation(fields: [raceKey], references: [key], onDelete: Restrict)
   advancements   JobClassAdvancement[]

@@ -4,6 +4,8 @@ import { test, type TestContext } from 'node:test';
 import {
   applyJobClassChanges,
   JobClassConflictError,
+  JobClassConfirmationError,
+  getJobClassConfirmationMissing,
   saveJobClass,
   seedJobClasses,
   validateJobClassInput,
@@ -53,7 +55,7 @@ function mockTransaction(t: TestContext, transaction: (run: (tx: object) => Prom
 test('validates class metadata and keeps the original job ID', () => {
   assert.equal(validateJobClassInput(hero).advancements[0].jobId, '000');
   assert.throws(() => validateJobClassInput({ ...hero, key: 'Hero' }), /source or key/);
-  assert.throws(() => validateJobClassInput({ ...hero, source: 'app' }), /source or key/);
+  assert.equal(validateJobClassInput({ ...hero, source: 'app' }).key, 'hero');
   assert.throws(() => validateJobClassInput({ ...hero, mainStats: ['MP'] }), /stats/);
   assert.throws(() => validateJobClassInput({ ...hero, advancements: [{ jobId: 'invalid', stage: 0 }] }), /advancement/);
   assert.throws(() => validateJobClassInput({ ...hero, advancements: [...hero.advancements, { jobId: '001', stage: 0 }] }), /Duplicate stages/);
@@ -147,6 +149,7 @@ test('seed creates one revision and reports changes without overwriting the clas
   const stored = {
     ...jobClass,
     id: 1n,
+    confirmedAt: null as Date | null,
     active: true,
     revision: 1,
     weapons,
@@ -158,7 +161,9 @@ test('seed creates one revision and reports changes without overwriting the clas
     run({
       jobClass: {
         findUnique: async () => (inserted ? stored : null),
-        create: async () => {
+        create: async ({ data }: { data: { confirmedAt: Date } }) => {
+          assert.ok(data.confirmedAt instanceof Date);
+          stored.confirmedAt = data.confirmedAt;
           inserted = true;
           return stored;
         },
@@ -182,6 +187,8 @@ test('seed creates one revision and reports changes without overwriting the clas
   });
   assert.equal(revisionWrites, 1);
   assert.equal(stored.displayName, '히어로');
+  stored.confirmedAt = null;
+  assert.deepEqual((await seedJobClasses(seed)).classes.differing, ['hero']);
 });
 
 const appClass: JobClassInput = {
@@ -293,7 +300,7 @@ test('deactivates an app class after writing children and records both revisions
   );
   const rows = await applyJobClassChanges({ classes: [{ jobClass: hero, expectedRevision: 0 }], deactivations: [{ key, expectedRevision: 3, reason: 'retired' }] });
   assert.deepEqual(rows, [{ key: 'hero' }, { key }]);
-  assert.deepEqual(operations, ['create', 'advancements', 'deactivate', 'create', 'deactivate']);
+  assert.deepEqual(operations, ['create', 'advancements', 'create', 'deactivate', 'deactivate']);
 });
 
 test('a deactivation revision conflict rolls back an earlier catalog write', async (t) => {
@@ -352,4 +359,133 @@ test('updates and deactivates the same class against its original revision', asy
     { action: 'update', revision: 3 },
     { action: 'deactivate', revision: 4 },
   ]);
+});
+
+function mockConfirmationClass(t: TestContext, input: JobClassInput, confirmedAt: Date | null = null) {
+  let row = {
+    ...input,
+    advancements: input.advancements.map(({ jobId, stage }) => ({ jobId, stage: new Prisma.Decimal(stage) })),
+    id: 1n,
+    active: true,
+    confirmedAt,
+    revision: 1,
+  };
+  const historyMoves: object[] = [];
+  const revisions: {
+    classKey: string;
+    action: string;
+    revision: number;
+    before: { key: string; confirmed: boolean };
+    after: { key: string; confirmed: boolean };
+  }[] = [];
+  mockTransaction(t, async (run) =>
+    run({
+      jobClass: {
+        findUnique: async ({ where }: { where: { key: string } }) => (where.key === row.key ? row : null),
+        findUniqueOrThrow: async () => row,
+        updateMany: async ({ where, data }: { where: { key: string; revision: number }; data: Partial<Omit<typeof row, 'revision'>> }) => {
+          assert.deepEqual(where, { key: row.key, revision: row.revision });
+          row = { ...row, ...data, revision: row.revision + 1 };
+          return { count: 1 };
+        },
+      },
+      jobClassRevision: {
+        create: async ({ data }: { data: (typeof revisions)[number] }) => revisions.push(data),
+        updateMany: async (args: object) => historyMoves.push(args),
+      },
+    }),
+  );
+  return { revisions, historyMoves };
+}
+
+test('renames an app draft and records the old and new keys in the revision', async (t) => {
+  const { revisions, historyMoves } = mockConfirmationClass(t, appClass);
+  const key = 'new-class';
+  await assert.rejects(applyJobClassChanges({ classes: [], keyChanges: [{ from: appClass.key, to: 'Bad Key', expectedRevision: 1 }] }), /Invalid new job class key/);
+  await assert.rejects(applyJobClassChanges({ classes: [], keyChanges: [{ from: appClass.key, to: key, expectedRevision: 2 }] }), JobClassConflictError);
+  const [row] = await applyJobClassChanges({ classes: [], keyChanges: [{ from: appClass.key, to: key, expectedRevision: 1 }] });
+  assert.equal(row.key, key);
+  assert.deepEqual(historyMoves, [{ where: { classKey: appClass.key }, data: { classKey: key } }]);
+  const [revision] = revisions;
+  assert.equal(revision.action, 'rename');
+  assert.equal(revision.revision, 2);
+  assert.equal(revision.classKey, key);
+  assert.equal(revision.before.key, appClass.key);
+  assert.equal(revision.after.key, key);
+  assert.equal(revision.before.confirmed, false);
+  assert.equal(revision.after.confirmed, false);
+});
+
+test('reports all missing confirmation fields and leaves the revision unchanged', async (t) => {
+  const jobClass = { ...appClass, displayName: ' ', classGroupKeys: [], mainStats: [] };
+  const { revisions } = mockConfirmationClass(t, jobClass);
+  const missing = ['displayName', 'englishName', 'key', 'stage4JobId', 'classGroupKeys', 'affiliationKey', 'mainStats'];
+  assert.deepEqual(getJobClassConfirmationMissing(jobClass), missing);
+  await assert.rejects(
+    applyJobClassChanges({ classes: [], confirmations: [{ key: jobClass.key, confirmed: true, expectedRevision: 1 }] }),
+    (error: unknown) => {
+      assert.ok(error instanceof JobClassConfirmationError);
+      assert.equal(error.key, jobClass.key);
+      assert.deepEqual(error.missing, missing);
+      return true;
+    },
+  );
+  assert.deepEqual(revisions, []);
+});
+
+test('blocks deactivation of confirmed app classes and applies unconfirmation first in a batch', async (t) => {
+  const jobClass = { ...appClass, key: 'confirmed-class' };
+  const { revisions } = mockConfirmationClass(t, jobClass, new Date());
+  const deactivations = [{ key: jobClass.key, expectedRevision: 1 }];
+  await assert.rejects(applyJobClassChanges({ classes: [], deactivations }), /Only existing unconfirmed app/);
+  await assert.rejects(
+    applyJobClassChanges({ classes: [], keyChanges: [{ from: jobClass.key, to: 'other-class', expectedRevision: 1 }] }),
+    /Only unconfirmed app/,
+  );
+  const [row] = await applyJobClassChanges({
+    classes: [],
+    confirmations: [{ key: jobClass.key, confirmed: false, expectedRevision: 1 }],
+    deactivations,
+  });
+  assert.equal(row.active, false);
+  assert.equal(row.confirmedAt, null);
+  assert.deepEqual(
+    revisions.map(({ action, revision, before, after }) => [action, revision, before.confirmed, after.confirmed]),
+    [['unconfirm', 2, true, false], ['deactivate', 3, false, false]],
+  );
+});
+
+test('rejects unconfirmation of taxonomy classes', async (t) => {
+  const { revisions } = mockConfirmationClass(t, hero, new Date());
+  await assert.rejects(
+    applyJobClassChanges({ classes: [], confirmations: [{ key: hero.key, confirmed: false, expectedRevision: 1 }] }),
+    /Only app job classes can be unconfirmed/,
+  );
+  assert.deepEqual(revisions, []);
+});
+
+test('confirms an app class with complete metadata and records the transition', async (t) => {
+  const jobClass: JobClassInput = {
+    ...appClass,
+    key: 'complete-class',
+    englishName: 'Complete Class',
+    affiliationKey: 'adventurer',
+    advancements: [{ jobId: '112', stage: 4 }],
+  };
+  const { revisions } = mockConfirmationClass(t, jobClass);
+  const [row] = await applyJobClassChanges({
+    classes: [],
+    confirmations: [{ key: jobClass.key, confirmed: true, expectedRevision: 1 }],
+  });
+  assert.ok(row.confirmedAt instanceof Date);
+  assert.equal(row.revision, 2);
+  assert.deepEqual(
+    revisions.map(({ action, revision, before, after }) => [action, revision, before.confirmed, after.confirmed]),
+    [['confirm', 2, false, true]],
+  );
+});
+
+test('prevents changing a taxonomy class source to bypass confirmation restrictions', async (t) => {
+  mockConfirmationClass(t, hero, new Date());
+  await assert.rejects(saveJobClass({ jobClass: { ...hero, source: 'app' }, expectedRevision: 1 }), /source cannot be changed/);
 });
