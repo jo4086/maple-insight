@@ -1,3 +1,4 @@
+import type { GameDataRegistration } from '../../../../shared/data-import'
 import type { InstalledClientVersion } from '../../../../shared/skill-images'
 import { formatBytes } from '../../shared/lib/format-bytes'
 import type {
@@ -21,6 +22,8 @@ export function UploadView({
   isExportingClient,
   clientExportProgress,
   onExportFromClient,
+  registration,
+  onRetry,
   onConvert,
   onCancelConversion,
   onReleasedOnChange
@@ -36,6 +39,8 @@ export function UploadView({
   isExportingClient: boolean
   clientExportProgress: ClientSkillTableExportProgress | null
   onExportFromClient: () => void
+  registration: GameDataRegistration | 'pending' | null
+  onRetry: () => void
   onConvert: () => void
   onCancelConversion: () => void
   onReleasedOnChange: (value: string) => void
@@ -133,12 +138,16 @@ export function UploadView({
             </div>
             {/* 날짜를 고른 다음 바로 누르도록 같은 줄 끝에 둔다. 라벨 높이만큼 내려 입력 칸과 맞춘다. */}
             <div className="flex self-start sm:pt-[22px]">
-              {isConverting ? (
+              {registration === 'pending' ? (
+                <button className="action-primary" disabled>
+                  DB 등록 중…
+                </button>
+              ) : isConverting ? (
                 <button
                   className="h-10 rounded-lg border border-app-danger-border bg-app-danger-bg px-4 text-body font-bold text-app-danger hover:brightness-105"
                   onClick={onCancelConversion}
                 >
-                  변환 취소
+                  저장 중 · 취소
                 </button>
               ) : (
                 <button
@@ -146,7 +155,7 @@ export function UploadView({
                   disabled={!targetVersion || isExportingClient}
                   onClick={onConvert}
                 >
-                  CSV {directory.fileCount}개 변환
+                  JSON으로 저장
                 </button>
               )}
             </div>
@@ -158,7 +167,7 @@ export function UploadView({
         <section className="mt-4 rounded-[9px] border border-app-info-border bg-app-info-bg p-5">
           <div className="flex items-center justify-between gap-4">
             <span className="page-eyebrow">
-              CONVERTING · {conversionProgress.processedFiles}/{conversionProgress.totalFiles}
+              저장 중 · {conversionProgress.processedFiles}/{conversionProgress.totalFiles}
             </span>
             <strong className="text-body text-app-info">
               {conversionProgress.percent.toFixed(1)}%
@@ -183,7 +192,11 @@ export function UploadView({
 
       {conversionResult?.status === 'success' && (
         <section className="mt-4 rounded-[9px] border border-app-accent-border bg-app-accent-bg p-5">
-          <span className="page-eyebrow">CONVERSION COMPLETE</span>
+          <span className="page-eyebrow">
+            {conversionResult.summary.versionRegistration?.alreadySaved
+              ? '이미 저장됨'
+              : 'JSON 저장 완료'}
+          </span>
           <div className="mt-2 flex flex-wrap items-end justify-between gap-5">
             <div>
               <h2 className="section-title text-app-accent">
@@ -209,13 +222,35 @@ export function UploadView({
           </code>
           {conversionResult.summary.versionRegistration && (
             <p className="section-description mt-2">
-              DB 상태 {conversionResult.summary.versionRegistration.status} ·{' '}
               {conversionResult.summary.versionRegistration.environment === 'test'
                 ? '테스트 서버'
                 : '실제 서버'}{' '}
               · 업데이트 {conversionResult.summary.versionRegistration.releasedOn ?? '미입력'}
             </p>
           )}
+          <div
+            role="status"
+            className="mt-3 flex items-center gap-3 border-t border-app-border pt-3 text-body"
+          >
+            {registration === 'pending' ? (
+              'DB 등록 중…'
+            ) : registration?.status === 'failed' ? (
+              <>
+                <span className="text-app-danger">{registration.message}</span>
+                <button
+                  className="action-secondary"
+                  disabled={isConverting || isExportingClient}
+                  onClick={onRetry}
+                >
+                  DB 등록 다시 시도
+                </button>
+              </>
+            ) : registration?.status === 'skipped' ? (
+              '이미 DB에 등록됨'
+            ) : registration?.status === 'registered' ? (
+              'DB 등록 완료'
+            ) : null}
+          </div>
           <details className="mt-4 text-body text-app-muted">
             <summary className="cursor-pointer font-semibold text-app-text">파일별 결과</summary>
             <div className="mt-3 max-h-72 overflow-auto rounded-md border border-app-accent-border bg-app-input">
@@ -265,8 +300,8 @@ export function UploadView({
         </span>
         <p className="m-0 text-small text-app-muted">
           <strong className="font-semibold text-app-warning">대상 버전: {targetVersion}</strong>{' '}
-          폴더명의 버전을 우선 사용합니다. 원본 CSV는 변경하지 않으며 파일별 NDJSON 작업본을
-          생성합니다.
+          폴더명의 버전을 우선 사용합니다. 원본 CSV는 변경하지 않으며 파일별 JSON 배열로 저장한 뒤
+          게임 데이터를 DB에 등록합니다.
         </p>
       </div>
     </>

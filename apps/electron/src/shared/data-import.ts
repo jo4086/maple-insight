@@ -123,7 +123,7 @@ export type DataDirectoryConversionSummary = {
   versionRegistration?: {
     environment: 'test' | 'production'
     releasedOn: string | null
-    status: 'importing'
+    alreadySaved: boolean
   }
 }
 
@@ -147,3 +147,12 @@ export type ClientSkillTableExportProgress = {
   totalJobs: number
   currentJobId: string | null
 }
+
+export type GameDataRegistration =
+  | {
+      status: 'registered'
+      changes: import('./job-data').JobChanges | null
+      comparisonFailed?: boolean
+    }
+  | { status: 'skipped' }
+  | { status: 'failed'; message: string }

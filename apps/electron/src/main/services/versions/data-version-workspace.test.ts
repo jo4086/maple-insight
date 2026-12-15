@@ -48,6 +48,25 @@ describe('data version workspace', () => {
     })
     await commitDataVersionWorkspace(prepared)
 
+    const options = {
+      dataRoot,
+      sourceDirectory,
+      conversion,
+      sessionId: randomUUID(),
+      environment: 'production' as const,
+      releasedOn: null
+    }
+    const saved = await prepareDataVersionWorkspace(options)
+    expect(saved.alreadySaved).toBe(true)
+    await commitDataVersionWorkspace(saved)
+    for (const file of [
+      { ...conversion.files[0], sha256: 'different' },
+      { ...conversion.files[0], relativePath: 'ms_skill.csv' }
+    ]) {
+      await expect(
+        prepareDataVersionWorkspace({ ...options, conversion: { ...conversion, files: [file] } })
+      ).rejects.toThrow('다른 내용')
+    }
     expect(prepared.versionDirectory).toBe(join(dataRoot, 'production', '1.2.419'))
     expect(await readFile(join(prepared.csvDirectory, 'ms_job.csv'), 'utf8')).toContain('000')
     expect(JSON.parse(await readFile(join(prepared.jsonDirectory, 'ms_job.json'), 'utf8'))).toEqual(
@@ -84,7 +103,7 @@ describe('data version workspace', () => {
         environment: 'production',
         releasedOn: '2026-10-08'
       })
-    ).rejects.toThrow('Version data directory already exists')
+    ).rejects.toThrow('다른 내용으로 이미 저장되어 있습니다')
   })
 
   it('promotes an existing flat legacy version directory in place', async () => {

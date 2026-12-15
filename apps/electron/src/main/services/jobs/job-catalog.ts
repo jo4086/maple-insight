@@ -132,7 +132,8 @@ export async function readJobCatalog(dataRoot: string): Promise<JobCatalog> {
   })
   if (contents === null)
     return {
-      schemaVersion: 6,
+      schemaVersion: 7,
+      acknowledgedJobChanges: [],
       pendingConfirmations: {},
       pendingKeyChanges: {},
       pendingEdits: {},
@@ -152,22 +153,28 @@ export async function readJobCatalog(dataRoot: string): Promise<JobCatalog> {
   } catch (cause) {
     throw new Error('Invalid job catalog: catalog.json contains malformed JSON', { cause })
   }
+  const fieldCounts: Record<number, number> = { 1: 3, 2: 5, 3: 6, 4: 8, 5: 10, 6: 12, 7: 13 }
   const legacy = value?.schemaVersion === 1
-  const latest = value?.schemaVersion === 6
+  const hasAcknowledgements = value?.schemaVersion === 7
+  const latest = hasAcknowledgements || value?.schemaVersion === 6
   const hasEdits = latest || value?.schemaVersion === 5
   const current = hasEdits || value?.schemaVersion === 4
   const hasWeapons = current || value?.schemaVersion === 3
   if (
     !value ||
     (!legacy && !hasWeapons && value.schemaVersion !== 2) ||
-    Object.keys(value).length !==
-      (legacy ? 3 : latest ? 12 : hasEdits ? 10 : current ? 8 : hasWeapons ? 6 : 5) ||
+    Object.keys(value).length !== fieldCounts[value.schemaVersion ?? 0] ||
+    (hasAcknowledgements &&
+      (!Array.isArray(value.acknowledgedJobChanges) ||
+        !value.acknowledgedJobChanges.every(
+          (key) => typeof key === 'string' && /^\d+\.\d+\.\d+:\d{1,5}$/.test(key)
+        ))) ||
     !Array.isArray(value.hiddenJobIds) ||
     !value.hiddenJobIds.every(isCatalogJobId) ||
     !Array.isArray(value.promotedClasses)
   ) {
     throw new Error(
-      'Invalid job catalog: expected schema version 1 through 6 and valid catalog arrays'
+      'Invalid job catalog: expected schema version 1 through 7 and valid catalog arrays'
     )
   }
   const promotedClasses = value.promotedClasses.map((item) => {
@@ -212,7 +219,8 @@ export async function readJobCatalog(dataRoot: string): Promise<JobCatalog> {
   )
     throw new Error('Invalid migrated job records')
   return {
-    schemaVersion: 6,
+    schemaVersion: 7,
+    acknowledgedJobChanges: hasAcknowledgements ? [...new Set(value.acknowledgedJobChanges)] : [],
     pendingConfirmations: latest
       ? readKeyRecord(
           value.pendingConfirmations,
@@ -678,4 +686,13 @@ export function queueJobClassKeyChange(
       moveDraftOnWrite(from, to)
     return next
   })
+}
+
+export function acknowledgeJobChange(dataRoot: string, version: string, jobId: string) {
+  const key = version + ':' + jobId
+  return updateCatalog(dataRoot, (catalog) =>
+    catalog.acknowledgedJobChanges.includes(key)
+      ? catalog
+      : { ...catalog, acknowledgedJobChanges: [...catalog.acknowledgedJobChanges, key] }
+  )
 }

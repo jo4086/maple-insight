@@ -1177,3 +1177,15 @@ it.each([false, true])('migrates legacy workbench once with an existing edit: %s
   await rename(join(options.dataRoot, 'parked-workspaces'), workspace)
   expect(await readJobMetadataRecords(recordTarget)).toEqual(before)
 })
+
+it('distinguishes empty game data from a database read failure', async () => {
+  const options = await createOptions({ ...repository, findGameJobsByVersion: async () => [] })
+  expect(await listJobData(options)).toMatchObject({ missingGameData: true, jobChanges: null })
+  const offline = await createOptions({
+    ...repository,
+    findGameJobsByVersion: async () => {
+      throw new Error('offline')
+    }
+  })
+  expect((await listJobData(offline)).missingGameData).toBe(false)
+})

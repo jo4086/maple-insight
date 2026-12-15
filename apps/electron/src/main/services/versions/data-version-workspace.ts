@@ -1,12 +1,13 @@
 import { once } from 'node:events'
 import { createReadStream, createWriteStream } from 'node:fs'
-import { access, copyFile, mkdir, rename, rm, writeFile } from 'node:fs/promises'
+import { access, copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 
 import type { DataDirectoryConversionSummary } from '../../../shared/data-import'
 
 export type PreparedDataVersionWorkspace = {
+  alreadySaved?: boolean
   stagingDirectory: string
   versionDirectory: string
   csvDirectory: string
@@ -85,14 +86,41 @@ export async function prepareDataVersionWorkspace(
   const versionDirectoryExists = await pathExists(versionDirectory)
   const isLegacySourceDirectory =
     versionDirectoryExists && resolve(options.sourceDirectory) === resolve(versionDirectory)
-  if (versionDirectoryExists && !isLegacySourceDirectory) {
-    throw new Error(`Version data directory already exists: ${versionDirectory}`)
-  }
-  if (isLegacySourceDirectory && (await pathExists(join(versionDirectory, 'manifest.json')))) {
-    throw new Error(`Managed version data directory already exists: ${versionDirectory}`)
+  const stagingDirectory = join(options.dataRoot, '.staging', options.sessionId)
+  const savedManifest = join(versionDirectory, 'manifest.json')
+  if (versionDirectoryExists && (!isLegacySourceDirectory || (await pathExists(savedManifest)))) {
+    const conflict = new Error(
+      `${options.conversion.targetVersion}은 다른 내용으로 이미 저장되어 있습니다`
+    )
+    const manifest = await readFile(savedManifest, 'utf8')
+      .then((raw) => JSON.parse(raw))
+      .catch(() => null)
+    const files = options.conversion.files
+    const hashes = new Map(
+      files.map((file) => ['csv/' + normalizeManagedRelativePath(file.relativePath), file.sha256])
+    )
+    if (
+      !Array.isArray(manifest?.files) ||
+      manifest.files.length !== files.length ||
+      !manifest.files.every(
+        (file: { source: string; sha256: string }) =>
+          file &&
+          file.sha256 &&
+          hashes.get(file.source) === file.sha256 &&
+          hashes.delete(file.source)
+      )
+    )
+      throw conflict
+    return {
+      alreadySaved: true,
+      stagingDirectory,
+      versionDirectory,
+      csvDirectory: join(versionDirectory, 'csv'),
+      jsonDirectory: join(versionDirectory, 'json'),
+      manifestPath: savedManifest
+    }
   }
 
-  const stagingDirectory = join(options.dataRoot, '.staging', options.sessionId)
   const csvDirectory = join(stagingDirectory, 'csv')
   const jsonDirectory = join(stagingDirectory, 'json')
   const manifestPath = join(stagingDirectory, 'manifest.json')
@@ -154,6 +182,7 @@ export async function prepareDataVersionWorkspace(
 export async function commitDataVersionWorkspace(
   prepared: PreparedDataVersionWorkspace
 ): Promise<void> {
+  if (prepared.alreadySaved) return
   if (!prepared.legacySourceDirectory || !prepared.backupDirectory) {
     await rename(prepared.stagingDirectory, prepared.versionDirectory)
     return
@@ -171,7 +200,8 @@ export async function commitDataVersionWorkspace(
 }
 
 export async function discardDataVersionWorkspace(
-  prepared: Pick<PreparedDataVersionWorkspace, 'stagingDirectory'>
+  prepared: Pick<PreparedDataVersionWorkspace, 'stagingDirectory' | 'alreadySaved'>
 ): Promise<void> {
+  if (prepared.alreadySaved) return
   await rm(prepared.stagingDirectory, { recursive: true, force: true })
 }

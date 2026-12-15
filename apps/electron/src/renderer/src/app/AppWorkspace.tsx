@@ -27,10 +27,38 @@ export function AppWorkspace(): React.JSX.Element {
   }, [])
   const navigate = useNavigate()
   const version = useVersionSelection(setError)
-  const dataImport = useDataImport(version.currentVersion, version.refreshVersions, setError)
+  const notifications = useNotifications()
+  const dataImport = useDataImport(
+    version.currentVersion,
+    version.refreshVersions,
+    setError,
+    (target, { changes, comparisonFailed }) => {
+      let message = '직전 등록 버전 없음'
+      if (comparisonFailed) message = '직업 변화를 비교하지 못했습니다.'
+      else if (changes) {
+        const { added, renamed, removed } = changes
+        message =
+          added.length + renamed.length + removed.length
+            ? `직업 변화: 새 ${added.length}, 이름 변경 ${renamed.length}, 없어짐 ${removed.length}`
+            : '직업 변화 없음'
+      }
+      notifications.push({
+        kind: comparisonFailed ? 'warning' : 'success',
+        title: `${target} DB 등록 완료`,
+        message,
+        action: {
+          label: '직업 정보 열기',
+          run: () =>
+            void runWithNavigationGuard(() => {
+              version.changeCurrentVersion(target)
+              navigate('/class')
+            })
+        }
+      })
+    }
+  )
   const validation = useValidation(version.currentVersion, setError)
   const versionActions = createVersionActions(version.refreshVersions)
-  const notifications = useNotifications()
   const screenshot = useScreenshot(notifications.push, notifications.close)
   const appearance = useTheme()
   const wcr2 = useWcr2(notifications.push)

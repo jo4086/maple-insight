@@ -98,6 +98,8 @@ const api = {
     ipcRenderer.on('data-file:convert:progress', handler)
     return () => ipcRenderer.removeListener('data-file:convert:progress', handler)
   },
+  registerSavedGameData: (sessionId: string) =>
+    ipcRenderer.invoke('data-directory:register', sessionId),
   convertDataDirectory: (request: DataDirectoryConversionRequest) =>
     ipcRenderer.invoke('data-directory:convert', request),
   onDataDirectoryConversionProgress: (
@@ -116,6 +118,8 @@ const api = {
     ipcRenderer.invoke('job-data:list', version),
   previewJobDb: (): Promise<JobDbPreview> => ipcRenderer.invoke('job-db:preview'),
   applyJobDb: (hash: string): Promise<JobDbApplyResult> => ipcRenderer.invoke('job-db:apply', hash),
+  acknowledgeJobChange: (version: string, jobId: string): Promise<JobCatalog> =>
+    ipcRenderer.invoke('job-catalog:acknowledge', version, jobId),
   getJobCatalog: (): Promise<JobCatalog> => ipcRenderer.invoke('job-catalog:get'),
   setJobsHidden: (request: SetJobsHiddenRequest): Promise<JobCatalog> =>
     ipcRenderer.invoke('job-catalog:set-hidden', request),

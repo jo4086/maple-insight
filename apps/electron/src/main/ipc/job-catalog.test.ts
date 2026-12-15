@@ -102,7 +102,8 @@ describe('job catalog promote IPC', () => {
 
   it('returns the updated catalog after a valid promotion', async () => {
     const catalog = {
-      schemaVersion: 6 as const,
+      schemaVersion: 7 as const,
+      acknowledgedJobChanges: [],
       pendingConfirmations: {},
       pendingKeyChanges: {},
       pendingEdits: {},
@@ -139,7 +140,8 @@ it.each([
 describe('job catalog attach IPC', () => {
   const input = { classKey: 'app-example', stages: [{ jobId: '19113', stage: 6 }] }
   const catalog: JobCatalog = {
-    schemaVersion: 6,
+    schemaVersion: 7,
+    acknowledgedJobChanges: [],
     pendingConfirmations: {},
     pendingKeyChanges: {},
     pendingEdits: {},
