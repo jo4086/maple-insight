@@ -532,6 +532,52 @@ exports.Prisma.JobClassRevisionScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.SkillGroupScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  name: 'name',
+  hidden: 'hidden',
+  hiddenReason: 'hiddenReason',
+  note: 'note',
+  revision: 'revision',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SkillGroupMemberScalarFieldEnum = {
+  groupId: 'groupId',
+  skillId: 'skillId',
+  skillName: 'skillName',
+  jobId: 'jobId'
+};
+
+exports.Prisma.HiddenSkillScalarFieldEnum = {
+  skillId: 'skillId',
+  skillName: 'skillName',
+  jobId: 'jobId',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SkillGroupRevisionScalarFieldEnum = {
+  id: 'id',
+  groupKey: 'groupKey',
+  action: 'action',
+  before: 'before',
+  after: 'after',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.HiddenSkillRevisionScalarFieldEnum = {
+  id: 'id',
+  skillId: 'skillId',
+  action: 'action',
+  before: 'before',
+  after: 'after',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -595,7 +641,12 @@ exports.Prisma.ModelName = {
   JobClassWeapon: 'JobClassWeapon',
   JobAffiliation: 'JobAffiliation',
   JobRace: 'JobRace',
-  JobClassRevision: 'JobClassRevision'
+  JobClassRevision: 'JobClassRevision',
+  SkillGroup: 'SkillGroup',
+  SkillGroupMember: 'SkillGroupMember',
+  HiddenSkill: 'HiddenSkill',
+  SkillGroupRevision: 'SkillGroupRevision',
+  HiddenSkillRevision: 'HiddenSkillRevision'
 };
 
 /**

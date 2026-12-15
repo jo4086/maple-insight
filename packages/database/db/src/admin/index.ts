@@ -11,4 +11,5 @@ export * from './seed-game-data-raw.repo';
 export * from './seed-game-data-bundle.repo';
 export * from './seed-weapon-types.repo';
 export * from './skill-injection-rule.repo';
+export * from './skill-group.repo';
 export * from './job-class.repo';

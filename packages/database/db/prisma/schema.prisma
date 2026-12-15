@@ -750,3 +750,79 @@ model JobClassRevision {
   @@map("job_class_revisions")
   @@schema("game_rule")
 }
+
+/// INFO:
+/// 버전과 무관한 스킬 묶음이다. 생성 시 가장 작은 skillId로 만든 key를 유지한다.
+model SkillGroup {
+  id           BigInt             @id @default(autoincrement())
+  key          String             @unique
+  name         String
+  hidden       Boolean            @default(false)
+  hiddenReason String?            @map("hidden_reason")
+  note         String?
+  revision     Int                @default(1)
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  members      SkillGroupMember[]
+
+  @@map("skill_groups")
+  @@schema("game_rule")
+}
+
+/// INFO:
+/// skillId의 앞자리 0과 묶을 당시의 스킬 이름·직업을 보존한다.
+model SkillGroupMember {
+  groupId   BigInt     @map("group_id")
+  skillId   String     @unique @map("skill_id")
+  skillName String     @map("skill_name")
+  jobId     String     @map("job_id")
+  group     SkillGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+  @@map("skill_group_members")
+  @@schema("game_rule")
+}
+
+/// INFO:
+/// 묶이지 않은 스킬의 개별 숨김이다.
+model HiddenSkill {
+  skillId   String   @id @map("skill_id")
+  skillName String   @map("skill_name")
+  jobId     String   @map("job_id")
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("hidden_skills")
+  @@schema("game_rule")
+}
+
+/// INFO:
+/// 해체 후에도 묶음 key로 조회할 수 있도록 FK를 두지 않는다.
+model SkillGroupRevision {
+  id        BigInt   @id @default(autoincrement())
+  groupKey  String   @map("group_key")
+  action    String
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([groupKey])
+  @@map("skill_group_revisions")
+  @@schema("game_rule")
+}
+
+/// INFO:
+/// 묶음으로 이동한 경우를 포함한 개별 숨김 변경 이력이다.
+model HiddenSkillRevision {
+  id        BigInt   @id @default(autoincrement())
+  skillId   String   @map("skill_id")
+  action    String
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([skillId])
+  @@map("hidden_skill_revisions")
+  @@schema("game_rule")
+}

@@ -279,3 +279,11 @@
 - 사용자 seed 실행은 기존 무기 행 비교 중 `Weapon type seed contains an invalid weaponConstant`로 중단됐다. 기존 `instanceof Prisma.Decimal` 판정을 `Prisma.Decimal.isDecimal`로 교체해 서로 다른 런타임의 Decimal을 수용하고, 문자열·Decimal 이외 입력 거부와 기존 정밀도 검증은 유지했다.
 - `instanceof`가 실패하는 Decimal을 모사한 회귀 테스트에서 기존 행 skip과 신규 보조무기 insert를 모의 transaction으로 확인했다. seed 집중 테스트 6개와 DB 타입 검사가 통과했다. 실제 재실행은 하지 않았다.
 - 읽기 전용 조회에서 DB에는 주무기 36행만 확인됐다. 이번 작업은 DB를 쓰지 않았고 실제 seed 성공은 미검증이다.
+
+## 2026-12-15: REQ004 1단계 스킬 묶음·숨김 DB 자동 검증
+
+- 구현(Codex, Claude 검토): `game_rule` 모델 5개(`skill_groups`·`skill_group_members`·`hidden_skills`·`skill_group_revisions`·`hidden_skill_revisions`), migration `20261216000000_add_skill_groups`, `@maple/db/admin/skill-group`(`listSkillGroups`·`listHiddenSkills`·`applySkillGroupChanges`, advisory lock + `expectedRevision`, 한 transaction).
+- 세부 결정: 대표 skillID는 숫자 크기로 비교(앞자리 0 유지), 결과는 `{ groups, changed, unchanged }`, 같은 요청에서 한 묶음을 여러 번 바꾸면 최초 revision 기준, 개별 숨김을 묶음으로 옮길 때 첫 사유를 승계.
+- `prisma validate`·`generate`, typecheck, lint, build, 단위 테스트 68개(신규 4), `git diff --check` 통과. 생성 client의 줄 끝 공백은 추가된 줄만 정리했다.
+- 임시 DB(`maple_job_class_scratch`): `migrate deploy`로 새 migration 적용, scratch 테스트 skill-group 1·job-class 4·skill-injection 3 통과. `migrate diff`로 새 테이블이 schema와 일치함을 확인(남은 차이 `game_data_versions.updated_at` 기본값은 이번 변경 전부터 있다).
+- 개발 DB 적용은 하지 않았다(별도 승인 대기). REQ004 GOAL·ROADMAP은 완료 처리하지 않는다.
