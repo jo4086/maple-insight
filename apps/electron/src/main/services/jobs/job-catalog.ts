@@ -5,6 +5,9 @@ import { join } from 'node:path'
 import {
   compareJobIds,
   isCatalogJobId,
+  isJobClassKey,
+  jobCatalogEntry,
+  jobClassKeyPattern,
   validateAttachment,
   validatePromotion,
   type AttachJobsRequest,
@@ -31,6 +34,7 @@ import {
 import { validatePendingWeaponType, type PendingWeaponType } from '../../../shared/job-weapons'
 
 import type { JobClassDatabase } from './job-db-repository'
+import { moveJobEditorDraft } from './job-editor-drafts'
 
 type ReadDatabase = () => Promise<JobClassDatabase | null>
 
@@ -54,7 +58,7 @@ function sortJobIds(ids: Iterable<string>): string[] {
   return [...ids].sort(compareJobIds)
 }
 
-const classKeyPattern = /^app-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+export { isJobClassKey }
 
 function isTimestamp(value: unknown): boolean {
   return (
@@ -108,7 +112,7 @@ function validatePromotedClasses(classes: PromotedClass[]): void {
     if (
       validatePromotion({ ...item, race: '' }, previous).length ||
       typeof item.classKey !== 'string' ||
-      !classKeyPattern.test(item.classKey) ||
+      !isNewJobClassKey(item.classKey) ||
       keys.has(item.classKey) ||
       !isTimestamp(item.createdAt) ||
       (item.race !== '' && !isStoredTaxonomyKey(item.race))
@@ -128,7 +132,9 @@ export async function readJobCatalog(dataRoot: string): Promise<JobCatalog> {
   })
   if (contents === null)
     return {
-      schemaVersion: 5,
+      schemaVersion: 6,
+      pendingConfirmations: {},
+      pendingKeyChanges: {},
       pendingEdits: {},
       migratedJobRecords: [],
       pendingAttachments: [],
@@ -147,19 +153,21 @@ export async function readJobCatalog(dataRoot: string): Promise<JobCatalog> {
     throw new Error('Invalid job catalog: catalog.json contains malformed JSON', { cause })
   }
   const legacy = value?.schemaVersion === 1
-  const latest = value?.schemaVersion === 5
-  const current = latest || value?.schemaVersion === 4
+  const latest = value?.schemaVersion === 6
+  const hasEdits = latest || value?.schemaVersion === 5
+  const current = hasEdits || value?.schemaVersion === 4
   const hasWeapons = current || value?.schemaVersion === 3
   if (
     !value ||
     (!legacy && !hasWeapons && value.schemaVersion !== 2) ||
-    Object.keys(value).length !== (legacy ? 3 : latest ? 10 : current ? 8 : hasWeapons ? 6 : 5) ||
+    Object.keys(value).length !==
+      (legacy ? 3 : latest ? 12 : hasEdits ? 10 : current ? 8 : hasWeapons ? 6 : 5) ||
     !Array.isArray(value.hiddenJobIds) ||
     !value.hiddenJobIds.every(isCatalogJobId) ||
     !Array.isArray(value.promotedClasses)
   ) {
     throw new Error(
-      'Invalid job catalog: expected schema version 1 through 5 and valid catalog arrays'
+      'Invalid job catalog: expected schema version 1 through 6 and valid catalog arrays'
     )
   }
   const promotedClasses = value.promotedClasses.map((item) => {
@@ -180,7 +188,7 @@ export async function readJobCatalog(dataRoot: string): Promise<JobCatalog> {
   if (
     !Array.isArray(pendingAttachments) ||
     !Array.isArray(pendingDeactivations) ||
-    pendingDeactivations.some((key) => typeof key !== 'string' || !classKeyPattern.test(key)) ||
+    pendingDeactivations.some((key) => !isJobClassKey(key)) ||
     new Set(pendingDeactivations).size !== pendingDeactivations.length ||
     pendingAttachments.some(
       (item) =>
@@ -192,7 +200,7 @@ export async function readJobCatalog(dataRoot: string): Promise<JobCatalog> {
   )
     throw new Error('Invalid job catalog: invalid pending class changes')
 
-  const migratedJobRecords = latest ? value.migratedJobRecords : []
+  const migratedJobRecords = hasEdits ? value.migratedJobRecords : []
   if (
     !Array.isArray(migratedJobRecords) ||
     migratedJobRecords.some(
@@ -204,9 +212,16 @@ export async function readJobCatalog(dataRoot: string): Promise<JobCatalog> {
   )
     throw new Error('Invalid migrated job records')
   return {
-    schemaVersion: 5,
+    schemaVersion: 6,
+    pendingConfirmations: latest
+      ? readKeyRecord(
+          value.pendingConfirmations,
+          (item): item is boolean => typeof item === 'boolean'
+        )
+      : {},
+    pendingKeyChanges: latest ? readKeyRecord(value.pendingKeyChanges, isNewJobClassKey) : {},
     migratedJobRecords,
-    pendingEdits: latest ? readPendingEdits(value.pendingEdits) : {},
+    pendingEdits: hasEdits ? readPendingEdits(value.pendingEdits) : {},
     hiddenJobIds: sortJobIds(new Set(value.hiddenJobIds)),
     promotedClasses,
     pendingAttachments,
@@ -246,12 +261,22 @@ export function serializeCatalogOperation<T>(operation: () => Promise<T>): Promi
 
 export function updateCatalog(
   dataRoot: string,
-  change: (catalog: JobCatalog) => JobCatalog | Promise<JobCatalog>
+  change: (
+    catalog: JobCatalog,
+    moveDraftOnWrite: (from: string, to: string) => void
+  ) => JobCatalog | Promise<JobCatalog>
 ): Promise<JobCatalog> {
   return serializeCatalogOperation(async () => {
     const catalog = await readJobCatalog(dataRoot)
-    const next = await change(catalog)
-    if (next !== catalog) await writeJobCatalog(dataRoot, next)
+    let draftMove: { from: string; to: string } | undefined
+    const next = await change(catalog, (from, to) => {
+      draftMove = { from, to }
+    })
+    if (next !== catalog) {
+      const persist = () => writeJobCatalog(dataRoot, next)
+      if (draftMove) await moveJobEditorDraft(dataRoot, draftMove.from, draftMove.to, persist)
+      else await persist()
+    }
     return next
   })
 }
@@ -395,13 +420,19 @@ export function demoteClass(
   readDatabase?: ReadDatabase
 ): Promise<JobCatalog> {
   return updateCatalog(dataRoot, async (catalog) => {
+    if (Object.hasOwn(catalog.pendingConfirmations, classKey))
+      throw new Error('확정 또는 해제 대기를 취소한 뒤 내릴 수 있습니다.')
     const promotedClasses = catalog.promotedClasses.filter((item) => item.classKey !== classKey)
     if (promotedClasses.length !== catalog.promotedClasses.length)
-      return { ...catalog, promotedClasses }
-    const target = owners((await readDatabase?.()) ?? null, catalog).find(
-      (row) => row.classKey === classKey
-    )
+      return {
+        ...catalog,
+        promotedClasses,
+        pendingAttachments: catalog.pendingAttachments.filter((item) => item.classKey !== classKey),
+        pendingEdits: withoutPendingEdit(catalog.pendingEdits, classKey)
+      }
+    const target = (await readDatabase?.())?.classes.find(({ key }) => key === classKey)
     if (!target?.active || target.source !== 'app') throw new Error('unknown-class-key')
+    if (target.confirmedAt) throw new Error('정식 확정된 직업은 내릴 수 없습니다.')
     return {
       ...catalog,
       pendingDeactivations: [...new Set([...catalog.pendingDeactivations, classKey])]
@@ -445,10 +476,22 @@ export function addRace(
   return addTaxonomyOption(dataRoot, 'race', request, readDatabase)
 }
 
-export const isJobClassKey = (key: unknown): key is string =>
-  typeof key === 'string' &&
-  /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key) &&
-  !Object.hasOwn(Object.prototype, key)
+const isNewJobClassKey = (key: unknown): key is string =>
+  isJobClassKey(key) && jobClassKeyPattern.test(key)
+
+function readKeyRecord<T>(
+  value: unknown,
+  isValue: (item: unknown) => item is T
+): Record<string, T> {
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new Error('Invalid pending job class changes')
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => {
+      if (!isJobClassKey(key) || !isValue(item)) throw new Error('Invalid pending job class change')
+      return [key, item]
+    })
+  )
+}
 
 export function readPendingFields(value: unknown): Partial<JobMetadataFields> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -464,6 +507,9 @@ export function readPendingFields(value: unknown): Partial<JobMetadataFields> {
           new Set(field).size === field.length
         )
           continue
+        break
+      case 'displayName':
+        if (typeof field === 'string' && field.trim() && field.length <= 100) continue
         break
       case 'englishName':
       case 'affiliation':
@@ -536,4 +582,100 @@ export function setPendingJobEdit(
 export function clearPendingJobEdit(dataRoot: string, classKey: string) {
   if (!isJobClassKey(classKey)) throw new Error('Invalid job class key')
   return updateCatalog(dataRoot, (catalog) => setPendingJobEdit(catalog, classKey))
+}
+
+export function setJobConfirmation(
+  dataRoot: string,
+  classKey: string,
+  confirmed: boolean | null,
+  readDatabase: ReadDatabase
+): Promise<JobCatalog> {
+  if (!isJobClassKey(classKey) || (confirmed !== null && typeof confirmed !== 'boolean'))
+    throw new Error('Invalid job confirmation request')
+  return updateCatalog(dataRoot, async (catalog) => {
+    const pendingConfirmations = { ...catalog.pendingConfirmations }
+    if (confirmed === null) {
+      delete pendingConfirmations[classKey]
+      return { ...catalog, pendingConfirmations }
+    }
+    const database = await readDatabase()
+    if (!database?.classes.some(({ active }) => active))
+      throw new Error('DB 직업 정보를 읽을 수 없어 확정 상태를 변경할 수 없습니다.')
+    if (catalog.pendingDeactivations.includes(classKey))
+      throw new Error('내리기 대기 중인 직업의 확정 상태를 변경할 수 없습니다.')
+    const row = database.classes.find(({ key }) => key === classKey)
+    const promoted = catalog.promotedClasses.some((item) => item.classKey === classKey)
+    if (
+      (row ? !row.active || row.source !== 'app' : !promoted) ||
+      Boolean(row?.confirmedAt) === confirmed
+    )
+      throw new Error('이 직업의 확정 상태를 변경할 수 없습니다.')
+    pendingConfirmations[classKey] = confirmed
+    return { ...catalog, pendingConfirmations }
+  })
+}
+
+export function remapCatalogKeys(catalog: JobCatalog, keys: Record<string, string>): JobCatalog {
+  const remap = (key: string) => jobCatalogEntry(keys, key) ?? key
+  const remapRecord = <T>(items: Record<string, T>): Record<string, T> =>
+    Object.fromEntries(Object.entries(items).map(([key, value]) => [remap(key), value]))
+  return {
+    ...catalog,
+    promotedClasses: catalog.promotedClasses.map((item) => ({
+      ...item,
+      classKey: remap(item.classKey)
+    })),
+    pendingEdits: remapRecord(catalog.pendingEdits),
+    pendingConfirmations: remapRecord(catalog.pendingConfirmations),
+    pendingAttachments: catalog.pendingAttachments.map((item) => ({
+      ...item,
+      classKey: remap(item.classKey)
+    })),
+    pendingDeactivations: catalog.pendingDeactivations.map(remap)
+  }
+}
+
+export function changeJobClassKey(
+  catalog: JobCatalog,
+  database: JobClassDatabase | null,
+  from: string,
+  to: string
+): JobCatalog {
+  if (to === (jobCatalogEntry(catalog.pendingKeyChanges, from) ?? from)) return catalog
+  if (!isNewJobClassKey(to))
+    throw new Error('Key는 소문자로 시작하고 소문자, 숫자, 하이픈만 사용할 수 있습니다.')
+  const row = database?.classes.find(({ key }) => key === from)
+  const promoted = catalog.promotedClasses.some(({ classKey }) => classKey === from)
+  if (row ? !row.active || row.source !== 'app' || row.confirmedAt : !promoted)
+    throw new Error('미확정 앱 직업만 Key를 변경할 수 있습니다.')
+  if (!database && to !== from) throw new Error('Key 중복을 확인하려면 DB에 연결해야 합니다.')
+  if (
+    to !== from &&
+    (database?.classes.some(({ key }) => key === to) ||
+      catalog.promotedClasses.some(({ classKey }) => classKey === to) ||
+      Object.values(catalog.pendingKeyChanges).includes(to))
+  )
+    throw new Error('이미 사용 중인 직업 Key입니다.')
+
+  if (promoted && !row) return remapCatalogKeys(catalog, { [from]: to })
+  const pendingKeyChanges = { ...catalog.pendingKeyChanges }
+  if (to === from) delete pendingKeyChanges[from]
+  else pendingKeyChanges[from] = to
+  return { ...catalog, pendingKeyChanges }
+}
+
+export function queueJobClassKeyChange(
+  dataRoot: string,
+  from: string,
+  to: string,
+  readDatabase: ReadDatabase
+): Promise<JobCatalog> {
+  if (!isJobClassKey(from) || typeof to !== 'string')
+    throw new Error('Invalid job key change request')
+  return updateCatalog(dataRoot, async (catalog, moveDraftOnWrite) => {
+    const next = changeJobClassKey(catalog, await readDatabase(), from, to)
+    if (next !== catalog && next.promotedClasses.some(({ classKey }) => classKey === to))
+      moveDraftOnWrite(from, to)
+    return next
+  })
 }

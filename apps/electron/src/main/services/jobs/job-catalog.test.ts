@@ -64,7 +64,9 @@ afterEach(async () => {
 describe('job catalog', () => {
   it('returns an empty catalog without creating a file', async () => {
     expect(await readJobCatalog(root)).toEqual({
-      schemaVersion: 5,
+      schemaVersion: 6,
+      pendingConfirmations: {},
+      pendingKeyChanges: {},
       pendingEdits: {},
       migratedJobRecords: [],
       pendingAttachments: [],
@@ -111,7 +113,9 @@ describe('job catalog', () => {
     await writeFile(filename, contents)
     const catalog = await readJobCatalog(root)
     expect(catalog).toMatchObject({
-      schemaVersion: 5,
+      schemaVersion: 6,
+      pendingConfirmations: {},
+      pendingKeyChanges: {},
       pendingEdits: {},
       migratedJobRecords: [],
       pendingAttachments: [],
@@ -126,7 +130,29 @@ describe('job catalog', () => {
     expect(JSON.parse(await readFile(filename, 'utf8'))).toEqual(next)
   })
 
-  it('reads v4 as v5 while preserving the existing queues', async () => {
+  it('reads v5 with empty confirmation and key change queues and preserves pending edits', async () => {
+    await mkdir(directory)
+    const {
+      pendingConfirmations: _confirmations,
+      pendingKeyChanges: _keys,
+      ...empty
+    } = await readJobCatalog(root)
+    const legacy = {
+      ...empty,
+      schemaVersion: 5,
+      pendingEdits: { hero: { expectedRevision: 3, fields: { englishName: 'Hero' } } }
+    }
+    await writeFile(filename, JSON.stringify(legacy))
+    expect(await readJobCatalog(root)).toEqual({
+      ...legacy,
+      schemaVersion: 6,
+      pendingConfirmations: {},
+      pendingKeyChanges: {}
+    })
+    expect(JSON.parse(await readFile(filename, 'utf8'))).toEqual(legacy)
+  })
+
+  it('reads v4 as v6 while preserving the existing queues', async () => {
     await mkdir(directory)
     const legacy = {
       schemaVersion: 4,
@@ -141,14 +167,18 @@ describe('job catalog', () => {
     await writeFile(filename, JSON.stringify(legacy))
     expect(await readJobCatalog(root)).toEqual({
       ...legacy,
-      schemaVersion: 5,
+      schemaVersion: 6,
+      pendingConfirmations: {},
+      pendingKeyChanges: {},
       pendingEdits: {},
       migratedJobRecords: []
     })
     expect(JSON.parse(await readFile(filename, 'utf8'))).toEqual(legacy)
     await setJobsHidden(root, { jobIds: ['101'], hidden: true })
     expect(JSON.parse(await readFile(filename, 'utf8'))).toMatchObject({
-      schemaVersion: 5,
+      schemaVersion: 6,
+      pendingConfirmations: {},
+      pendingKeyChanges: {},
       pendingAttachments: legacy.pendingAttachments,
       pendingEdits: {}
     })
@@ -193,7 +223,7 @@ describe('job catalog', () => {
     }
     await writeFile(filename, JSON.stringify(legacy))
     const current = await readJobCatalog(root)
-    expect(current.schemaVersion).toBe(5)
+    expect(current.schemaVersion).toBe(6)
     expect(current.promotedClasses.map(({ classGroup }) => classGroup)).toEqual([['전사'], []])
     expect(JSON.parse(await readFile(filename, 'utf8'))).toEqual(legacy)
   })
@@ -263,7 +293,9 @@ describe('job catalog', () => {
       hidden: true
     })
     expect(await readFile(filename, 'utf8')).toBe(`{
-  "schemaVersion": 5,
+  "schemaVersion": 6,
+  "pendingConfirmations": {},
+  "pendingKeyChanges": {},
   "pendingEdits": {},
   "migratedJobRecords": [],
   "pendingAttachments": [],
@@ -389,7 +421,7 @@ describe('job catalog', () => {
   it.each([
     ['malformed entry', () => [null]],
     ['missing stage 4', (item) => [{ ...item, stages: [request.stages[0]] }]],
-    ['invalid class key', (item) => [{ ...item, classKey: 'hero' }]],
+    ['invalid class key', (item) => [{ ...item, classKey: 'Invalid_Key' }]],
     ['invalid timestamp', (item) => [{ ...item, createdAt: 'invalid' }]],
     ['reused class key', (item) => [item, { ...item, stages: [{ jobId: '19212', stage: 4 }] }]],
     [
@@ -513,7 +545,9 @@ describe('pending weapons', () => {
     await writeFile(filename, contents)
     const legacy = await readJobCatalog(root)
     expect(legacy).toMatchObject({
-      schemaVersion: 5,
+      schemaVersion: 6,
+      pendingConfirmations: {},
+      pendingKeyChanges: {},
       pendingEdits: {},
       migratedJobRecords: [],
       pendingAttachments: [],

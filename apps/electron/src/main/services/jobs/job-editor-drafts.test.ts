@@ -30,6 +30,8 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 const baseline: JobDraft = {
   jobId: '112',
   jobName: '히어로',
+  displayName: '히어로',
+  classKey: 'hero',
   englishName: 'Hero',
   affiliation: '모험가',
   classGroup: ['전사'],
@@ -44,7 +46,7 @@ const input = {
   jobId: '112',
   classKey: 'hero',
   version: '1.2.3',
-  draft: { ...baseline, englishName: '', mainStat: '' },
+  draft: { ...baseline, classKey: 'Invalid key', displayName: '', englishName: '', mainStat: '' },
   baseline
 }
 
@@ -78,7 +80,7 @@ describe('job editor draft storage', () => {
   })
 
   it('rejects unsafe keys, mismatched identities and malformed input', async () => {
-    for (const classKey of ['../hero', 'Hero', 'constructor']) {
+    for (const classKey of ['../hero', 'Hero', '__proto__']) {
       await expect(writeJobEditorDraft(root, { ...input, classKey })).rejects.toThrow()
       await expect(readJobEditorDraft(root, classKey)).rejects.toThrow()
       await expect(clearJobEditorDraft(root, classKey)).rejects.toThrow()

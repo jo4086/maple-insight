@@ -4,6 +4,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
 import { classifyJobId } from '@maple/data-core'
 
+import { isJobClassKey, jobCatalogEntry } from '../../../shared/job-catalog'
 import {
   formatJobStats,
   migrateClassGroups,
@@ -36,7 +37,7 @@ import {
 
 import { databaseJobGroups, databaseJobMetadata } from './database-job-groups'
 import {
-  isJobClassKey,
+  changeJobClassKey,
   readJobCatalog,
   readPendingFields,
   serializeCatalogOperation,
@@ -97,7 +98,13 @@ const DRAFT_FIELDS = [
   'newWeaponTypes',
   'revision'
 ] as const
-const OPTIONAL_DRAFT_FIELDS = ['advancementJobIds', 'race', 'pendingDbEdit'] as const
+const OPTIONAL_DRAFT_FIELDS = [
+  'advancementJobIds',
+  'race',
+  'pendingDbEdit',
+  'classKey',
+  'displayName'
+] as const
 function isObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
@@ -297,6 +304,12 @@ function validateDraft(
   return {
     jobId,
     jobName: assertString(value.jobName, 'jobName', 100, true),
+    ...(Object.hasOwn(value, 'classKey')
+      ? { classKey: assertString(value.classKey, 'classKey', 255, true) }
+      : {}),
+    ...(Object.hasOwn(value, 'displayName')
+      ? { displayName: assertString(value.displayName, 'displayName', 100, true) }
+      : {}),
     englishName: assertString(value.englishName, 'englishName', 100),
     classGroup: assertStringArray(
       typeof value.classGroup === 'string'
@@ -425,7 +438,7 @@ async function migrateWorkbenchEdits(
       const { classKey, representativeName } = matches[0]
       const promoted = next.promotedClasses.find((item) => item.classKey === classKey)
       const row = database?.classes.find(({ key }) => key === classKey)
-      if (next.pendingEdits[classKey] || promoted?.pendingFields) {
+      if (jobCatalogEntry(next.pendingEdits, classKey) || promoted?.pendingFields) {
         skipped.add(representativeName)
         handled.set(id, { id, skippedClassName: representativeName })
         continue
@@ -434,7 +447,7 @@ async function migrateWorkbenchEdits(
         ? promotedJobMetadata(promoted)
         : row && database && databaseJobMetadata(row, database)
       if (!before) continue
-      const after = normalizedMetadata(record, before.race)
+      const after = normalizedMetadata(record, before.race, before.displayName)
       after.affiliation =
         database?.affiliations.find(({ key }) => key === after.affiliation)?.label ??
         after.affiliation
@@ -497,11 +510,16 @@ export async function listJobData(options: JobDataOptions): Promise<JobDataSnaps
   const drafts = groups.jobGroups.flatMap((group) => {
     const job = jobsById.get(group.representativeJobId)
     const promoted = catalog.promotedClasses.find(({ classKey }) => classKey === group.classKey)
-    const edit = catalog.pendingEdits[group.classKey]
+    const edit = jobCatalogEntry(catalog.pendingEdits, group.classKey)
     const fields = promoted?.pendingFields ?? edit?.fields
     const before = promoted ? promotedJobMetadata(promoted) : group.databaseMetadata
     if (!job || !fields || !before) return []
-    return [metadataDraft(job, { ...before, ...fields }, edit?.expectedRevision ?? 0, !promoted)]
+    return [
+      {
+        ...metadataDraft(job, { ...before, ...fields }, edit?.expectedRevision ?? 0, !promoted),
+        classKey: group.pendingClassKey ?? group.classKey
+      }
+    ]
   })
   return { ...snapshot, drafts, skippedWorkbenchEdits: skipped }
 }
@@ -751,7 +769,7 @@ export async function savePendingJobEdit(
   if (request.version !== options.version) throw new Error('Job draft version mismatch')
 
   let saved!: JobDraft
-  await updateCatalog(options.dataRoot, async (catalog) => {
+  await updateCatalog(options.dataRoot, async (catalog, moveDraftOnWrite) => {
     const [{ jobs, weaponTypes }, database] = await Promise.all([
       loadData(options),
       readJobClassDatabase(options)
@@ -794,7 +812,13 @@ export async function savePendingJobEdit(
     } = requested
     if (!englishName.trim() || !affiliation.trim() || !classGroup.length || !mainStat)
       throw new Error('영문명, 직업군, 소속, 주스탯을 입력해 주세요.')
+    const before = promoted ? promotedJobMetadata(promoted) : databaseJobMetadata(row!, database!)
     const after = {
+      displayName:
+        requested.displayName?.trim() ??
+        promoted?.pendingFields?.displayName ??
+        jobCatalogEntry(catalog.pendingEdits, classKey)?.fields.displayName ??
+        before.displayName,
       englishName: englishName.trim(),
       classGroup,
       affiliation: affiliation.trim(),
@@ -804,7 +828,6 @@ export async function savePendingJobEdit(
       primaryWeapons,
       secondaryWeapons
     }
-    const before = promoted ? promotedJobMetadata(promoted) : databaseJobMetadata(row!, database!)
     const normalized = metadataInput(
       after,
       {
@@ -820,8 +843,16 @@ export async function savePendingJobEdit(
     const edit = Object.keys(fields).length
       ? { expectedRevision: requested.revision, fields }
       : undefined
-    saved = metadataDraft(job, after, requested.revision, Boolean(edit && !promoted))
-    return setPendingJobEdit(catalog, classKey, edit)
+    const nextKey =
+      requested.classKey ?? jobCatalogEntry(catalog.pendingKeyChanges, classKey) ?? classKey
+    const edited = setPendingJobEdit(catalog, classKey, edit)
+    const next = changeJobClassKey(edited, database, classKey, nextKey)
+    if (promoted && nextKey !== classKey) moveDraftOnWrite(classKey, nextKey)
+    saved = {
+      ...metadataDraft(job, after, requested.revision, Boolean(edit && !promoted)),
+      classKey: nextKey
+    }
+    return next
   })
   return saved
 }

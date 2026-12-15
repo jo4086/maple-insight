@@ -3,7 +3,7 @@ import { constants } from 'node:fs'
 import { lstat, mkdir, open, readdir, rename, unlink } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 
-import { isCatalogJobId } from '../../../shared/job-catalog'
+import { isCatalogJobId, isJobClassKey } from '../../../shared/job-catalog'
 import type { JobDraft, NewWeaponType } from '../../../shared/job-data'
 import {
   isJobDataVersion,
@@ -11,8 +11,6 @@ import {
   type JobEditorDraftInput,
   type JobEditorDraftSummary
 } from '../../../shared/job-editor-drafts'
-
-import { isJobClassKey } from './job-catalog'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value)
@@ -64,7 +62,7 @@ function isDraft(value: unknown, jobId: string): value is JobDraft {
     hasFields(
       value,
       ['jobId', 'revision', 'newWeaponTypes', ...textFields, ...arrayFields],
-      ['race', 'advancementJobIds', 'pendingDbEdit']
+      ['race', 'advancementJobIds', 'pendingDbEdit', 'classKey', 'displayName']
     ) &&
     value.jobId === jobId &&
     typeof value.revision === 'number' &&
@@ -74,6 +72,8 @@ function isDraft(value: unknown, jobId: string): value is JobDraft {
     arrayFields.every((field) => isStringArray(value[field])) &&
     Array.isArray(value.newWeaponTypes) &&
     Array.from(value.newWeaponTypes).every(isWeapon) &&
+    (value.classKey === undefined || isString(value.classKey)) &&
+    (value.displayName === undefined || isString(value.displayName)) &&
     (value.race === undefined || isString(value.race)) &&
     (value.advancementJobIds === undefined || isStringArray(value.advancementJobIds)) &&
     (value.pendingDbEdit === undefined || typeof value.pendingDbEdit === 'boolean')
@@ -139,20 +139,57 @@ export async function writeJobEditorDraft(dataRoot: string, input: unknown): Pro
     await mkdir(directory, { recursive: true })
     await assertDirectories(directory)
     await assertRegularFile(path)
-    const temp = join(directory, `${randomUUID()}.tmp`)
-    const file = await open(temp, 'wx', 0o600)
+    await writeDraft(path, { ...input, savedAt: new Date().toISOString() })
+  })
+}
+
+async function writeDraft(path: string, stored: JobEditorDraft): Promise<void> {
+  const directory = dirname(path)
+  const temp = join(directory, `${randomUUID()}.tmp`)
+  const file = await open(temp, 'wx', 0o600)
+  try {
     try {
-      try {
-        await file.writeFile(JSON.stringify({ ...input, savedAt: new Date().toISOString() }))
-        await file.sync()
-      } finally {
-        await file.close()
-      }
-      await rename(temp, path)
+      await file.writeFile(JSON.stringify(stored))
+      await file.sync()
+    } finally {
+      await file.close()
+    }
+    await rename(temp, path)
+  } catch (error) {
+    await unlink(temp).catch(() => {})
+    throw error
+  }
+}
+
+export function moveJobEditorDraft(
+  dataRoot: string,
+  from: string,
+  to: string,
+  persist?: () => Promise<void>
+): Promise<void> {
+  const source = pathFor(dataRoot, from)
+  const destination = pathFor(dataRoot, to)
+  return serialize(async () => {
+    await assertDirectories(dirname(source))
+    const stored = await readDraft(source, from)
+    if (!stored) return persist?.()
+    if (await readDraft(destination, to))
+      throw new Error('새 Key의 임시 저장 파일이 이미 있습니다.')
+    const rekey = (draft: JobDraft) =>
+      draft.classKey === from ? { ...draft, classKey: to } : draft
+    await writeDraft(destination, {
+      ...stored,
+      classKey: to,
+      baseline: rekey(stored.baseline),
+      draft: rekey(stored.draft)
+    })
+    try {
+      await persist?.()
     } catch (error) {
-      await unlink(temp).catch(() => {})
+      await unlink(destination)
       throw error
     }
+    await unlink(source)
   })
 }
 

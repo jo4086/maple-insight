@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 
-import type { JobDataSnapshot, JobDraft } from '../../../../shared/job-data'
+import { temporaryJobClassKeyPattern } from '../../../../shared/job-catalog'
+import type { JobDataSnapshot, JobDraft, JobGroup } from '../../../../shared/job-data'
 import type { JobEditorDraft } from '../../../../shared/job-editor-drafts'
 import { pendingWeaponOption } from '../../../../shared/job-weapons'
 import { getErrorMessage } from '../../shared/lib/error-message'
@@ -13,6 +14,7 @@ import { JobLoadDialog } from './editor/JobLoadDialog'
 import { WeaponPicker } from './editor/WeaponPicker'
 import { scheduleJobEditorTempSave } from './job-editor-temp-save'
 import {
+  canEditJobClassKey,
   decodeJobId,
   draftForGroup,
   editableJobGroup,
@@ -226,7 +228,7 @@ function JobEditor({ version, jobId }: { version: string; jobId: string }): Reac
 
   const commitDraft = async (
     candidate: JobDraft,
-    key: string,
+    target: JobGroup,
     successMessage: string
   ): Promise<void> => {
     const validationErrors = validateJobDraft(candidate)
@@ -235,7 +237,7 @@ function JobEditor({ version, jobId }: { version: string; jobId: string }): Reac
     try {
       saved = await window.api.savePendingJobEdit({
         version,
-        classKey: key,
+        classKey: target.classKey,
         draft: jobDraftForSave(candidate)
       })
     } catch (caught) {
@@ -245,11 +247,24 @@ function JobEditor({ version, jobId }: { version: string; jobId: string }): Reac
         throw new Error('편집을 시작한 뒤 DB revision이 바뀌었습니다. 현재 입력을 유지했습니다.')
       throw caught
     }
+    const key = target.classKey
+    const savedKey = target.source === 'catalog' ? (saved.classKey ?? key) : key
+    if (savedKey !== key) {
+      setSnapshot(
+        (current) =>
+          current && {
+            ...current,
+            jobGroups: current.jobGroups.map((item) =>
+              item.classKey === key ? { ...item, classKey: savedKey } : item
+            )
+          }
+      )
+    }
     setBaseline(saved)
     setDraft(saved)
     setStaleConflict(false)
     try {
-      await clearTemp(key)
+      await clearTemp(savedKey)
     } catch (caught) {
       setCleanupNeeded(true)
       throw new Error(
@@ -260,15 +275,15 @@ function JobEditor({ version, jobId }: { version: string; jobId: string }): Reac
   }
 
   const explicitSave = async (): Promise<boolean> => {
-    if (!draft || !classKey) return false
+    if (!draft || !group) return false
     if (staleConflict) {
       setError('최신 기준으로 재시도한 뒤 창을 닫아 주세요.')
       return false
     }
     if (!dirty && !cleanupNeeded) return true
     return runOperation(async () => {
-      if (dirty) await commitDraft(draft, classKey, '작업본을 저장했습니다.')
-      else await clearTemp(classKey)
+      if (dirty) await commitDraft(draft, group, '작업본을 저장했습니다.')
+      else await clearTemp(group.classKey)
     })
   }
 
@@ -290,8 +305,9 @@ function JobEditor({ version, jobId }: { version: string; jobId: string }): Reac
       setStaleConflict(false)
       if (retry) {
         const candidate = rebaseJobDraft(baseline, draft, latest)
+        if (!canEditJobClassKey(latestGroup)) candidate.classKey = latest.classKey
         setDraft(candidate)
-        await commitDraft(candidate, latestGroup.classKey, '최신 기준으로 작업본을 저장했습니다.')
+        await commitDraft(candidate, latestGroup, '최신 기준으로 작업본을 저장했습니다.')
       } else {
         setDraft(latest)
         setMessage('최신 작업본을 불러왔습니다.')
@@ -413,7 +429,9 @@ function JobEditor({ version, jobId }: { version: string; jobId: string }): Reac
               if (recoveryChanged) {
                 const latest = withPersistedRevision(baseline, group?.databaseRevision ?? 0)
                 setBaseline(latest)
-                setDraft(rebaseJobDraft(recovery.baseline, recovery.draft, latest))
+                const restored = rebaseJobDraft(recovery.baseline, recovery.draft, latest)
+                if (!canEditJobClassKey(group)) restored.classKey = latest.classKey
+                setDraft(restored)
               } else {
                 setTempSavedDraft(recovery.draft)
                 setDraft(recovery.draft)
@@ -507,37 +525,46 @@ function JobEditor({ version, jobId }: { version: string; jobId: string }): Reac
                 value={draft.jobId}
               />
             </LabeledField>
-            <LabeledField
-              label="직업명"
-              className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
-            >
-              <input
-                className="h-8 w-full max-w-[320px] rounded-sm border border-app-border bg-app-surface px-3 text-body text-app-muted"
-                readOnly
-                value={representativeGroups[0]?.representativeName ?? draft.jobName}
-              />
-            </LabeledField>
-            <LabeledField
-              label="원본 직업명"
-              className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
-            >
-              <input
-                className="h-8 w-full max-w-[320px] min-w-0 rounded-sm border border-app-border bg-app-surface px-3 text-body text-app-muted"
-                readOnly
-                title="DB 원본 직업명은 편집 대상에서 제외됩니다"
-                value={draft.jobName}
-              />
-            </LabeledField>
-            <LabeledField
-              label="직업 영문명"
-              className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
-            >
-              <input
-                className="h-8 w-full max-w-[320px] min-w-0 rounded-sm border border-app-border bg-app-input px-3 text-body"
-                value={draft.englishName}
-                onChange={(event) => update('englishName', event.target.value)}
-              />
-            </LabeledField>
+            <fieldset className="grid gap-2">
+              <legend className="field-label mb-2">직업명</legend>
+              {(['displayName', 'englishName'] as const).map((field) => (
+                <LabeledField
+                  key={field}
+                  label={field === 'displayName' ? '한글' : '영어'}
+                  className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
+                >
+                  <input
+                    className="h-8 w-full max-w-[320px] rounded-sm border border-app-border bg-app-input px-3 text-body"
+                    value={draft[field] ?? ''}
+                    onChange={(event) => update(field, event.target.value)}
+                  />
+                </LabeledField>
+              ))}
+              <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]">
+                <span className="field-label">원본</span>
+                <span className="text-body text-app-muted">{draft.jobName}</span>
+              </div>
+              <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]">
+                <span className="field-label" id="job-editor-key-label">
+                  Key
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {!canEditJobClassKey(group) ? (
+                    <span className="font-mono text-body text-app-muted">{draft.classKey}</span>
+                  ) : (
+                    <input
+                      aria-labelledby="job-editor-key-label"
+                      className="h-8 w-full max-w-[320px] rounded-sm border border-app-border bg-app-input px-3 font-mono text-body"
+                      value={draft.classKey ?? ''}
+                      onChange={(event) => update('classKey', event.target.value)}
+                    />
+                  )}
+                  {temporaryJobClassKeyPattern.test(draft.classKey ?? '') && (
+                    <span className="text-small text-app-muted">앱에서 추가</span>
+                  )}
+                </div>
+              </div>
+            </fieldset>
             <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]">
               <span className="field-label">직업군</span>
               <ClassGroupPicker

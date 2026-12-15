@@ -4,6 +4,7 @@ import type { TaxonomyOption } from '../../../shared/job-taxonomy-options'
 
 export type DatabaseJobClass = Omit<JobClassInput, 'weapons'> & {
   active: boolean
+  confirmedAt: Date | null
   revision: number
   weapons: { weaponTypeId: bigint; slot: 'primary' | 'secondary'; sortOrder: number }[]
 }

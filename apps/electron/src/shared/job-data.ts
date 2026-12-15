@@ -27,6 +27,9 @@ export type JobGroup = {
   databaseRevision?: number
   databaseMetadata?: JobMetadataFields
   appClass?: boolean
+  confirmed?: boolean
+  confirmationMissing?: string[]
+  pendingClassKey?: string
   attachmentStages?: { jobId: string; stage: number }[]
 } & (
   | { source: 'taxonomy' }
@@ -43,7 +46,7 @@ export type JobMetadataFields = Pick<
   | 'subStat'
   | 'primaryWeapons'
   | 'secondaryWeapons'
-> & { race: string }
+> & { race: string; displayName: string }
 
 export const jobStats = ['STR', 'LUK', 'INT', 'DEX', 'HP'] as const
 
@@ -105,6 +108,8 @@ export function migrateClassGroups(value: string | string[]): string[] {
 }
 
 export type JobDraft = {
+  displayName?: string
+  classKey?: string
   jobId: string
   jobName: string
   englishName: string

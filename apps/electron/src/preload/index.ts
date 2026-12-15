@@ -129,6 +129,10 @@ const api = {
     ipcRenderer.invoke('job-catalog:attach', version, request),
   addPendingWeaponType: (request: NewWeaponType): Promise<JobCatalog> =>
     ipcRenderer.invoke('job-catalog:add-pending-weapon-type', request),
+  setJobConfirmation: (classKey: string, confirmed: boolean | null): Promise<JobCatalog> =>
+    ipcRenderer.invoke('job-catalog:set-confirmation', classKey, confirmed),
+  changeJobClassKey: (from: string, to: string): Promise<JobCatalog> =>
+    ipcRenderer.invoke('job-catalog:change-key', from, to),
   demoteClass: (classKey: string): Promise<JobCatalog> =>
     ipcRenderer.invoke('job-catalog:demote', classKey),
   listSkillData: (request: ListSkillDataRequest): Promise<SkillSummary[]> =>

@@ -115,7 +115,9 @@ export type PendingJobEdit = {
 }
 
 export type JobCatalog = {
-  schemaVersion: 5
+  schemaVersion: 6
+  pendingConfirmations: Record<string, boolean>
+  pendingKeyChanges: Record<string, string>
   pendingEdits: Record<string, PendingJobEdit>
   migratedJobRecords: { id: string; skippedClassName?: string }[]
   pendingAttachments: AttachJobsRequest[]
@@ -139,4 +141,15 @@ export function compareJobIds(a: string, b: string): number {
 
 export function isCatalogJobId(value: unknown): value is string {
   return typeof value === 'string' && /^\d{1,5}$/.test(value)
+}
+
+export const jobClassKeyPattern = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/
+export const temporaryJobClassKeyPattern =
+  /^app-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+
+export const isJobClassKey = (key: unknown): key is string =>
+  typeof key === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key)
+
+export function jobCatalogEntry<T>(record: Record<string, T>, key: string): T | undefined {
+  return Object.hasOwn(record, key) ? record[key] : undefined
 }
