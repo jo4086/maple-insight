@@ -380,7 +380,7 @@ export function AppShell({
       </aside>
 
       <main className="col-start-2 min-w-0 max-[767px]:col-start-auto">
-        <div className="sticky top-0 z-5 flex h-[65px] items-center justify-between border-b border-app-border bg-app-header px-[34px] text-[11px] text-app-muted backdrop-blur-xl max-[767px]:h-auto max-[767px]:flex-col max-[767px]:items-stretch max-[767px]:gap-3 max-[767px]:px-4 max-[767px]:py-3">
+        <div className="sticky top-0 z-30 flex h-[65px] items-center justify-between border-b border-app-border bg-app-header px-[34px] text-[11px] text-app-muted backdrop-blur-xl max-[767px]:h-auto max-[767px]:flex-col max-[767px]:items-stretch max-[767px]:gap-3 max-[767px]:px-4 max-[767px]:py-3">
           <span>{viewLabel(view)}</span>
           <div className="flex items-center gap-[18px] max-[767px]:flex-wrap max-[767px]:gap-2">
             <NotificationCenter

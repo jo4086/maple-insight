@@ -66,7 +66,7 @@ export function CompareDetailView({
       countsRevision={countsRevision}
     >
       <section className="flex min-h-[420px] min-w-0 flex-col overflow-hidden border-x border-app-border bg-app-surface xl:h-full xl:min-h-0">
-        <div className="z-10 shrink-0 border-b border-app-border bg-app-surface p-4">
+        <div className="shrink-0 border-b border-app-border bg-app-surface p-4">
           <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end">
             <label className="grid min-w-0 flex-1 gap-1 text-caption text-app-muted">
               결과 검색

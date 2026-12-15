@@ -60,9 +60,9 @@ function ModifyCard({ change }: { change: RawDataModifiedRecord }): React.JSX.El
   const changedPaths = getChangedLeafPaths(change)
 
   return (
-    <article className="min-w-0 rounded-md border border-app-warning-border bg-app-input p-4">
+    <article className="@container min-w-0 rounded-md border border-app-warning-border bg-app-input p-4">
       <strong className="text-small text-app-warning">수정</strong>
-      <div className="mt-2 grid min-w-0 gap-3 sm:grid-cols-2">
+      <div className="mt-2 grid min-w-0 gap-3 @[720px]:grid-cols-2">
         <JsonCodeBox label="이전" record={before} changedPaths={changedPaths.before} />
         <JsonCodeBox label="이후" record={after} changedPaths={changedPaths.after} />
       </div>
@@ -96,12 +96,15 @@ function JsonCodeBox({
   changedPaths: ReadonlySet<string>
 }): React.JSX.Element {
   return (
-    <pre
-      aria-label={label}
-      className="min-w-0 overflow-x-auto whitespace-pre-wrap break-all rounded border border-app-border bg-app-surface p-3 font-mono text-caption text-app-text"
-    >
-      {renderJson(record, [], changedPaths)}
-    </pre>
+    <div className="grid min-w-0 gap-1">
+      <span className="text-caption text-app-muted">{label}</span>
+      <pre
+        aria-label={label}
+        className="min-w-0 overflow-x-auto whitespace-pre-wrap break-all rounded border border-app-border bg-app-surface p-3 font-mono text-caption text-app-text"
+      >
+        {renderJson(record, [], changedPaths)}
+      </pre>
+    </div>
   )
 }
 

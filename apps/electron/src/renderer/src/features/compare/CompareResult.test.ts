@@ -92,7 +92,10 @@ describe('integrated comparison workspace', () => {
       })
     )
 
-    expect(markup).toContain('xl:grid-cols-[290px_minmax(0,1fr)_230px]')
+    expect(markup).toContain(
+      'xl:grid-cols-[290px_minmax(460px,var(--compare-body-width))_minmax(280px,1fr)]'
+    )
+    expect(markup).toContain('--compare-body-width:820px')
     expect(markup).toContain('border-x border-app-border')
     expect(markup).toContain('aria-pressed="true"')
     expect(markup).toContain('aria-pressed="false"')
@@ -271,7 +274,7 @@ describe('result rendering', () => {
     expect(markup).toContain('>수정</strong>')
     expect(markup).toContain('aria-label="이전"')
     expect(markup).toContain('aria-label="이후"')
-    expect(markup).toContain('sm:grid-cols-2')
+    expect(markup).toContain('@[720px]:grid-cols-2')
     expect(markup).toContain('border-app-warning-border')
     expect(jsonDocuments(markup)).toEqual([jobChange.before, jobChange.after])
     expect(changedValues(markup)).toEqual([10, 20])

@@ -4,6 +4,7 @@ import type { RawDataComparison } from '../../../../shared/raw-data-diff'
 import { VersionSelect } from '../../components/ui/VersionSelect'
 import type { VersionContextValue } from '../version/model'
 
+import { CompareSplitContext, useCompareSplit } from './compare-split'
 import { CompareDetailView } from './CompareDetailView'
 import {
   compareAndSaveRawDataFile,
@@ -382,168 +383,179 @@ function CompareViewComponent({
     selectedState.contextKey === selectionKey
   const visibleResult = isVisibleContext ? selectedState.result : null
   const counts = comparisonCounts(visibleResult)
+  const split_ = useCompareSplit()
   const visibleError = isVisibleContext ? selectedState.error : ''
   const visibleNotice = isVisibleContext ? selectedState.notice : ''
   const exceptionalFiles = comparisonFiles.filter(
     (filename) => fileStates[filename].error || fileStates[filename].replacement
   )
 
+  const { gridRef, ...split } = split_
   return (
-    <div className="grid min-w-0 divide-y divide-app-border border-y border-app-border bg-app-surface xl:h-full xl:min-h-0 xl:grid-cols-[290px_minmax(0,1fr)_230px] xl:divide-y-0 xl:overflow-hidden">
-      <aside className="flex min-w-0 flex-col gap-5 p-4 xl:h-full xl:min-h-0 xl:overflow-y-auto">
-        <div>
-          <h1 className="section-title">비교</h1>
-        </div>
+    <CompareSplitContext.Provider value={split}>
+      <div
+        ref={gridRef}
+        style={{ '--compare-body-width': `${split.width}px` } as React.CSSProperties}
+        className="grid min-w-0 divide-y divide-app-border border-y border-app-border bg-app-surface xl:h-full xl:min-h-0 xl:grid-cols-[290px_minmax(460px,var(--compare-body-width))_minmax(280px,1fr)] xl:divide-y-0 xl:overflow-hidden"
+      >
+        <aside className="flex min-w-0 flex-col gap-5 p-4 xl:h-full xl:min-h-0 xl:overflow-y-auto">
+          <div>
+            <h1 className="section-title">비교</h1>
+          </div>
 
-        <VersionSelect
-          label="비교 버전"
-          value={baseVersion}
-          versions={versions}
-          excludedVersion={targetVersion}
-          onChange={changeCompareVersion}
-        />
+          <VersionSelect
+            label="비교 버전"
+            value={baseVersion}
+            versions={versions}
+            excludedVersion={targetVersion}
+            onChange={changeCompareVersion}
+          />
 
-        <button
-          className="action-primary w-full"
-          disabled={!canCompare || isBatchRunning}
-          onClick={() => void runAllComparisons()}
-        >
-          {isBatchRunning ? '비교·저장 진행 중' : `${comparisonFiles.length}개 파일 비교·저장`}
-        </button>
+          <button
+            className="action-primary w-full"
+            disabled={!canCompare || isBatchRunning}
+            onClick={() => void runAllComparisons()}
+          >
+            {isBatchRunning ? '비교·저장 진행 중' : `${comparisonFiles.length}개 파일 비교·저장`}
+          </button>
 
-        <div className="border-t border-app-border pt-5">
-          <label className="grid gap-1.5">
-            <span className="field-label">파일 선택</span>
-            <select
-              className="h-10 w-full rounded-lg border border-app-border-strong bg-app-input px-3 font-mono text-xs font-semibold text-app-text outline-none focus:border-app-accent"
-              value={selectedFile}
-              onChange={(event) => {
-                const filename = event.target.value as ComparisonFilename
-                const key = makeSelectionKey(baseVersion, targetVersion, filename)
-                const state = fileStates[filename]
-                ++loadId.current
-                setIsOpening(false)
-                setDisplayedSelectionKey(
-                  isBatchRunning && state.contextKey === key && state.result ? key : ''
-                )
-                setCategory('all')
-                setSelectedFile(filename)
-              }}
-            >
-              <option value="" disabled>
-                파일 선택
-              </option>
-              {comparisonFiles.map((filename) => (
-                <option key={filename} value={filename}>
-                  {filename}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <div className="border-t border-app-border pt-5">
-          <h2 className="field-label mb-2">변경 유형</h2>
-          <div className="grid gap-1.5" aria-label="변경 유형">
-            {(
-              [
-                ['all', '전체'],
-                ['add', '추가'],
-                ['modify', '수정'],
-                ['delete', '삭제']
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                className={`flex min-h-10 items-center justify-between rounded-md border px-3 text-left text-small ${
-                  category === value
-                    ? 'border-app-accent bg-app-accent-bg text-app-text'
-                    : 'border-app-border bg-app-input text-app-muted'
-                }`}
-                aria-pressed={category === value}
-                key={value}
-                onClick={() => setCategory(value)}
+          <div className="border-t border-app-border pt-5">
+            <label className="grid gap-1.5">
+              <span className="field-label">파일 선택</span>
+              <select
+                className="h-10 w-full rounded-lg border border-app-border-strong bg-app-input px-3 font-mono text-xs font-semibold text-app-text outline-none focus:border-app-accent"
+                value={selectedFile}
+                onChange={(event) => {
+                  const filename = event.target.value as ComparisonFilename
+                  const key = makeSelectionKey(baseVersion, targetVersion, filename)
+                  const state = fileStates[filename]
+                  ++loadId.current
+                  setIsOpening(false)
+                  setDisplayedSelectionKey(
+                    isBatchRunning && state.contextKey === key && state.result ? key : ''
+                  )
+                  setCategory('all')
+                  setSelectedFile(filename)
+                }}
               >
-                <span>{label}</span>
-                <strong className="tabular-nums">{counts[value].toLocaleString('ko-KR')}</strong>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {exceptionalFiles.length > 0 && (
-          <div className="grid gap-2 border-t border-app-border pt-5" aria-label="파일별 조치">
-            {exceptionalFiles.map((filename) => {
-              const state = fileStates[filename]
-              return (
-                <div className="grid gap-2 rounded-md border border-app-border p-3" key={filename}>
-                  <strong className="break-all font-mono text-caption text-app-text">
+                <option value="" disabled>
+                  파일 선택
+                </option>
+                {comparisonFiles.map((filename) => (
+                  <option key={filename} value={filename}>
                     {filename}
-                  </strong>
-                  {state.error && (
-                    <p className="break-words text-micro leading-4 text-app-danger" role="alert">
-                      {state.error}
-                    </p>
-                  )}
-                  {state.error && (
-                    <button
-                      className="action-secondary min-h-8 w-full px-2 text-caption"
-                      disabled={isBatchRunning}
-                      onClick={() => void retryFile(filename)}
-                    >
-                      다시 시도
-                    </button>
-                  )}
-                  {state.replacement && (
-                    <>
-                      <span className="text-micro text-app-warning">파일별 교체 확인 필요</span>
-                      {state.status === 'running' ? (
-                        <span className="text-caption text-app-muted" role="status">
-                          기존 결과를 교체 중입니다.
-                        </span>
-                      ) : (
-                        <div className="flex gap-2">
-                          <button
-                            className="action-secondary min-h-8 flex-1 px-2 text-caption"
-                            onClick={() =>
-                              updateFile(filename, {
-                                status: 'idle',
-                                replacement: null,
-                                notice: '교체를 취소했습니다.'
-                              })
-                            }
-                          >
-                            취소
-                          </button>
-                          <button
-                            className="action-primary min-h-8 flex-1 px-2 text-caption"
-                            disabled={isBatchRunning}
-                            onClick={() => void replaceFile(filename)}
-                          >
-                            이 파일 교체
-                          </button>
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-              )
-            })}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
-        )}
-      </aside>
 
-      <CompareDetailView
-        selectionKey={selectionKey}
-        result={visibleResult}
-        category={category}
-        isBusy={
-          isOpening || selectedState.status === 'running' || selectedState.status === 'queued'
-        }
-        error={visibleError}
-        notice={visibleNotice}
-        countsRevision={comparisonFiles.map((file) => fileStates[file].status).join(',')}
-      />
-    </div>
+          <div className="border-t border-app-border pt-5">
+            <h2 className="field-label mb-2">변경 유형</h2>
+            <div className="grid gap-1.5" aria-label="변경 유형">
+              {(
+                [
+                  ['all', '전체'],
+                  ['add', '추가'],
+                  ['modify', '수정'],
+                  ['delete', '삭제']
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  className={`flex min-h-10 items-center justify-between rounded-md border px-3 text-left text-small ${
+                    category === value
+                      ? 'border-app-accent bg-app-accent-bg text-app-text'
+                      : 'border-app-border bg-app-input text-app-muted'
+                  }`}
+                  aria-pressed={category === value}
+                  key={value}
+                  onClick={() => setCategory(value)}
+                >
+                  <span>{label}</span>
+                  <strong className="tabular-nums">{counts[value].toLocaleString('ko-KR')}</strong>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {exceptionalFiles.length > 0 && (
+            <div className="grid gap-2 border-t border-app-border pt-5" aria-label="파일별 조치">
+              {exceptionalFiles.map((filename) => {
+                const state = fileStates[filename]
+                return (
+                  <div
+                    className="grid gap-2 rounded-md border border-app-border p-3"
+                    key={filename}
+                  >
+                    <strong className="break-all font-mono text-caption text-app-text">
+                      {filename}
+                    </strong>
+                    {state.error && (
+                      <p className="break-words text-micro leading-4 text-app-danger" role="alert">
+                        {state.error}
+                      </p>
+                    )}
+                    {state.error && (
+                      <button
+                        className="action-secondary min-h-8 w-full px-2 text-caption"
+                        disabled={isBatchRunning}
+                        onClick={() => void retryFile(filename)}
+                      >
+                        다시 시도
+                      </button>
+                    )}
+                    {state.replacement && (
+                      <>
+                        <span className="text-micro text-app-warning">파일별 교체 확인 필요</span>
+                        {state.status === 'running' ? (
+                          <span className="text-caption text-app-muted" role="status">
+                            기존 결과를 교체 중입니다.
+                          </span>
+                        ) : (
+                          <div className="flex gap-2">
+                            <button
+                              className="action-secondary min-h-8 flex-1 px-2 text-caption"
+                              onClick={() =>
+                                updateFile(filename, {
+                                  status: 'idle',
+                                  replacement: null,
+                                  notice: '교체를 취소했습니다.'
+                                })
+                              }
+                            >
+                              취소
+                            </button>
+                            <button
+                              className="action-primary min-h-8 flex-1 px-2 text-caption"
+                              disabled={isBatchRunning}
+                              onClick={() => void replaceFile(filename)}
+                            >
+                              이 파일 교체
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </aside>
+
+        <CompareDetailView
+          selectionKey={selectionKey}
+          result={visibleResult}
+          category={category}
+          isBusy={
+            isOpening || selectedState.status === 'running' || selectedState.status === 'queued'
+          }
+          error={visibleError}
+          notice={visibleNotice}
+          countsRevision={comparisonFiles.map((file) => fileStates[file].status).join(',')}
+        />
+      </div>
+    </CompareSplitContext.Provider>
   )
 }
 
