@@ -6,8 +6,10 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import type { DataDirectoryConversionSummary } from '../../../shared/data-import'
+import { convertDataDirectory } from '../import/data-directory-conversion'
 
 import { commitDataVersionWorkspace, prepareDataVersionWorkspace } from './data-version-workspace'
+import { savedPatchInfo } from './patch-history'
 
 const temporaryDirectories: string[] = []
 
@@ -26,6 +28,62 @@ afterEach(async () => {
 })
 
 describe('data version workspace', () => {
+  it('reopens managed csv files and records only the latest comparison per minor', async () => {
+    const dataRoot = await createWorkspace()
+    const sourceDirectory = join(dataRoot, 'source')
+    await mkdir(sourceDirectory)
+    const source = join(sourceDirectory, 'ms_job.csv')
+    await writeFile(source, 'jobID,jobName\n1,hero\n')
+    const convert = (directoryPath: string) =>
+      convertDataDirectory({
+        sessionId: randomUUID(),
+        targetVersion: '1.2.417',
+        directoryPath,
+        workspaceRoot: dataRoot
+      })
+    const options = {
+      dataRoot,
+      sourceDirectory,
+      sessionId: randomUUID(),
+      environment: 'production' as const,
+      releasedOn: '2026-10-08',
+      conversion: await convert(sourceDirectory)
+    }
+    const first = await prepareDataVersionWorkspace(options)
+    await commitDataVersionWorkspace(first)
+    const original = JSON.parse(await readFile(first.manifestPath, 'utf8'))
+    const managed = await convert(first.versionDirectory)
+    expect(managed.files[0].relativePath).toBe('csv/ms_job.csv')
+    expect(
+      await prepareDataVersionWorkspace({
+        ...options,
+        sourceDirectory: first.versionDirectory,
+        conversion: managed,
+        releasedOn: null
+      })
+    ).toMatchObject({
+      alreadySaved: true,
+      savedReleasedOn: '2026-10-08',
+      jsonDirectory: first.jsonDirectory
+    })
+    const patch = { minor: 4, patchedAt: '2026-11-24' }
+    await prepareDataVersionWorkspace({ ...options, patch })
+    const info = () => savedPatchInfo(dataRoot, 'production', '1.2.417')
+    expect((await info())?.patches).toEqual([
+      { ...patch, checkedAt: expect.any(String), result: 'unchanged', files: [] }
+    ])
+    await writeFile(source, 'jobID,jobName\n2,mage\n')
+    await expect(
+      prepareDataVersionWorkspace({ ...options, patch, conversion: await convert(sourceDirectory) })
+    ).rejects.toThrow('마이너 패치 4로 데이터가 바뀌었습니다: ms_job.csv')
+    expect((await info())?.patches).toEqual([
+      { ...patch, checkedAt: expect.any(String), result: 'changed', files: ['csv/ms_job.csv'] }
+    ])
+    expect(JSON.parse(await readFile(first.manifestPath, 'utf8'))).toMatchObject(original)
+    expect(await readFile(join(first.csvDirectory, 'ms_job.csv'), 'utf8')).toContain('hero')
+    expect(await readFile(join(first.jsonDirectory, 'ms_job.json'), 'utf8')).toContain('hero')
+  })
+
   it('copies CSV files and creates JSON arrays and a manifest', async () => {
     const workspace = await createWorkspace()
     const sourceDirectory = join(workspace, 'source', '1.2.419')

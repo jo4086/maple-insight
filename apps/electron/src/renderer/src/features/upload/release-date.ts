@@ -1,3 +1,17 @@
+import type { DataDirectoryInfo } from '../../../../shared/data-import'
+
+export function uploadDate(patch: DataDirectoryInfo['clientPatch'], today = new Date()) {
+  if (patch?.savedReleasedOn !== undefined)
+    return { date: patch.savedReleasedOn ?? '', hint: '이미 저장된 버전의 날짜입니다.' }
+  return {
+    date: patch?.patchedAt ?? formatLocalDate(today),
+    hint:
+      patch?.patchKind === 'minor'
+        ? `마이너 패치 ${patch.minor} 날짜입니다. 정기 패치일과 다를 수 있으니 확인하세요.`
+        : ''
+  }
+}
+
 export type ReleaseDateParts = {
   year: string
   month: string

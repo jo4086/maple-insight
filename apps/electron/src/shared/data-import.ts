@@ -67,6 +67,12 @@ export type DataDirectoryFileInfo = {
 }
 
 export type DataDirectoryInfo = {
+  clientPatch?: {
+    minor: number | null
+    patchedAt: string | null
+    patchKind: 'regular' | 'minor'
+    savedReleasedOn?: string | null
+  }
   name: string
   path: string
   size: number

@@ -55,5 +55,9 @@ export type InstalledClientVersion =
       version: string
       /** Patcher.log 마지막 수정 시각(ISO). 패처가 마지막으로 실행된 시점이다. */
       loggedAt: string
+      minor: number | null
+      patchedAt: string | null
+      patchKind: 'regular' | 'minor'
+      needsPatchCheck?: boolean
     }
   | { status: 'unknown'; reason: string }

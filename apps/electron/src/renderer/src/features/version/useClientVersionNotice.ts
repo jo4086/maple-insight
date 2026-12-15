@@ -20,6 +20,14 @@ export function clientVersionNotice(
     }
   }
   const label = `${client.server === 'test' ? '테스트 서버 ' : ''}${client.version}`
+  if (client.needsPatchCheck && client.minor !== null) {
+    return {
+      kind: 'warning',
+      title: `${label} 마이너 패치 ${client.minor}이 적용되었습니다 (${client.patchedAt})`,
+      message: '데이터 영향 확인 필요',
+      action: { label: '데이터 업로드 열기', view: 'upload' }
+    }
+  }
   if (!versions.includes(client.version)) {
     return {
       kind: 'warning',
@@ -54,7 +62,12 @@ export function useClientVersionNotice(
   const { versionStatus, versions, currentVersion, changeCurrentVersion } = version
 
   useEffect(() => {
-    if (notified.current || !client || versionStatus !== 'ready') return
+    if (
+      notified.current ||
+      !client ||
+      (versionStatus !== 'ready' && !(client.status === 'detected' && client.needsPatchCheck))
+    )
+      return
     notified.current = true
     const notice = clientVersionNotice(client, versions, currentVersion, changeCurrentVersion)
     if (notice) pushNotification(notice)

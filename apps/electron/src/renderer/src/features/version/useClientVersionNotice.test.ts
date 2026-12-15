@@ -5,11 +5,25 @@ import { clientVersionNotice } from './useClientVersionNotice'
 const live = {
   status: 'detected',
   server: 'live',
+  minor: 4,
+  patchedAt: '2026-11-24',
+  patchKind: 'minor',
   version: '1.2.421',
   loggedAt: '2026-11-24T12:32:18.380Z'
 } as const
 
 describe('clientVersionNotice', () => {
+  it('opens upload for unchecked saved patches only', () => {
+    const notice = (needsPatchCheck: boolean) =>
+      clientVersionNotice({ ...live, needsPatchCheck }, [live.version], live.version, vi.fn())
+    expect(notice(true)).toMatchObject({
+      title: '1.2.421 마이너 패치 4이 적용되었습니다 (2026-11-24)',
+      message: '데이터 영향 확인 필요',
+      action: { label: '데이터 업로드 열기', view: 'upload' }
+    })
+    expect(notice(false)).toBeNull()
+  })
+
   it('asks to register an installed client version that is not in the list', () => {
     const notice = clientVersionNotice(live, ['1.2.419'], '1.2.419', vi.fn())
     expect(notice).toMatchObject({

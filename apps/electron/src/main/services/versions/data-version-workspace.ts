@@ -1,13 +1,16 @@
 import { once } from 'node:events'
 import { createReadStream, createWriteStream } from 'node:fs'
-import { access, copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { access, copyFile, mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 
 import type { DataDirectoryConversionSummary } from '../../../shared/data-import'
 
+import { readPatchManifest, recordMinorPatch } from './patch-history'
+
 export type PreparedDataVersionWorkspace = {
   alreadySaved?: boolean
+  savedReleasedOn?: string | null
   stagingDirectory: string
   versionDirectory: string
   csvDirectory: string
@@ -18,6 +21,7 @@ export type PreparedDataVersionWorkspace = {
 }
 
 export type PrepareDataVersionWorkspaceOptions = {
+  patch?: { minor: number; patchedAt: string }
   dataRoot: string
   sessionId: string
   sourceDirectory: string
@@ -92,27 +96,36 @@ export async function prepareDataVersionWorkspace(
     const conflict = new Error(
       `${options.conversion.targetVersion}은 다른 내용으로 이미 저장되어 있습니다`
     )
-    const manifest = await readFile(savedManifest, 'utf8')
-      .then((raw) => JSON.parse(raw))
-      .catch(() => null)
-    const files = options.conversion.files
-    const hashes = new Map(
-      files.map((file) => ['csv/' + normalizeManagedRelativePath(file.relativePath), file.sha256])
-    )
-    if (
-      !Array.isArray(manifest?.files) ||
-      manifest.files.length !== files.length ||
-      !manifest.files.every(
-        (file: { source: string; sha256: string }) =>
-          file &&
-          file.sha256 &&
-          hashes.get(file.source) === file.sha256 &&
-          hashes.delete(file.source)
-      )
-    )
-      throw conflict
+    const saved = await readPatchManifest(savedManifest).catch(() => null)
+    if (!saved || !Array.isArray(saved.manifest.files)) throw conflict
+    const hashes = new Map<string, string>()
+    for (const file of options.conversion.files) {
+      const source = 'csv/' + normalizeManagedRelativePath(file.relativePath)
+      if (hashes.has(source)) throw conflict
+      hashes.set(source, file.sha256)
+    }
+    const changed: string[] = []
+    const seen = new Set<string>()
+    for (const file of saved.manifest.files) {
+      if (!file || typeof file.source !== 'string' || !file.sha256 || seen.has(file.source))
+        throw conflict
+      seen.add(file.source)
+      if (hashes.get(file.source) !== file.sha256) changed.push(file.source)
+      hashes.delete(file.source)
+    }
+    changed.push(...hashes.keys())
+    if (options.patch) {
+      await recordMinorPatch(savedManifest, saved, options.patch, changed)
+      if (changed.length) {
+        const names = changed.map(normalizeManagedRelativePath).join(', ')
+        throw new Error(
+          `마이너 패치 ${options.patch.minor}로 데이터가 바뀌었습니다: ${names} · 별도 버전 저장은 아직 지원하지 않습니다`
+        )
+      }
+    } else if (changed.length) throw conflict
     return {
       alreadySaved: true,
+      savedReleasedOn: saved.releasedOn,
       stagingDirectory,
       versionDirectory,
       csvDirectory: join(versionDirectory, 'csv'),

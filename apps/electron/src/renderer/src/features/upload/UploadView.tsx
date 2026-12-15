@@ -8,6 +8,7 @@ import type {
   DataDirectoryInfo
 } from '../../shared/types/data-file'
 
+import { uploadDate } from './release-date'
 import { ReleaseDateSelect } from './ReleaseDateSelect'
 
 export function UploadView({
@@ -45,6 +46,7 @@ export function UploadView({
   onCancelConversion: () => void
   onReleasedOnChange: (value: string) => void
 }): React.JSX.Element {
+  const { hint } = uploadDate(directory?.clientPatch)
   return (
     <>
       <section
@@ -135,6 +137,7 @@ export function UploadView({
                 value={releasedOn}
                 onChange={onReleasedOnChange}
               />
+              {hint && <span className="text-small text-app-muted">{hint}</span>}
             </div>
             {/* 날짜를 고른 다음 바로 누르도록 같은 줄 끝에 둔다. 라벨 높이만큼 내려 입력 칸과 맞춘다. */}
             <div className="flex self-start sm:pt-[22px]">

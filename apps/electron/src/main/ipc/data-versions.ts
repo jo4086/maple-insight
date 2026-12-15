@@ -4,6 +4,7 @@ import type {
   RegisteredDataVersion,
   UpdateDataVersionReleaseDateRequest
 } from '../../shared/data-versions'
+import { savedPatchInfo } from '../services/versions/patch-history'
 import { isSelectableGameDataVersionStatus } from '../services/versions/selectable-game-data-version'
 import {
   cleanupIncompleteVersionCopyFiles,
@@ -179,7 +180,15 @@ export function registerDataVersionHandlers(context: MainIpcContext): string[] {
   })
 
   ipcMain.handle(LIST_DATA_VERSIONS_CHANNEL, listDataVersions)
-  ipcMain.handle(LIST_REGISTERED_DATA_VERSIONS_CHANNEL, listRegisteredDataVersions)
+  ipcMain.handle(LIST_REGISTERED_DATA_VERSIONS_CHANNEL, async () => {
+    const versions = await listRegisteredDataVersions()
+    return Promise.all(
+      versions.map(async (row) => {
+        const info = await savedPatchInfo(resolveManagedDataRoot(), row.environment, row.version)
+        return { ...row, lastMinorPatch: info?.patches.at(-1) }
+      })
+    )
+  })
 
   return [
     UPDATE_DATA_VERSION_RELEASE_DATE_CHANNEL,
