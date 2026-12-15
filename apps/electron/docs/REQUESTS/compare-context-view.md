@@ -69,3 +69,12 @@
 - Claude 검토 수정: Codex가 보호 파일을 피하려고 만든 별도 preload 진입점(`bootstrap.ts`, `window.readCompareContext`)과 `electron.vite.config.ts` 변경을 걷어내고 기존 `window.api`로 합쳤다.
 - 검증: `pnpm typecheck`, `pnpm test` 46파일·427개, 변경 파일 eslint·prettier, `pnpm build`, `git diff --check` 통과. Playwright 검증 스크립트는 4개 파일·「관련 정보」 기준으로 고쳤지만 실행하지 않았다.
 - native 미확인: 실제 1.2.419 → 1.2.421 비교에서 이름 표시(예: `1412` → 나이트워커 · 4차)와 패널, 링크 이동.
+
+### 화면 다듬기 (2026-12-15, 사용자 피드백)
+
+- 본문 기본 폭 820px, 본문 | 관련 정보 경계 드래그(두 번 누르면 기본값, ←·→ 키), 남는 폭은 관련 정보가 가진다. 본문 최소 460px, 관련 정보 최소 280px.
+- 수정 카드는 카드 폭 720px 미만이면 두 버전을 위아래로 쌓고(컨테이너 쿼리), 넓으면 같은 높이로 나란히 둔다.
+- 「이전·이후」 대신 버전 번호. 항상 오래된 버전이 왼쪽, 현재 버전에 연결 아이콘. 관련 정보 ms_skillCommon 표도 같다.
+- 추가·수정·삭제 줄을 없애고 카드 모서리(추가·삭제) 또는 버전 줄 끝(수정)에 표시, 테두리 색으로 구분.
+- 상단 바 z-index를 올려 알림 창이 결과 검색 줄 아래로 깔리던 문제 수정.
+- 자동 검증: Electron typecheck, 테스트 439개, eslint·prettier 통과. native 화면 확인 대기.

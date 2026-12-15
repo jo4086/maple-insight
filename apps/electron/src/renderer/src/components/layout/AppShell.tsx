@@ -285,13 +285,14 @@ export function AppShell({
                       >
                         <Icon aria-hidden="true" size={19} />
                       </button>
-                      <div className="absolute top-0 left-full hidden pl-2 group-focus-within/flyout:block group-hover/flyout:block">
+                      <div className="absolute top-0 left-full hidden pl-[13px] group-focus-within/flyout:block group-hover/flyout:block">
                         <div
                           aria-label={`${item.label} 하위 탐색`}
-                          className="grid min-w-40 gap-0.5 rounded-lg border border-app-border-strong bg-app-surface p-1.5 shadow-xl"
+                          className="grid min-w-44 border border-app-border-strong bg-app-surface shadow-xl"
                           role="menu"
                         >
-                          <span className="px-3 pt-1.5 pb-1 text-[10px] font-semibold text-app-subtle">
+                          <span className="border-b border-app-border-strong px-4 py-2.5 text-center text-[14px] font-bold text-app-text">
+                            <span className="mr-1.5 font-mono text-app-accent">{item.icon}</span>
                             {item.label}
                           </span>
                           {item.children.map((child) => {
@@ -299,7 +300,7 @@ export function AppShell({
                             return (
                               <button
                                 aria-current={childActive ? 'page' : undefined}
-                                className={`rounded-md border-0 px-3 py-2 text-left text-[11px] font-semibold whitespace-nowrap transition-colors ${childActive ? 'bg-app-accent-bg text-app-text' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
+                                className={`border-0 border-b border-app-border px-4 py-2.5 text-left text-[13px] font-semibold whitespace-nowrap transition-colors last:border-b-0 ${childActive ? 'bg-app-accent-bg text-app-text' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
                                 key={child.id}
                                 role="menuitem"
                                 type="button"
