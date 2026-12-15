@@ -9,6 +9,7 @@ import {
   SkillListPage,
   UploadPage,
   VersionedDataPage,
+  VersionPreviewPage,
   VersionListPage
 } from '../pages/WorkspacePages'
 
@@ -20,6 +21,7 @@ const routes: RouteObject[] = [
       { path: 'upload', element: <UploadPage /> },
       { path: 'version-list', element: <VersionListPage /> },
       { path: 'compare', element: null },
+      { path: 'version-preview', element: <VersionPreviewPage /> },
       { path: 'compare-results', element: <Navigate replace to="/compare" /> },
       { path: 'equipment', element: <VersionedDataPage kind="equipment" /> },
       { path: 'class', element: <JobDataPage /> },

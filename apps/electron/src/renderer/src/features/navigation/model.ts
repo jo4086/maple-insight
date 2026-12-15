@@ -3,6 +3,7 @@ export type View =
   | 'upload'
   | 'version-list'
   | 'compare'
+  | 'version-preview'
   | 'equipment'
   | 'class'
   | 'class-editor'
@@ -22,7 +23,8 @@ export const navigation: NavigationItem[] = [
     icon: '03',
     children: [
       { id: 'version-list', label: '리스트' },
-      { id: 'compare', label: '비교' }
+      { id: 'compare', label: '비교' },
+      { id: 'version-preview', label: '미리보기' }
     ]
   },
   { id: 'equipment', label: '장비 데이터', icon: '04' },

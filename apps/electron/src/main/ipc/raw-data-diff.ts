@@ -12,6 +12,7 @@ import {
   openRawDataDiff,
   saveRawDataDiff
 } from '../services/diff/raw-data-diff-service'
+import { createPreviewReader, listPreviewFiles } from '../services/diff/raw-data-preview'
 
 import type { MainIpcContext } from './register'
 
@@ -34,7 +35,10 @@ function isRawDataDiffRequest(value: unknown): value is CompareRawDataRequest {
   )
 }
 
-function isListComparableRawDataFilesRequest(value: unknown): value is ListComparableFilesRequest {
+function isListComparableRawDataFilesRequest(
+  value: unknown,
+  allowSame = false
+): value is ListComparableFilesRequest {
   if (!value || typeof value !== 'object') return false
   const request = value as Partial<ListComparableFilesRequest>
   return (
@@ -42,7 +46,7 @@ function isListComparableRawDataFilesRequest(value: unknown): value is ListCompa
     /^\d+\.\d+\.\d+$/.test(request.baseVersion) &&
     typeof request.compareVersion === 'string' &&
     /^\d+\.\d+\.\d+$/.test(request.compareVersion) &&
-    request.baseVersion !== request.compareVersion
+    (allowSame || request.baseVersion !== request.compareVersion)
   )
 }
 
@@ -59,9 +63,16 @@ function isSaveRawDataDiffRequest(value: unknown): value is SaveRawDataDiffReque
 export function registerRawDataDiffHandlers(context: MainIpcContext): string[] {
   const { ipcMain, resolveManagedDataRoot, resolveVisibleVersion } = context
 
+  const readPreview = createPreviewReader()
+  ipcMain.handle('raw-data-preview:list-files', (_, request) =>
+    listPreviewFiles(resolveManagedDataRoot(), request, resolveVisibleVersion)
+  )
+  ipcMain.handle('raw-data-preview:read', (_, request) =>
+    readPreview(resolveManagedDataRoot(), request, resolveVisibleVersion)
+  )
   const readContext = createContextReader()
   ipcMain.handle('raw-data-diff:context', (_, request: unknown) => {
-    if (!isListComparableRawDataFilesRequest(request) || !isContextRequest(request))
+    if (!isListComparableRawDataFilesRequest(request, true) || !isContextRequest(request))
       throw new Error('Invalid comparison context request')
     return readContext(resolveManagedDataRoot(), request, resolveVisibleVersion)
   })
@@ -104,6 +115,8 @@ export function registerRawDataDiffHandlers(context: MainIpcContext): string[] {
   )
 
   return [
+    'raw-data-preview:list-files',
+    'raw-data-preview:read',
     'raw-data-diff:context',
     LIST_COMPARABLE_RAW_DATA_FILES_CHANNEL,
     COMPARE_RAW_DATA_CHANNEL,

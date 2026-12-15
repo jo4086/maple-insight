@@ -41,6 +41,23 @@ function assertFilename(
 type VersionLocation = { version: string; environment: string }
 type ResolveVersion = (version: string) => Promise<VersionLocation>
 
+export async function resolveRawVersion(
+  version: string,
+  resolveVersion?: ResolveVersion
+): Promise<VersionLocation> {
+  if (typeof version !== 'string' || !/^\d+\.\d+\.\d+$/.test(version))
+    throw new Error('Invalid version')
+  const location = resolveVersion
+    ? await resolveVersion(version)
+    : assertVersion(version, 'version')
+  if (
+    !['test', 'production', 'copy'].includes(location.environment) ||
+    location.version !== version
+  )
+    throw new Error('Invalid data version environment')
+  return location
+}
+
 export async function assertRequestVersions(
   request: ListComparableFilesRequest,
   resolveVersion?: ResolveVersion
@@ -51,19 +68,8 @@ export async function assertRequestVersions(
     throw new Error('Invalid compareVersion')
   if (request.baseVersion === request.compareVersion)
     throw new Error('baseVersion and compareVersion must differ')
-  const base = resolveVersion
-    ? await resolveVersion(request.baseVersion)
-    : assertVersion(request.baseVersion, 'baseVersion')
-  const compare = resolveVersion
-    ? await resolveVersion(request.compareVersion)
-    : assertVersion(request.compareVersion, 'compareVersion')
-  if (
-    !['test', 'production', 'copy'].includes(base.environment) ||
-    !['test', 'production', 'copy'].includes(compare.environment) ||
-    base.version !== request.baseVersion ||
-    compare.version !== request.compareVersion
-  )
-    throw new Error('Invalid data version environment')
+  const base = await resolveRawVersion(request.baseVersion, resolveVersion)
+  const compare = await resolveRawVersion(request.compareVersion, resolveVersion)
   return { base, compare }
 }
 
@@ -122,7 +128,11 @@ async function ensureDirectory(root: string, path: string): Promise<void> {
   await assertDirectory(root, path)
 }
 
-function versionJsonDirectory(dataRoot: string, environment: string, version: string): string {
+export function versionJsonDirectory(
+  dataRoot: string,
+  environment: string,
+  version: string
+): string {
   return join(dataRoot, environment, version, 'json')
 }
 

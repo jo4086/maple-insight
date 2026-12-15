@@ -334,3 +334,13 @@ function ReferenceButton({
     </button>
   )
 }
+
+export function PreviewCard({ value }: { value: JsonValue }): React.JSX.Element {
+  return (
+    <article className="min-w-0 rounded-md border border-app-border bg-app-input p-4">
+      <pre className="overflow-x-auto whitespace-pre-wrap break-all font-mono text-caption text-app-text">
+        {renderJson(value, [], new Set())}
+      </pre>
+    </article>
+  )
+}

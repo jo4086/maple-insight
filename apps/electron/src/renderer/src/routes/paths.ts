@@ -5,6 +5,7 @@ export const viewPaths: Record<View, string> = {
   upload: '/upload',
   'version-list': '/version-list',
   compare: '/compare',
+  'version-preview': '/version-preview',
   equipment: '/equipment',
   class: '/class',
   'class-editor': '/class/editor',
