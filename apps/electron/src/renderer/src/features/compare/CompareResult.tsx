@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, useContext, type ReactNode } from 'react'
 
 import type {
   RawDataComparison,
@@ -9,6 +9,7 @@ import type {
 } from '../../../../shared/raw-data-diff'
 
 import { formatValue, type ResultItem } from './CompareResultModel'
+import { ReferenceLabels } from './reference-labels'
 
 export function ResultHeader({ result }: { result: RawDataComparison }): React.JSX.Element {
   return (
@@ -27,7 +28,7 @@ export function ResultCard({ item }: { item: ResultItem }): React.JSX.Element {
   if (item.kind === 'modify') return <ModifyCard change={item.change} />
   return (
     <RecordCard
-      title={item.kind === 'add' ? '추가' : '삭제'}
+      deleted={item.kind === 'delete'}
       record={item.record}
       tone={item.kind === 'add' ? 'text-app-accent' : 'text-app-danger'}
     />
@@ -35,19 +36,19 @@ export function ResultCard({ item }: { item: ResultItem }): React.JSX.Element {
 }
 
 function RecordCard({
-  title,
+  deleted,
   record,
   tone
 }: {
-  title: string
+  deleted: boolean
   record: RawDataRecord
   tone: string
 }): React.JSX.Element {
   return (
     <article className="min-w-0 rounded-md border border-app-border bg-app-input p-4">
-      <strong className={`text-small ${tone}`}>{title}</strong>
+      <strong className={`text-small ${tone}`}>{deleted ? '삭제' : '추가'}</strong>
       <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all font-mono text-caption text-app-text">
-        {formatValue(record)}
+        {renderJson(record, [], new Set(), deleted)}
       </pre>
     </article>
   )
@@ -108,6 +109,7 @@ function renderJson(
   value: JsonValue,
   path: readonly (string | number)[],
   changedPaths: ReadonlySet<string>,
+  deleted = false,
   depth = 0
 ): ReactNode {
   if (Array.isArray(value)) {
@@ -119,7 +121,7 @@ function renderJson(
           <Fragment key={index}>
             {'\n'}
             {indent(depth + 1)}
-            {renderJson(item, [...path, index], changedPaths, depth + 1)}
+            {renderJson(item, [...path, index], changedPaths, deleted, depth + 1)}
             {index < value.length - 1 ? ',' : ''}
           </Fragment>
         ))}
@@ -140,8 +142,13 @@ function renderJson(
           <Fragment key={key}>
             {'\n'}
             {indent(depth + 1)}
-            {formatValue(key)}: {renderJson(item, [...path, key], changedPaths, depth + 1)}
+            {formatValue(key)}: {renderJson(item, [...path, key], changedPaths, deleted, depth + 1)}
             {index < entries.length - 1 ? ',' : ''}
+            {depth === 0 &&
+              (key === 'jobID' || key === 'skillID') &&
+              (typeof item === 'number' || typeof item === 'string') && (
+                <ReferenceButton field={key} id={String(item)} deleted={deleted} />
+              )}
           </Fragment>
         ))}
         {'\n'}
@@ -279,4 +286,27 @@ function pathKey(path: readonly (string | number)[]): string {
 
 function indent(depth: number): string {
   return '  '.repeat(depth)
+}
+
+function ReferenceButton({
+  field,
+  id,
+  deleted
+}: {
+  field: 'jobID' | 'skillID'
+  id: string
+  deleted: boolean
+}): React.JSX.Element | null {
+  const context = useContext(ReferenceLabels)
+  if (!context) return null
+  const ref = { field, id, deleted }
+  return (
+    <button
+      type="button"
+      className="ml-2 font-sans text-micro text-app-accent underline underline-offset-2 focus-visible:outline"
+      onClick={() => context.select(ref)}
+    >
+      {context.labels.get(JSON.stringify(ref))}
+    </button>
+  )
 }

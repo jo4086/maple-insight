@@ -1,9 +1,11 @@
+import { comparisonFiles } from '../../shared/compare-context'
 import type {
   CompareRawDataRequest,
   ListComparableFilesRequest,
   RawDataComparison,
   SaveRawDataDiffRequest
 } from '../../shared/raw-data-diff'
+import { createContextReader, isContextRequest } from '../services/diff/compare-context'
 import {
   compareRawData,
   listComparableRawDataFiles,
@@ -28,13 +30,7 @@ function isRawDataDiffRequest(value: unknown): value is CompareRawDataRequest {
     /^\d+\.\d+\.\d+$/.test(request.compareVersion) &&
     request.baseVersion !== request.compareVersion &&
     typeof request.filename === 'string' &&
-    [
-      'ms_job.json',
-      'ms_skill.json',
-      'ms_skillH.json',
-      'ms_skillCommon.json',
-      'ms_skillLevel.json'
-    ].includes(request.filename)
+    comparisonFiles.some((file) => file === request.filename)
   )
 }
 
@@ -62,6 +58,13 @@ function isSaveRawDataDiffRequest(value: unknown): value is SaveRawDataDiffReque
 
 export function registerRawDataDiffHandlers(context: MainIpcContext): string[] {
   const { ipcMain, resolveManagedDataRoot, resolveVisibleVersion } = context
+
+  const readContext = createContextReader()
+  ipcMain.handle('raw-data-diff:context', (_, request: unknown) => {
+    if (!isListComparableRawDataFilesRequest(request) || !isContextRequest(request))
+      throw new Error('Invalid comparison context request')
+    return readContext(resolveManagedDataRoot(), request, resolveVisibleVersion)
+  })
 
   ipcMain.handle(
     LIST_COMPARABLE_RAW_DATA_FILES_CHANNEL,
@@ -101,6 +104,7 @@ export function registerRawDataDiffHandlers(context: MainIpcContext): string[] {
   )
 
   return [
+    'raw-data-diff:context',
     LIST_COMPARABLE_RAW_DATA_FILES_CHANNEL,
     COMPARE_RAW_DATA_CHANNEL,
     SAVE_RAW_DATA_DIFF_CHANNEL,

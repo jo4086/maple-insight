@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 
+import type { ReadContext } from '../shared/compare-context'
 import type {
   ClientSkillTableExportProgress,
   DataDirectoryConversionProgress,
@@ -141,6 +142,8 @@ const api = {
     ipcRenderer.invoke('job-catalog:demote', classKey),
   listSkillData: (request: ListSkillDataRequest): Promise<SkillSummary[]> =>
     ipcRenderer.invoke('skill-data:list', request),
+  readCompareContext: ((request) =>
+    ipcRenderer.invoke('raw-data-diff:context', request)) satisfies ReadContext,
   listSkillLevels: (request: ListSkillLevelsRequest): Promise<SkillLevel[]> =>
     ipcRenderer.invoke('skill-levels:list', request),
   listSkillImages: (request: ListSkillImagesRequest): Promise<SkillImageData[]> =>

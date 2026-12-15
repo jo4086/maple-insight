@@ -54,7 +54,9 @@ export function JobDataView({
     setSearchParams(next)
   }
   const [snapshot, setSnapshot] = useState<JobDataSnapshot | null>(null)
-  const [selectedId, setSelectedId] = useState('')
+  // A link from the comparison view opens with its jobID selected.
+  const [linkedJobId] = useState(() => searchParams.get('jobId') ?? '')
+  const [selectedId, setSelectedId] = useState(linkedJobId)
   const [filters, setFilters] = useState(emptyJobFilters)
   const [showHidden, setShowHidden] = useStoredFlag('job-list-show-hidden', true)
   const [error, setError] = useState('')
@@ -76,11 +78,11 @@ export function JobDataView({
 
   useEffect(() => {
     setSnapshot(null)
-    setSelectedId('')
+    setSelectedId(linkedJobId)
     setFilters(emptyJobFilters())
     setPromoting([])
     setAttaching(false)
-  }, [version])
+  }, [version, linkedJobId])
 
   useEffect(() => {
     let active = true

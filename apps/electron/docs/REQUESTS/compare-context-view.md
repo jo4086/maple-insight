@@ -1,6 +1,6 @@
 # 비교 화면 맥락 표시·스킬 묶음·원본 보기
 
-상태: 설계 승인 (2026-12-15, 사용자). 우선순위 상.
+상태: 1단계 구현·자동 검증 (native 확인 대기, 2026-12-15). 2·3단계 미구현. 우선순위 상.
 
 ## 배경
 
@@ -61,4 +61,11 @@
 
 ## REVIEW
 
-미구현.
+### 1단계 자동 검증 (2026-12-15)
+
+- 구현: main `services/diff/compare-context.ts`가 두 버전의 로컬 `ms_job`·`ms_skill`과 DB 정식 직업 연결로 이름을 찾고 버전쌍 단위로 캐시한다(IPC `raw-data-diff:context`, `window.api.readCompareContext`). 비교 대상은 4개 파일이고, 저장된 결과에 `ms_skillLevel`이 있어도 무시한다. 「필터」 영역은 「관련 정보」 패널로 바꿨다.
+- 「직업 정보 열기」는 `/class?jobId=`로 이동하고 직업 정보 화면이 그 jobID를 선택한 채 열린다. 「스킬 정보 열기」는 해당 스킬을 고른다.
+- 패널의 파일별 변경 수는 저장된 비교 결과로 세고, 저장되지 않은 파일은 `—`로 보인다.
+- Claude 검토 수정: Codex가 보호 파일을 피하려고 만든 별도 preload 진입점(`bootstrap.ts`, `window.readCompareContext`)과 `electron.vite.config.ts` 변경을 걷어내고 기존 `window.api`로 합쳤다.
+- 검증: `pnpm typecheck`, `pnpm test` 46파일·427개, 변경 파일 eslint·prettier, `pnpm build`, `git diff --check` 통과. Playwright 검증 스크립트는 4개 파일·「관련 정보」 기준으로 고쳤지만 실행하지 않았다.
+- native 미확인: 실제 1.2.419 → 1.2.421 비교에서 이름 표시(예: `1412` → 나이트워커 · 4차)와 패널, 링크 이동.
