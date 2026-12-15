@@ -1,3 +1,4 @@
+import type { JobDbApplyResult, JobDbPreview } from '../shared/job-db'
 type DataFileInfo = {
   name: string
   path: string
@@ -40,6 +41,8 @@ type MapleAdminApi = {
   ) => () => void
   listDataVersions: () => Promise<string[]>
   listJobData: (version: string) => Promise<JobDataSnapshot>
+  previewJobDb: () => Promise<JobDbPreview>
+  applyJobDb: (hash: string) => Promise<JobDbApplyResult>
   getJobCatalog: () => Promise<JobCatalog>
   setJobsHidden: (request: SetJobsHiddenRequest) => Promise<JobCatalog>
   addAffiliation: (request: TaxonomyOption) => Promise<JobCatalog>
@@ -66,7 +69,8 @@ type MapleAdminApi = {
   copySelectedJobDraftRecovery: (
     request: CopySelectedJobDraftRecoveryRequest
   ) => Promise<CopySelectedJobDraftRecoveryResult>
-  saveJobDraft: (request: SaveJobDraftRequest) => Promise<JobDraft>
+  savePendingJobEdit: (request: SaveJobDraftRequest) => Promise<JobDraft>
+  clearPendingJobEdit: (classKey: string) => Promise<JobCatalog>
   listRegisteredDataVersions: () => Promise<RegisteredDataVersion[]>
   updateDataVersionReleaseDate: (request: UpdateDataVersionReleaseDateRequest) => Promise<void>
   copyDataVersion: (request: CopyDataVersionRequest) => Promise<void>

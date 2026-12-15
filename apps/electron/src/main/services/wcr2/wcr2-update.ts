@@ -18,10 +18,15 @@ import type {
   Wcr2UpdateResult
 } from '../../../shared/wcr2'
 import {
+  buildExtractor,
+  extractorBuildStale,
+  extractorProjectDir,
+  readActiveExtractorTag
+} from '../skills/extractor-build'
+import {
   dotnetCommand,
   pathForLocal,
   pathForWindows,
-  repositoryRoot,
   resolveWzPath,
   runProcess,
   withExtractorLock
@@ -100,17 +105,8 @@ export function resolveWcr2InstallDir(): string {
   return process.env.MAPLE_WCR2_DIR || 'D:\\DownloadFiles\\WzComparerR2'
 }
 
-function extractorProjectDir(): string {
-  return join(repositoryRoot(), 'tools', 'maple-skill-extractor')
-}
-
 async function readActiveVersion(): Promise<string | null> {
-  if (!is.dev) return null
-  try {
-    return (await readFile(join(extractorProjectDir(), 'lib', 'ACTIVE'), 'utf8')).trim() || null
-  } catch {
-    return null
-  }
+  return is.dev ? readActiveExtractorTag() : null
 }
 
 async function sha256File(path: string): Promise<string> {
@@ -155,13 +151,14 @@ async function detectInstalledVersion(installDir: string): Promise<string | 'mis
 
 export async function getWcr2Status(force = false): Promise<Wcr2Status> {
   const installDir = resolveWcr2InstallDir()
-  const [latestResult, extractorVersion, installedVersion] = await Promise.all([
+  const [latestResult, extractorVersion, installedVersion, extractorStale] = await Promise.all([
     fetchLatestWcr2Release(force).then(
       (release) => ({ release, error: null }),
       (error: unknown) => ({ release: null, error: (error as Error).message })
     ),
     readActiveVersion(),
-    detectInstalledVersion(installDir)
+    detectInstalledVersion(installDir),
+    extractorBuildStale().catch(() => false)
   ])
   const latestTag = latestResult.release?.tag ?? null
   return {
@@ -176,7 +173,8 @@ export async function getWcr2Status(force = false): Promise<Wcr2Status> {
       latestTag !== null &&
       installedVersion !== 'missing' &&
       isNewerTag(latestTag, installedVersion),
-    updateSupported: is.dev
+    updateSupported: is.dev,
+    extractorBuildStale: extractorStale
   }
 }
 
@@ -278,19 +276,6 @@ async function sameTables(left: string, right: string): Promise<boolean> {
   return true
 }
 
-async function buildExtractor(tag: string, outputDir?: string): Promise<void> {
-  const project = await pathForWindows(join(extractorProjectDir(), 'maple-skill-extractor.csproj'))
-  const args = ['build', project, '-c', 'Debug', '-v', 'q', '-nologo', `-p:WcrLibVersion=${tag}`]
-  // 시험 빌드는 출력과 중간 파일을 따로 두어 지금 쓰는 추출기를 건드리지 않는다.
-  if (outputDir)
-    args.push(
-      '-o',
-      await pathForWindows(join(outputDir, 'bin')),
-      `-p:IntermediateOutputPath=${await pathForWindows(join(outputDir, 'obj'))}\\`
-    )
-  await runProcess(dotnetCommand(), args, undefined, `추출기 빌드(${tag})`)
-}
-
 /** 새 DLL을 `lib/<태그>/`에 보관한다. 이미 있으면 내용이 같은지만 확인하고 덮어쓰지 않는다. */
 async function storeDlls(tag: string, sourceLibDir: string): Promise<boolean> {
   const targetDir = join(extractorProjectDir(), 'lib', tag)
@@ -382,7 +367,8 @@ export async function updateWcr2(
 
     progress('activating')
     let activated = false
-    if (previousVersion !== tag) {
+    // 태그가 같아도 git으로 받은 뒤 빌드하지 않았으면 결과물이 낡았을 수 있다.
+    if (previousVersion !== tag || (await extractorBuildStale())) {
       const activeFile = join(extractorProjectDir(), 'lib', 'ACTIVE')
       await writeFile(activeFile, `${tag}\n`)
       try {

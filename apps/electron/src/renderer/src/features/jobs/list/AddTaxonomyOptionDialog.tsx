@@ -92,6 +92,7 @@ export function AddTaxonomyOptionDialog({
           key
           <input
             className={fieldClass}
+            placeholder="예: half-demon"
             value={key}
             disabled={saving}
             onChange={(event) => {

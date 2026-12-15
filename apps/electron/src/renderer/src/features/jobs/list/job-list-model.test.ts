@@ -29,10 +29,11 @@ describe('job list rows', () => {
     const draft = {
       ...emptyJobDraft(group.advancements[1]),
       affiliation: '모험가',
-      classGroup: '',
+      classGroup: [],
       mainStat: 'STR',
       subStat: 'DEX',
-      primaryWeapons: ['sword', 'axe']
+      primaryWeapons: ['sword', 'axe'],
+      secondaryWeapons: ['medallion']
     }
     expect(
       buildClassJobRows(
@@ -43,6 +44,14 @@ describe('job list rows', () => {
             key: 'sword',
             category: 'weapon',
             part: '한손검',
+            classGroupKeys: [],
+            handType: null,
+            weaponConstant: null
+          },
+          {
+            key: 'medallion',
+            category: 'subWeapon',
+            part: '메달',
             classGroupKeys: [],
             handType: null,
             weaponConstant: null
@@ -57,6 +66,7 @@ describe('job list rows', () => {
         mainStat: 'STR',
         subStat: 'DEX',
         primaryWeapon: '한손검 +1',
+        secondaryWeapon: '메달',
         jobName: '히어로',
         affiliation: '모험가',
         classGroup: '—',
@@ -64,19 +74,20 @@ describe('job list rows', () => {
       }
     ])
     expect(buildClassJobRows([group], [])[0]).toMatchObject({
-      affiliation: '—',
-      mainStat: '—',
-      subStat: '—',
-      primaryWeapon: '—'
+      affiliation: '모험가',
+      mainStat: 'STR',
+      subStat: 'DEX',
+      primaryWeapon: '—',
+      secondaryWeapon: '—'
     })
     expect(
       buildClassJobRows(
-        [{ ...group, source: 'catalog', affiliation: '노바', classGroup: '마법사' }],
+        [{ ...group, source: 'catalog', affiliation: '노바', classGroup: ['마법사'] }],
         [draft]
       )[0]
     ).toMatchObject({
       affiliation: '모험가',
-      classGroup: '마법사',
+      classGroup: '—',
       mainStat: 'STR',
       subStat: 'DEX'
     })

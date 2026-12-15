@@ -2,46 +2,55 @@ import { createHash } from 'node:crypto'
 import { lstat, readFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
-import {
-  affiliations,
-  allClassKeyMap,
-  classTree,
-  classifyJobId,
-  type ClassGroup,
-  type ClassTreeNode
-} from '@maple/data-core'
+import { classifyJobId } from '@maple/data-core'
 
 import {
   formatJobStats,
+  migrateClassGroups,
   parseJobStats,
   type JobDataSnapshot,
   type JobDraft,
+  type JobMetadataFields,
   type JobDraftRecoveryPreview,
-  type JobGroup,
   type JobSummary,
   type SaveJobDraftRequest,
   type WeaponTypeOption
 } from '../../../shared/job-data'
-import { isTaxonomyKey, taxonomyOptions } from '../../../shared/job-taxonomy-options'
+import { isStoredTaxonomyKey, taxonomyOptions } from '../../../shared/job-taxonomy-options'
 import {
   assertString,
   assertStringArray,
   pendingWeaponOption,
   validateNewWeaponType,
+  weaponClassGroups,
   weaponIdentity
 } from '../../../shared/job-weapons'
 import {
-  listJobMetadataRecords,
+  readCurrentJobMetadataForMigration,
   openOrCreateEditWorkbench,
   readJobMetadataRecords,
-  saveJobMetadataRecord,
   saveRecoveredJobMetadataFirstRevision,
   type JobMetadataAfter,
   type JobMetadataRecord
 } from '../workbench/edit-workbench'
 
-import { readJobCatalog } from './job-catalog'
-import { mergePromotedJobGroups } from './promoted-job-groups'
+import { databaseJobGroups, databaseJobMetadata } from './database-job-groups'
+import {
+  isJobClassKey,
+  readJobCatalog,
+  readPendingFields,
+  serializeCatalogOperation,
+  setPendingJobEdit,
+  updateCatalog
+} from './job-catalog'
+import {
+  changedJobFields,
+  metadataInput,
+  normalizedMetadata,
+  promotedJobMetadata
+} from './job-db-fields'
+import { jobClassRepository, type JobClassRepository } from './job-db-repository'
+import { groupPackageJobs, packageJobs } from './package-job-groups'
 
 export type DatabaseWeaponType = {
   id: bigint
@@ -49,6 +58,7 @@ export type DatabaseWeaponType = {
   part: string
   normalizedPart: string
   classGroupKeys: string[]
+  allowedJobIds?: string[]
   handType: string | null
   weaponConstant: { toString(): string } | null
 }
@@ -58,11 +68,12 @@ export type JobDataRepository = {
   findGlobalWeaponTypes(): Promise<DatabaseWeaponType[]>
 }
 
-type JobDataOptions = {
+export type JobDataOptions = {
   dataRoot: string
   environment: 'test' | 'production' | 'copy'
   version: string
   repository?: JobDataRepository
+  classRepository?: JobClassRepository
 }
 
 export type CopySelectedJobDraftRecoveryRequest = {
@@ -86,7 +97,7 @@ const DRAFT_FIELDS = [
   'newWeaponTypes',
   'revision'
 ] as const
-const OPTIONAL_DRAFT_FIELDS = ['advancementJobIds', 'race'] as const
+const OPTIONAL_DRAFT_FIELDS = ['advancementJobIds', 'race', 'pendingDbEdit'] as const
 function isObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
@@ -233,7 +244,7 @@ function validateDraft(
   options: { allowCatalogCandidateConflict?: boolean; validateStats?: boolean } = {}
 ): JobDraft {
   if (!isObject(value) || !hasDraftFields(value)) throw new Error('Invalid job draft fields')
-  if (Object.hasOwn(value, 'race') && value.race !== '' && !isTaxonomyKey(value.race))
+  if (Object.hasOwn(value, 'race') && value.race !== '' && !isStoredTaxonomyKey(value.race))
     throw new Error('Invalid job draft field: race')
   const jobId = assertString(value.jobId, 'jobId', 20, true)
   if (!/^\d+$/.test(jobId)) throw new Error('Job ID must be numeric')
@@ -244,7 +255,7 @@ function validateDraft(
 
   if (!Array.isArray(value.newWeaponTypes) || value.newWeaponTypes.length > 20)
     throw new Error('Invalid job draft field: newWeaponTypes')
-  const newWeaponTypes = value.newWeaponTypes.map(validateNewWeaponType)
+  const newWeaponTypes = value.newWeaponTypes.map((candidate) => validateNewWeaponType(candidate))
   const keys = newWeaponTypes.map(({ key }) => key)
   const identities = newWeaponTypes.map(({ category, part }) => weaponIdentity(category, part))
   if (new Set(keys).size !== keys.length || new Set(identities).size !== identities.length)
@@ -280,15 +291,20 @@ function validateDraft(
   const subStat = assertString(value.subStat, 'subStat', 40)
   const parsedMainStat = options.validateStats ? parseJobStats(mainStat) : undefined
   const parsedSubStat = options.validateStats ? parseJobStats(subStat) : undefined
-  if (parsedMainStat === null || parsedMainStat?.length === 0)
-    throw new Error('Invalid job draft field: mainStat')
+  if (parsedMainStat === null) throw new Error('Invalid job draft field: mainStat')
   if (parsedSubStat === null) throw new Error('Invalid job draft field: subStat')
 
   return {
     jobId,
     jobName: assertString(value.jobName, 'jobName', 100, true),
     englishName: assertString(value.englishName, 'englishName', 100),
-    classGroup: assertString(value.classGroup, 'classGroup', 100),
+    classGroup: assertStringArray(
+      typeof value.classGroup === 'string'
+        ? migrateClassGroups(value.classGroup)
+        : value.classGroup,
+      'classGroup',
+      5
+    ),
     affiliation: assertString(value.affiliation, 'affiliation', 100),
     ...(typeof value.race === 'string' ? { race: value.race } : {}),
     mainStat: parsedMainStat === undefined ? mainStat : formatJobStats(parsedMainStat),
@@ -312,27 +328,36 @@ function mapWeaponTypes(rows: DatabaseWeaponType[]): WeaponTypeOption[] {
       category: row.category,
       part: row.part,
       classGroupKeys: row.classGroupKeys,
+      ...(row.allowedJobIds?.length ? { allowedJobIds: row.allowedJobIds } : {}),
       handType: row.handType,
       weaponConstant: row.weaponConstant?.toString() ?? null
     }
   })
 }
 
-async function repository(options: JobDataOptions): Promise<JobDataRepository> {
-  return options.repository ?? (await import('@maple/db'))
+async function repository(options: Pick<JobDataOptions, 'repository'>): Promise<JobDataRepository> {
+  if (options.repository) return options.repository
+  const [data, admin] = await Promise.all([import('@maple/db'), import('@maple/db/admin')])
+  return {
+    findGameJobsByVersion: data.findGameJobsByVersion,
+    findGlobalWeaponTypes: admin.listJobClassWeaponOptions
+  }
 }
 
 export async function listDatabaseWeaponTypes(): Promise<WeaponTypeOption[]> {
-  const source = await import('@maple/db')
-  return mapWeaponTypes(await source.findGlobalWeaponTypes())
+  const source = await import('@maple/db/admin')
+  return mapWeaponTypes(await source.listJobClassWeaponOptions())
 }
 
-async function loadJobs(options: JobDataOptions, source: JobDataRepository): Promise<JobSummary[]> {
+async function loadJobs(
+  options: Pick<JobDataOptions, 'version'>,
+  source: JobDataRepository
+): Promise<JobSummary[]> {
   const jobs = await source.findGameJobsByVersion(options.version)
   return jobs.filter(({ jobId }) => /^\d{1,5}$/.test(jobId) && Number(jobId) < 800000)
 }
 
-async function loadData(options: JobDataOptions): Promise<{
+async function loadData(options: Omit<JobDataOptions, 'environment'>): Promise<{
   jobs: JobSummary[]
   weaponTypes: WeaponTypeOption[]
 }> {
@@ -347,108 +372,6 @@ async function loadData(options: JobDataOptions): Promise<{
   }
 }
 
-function canonicalTaxonomyJobs(jobs: JobSummary[]): JobSummary[] {
-  const canonicalByNormalizedId = new Map<string, JobSummary>()
-  for (const job of jobs) {
-    const classification = classifyJobId(job.jobId)
-    if (!('normalizedJobId' in classification)) continue
-    const current = canonicalByNormalizedId.get(classification.normalizedJobId)
-    if (
-      current === undefined ||
-      job.jobId.length < current.jobId.length ||
-      (job.jobId.length === current.jobId.length && job.jobId.localeCompare(current.jobId) < 0)
-    )
-      canonicalByNormalizedId.set(classification.normalizedJobId, job)
-  }
-  return [...canonicalByNormalizedId.values()]
-}
-
-const DISPLAY_CLASS_GROUPS = [
-  '전사',
-  '마법사',
-  '궁수',
-  '도적',
-  '해적'
-] as const satisfies readonly ClassGroup[]
-
-type JobDisplayOrder = {
-  affiliation: number
-  classGroup: number
-}
-
-const jobDisplayOrder = new Map<string, JobDisplayOrder>()
-
-for (const { affiliation, roots } of classTree) {
-  const visit = (
-    node: ClassTreeNode,
-    inheritedClassGroup?: ClassGroup | readonly ClassGroup[]
-  ): void => {
-    const classGroup = node.classGroup ?? inheritedClassGroup
-    const classGroups = classGroup === undefined ? [] : [classGroup].flat()
-    jobDisplayOrder.set(allClassKeyMap[node.className], {
-      affiliation: affiliations.indexOf(affiliation),
-      classGroup: Math.min(
-        ...classGroups.map((value) => DISPLAY_CLASS_GROUPS.indexOf(value)),
-        DISPLAY_CLASS_GROUPS.length
-      )
-    })
-    node.children?.forEach((child) => visit(child, classGroup))
-  }
-  roots.forEach((root) => visit(root))
-}
-
-function compareJobGroups(left: JobGroup, right: JobGroup): number {
-  const leftOrder = jobDisplayOrder.get(left.classKey)
-  const rightOrder = jobDisplayOrder.get(right.classKey)
-  return (
-    (leftOrder?.affiliation ?? affiliations.length) -
-      (rightOrder?.affiliation ?? affiliations.length) ||
-    (leftOrder?.classGroup ?? DISPLAY_CLASS_GROUPS.length) -
-      (rightOrder?.classGroup ?? DISPLAY_CLASS_GROUPS.length) ||
-    Number(left.representativeJobId) - Number(right.representativeJobId) ||
-    left.representativeJobId.localeCompare(right.representativeJobId) ||
-    left.classKey.localeCompare(right.classKey)
-  )
-}
-
-function groupJobs(jobs: JobSummary[]): JobGroup[] {
-  const classified = canonicalTaxonomyJobs(jobs).map((job) => ({
-    job,
-    classification: classifyJobId(job.jobId)
-  }))
-  const groups: JobGroup[] = []
-
-  for (const { job: representative, classification } of classified) {
-    if (classification.kind !== 'job') continue
-    for (const finalMatch of classification.matches.filter(({ stage }) => stage === 4)) {
-      const advancements = classified.flatMap(({ job, classification: candidate }) => {
-        if (candidate.kind !== 'job') return []
-        return candidate.matches
-          .filter(({ classKey }) => classKey === finalMatch.classKey)
-          .map((match) => ({
-            jobId: job.jobId,
-            jobName: job.jobName,
-            displayName: match.className,
-            stage: match.stage,
-            requiresReview: candidate.ambiguous
-          }))
-      })
-      advancements.sort(
-        (left, right) => left.stage - right.stage || left.jobId.localeCompare(right.jobId)
-      )
-      groups.push({
-        source: 'taxonomy',
-        classKey: finalMatch.classKey,
-        representativeJobId: representative.jobId,
-        representativeName: finalMatch.className,
-        advancements
-      })
-    }
-  }
-
-  return groups.sort(compareJobGroups)
-}
-
 function workbenchOptions(options: JobDataOptions) {
   return {
     dataRoot: options.dataRoot,
@@ -458,76 +381,129 @@ function workbenchOptions(options: JobDataOptions) {
   }
 }
 
-async function validationWorkspaceExists(options: JobDataOptions): Promise<boolean> {
-  const path = join(resolve(options.dataRoot), '.workspaces', options.environment, options.version)
-  await assertNoSymlinks(options.dataRoot, path, true)
-  try {
-    if (!(await lstat(path)).isDirectory())
-      throw new Error('Validation workspace path is not a directory')
-    return true
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false
-    throw error
-  }
+function metadataDraft(
+  job: JobSummary,
+  fields: JobMetadataFields,
+  revision: number,
+  pendingDbEdit: boolean
+): JobDraft {
+  return { ...job, ...fields, revision, pendingDbEdit, newWeaponTypes: [] }
 }
 
-function unavailableValidationWorkspace(error: unknown): boolean {
-  return error instanceof Error && error.message === 'Validation workspace is not ready'
+async function migrateWorkbenchEdits(
+  options: JobDataOptions,
+  database: Awaited<ReturnType<typeof readJobClassDatabase>>,
+  jobs: JobSummary[]
+) {
+  const skipped = new Set<string>()
+  const workbench = await readCurrentJobMetadataForMigration(workbenchOptions(options))
+  if (!workbench?.records.some((record) => record.reviewStatus === 'pending'))
+    return { catalog: await readJobCatalog(options.dataRoot), skipped: [] }
+
+  const catalog = await updateCatalog(options.dataRoot, (original) => {
+    let next = original
+    const handled = new Map(original.migratedJobRecords.map((entry) => [entry.id, entry]))
+    const { jobGroups } = databaseJobGroups(
+      jobs,
+      database,
+      { ...original, pendingDeactivations: [] },
+      () => []
+    )
+    for (const record of workbench.records) {
+      const id = `${workbench.changeSetId}:${record.recordId}:${record.revision}`
+      if (record.reviewStatus !== 'pending') continue
+      const previous = handled.get(id)
+      if (previous) {
+        if (previous.skippedClassName) skipped.add(previous.skippedClassName)
+        continue
+      }
+      const matches = jobGroups.filter(
+        ({ representativeJobId }) => representativeJobId === record.rawIdentity.jobID
+      )
+      // Legacy records identify a jobID only. Leave ambiguous or unmapped records intact.
+      if (matches.length !== 1) continue
+      const { classKey, representativeName } = matches[0]
+      const promoted = next.promotedClasses.find((item) => item.classKey === classKey)
+      const row = database?.classes.find(({ key }) => key === classKey)
+      if (next.pendingEdits[classKey] || promoted?.pendingFields) {
+        skipped.add(representativeName)
+        handled.set(id, { id, skippedClassName: representativeName })
+        continue
+      }
+      const before = promoted
+        ? promotedJobMetadata(promoted)
+        : row && database && databaseJobMetadata(row, database)
+      if (!before) continue
+      const after = normalizedMetadata(record, before.race)
+      after.affiliation =
+        database?.affiliations.find(({ key }) => key === after.affiliation)?.label ??
+        after.affiliation
+      const fields = changedJobFields(before, after)
+      if (Object.keys(fields).length)
+        next = setPendingJobEdit(next, classKey, {
+          expectedRevision: row?.revision ?? 0,
+          fields: readPendingFields(fields)
+        })
+      handled.set(id, { id })
+    }
+    return handled.size === original.migratedJobRecords.length
+      ? original
+      : { ...next, migratedJobRecords: [...handled.values()] }
+  })
+  return { catalog, skipped: [...skipped] }
 }
 
-function metadataDraft(job: JobSummary, record: JobMetadataRecord): JobDraft {
-  return {
-    jobId: job.jobId,
-    jobName: job.jobName,
-    ...record.after,
-    race: record.after.race ?? '',
-    newWeaponTypes: [],
-    revision: record.revision
-  }
-}
-
-export async function listTaxonomyJobGroups(options: JobDataOptions): Promise<JobGroup[]> {
+export async function listTaxonomyJobGroups(options: JobDataOptions) {
   assertContext(options)
-  return groupJobs(await loadJobs(options, await repository(options)))
+  return groupPackageJobs(await loadJobs(options, await repository(options)))
+}
+
+export function readJobClassDatabase(
+  options: Pick<JobDataOptions, 'classRepository' | 'repository'> = {}
+) {
+  // A fake game-data repository must never implicitly connect to the real DB.
+  const source = options.classRepository ?? (options.repository ? undefined : jobClassRepository)
+  return source?.read().catch(() => null) ?? Promise.resolve(null)
 }
 
 export async function listJobData(options: JobDataOptions): Promise<JobDataSnapshot> {
   assertContext(options)
-  const { jobs, weaponTypes } = await loadData(options)
-  const catalog = await readJobCatalog(options.dataRoot)
+  const source = await repository(options)
+  const [versionJobs, weaponTypes, metadata] = await Promise.all([
+    loadJobs(options, source).catch(() => null),
+    source
+      .findGlobalWeaponTypes()
+      .then(mapWeaponTypes)
+      .catch(() => []),
+    readJobClassDatabase(options)
+  ])
+  const jobs = versionJobs ?? packageJobs()
+  const database = versionJobs ? metadata : null
+  const { catalog, skipped } = versionJobs
+    ? await migrateWorkbenchEdits(options, database, jobs)
+    : { catalog: await readJobCatalog(options.dataRoot), skipped: [] }
+  const groups = databaseJobGroups(jobs, database, catalog, () => groupPackageJobs(jobs))
   const snapshot = {
     jobs,
-    jobGroups: mergePromotedJobGroups(jobs, groupJobs(jobs), catalog.promotedClasses),
+    ...groups,
+    ...(database
+      ? {
+          taxonomy: { affiliation: database.affiliations, race: database.races }
+        }
+      : {}),
     weaponTypes: [...weaponTypes, ...catalog.pendingWeaponTypes.map(pendingWeaponOption)]
   }
-  if (!(await validationWorkspaceExists(options)))
-    return { ...snapshot, drafts: [], changeSetId: null, editorAvailable: false }
-
-  let workbench
-  try {
-    workbench = await openOrCreateEditWorkbench(workbenchOptions(options))
-  } catch (error) {
-    if (unavailableValidationWorkspace(error))
-      return { ...snapshot, drafts: [], changeSetId: null, editorAvailable: false }
-    throw error
-  }
-
-  const records = await listJobMetadataRecords({
-    ...workbenchOptions(options),
-    changeSetId: workbench.manifest.changeSetId
+  const jobsById = new Map(jobs.map((job) => [job.jobId, job]))
+  const drafts = groups.jobGroups.flatMap((group) => {
+    const job = jobsById.get(group.representativeJobId)
+    const promoted = catalog.promotedClasses.find(({ classKey }) => classKey === group.classKey)
+    const edit = catalog.pendingEdits[group.classKey]
+    const fields = promoted?.pendingFields ?? edit?.fields
+    const before = promoted ? promotedJobMetadata(promoted) : group.databaseMetadata
+    if (!job || !fields || !before) return []
+    return [metadataDraft(job, { ...before, ...fields }, edit?.expectedRevision ?? 0, !promoted)]
   })
-  const recordsByJobID = new Map(records.map((record) => [record.rawIdentity.jobID, record]))
-  const drafts = jobs.flatMap((job) => {
-    const record = recordsByJobID.get(job.jobId)
-    return record ? [metadataDraft(job, record)] : []
-  })
-
-  return {
-    ...snapshot,
-    drafts: drafts.sort((left, right) => left.jobId.localeCompare(right.jobId)),
-    changeSetId: workbench.manifest.changeSetId,
-    editorAvailable: true
-  }
+  return { ...snapshot, drafts, skippedWorkbenchEdits: skipped }
 }
 
 export async function previewJobDraftRecovery(
@@ -575,7 +551,7 @@ export async function previewJobDraftRecovery(
           jobId: draft.jobId,
           jobName: draft.jobName,
           revision: draft.revision,
-          proposedAfter: metadataAfter(draft),
+          proposedAfter: { ...metadataAfter(draft), classGroup: draft.classGroup },
           excluded: {
             jobName: draft.jobName,
             newWeaponTypes: draft.newWeaponTypes,
@@ -634,7 +610,14 @@ function localCreatorId(): string {
     : 'local-operator'
 }
 
-export async function copySelectedJobDraftRecovery(
+export function copySelectedJobDraftRecovery(
+  options: JobDataOptions,
+  request: CopySelectedJobDraftRecoveryRequest
+) {
+  return serializeCatalogOperation(() => persistRecoveredJobDraft(options, request))
+}
+
+async function persistRecoveredJobDraft(
   options: JobDataOptions,
   request: CopySelectedJobDraftRecoveryRequest
 ): Promise<{ record: JobMetadataRecord; changeSetId: string }> {
@@ -732,62 +715,113 @@ async function serializeDraftMutation<T>(path: string, operation: () => Promise<
 }
 
 function metadataAfter(draft: JobDraft): JobMetadataAfter {
+  const {
+    englishName,
+    classGroup,
+    affiliation,
+    race,
+    mainStat,
+    subStat,
+    primaryWeapons,
+    secondaryWeapons
+  } = draft
   return {
-    englishName: draft.englishName,
-    classGroup: draft.classGroup,
-    affiliation: draft.affiliation,
-    ...(draft.race !== undefined ? { race: draft.race } : {}),
-    mainStat: draft.mainStat,
-    subStat: draft.subStat,
-    primaryWeapons: draft.primaryWeapons,
-    secondaryWeapons: draft.secondaryWeapons
+    englishName,
+    classGroup,
+    affiliation,
+    ...(race !== undefined ? { race } : {}),
+    mainStat,
+    subStat,
+    primaryWeapons,
+    secondaryWeapons
   }
 }
 
-export async function saveJobDraft(
-  options: JobDataOptions,
+export async function savePendingJobEdit(
+  options: Omit<JobDataOptions, 'environment'>,
   request: SaveJobDraftRequest
 ): Promise<JobDraft> {
-  assertContext(options)
   if (
+    !isVersion(options.version) ||
     !isObject(request) ||
-    !hasExactFields(request, ['version', 'expectedChangeSetId', 'draft']) ||
-    typeof request.expectedChangeSetId !== 'string' ||
-    !UUID_PATTERN.test(request.expectedChangeSetId)
+    !hasExactFields(request, ['version', 'classKey', 'draft']) ||
+    !isJobClassKey(request.classKey)
   )
     throw new Error('Invalid save job draft request')
   if (request.version !== options.version) throw new Error('Job draft version mismatch')
 
-  const { jobs, weaponTypes } = await loadData(options)
-  const catalog = await readJobCatalog(options.dataRoot)
-  const requested = validateDraft(
-    request.draft,
-    [...weaponTypes, ...catalog.pendingWeaponTypes.map(pendingWeaponOption)],
-    { validateStats: true }
-  )
-  if (requested.race && !taxonomyOptions('race', catalog).some(({ key }) => key === requested.race))
-    throw new Error('Unknown race key')
-  for (const field of ['englishName', 'classGroup', 'affiliation'] as const) {
-    if (requested[field].trim().length === 0) throw new Error(`Invalid job draft field: ${field}`)
-  }
-  const databaseJob = jobs.find(({ jobId }) => jobId === requested.jobId)
-  if (!databaseJob) throw new Error('Job draft must reference an existing DB job')
-  if (requested.jobName !== databaseJob.jobName)
-    throw new Error('Job name is immutable and must match the DB job')
-  if (requested.newWeaponTypes.length > 0)
-    throw new Error('Saving newWeaponTypes through job metadata is not supported')
-  if (requested.advancementJobIds !== undefined)
-    throw new Error('Saving advancementJobIds through job metadata is not supported')
-
-  const workbench = await openOrCreateEditWorkbench(workbenchOptions(options))
-  if (workbench.manifest.changeSetId !== request.expectedChangeSetId)
-    throw new Error('Stale job metadata changeSetId')
-  const record = await saveJobMetadataRecord({
-    ...workbenchOptions(options),
-    changeSetId: request.expectedChangeSetId,
-    jobID: requested.jobId,
-    expectedRevision: requested.revision,
-    after: metadataAfter(requested)
+  let saved!: JobDraft
+  await updateCatalog(options.dataRoot, async (catalog) => {
+    const [{ jobs, weaponTypes }, database] = await Promise.all([
+      loadData(options),
+      readJobClassDatabase(options)
+    ])
+    const pendingWeapons = catalog.pendingWeaponTypes
+    const requested = validateDraft(
+      request.draft,
+      [...weaponTypes, ...pendingWeapons.map(pendingWeaponOption)],
+      { validateStats: true }
+    )
+    const { classKey } = request
+    const promoted = catalog.promotedClasses.find((item) => item.classKey === classKey)
+    const row = database?.classes.find(({ key }) => key === classKey)
+    if (
+      (!promoted && (!row?.active || catalog.pendingDeactivations.includes(classKey))) ||
+      (promoted && row) ||
+      requested.revision !== (row?.revision ?? 0)
+    )
+      throw new Error('Stale job DB revision')
+    const stages = promoted?.stages ?? [
+      ...(row?.advancements ?? []),
+      ...(catalog.pendingAttachments.find((item) => item.classKey === classKey)?.stages ?? [])
+    ]
+    const representative = stages.find(({ stage }) => stage === 4)?.jobId
+    const job = jobs.find(({ jobId }) => jobId === requested.jobId && jobId === representative)
+    if (!job) throw new Error('Job draft must reference a representative DB job in this version')
+    if (requested.jobName !== job.jobName)
+      throw new Error('Job name is immutable and must match the DB job')
+    if (requested.newWeaponTypes.length || requested.advancementJobIds !== undefined)
+      throw new Error('Only job metadata fields can be edited')
+    const {
+      englishName,
+      classGroup,
+      affiliation,
+      race = '',
+      mainStat,
+      subStat,
+      primaryWeapons,
+      secondaryWeapons
+    } = requested
+    if (!englishName.trim() || !affiliation.trim() || !classGroup.length || !mainStat)
+      throw new Error('영문명, 직업군, 소속, 주스탯을 입력해 주세요.')
+    const after = {
+      englishName: englishName.trim(),
+      classGroup,
+      affiliation: affiliation.trim(),
+      race,
+      mainStat,
+      subStat,
+      primaryWeapons,
+      secondaryWeapons
+    }
+    const before = promoted ? promotedJobMetadata(promoted) : databaseJobMetadata(row!, database!)
+    const normalized = metadataInput(
+      after,
+      {
+        affiliations: taxonomyOptions('affiliation', catalog, database?.affiliations),
+        races: taxonomyOptions('race', catalog, database?.races)
+      },
+      new Map(pendingWeapons.map(({ key }) => [`pending:${key}`, key]))
+    )
+    after.classGroup = normalized.classGroupKeys.map(
+      (key) => weaponClassGroups.find((group) => group.key === key)!.label
+    )
+    const fields = changedJobFields(before, after)
+    const edit = Object.keys(fields).length
+      ? { expectedRevision: requested.revision, fields }
+      : undefined
+    saved = metadataDraft(job, after, requested.revision, Boolean(edit && !promoted))
+    return setPendingJobEdit(catalog, classKey, edit)
   })
-  return metadataDraft(databaseJob, record)
+  return saved
 }

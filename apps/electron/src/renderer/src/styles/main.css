@@ -4,7 +4,9 @@
 
 @layer base {
   html {
-    overflow-y: scroll;
+    /* auto + stable gutter: no layout shift between pages, and no empty scrollbar track
+       on pages that scroll inside their own panels (직업 정보). */
+    overflow-y: auto;
     scrollbar-gutter: stable;
   }
 
@@ -31,6 +33,15 @@
 
   *::-webkit-scrollbar-thumb:hover {
     background: var(--color-app-muted);
+  }
+
+  /* Scrolls with wheel and keyboard but draws no bar. */
+  .scrollbar-hidden {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hidden::-webkit-scrollbar {
+    display: none;
   }
 
   body {

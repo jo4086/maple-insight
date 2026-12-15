@@ -1,22 +1,29 @@
 import {
   isCatalogJobId,
-  validateAttachment,
   validatePromotion,
   type AttachJobsRequest,
   type PromoteJobsRequest,
   type SetJobsHiddenRequest
 } from '../../shared/job-catalog'
+import type { SaveJobDraftRequest } from '../../shared/job-data'
 import {
   addAffiliation,
   addRace,
   addPendingWeaponType,
   attachJobs,
   demoteClass,
+  clearPendingJobEdit,
+  isJobClassKey,
   promoteJobs,
   readJobCatalog,
   setJobsHidden
 } from '../services/jobs/job-catalog'
-import { listDatabaseWeaponTypes, listTaxonomyJobGroups } from '../services/jobs/job-data'
+import {
+  listDatabaseWeaponTypes,
+  listTaxonomyJobGroups,
+  savePendingJobEdit,
+  readJobClassDatabase
+} from '../services/jobs/job-data'
 import { groupedJobIds } from '../services/jobs/promoted-job-groups'
 
 import { isVersion } from './job-data'
@@ -26,6 +33,8 @@ const ADD_AFFILIATION_CHANNEL = 'job-catalog:add-affiliation'
 const ADD_RACE_CHANNEL = 'job-catalog:add-race'
 const ATTACH_CHANNEL = 'job-catalog:attach'
 const ADD_WEAPON_CHANNEL = 'job-catalog:add-pending-weapon-type'
+const SAVE_EDIT_CHANNEL = 'job-catalog:save-edit'
+const CLEAR_EDIT_CHANNEL = 'job-catalog:clear-edit'
 const GET_CHANNEL = 'job-catalog:get'
 const PROMOTE_CHANNEL = 'job-catalog:promote'
 const DEMOTE_CHANNEL = 'job-catalog:demote'
@@ -64,6 +73,15 @@ export function registerJobCatalogHandlers({
     if (stages.some(({ jobId }) => taxonomyIds.has(jobId))) throw new Error('already-classified')
   }
 
+  ipcMain.handle(SAVE_EDIT_CHANNEL, (_, request: unknown) => {
+    const input = request as SaveJobDraftRequest
+    if (!isVersion(input?.version)) throw new Error('Invalid job data version')
+    return savePendingJobEdit({ dataRoot: resolveManagedDataRoot(), version: input.version }, input)
+  })
+  ipcMain.handle(CLEAR_EDIT_CHANNEL, (_, classKey: unknown) => {
+    if (!isJobClassKey(classKey)) throw new Error('Invalid job class key')
+    return clearPendingJobEdit(resolveManagedDataRoot(), classKey)
+  })
   ipcMain.handle(GET_CHANNEL, () => readJobCatalog(resolveManagedDataRoot()))
   ipcMain.handle(SET_HIDDEN_CHANNEL, (_, request: unknown) => {
     if (!isRequest(request)) throw new Error('Invalid job catalog set-hidden request')
@@ -75,18 +93,23 @@ export function registerJobCatalogHandlers({
     if (errors.length) throw new Error(errors.join(', '))
     const input = request as PromoteJobsRequest
     const dataRoot = resolveManagedDataRoot()
-    await assertUnclassified(dataRoot, version, input.stages)
-    return promoteJobs(dataRoot, input)
+    return promoteJobs(dataRoot, input, async () => {
+      const database = await readJobClassDatabase()
+      if (!database?.classes.some(({ active }) => active))
+        await assertUnclassified(dataRoot, version, input.stages)
+      return database
+    })
   })
   ipcMain.handle(ATTACH_CHANNEL, async (_, version: unknown, request: unknown) => {
     if (!isVersion(version)) throw new Error('Invalid job data version')
     const dataRoot = resolveManagedDataRoot()
-    const catalog = await readJobCatalog(dataRoot)
-    const errors = validateAttachment(request, catalog.promotedClasses)
-    if (errors.length) throw new Error(errors.join(', '))
     const input = request as AttachJobsRequest
-    await assertUnclassified(dataRoot, version, input.stages)
-    return attachJobs(dataRoot, input)
+    return attachJobs(dataRoot, input, async () => {
+      const database = await readJobClassDatabase()
+      if (!database?.classes.some(({ active }) => active) && Array.isArray(input?.stages))
+        await assertUnclassified(dataRoot, version, input.stages)
+      return database
+    })
   })
   ipcMain.handle(ADD_WEAPON_CHANNEL, async (_, request: unknown) => {
     const dataRoot = resolveManagedDataRoot()
@@ -94,16 +117,18 @@ export function registerJobCatalogHandlers({
   })
   ipcMain.handle(DEMOTE_CHANNEL, (_, classKey: unknown) => {
     if (typeof classKey !== 'string') throw new Error('unknown-class-key')
-    return demoteClass(resolveManagedDataRoot(), classKey)
+    return demoteClass(resolveManagedDataRoot(), classKey, readJobClassDatabase)
   })
   ipcMain.handle(ADD_AFFILIATION_CHANNEL, (_, request: unknown) =>
-    addAffiliation(resolveManagedDataRoot(), request)
+    addAffiliation(resolveManagedDataRoot(), request, readJobClassDatabase)
   )
   ipcMain.handle(ADD_RACE_CHANNEL, (_, request: unknown) =>
-    addRace(resolveManagedDataRoot(), request)
+    addRace(resolveManagedDataRoot(), request, readJobClassDatabase)
   )
   return [
     GET_CHANNEL,
+    SAVE_EDIT_CHANNEL,
+    CLEAR_EDIT_CHANNEL,
     SET_HIDDEN_CHANNEL,
     PROMOTE_CHANNEL,
     ATTACH_CHANNEL,

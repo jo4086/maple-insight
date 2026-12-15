@@ -6,7 +6,8 @@ import { taxonomyOptions, type TaxonomyField } from '../../../../../shared/job-t
 import { AddTaxonomyOptionDialog } from './AddTaxonomyOptionDialog'
 import type { useJobCatalog } from './use-job-catalog'
 
-export type JobTaxonomyCatalog = Pick<ReturnType<typeof useJobCatalog>, 'catalog' | 'addOption'>
+export type JobTaxonomyCatalog = Pick<ReturnType<typeof useJobCatalog>, 'catalog' | 'addOption'> &
+  Partial<Pick<ReturnType<typeof useJobCatalog>, 'databaseTaxonomy'>>
 
 type Props = {
   field: TaxonomyField
@@ -33,7 +34,7 @@ export function JobTaxonomySelect({
 }: Props): React.JSX.Element {
   const [adding, setAdding] = useState(false)
   const name = field === 'race' ? '종족' : '소속'
-  const options = taxonomyOptions(field, taxonomy.catalog)
+  const options = taxonomyOptions(field, taxonomy.catalog, taxonomy.databaseTaxonomy?.[field])
   // Drafts and promoted classes already store affiliation labels.
   const optionValue = (option: { key: string; label: string }): string =>
     field === 'race' ? option.key : option.label

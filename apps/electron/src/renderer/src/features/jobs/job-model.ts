@@ -2,15 +2,18 @@ import { allClassKeys, classifyJobId } from '@maple/data-core'
 
 import type { PromotedClass } from '../../../../shared/job-catalog'
 import {
+  defaultJobStats,
   parseJobStats,
+  type JobDataSnapshot,
   type JobDraft,
   type JobGroup,
   type JobSummary,
   type WeaponTypeOption
 } from '../../../../shared/job-data'
+import { weaponClassGroups } from '../../../../shared/job-weapons'
 import type { RawDataComparison, RawDataRecord } from '../../../../shared/raw-data-diff'
 
-export const classGroups = ['전사', '마법사', '궁수', '도적', '해적']
+export const classGroups = weaponClassGroups.map(({ label }) => label)
 export type JobFilters = {
   classGroups: string[]
   affiliations: string[]
@@ -28,13 +31,7 @@ export type NewJobNotice = {
   jobs: JobSummary[]
 }
 
-export const weaponClassGroups = [
-  { key: 'warrior', label: '전사' },
-  { key: 'mage', label: '마법사' },
-  { key: 'archer', label: '궁수' },
-  { key: 'thief', label: '도적' },
-  { key: 'pirate', label: '해적' }
-] as const
+export { weaponClassGroups }
 
 export function mergeSavedDraft(current: JobDraft, saved: JobDraft): JobDraft {
   return { ...current, revision: saved.revision }
@@ -45,8 +42,31 @@ export function withPersistedRevision(draft: JobDraft, revision: number): JobDra
 }
 
 export function jobDraftForSave(draft: JobDraft, revision = draft.revision): JobDraft {
-  const { advancementJobIds: _advancementJobIds, ...editable } = draft
+  const {
+    advancementJobIds: _advancementJobIds,
+    pendingDbEdit: _pendingDbEdit,
+    ...editable
+  } = draft
   return { ...editable, newWeaponTypes: [], revision }
+}
+
+export function rebaseJobDraft(before: JobDraft, edited: JobDraft, latest: JobDraft): JobDraft {
+  const rebased = { ...latest }
+  const fields = [
+    'englishName',
+    'classGroup',
+    'affiliation',
+    'race',
+    'mainStat',
+    'subStat',
+    'primaryWeapons',
+    'secondaryWeapons'
+  ] as const
+  for (const field of fields) {
+    if (JSON.stringify(before[field]) !== JSON.stringify(edited[field]))
+      Object.assign(rebased, { [field]: edited[field] })
+  }
+  return rebased
 }
 
 export function jobsWithDrafts(jobs: JobSummary[], drafts: JobDraft[]): JobSummary[] {
@@ -86,7 +106,7 @@ export function shouldConfirmInlineNavigation(changed: boolean, saving: boolean)
 
 export function isStaleJobDraftError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error)
-  return /stale job metadata (?:changesetid|revision)/i.test(message)
+  return /stale job db revision/i.test(message)
 }
 
 /**
@@ -96,17 +116,22 @@ export function isStaleJobDraftError(error: unknown): boolean {
 export function weaponCandidates(
   options: readonly WeaponTypeOption[],
   category: WeaponTypeOption['category'],
-  classGroup: string,
-  showAll: boolean
+  classGroup: readonly string[],
+  showAll: boolean,
+  classKey?: string
 ): WeaponTypeOption[] {
-  const groupKey = weaponClassGroups.find(({ label }) => label === classGroup)?.key
+  const keys = weaponClassGroups
+    .filter(({ label }) => classGroup.includes(label))
+    .map(({ key }) => key)
   return options.filter(
     (option) =>
       option.category === category &&
       (showAll ||
-        !groupKey ||
-        option.classGroupKeys.length === 0 ||
-        option.classGroupKeys.includes(groupKey))
+        (option.allowedJobIds?.length
+          ? Boolean(classKey && option.allowedJobIds.includes(classKey))
+          : !keys.length ||
+            option.classGroupKeys.length === 0 ||
+            keys.some((key) => option.classGroupKeys.includes(key))))
   )
 }
 
@@ -137,7 +162,7 @@ export const emptyJobDraft = (job: JobSummary, classKey?: string): JobDraft => (
   jobId: job.jobId,
   jobName: job.jobName,
   englishName: prefillEnglishName('', classKey),
-  classGroup: '',
+  classGroup: [],
   affiliation: '',
   mainStat: '',
   subStat: '',
@@ -147,10 +172,47 @@ export const emptyJobDraft = (job: JobSummary, classKey?: string): JobDraft => (
   revision: 0
 })
 
+export function editableJobGroup(snapshot: JobDataSnapshot | null, jobId: string) {
+  if (!snapshot?.jobs.some((job) => job.jobId === jobId)) return undefined
+  const group = snapshot.jobGroups.find(({ representativeJobId }) => representativeJobId === jobId)
+  return group?.source === 'catalog' || group?.databaseRevision !== undefined ? group : undefined
+}
+
+export function draftForGroup(job: JobSummary, group?: JobGroup | null): JobDraft {
+  const draft = { ...emptyJobDraft(job, group?.classKey), revision: group?.databaseRevision ?? 0 }
+  if (group?.databaseMetadata) return { ...draft, ...group.databaseMetadata }
+  if (group && group.source !== 'taxonomy') {
+    return {
+      ...draft,
+      ...defaultJobStats(group.representativeName, group.classGroup),
+      affiliation: group.affiliation,
+      classGroup: group.classGroup,
+      race: group.race ?? ''
+    }
+  }
+  if (group?.source === 'taxonomy') {
+    const classification = classifyJobId(group.representativeJobId)
+    if (classification.kind === 'job') {
+      const groups = [classification.classGroup ?? []].flat().flatMap((key) => {
+        const group = weaponClassGroups.find((group) => group.key === key)
+        return group ? [group.label] : []
+      })
+      return {
+        ...draft,
+        ...defaultJobStats(group.representativeName, groups),
+        classGroup: groups,
+        affiliation:
+          group.representativeJobId === '5112' ? '시그너스 기사단' : classification.prefixLabel
+      }
+    }
+  }
+  return draft
+}
+
 function matchesDraftFilters(draft: JobDraft | undefined, filters: JobFilters): boolean {
   const matchesClass =
     filters.classGroups.length === 0 ||
-    (draft ? filters.classGroups.includes(draft.classGroup) : false)
+    (draft ? draft.classGroup.some((group) => filters.classGroups.includes(group)) : false)
   const matchesAffiliation =
     filters.affiliations.length === 0 ||
     (draft ? filters.affiliations.includes(draft.affiliation) : false)
@@ -244,7 +306,9 @@ export function filterJobGroups(
     const matchesSearch =
       !query ||
       group.representativeName.toLocaleLowerCase().includes(query) ||
-      representativeDraft?.englishName.toLocaleLowerCase().includes(query) ||
+      (representativeDraft?.englishName ?? group.databaseMetadata?.englishName)
+        ?.toLocaleLowerCase()
+        .includes(query) ||
       group.advancements.some(
         (job) =>
           job.jobId.toLocaleLowerCase().includes(query) ||
@@ -252,10 +316,15 @@ export function filterJobGroups(
       )
     return Boolean(
       matchesSearch &&
-      (group.source === 'catalog'
-        ? (filters.classGroups.length === 0 || filters.classGroups.includes(group.classGroup)) &&
-          (filters.affiliations.length === 0 ||
-            filters.affiliations.includes(representativeDraft?.affiliation || group.affiliation))
+      (group.source !== 'taxonomy'
+        ? matchesDraftFilters(
+            representativeDraft ??
+              draftForGroup(
+                { jobId: group.representativeJobId, jobName: group.representativeName },
+                group
+              ),
+            filters
+          )
         : matchesGroupFilters(group.representativeJobId, representativeDraft, filters))
     )
   })
@@ -301,19 +370,30 @@ export function validateJobDraft(draft: JobDraft): string[] {
   if (!numericId || (!userId && !systemId)) errors.push('jobID는 유효한 숫자 문자열이어야 합니다.')
   if (!draft.jobName.trim()) errors.push('직업 이름을 입력하세요.')
   if (!draft.englishName.trim()) errors.push('영문 이름을 입력하세요.')
-  if (!draft.classGroup.trim()) errors.push('직업군을 선택하세요.')
+  if (!draft.classGroup.length) errors.push('직업군을 선택하세요.')
   if (!draft.affiliation.trim()) errors.push('소속을 선택하세요.')
   if (!draft.mainStat.trim()) errors.push('주스탯을 입력하세요.')
   else if (parseJobStats(draft.mainStat) === null)
-    errors.push('주스탯은 STR, LUK, INT, DEX를 중복 없이 입력하세요.')
+    errors.push('주스탯은 STR, LUK, INT, DEX, HP를 중복 없이 입력하세요.')
   if (parseJobStats(draft.subStat) === null)
-    errors.push('부스탯은 STR, LUK, INT, DEX를 중복 없이 입력하세요.')
+    errors.push('부스탯은 STR, LUK, INT, DEX, HP를 중복 없이 입력하세요.')
   return errors
+}
+
+export function attachmentTargets(groups: readonly JobGroup[]) {
+  return groups
+    .filter(({ source }) => source === 'database')
+    .map((group) => ({
+      classKey: group.classKey,
+      displayName: group.representativeName,
+      stages: group.attachmentStages ?? group.advancements,
+      appClass: group.appClass
+    }))
 }
 
 export function occupiedAttachmentStages(
   classKey: string,
-  promotedClasses: readonly PromotedClass[]
+  promotedClasses: readonly Pick<PromotedClass, 'classKey' | 'stages'>[]
 ): Set<number> {
   return new Set(
     promotedClasses.find((item) => item.classKey === classKey)?.stages.map(({ stage }) => stage)

@@ -3,19 +3,23 @@ import { useNavigate, useSearchParams } from 'react-router'
 
 import { isCatalogJobId } from '../../../../shared/job-catalog'
 import type { JobDataSnapshot, JobSummary } from '../../../../shared/job-data'
+import { taxonomyOptions } from '../../../../shared/job-taxonomy-options'
 import { getErrorMessage } from '../../shared/lib/error-message'
 
 import { JobDetailPanel } from './detail/JobDetailPanel'
 import { JobNotices } from './detail/JobNotices'
 import { useInlineJobEdit } from './detail/use-inline-job-edit'
 import {
+  attachmentTargets,
   emptyJobFilters,
+  editableJobGroup,
   fallbackJobs,
   filterJobGroups,
   filterJobs,
   jobEditPath
 } from './job-model'
 import { JobDataTabs, type JobDataTab } from './JobDataTabs'
+import { JobDbChanges } from './JobDbChanges'
 import { BulkActionBar } from './list/BulkActionBar'
 import { ClassJobTable } from './list/ClassJobTable'
 import {
@@ -29,6 +33,7 @@ import { UnclassifiedJobTable } from './list/UnclassifiedJobTable'
 import { UndoToast } from './list/UndoToast'
 import { loadJobDataAfterCatalogWrites, useJobCatalog } from './list/use-job-catalog'
 import { useRowSelection } from './list/use-row-selection'
+import { useStoredFlag } from './list/use-stored-flag'
 
 export function JobDataView({
   version,
@@ -50,17 +55,31 @@ export function JobDataView({
   const [snapshot, setSnapshot] = useState<JobDataSnapshot | null>(null)
   const [selectedId, setSelectedId] = useState('')
   const [filters, setFilters] = useState(emptyJobFilters)
-  const [showHidden, setShowHidden] = useState(true)
+  const [showHidden, setShowHidden] = useStoredFlag('job-list-show-hidden', true)
   const [error, setError] = useState('')
+  const [attaching, setAttaching] = useState(false)
   const [promoting, setPromoting] = useState<JobSummary[]>([])
   const [catalogRevision, setCatalogRevision] = useState(0)
-  const catalog = useJobCatalog(version, () => setCatalogRevision((revision) => revision + 1))
+  const catalog = useJobCatalog(
+    version,
+    () => setCatalogRevision((revision) => revision + 1),
+    snapshot?.taxonomy
+  )
+  const pendingCount = catalog.catalog
+    ? catalog.catalog.promotedClasses.length +
+      catalog.catalog.pendingAttachments.length +
+      catalog.catalog.pendingDeactivations.length +
+      catalog.catalog.customAffiliations.length +
+      catalog.catalog.customRaces.length +
+      catalog.catalog.pendingWeaponTypes.length
+    : 0
 
   useEffect(() => {
     setSnapshot(null)
     setSelectedId('')
     setFilters(emptyJobFilters())
     setPromoting([])
+    setAttaching(false)
   }, [version])
 
   useEffect(() => {
@@ -121,7 +140,9 @@ export function JobDataView({
     : (fallback.find(({ jobId }) => jobId === selectedId) ?? null)
   const edit = useInlineJobEdit(version, selectedId, selectedJob, snapshot, setSnapshot)
   const editableIds = new Set(
-    snapshot?.editorAvailable ? snapshot.jobs.map(({ jobId }) => jobId) : []
+    snapshot?.jobs
+      .filter(({ jobId }) => editableJobGroup(snapshot, jobId))
+      .map(({ jobId }) => jobId)
   )
 
   const openRow = (jobId: string): void => {
@@ -146,9 +167,28 @@ export function JobDataView({
 
   return (
     <div
-      className={`grid min-h-[calc(100vh-65px)] grid-cols-1 ${selectedJob ? 'min-[1101px]:grid-cols-[minmax(0,1fr)_420px]' : ''}`}
+      className={`grid h-[calc(100vh-65px)] grid-cols-1 overflow-hidden ${selectedJob ? 'min-[1101px]:grid-cols-[minmax(0,1fr)_420px]' : ''}`}
     >
-      <div className="min-w-0 px-4 pt-4 pb-8 max-[767px]:px-3">
+      <div className="flex min-h-0 min-w-0 flex-col px-4 pt-4 max-[767px]:px-3">
+        {snapshot && (
+          <JobDbChanges
+            dataRevision={snapshot}
+            fallbackCount={
+              pendingCount + snapshot.drafts.filter(({ pendingDbEdit }) => pendingDbEdit).length
+            }
+            disabled={catalog.saving || edit.saving || edit.hasInlineChanges}
+            onApplied={async () => {
+              edit.clearEdit()
+              await catalog.refresh()
+              setCatalogRevision((revision) => revision + 1)
+            }}
+          />
+        )}
+        {snapshot?.databaseFallback && (
+          <p className="my-3 text-small text-app-warning" role="status">
+            DB 직업 정보를 읽지 못해 패키지 기본값을 표시합니다
+          </p>
+        )}
         <JobNotices version={version} versions={versions} />
         {[error, catalog.error].filter(Boolean).map((message, index) => (
           <p
@@ -159,28 +199,39 @@ export function JobDataView({
             {message}
           </p>
         ))}
-        {snapshot && !snapshot.editorAvailable && (
-          <p
-            className="my-3 rounded-md border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning"
-            role="status"
-          >
-            현재 버전의 편집 작업본을 사용할 수 없습니다. DB 직업 데이터는 볼 수 있지만 저장할 수
-            없습니다.
+        {!!snapshot?.skippedWorkbenchEdits?.length && (
+          <p className="my-3 text-small text-app-warning" role="status">
+            대기 편집이 있어 기존 작업본을 옮기지 않은 직업:{' '}
+            {snapshot.skippedWorkbenchEdits.join(', ')}
           </p>
         )}
         {!version && <p className="text-small text-app-muted">버전을 선택하세요.</p>}
         {version && !snapshot && !error && (
           <p className="text-small text-app-muted">직업 데이터를 불러오는 중입니다.</p>
         )}
-        <div className="sticky top-[65px] z-2 border-b max-[767px]:static border-app-border bg-app-bg pt-3">
+        <div className="shrink-0 border-b border-app-border bg-app-bg pt-3">
           <JobListToolbar
-            customAffiliations={catalog.catalog?.customAffiliations}
+            affiliationOptions={taxonomyOptions(
+              'affiliation',
+              catalog.catalog,
+              snapshot?.taxonomy?.affiliation
+            )}
             filters={filters}
             hiddenCount={hiddenCount}
             showHidden={showHidden}
             onFiltersChange={setFilters}
             onShowHiddenChange={setShowHidden}
           />
+          {tab === 'unclassified' && groups.some(({ source }) => source === 'database') && (
+            <button
+              className="action-secondary my-2"
+              type="button"
+              disabled={!catalog.canSetHidden}
+              onClick={() => setAttaching(true)}
+            >
+              기존 직업에 추가
+            </button>
+          )}
           <JobDataTabs
             active={tab}
             counts={{ formal: classRows.length, unclassified: visibleRows.length }}
@@ -210,64 +261,66 @@ export function JobDataView({
               />
             ))}
         </div>
-        <section
-          aria-labelledby="job-data-tab-formal"
-          className="pt-2"
-          hidden={tab !== 'formal'}
-          id="job-data-panel-formal"
-          role="tabpanel"
-          tabIndex={0}
-        >
-          {snapshot && tab === 'formal' && (
-            <ClassJobTable
-              headingId="job-data-tab-formal"
-              canDemote={catalog.canSetHidden}
-              onDemote={catalog.demote}
-              canEdit={(id) => editableIds.has(id)}
-              rows={classRows}
-              selectedId={selectedId}
-              selection={classSelection}
-              onEdit={({ jobId }) => openEditor(jobId)}
-              onOpen={openRow}
-            />
-          )}
-        </section>
-        <section
-          aria-labelledby="job-data-tab-unclassified"
-          className="pt-2"
-          hidden={tab !== 'unclassified'}
-          id="job-data-panel-unclassified"
-          role="tabpanel"
-          tabIndex={0}
-        >
-          {snapshot && tab === 'unclassified' && (
-            <>
-              <UnclassifiedJobTable
-                headingId="job-data-tab-unclassified"
-                canSetHidden={catalog.canSetHidden}
-                canPromote={() => catalog.canSetHidden}
-                onPromote={setPromoting}
-                rows={visibleRows}
+        {/* Only the list scrolls; the toolbar, tabs and bulk bar above stay in place. */}
+        <div className="scrollbar-hidden min-h-0 flex-1 overflow-y-auto pb-8">
+          <section
+            aria-labelledby="job-data-tab-formal"
+            className="pt-2"
+            hidden={tab !== 'formal'}
+            id="job-data-panel-formal"
+            role="tabpanel"
+            tabIndex={0}
+          >
+            {snapshot && tab === 'formal' && (
+              <ClassJobTable
+                headingId="job-data-tab-formal"
+                canDemote={catalog.canSetHidden}
+                onDemote={catalog.demote}
+                canEdit={(id) => editableIds.has(id)}
+                rows={classRows}
                 selectedId={selectedId}
-                selection={unclassifiedSelection}
+                selection={classSelection}
+                onEdit={({ jobId }) => openEditor(jobId)}
                 onOpen={openRow}
-                onToggleHidden={({ jobId, hidden }) =>
-                  void catalog.setHidden([jobId], !hidden, !hidden && !showHidden)
-                }
               />
-              {!visibleRows.length && (
-                <p className="py-4 text-small text-app-muted">표시할 미분류 직업이 없습니다.</p>
-              )}
-            </>
-          )}
-        </section>
+            )}
+          </section>
+          <section
+            aria-labelledby="job-data-tab-unclassified"
+            className="pt-2"
+            hidden={tab !== 'unclassified'}
+            id="job-data-panel-unclassified"
+            role="tabpanel"
+            tabIndex={0}
+          >
+            {snapshot && tab === 'unclassified' && (
+              <>
+                <UnclassifiedJobTable
+                  headingId="job-data-tab-unclassified"
+                  canSetHidden={catalog.canSetHidden}
+                  canPromote={() => catalog.canSetHidden}
+                  onPromote={setPromoting}
+                  rows={visibleRows}
+                  selectedId={selectedId}
+                  selection={unclassifiedSelection}
+                  onOpen={openRow}
+                  onToggleHidden={({ jobId, hidden }) =>
+                    void catalog.setHidden([jobId], !hidden, !hidden && !showHidden)
+                  }
+                />
+                {!visibleRows.length && (
+                  <p className="py-4 text-small text-app-muted">표시할 미분류 직업이 없습니다.</p>
+                )}
+              </>
+            )}
+          </section>
+        </div>
       </div>
       {selectedJob && snapshot && (
         <JobDetailPanel
           edit={edit}
           taxonomy={catalog}
           canOpenEditor={editableIds.has(selectedJob.jobId)}
-          editorAvailable={snapshot.editorAvailable}
           selectedGroup={selectedGroup}
           selectedJob={selectedJob}
           weaponTypes={snapshot.weaponTypes}
@@ -275,14 +328,20 @@ export function JobDataView({
           onOpenEditor={() => openEditor(selectedJob.jobId)}
         />
       )}
-      {promoting.length > 0 && catalog.catalog && (
+      {(attaching || promoting.length > 0) && catalog.catalog && (
         <PromoteJobsDialog
           jobs={promoting}
+          availableJobs={snapshot?.jobs}
+          startWithAttachment={attaching}
           taxonomy={catalog}
           promotedClasses={catalog.catalog.promotedClasses}
+          databaseClasses={attachmentTargets(groups)}
           saving={catalog.saving}
           error={catalog.error}
-          onClose={() => setPromoting([])}
+          onClose={() => {
+            setPromoting([])
+            setAttaching(false)
+          }}
           onPromote={async (request) => {
             const success = await catalog.promote(request)
             if (success) unclassifiedSelection.clear()

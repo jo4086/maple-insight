@@ -20,7 +20,11 @@ export function loadJobDataAfterCatalogWrites(version: string): Promise<JobDataS
 
 type UndoAction = { message: string; run: () => void }
 
-export function useJobCatalog(version: string, onGroupsChanged?: () => void) {
+export function useJobCatalog(
+  version: string,
+  onGroupsChanged?: () => void,
+  databaseTaxonomy?: JobDataSnapshot['taxonomy']
+) {
   const [catalog, setCatalog] = useState<JobCatalog | null>(null)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -144,6 +148,7 @@ export function useJobCatalog(version: string, onGroupsChanged?: () => void) {
     )
     try {
       setCatalog(await update)
+      onGroupsChanged?.()
     } finally {
       busy.current = false
     }
@@ -178,7 +183,10 @@ export function useJobCatalog(version: string, onGroupsChanged?: () => void) {
 
   const demote = (classKey: string): void => {
     const item = catalog?.promotedClasses.find((entry) => entry.classKey === classKey)
-    if (!item) return
+    if (!item) {
+      void changeGroups(() => window.api.demoteClass(classKey))
+      return
+    }
     const { displayName, affiliation, race, classGroup, stages } = item
     void changeGroups(
       () => window.api.demoteClass(classKey),
@@ -194,6 +202,12 @@ export function useJobCatalog(version: string, onGroupsChanged?: () => void) {
 
   return {
     catalog,
+    databaseTaxonomy,
+    // A DB apply consumes the pending queue, so an earlier local undo no longer applies.
+    refresh: async () => {
+      setUndo(null)
+      setCatalog(await window.api.getJobCatalog())
+    },
     error,
     saving,
     canSetHidden: Boolean(catalog) && !saving,

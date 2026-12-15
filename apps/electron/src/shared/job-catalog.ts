@@ -1,3 +1,4 @@
+import type { JobMetadataFields } from './job-data'
 import { isTaxonomyKey, type CustomTaxonomyOption } from './job-taxonomy-options'
 import type { PendingWeaponType } from './job-weapons'
 
@@ -5,7 +6,7 @@ export type PromoteJobsRequest = {
   displayName: string
   affiliation: string
   race?: string
-  classGroup: string
+  classGroup: string[]
   stages: { jobId: string; stage: number }[]
 }
 
@@ -18,6 +19,7 @@ export type PromotedClass = PromoteJobsRequest & {
   classKey: string
   race: string
   createdAt: string
+  pendingFields?: Partial<JobMetadataFields>
 }
 
 export const promotionStages = [0, 1, 1.5, 2, 2.5, 3, 4, 6] as const
@@ -37,7 +39,8 @@ export type AttachmentError = StageError | 'invalid-request' | 'unknown-class' |
 
 export function validateAttachment(
   value: unknown,
-  promotedClasses: readonly PromotedClass[]
+  promotedClasses: readonly Pick<PromotedClass, 'classKey' | 'stages'>[],
+  exclusiveOwners = promotedClasses
 ): AttachmentError[] {
   if (!value || typeof value !== 'object') return ['invalid-request']
   const { classKey, stages } = value as Partial<AttachJobsRequest>
@@ -46,7 +49,12 @@ export function validateAttachment(
 
   const target = promotedClasses.find((item) => item.classKey === classKey)
   if (!target) return ['unknown-class']
-  const errors = new Set<AttachmentError>(validateStages(stages, promotedClasses))
+  const errors = new Set<AttachmentError>(
+    validateStages(
+      stages,
+      exclusiveOwners.includes(target) ? exclusiveOwners : [...exclusiveOwners, target]
+    )
+  )
   const taken = new Set(target.stages.map(({ stage }) => stage))
   if (stages.some((entry) => taken.has(entry?.stage))) errors.add('stage-taken')
   return [...errors]
@@ -54,7 +62,7 @@ export function validateAttachment(
 
 export function validatePromotion(
   value: unknown,
-  promotedClasses: readonly PromotedClass[] = []
+  promotedClasses: readonly Pick<PromotedClass, 'stages'>[] = []
 ): PromotionError[] {
   if (!value || typeof value !== 'object') return ['invalid-request']
   const { displayName, affiliation, race, classGroup, stages } =
@@ -62,7 +70,9 @@ export function validatePromotion(
   if (
     typeof affiliation !== 'string' ||
     (Object.hasOwn(value, 'race') && race !== '' && !isTaxonomyKey(race)) ||
-    typeof classGroup !== 'string' ||
+    !Array.isArray(classGroup) ||
+    !Array.from(classGroup).every((label) => typeof label === 'string' && label.trim()) ||
+    new Set(classGroup).size !== classGroup.length ||
     !Array.isArray(stages)
   )
     return ['invalid-request']
@@ -76,7 +86,7 @@ export function validatePromotion(
 
 function validateStages(
   stages: PromoteJobsRequest['stages'],
-  promotedClasses: readonly PromotedClass[]
+  promotedClasses: readonly Pick<PromotedClass, 'stages'>[]
 ): StageError[] {
   const errors = new Set<StageError>()
   const seenIds = new Set<string>()
@@ -99,8 +109,17 @@ function validateStages(
   return [...errors]
 }
 
+export type PendingJobEdit = {
+  expectedRevision: number
+  fields: Partial<JobMetadataFields>
+}
+
 export type JobCatalog = {
-  schemaVersion: 3
+  schemaVersion: 5
+  pendingEdits: Record<string, PendingJobEdit>
+  migratedJobRecords: { id: string; skippedClassName?: string }[]
+  pendingAttachments: AttachJobsRequest[]
+  pendingDeactivations: string[]
   pendingWeaponTypes: PendingWeaponType[]
   customAffiliations: CustomTaxonomyOption[]
   customRaces: CustomTaxonomyOption[]

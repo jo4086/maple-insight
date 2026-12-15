@@ -6,6 +6,7 @@ import { registerDataImportHandlers } from './data-import'
 import { registerDataVersionHandlers } from './data-versions'
 import { registerJobCatalogHandlers } from './job-catalog'
 import { registerJobDataHandlers } from './job-data'
+import { registerJobDbHandlers } from './job-db'
 import { registerRawDataDiffHandlers } from './raw-data-diff'
 import { registerScreenshotHandlers } from './screenshot'
 import { registerSkillDataHandlers } from './skill-data'
@@ -21,6 +22,7 @@ export function registerIpcHandlers(context: MainIpcContext): () => void {
   const channels = [
     ...registerJobDataHandlers(context),
     ...registerJobCatalogHandlers(context),
+    ...registerJobDbHandlers(context),
     ...registerSkillDataHandlers(context),
     ...registerSkillImageHandlers(context),
     ...registerRawDataDiffHandlers(context),

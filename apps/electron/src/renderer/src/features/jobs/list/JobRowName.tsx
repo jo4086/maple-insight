@@ -18,7 +18,7 @@ export function JobRowName({
   return (
     <button
       aria-expanded={expanded}
-      aria-label={`${jobName} ${jobId}`}
+      aria-label={jobId ? `${jobName} ${jobId}` : jobName}
       className={`block w-full min-w-0 text-left font-semibold hover:text-app-accent disabled:cursor-not-allowed disabled:opacity-50 ${hidden ? 'line-through' : ''}`}
       disabled={disabled}
 

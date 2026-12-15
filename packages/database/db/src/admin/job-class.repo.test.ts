@@ -254,3 +254,102 @@ test('taxonomy class cannot take a job ID already used by an app class', async (
   mockAdvancementWrites(t, appClass);
   await assert.rejects(saveJobClass({ jobClass: hero, expectedRevision: 0 }), /already-classified/);
 });
+
+test('deactivates an app class after writing children and records both revisions in one transaction', async (t) => {
+  const key = 'app-00000000-0000-4000-8000-000000000000';
+  const current = { ...hero, source: 'app', key, id: 2n, active: true, revision: 3, advancements: [], weapons: [] };
+  const operations: string[] = [];
+  mockTransaction(t, async (run) =>
+    run({
+      jobClass: {
+        findUnique: async ({ where }: { where: { key: string } }) => (where.key === key ? current : null),
+        createManyAndReturn: async () => {
+          operations.push('create');
+          return [{ id: 1n }];
+        },
+        updateMany: async ({ where, data }: { where: object; data: object }) => {
+          assert.deepEqual(where, { key, revision: 3 });
+          assert.deepEqual(data, { active: false, revision: { increment: 1 } });
+          operations.push('deactivate');
+          return { count: 1 };
+        },
+        findUniqueOrThrow: async ({ where }: { where: { key: string } }) => where,
+      },
+      jobClassAdvancement: {
+        findFirst: async () => null,
+        createMany: async () => operations.push('advancements'),
+      },
+      jobClassRevision: {
+        create: async ({ data }: { data: { action: string; revision: number; before?: { active: boolean }; after: { active: boolean } } }) => {
+          operations.push(data.action);
+          if (data.action === 'deactivate') {
+            assert.equal(data.revision, 4);
+            assert.equal(data.before?.active, true);
+            assert.equal(data.after.active, false);
+          }
+        },
+      },
+    }),
+  );
+  const rows = await applyJobClassChanges({ classes: [{ jobClass: hero, expectedRevision: 0 }], deactivations: [{ key, expectedRevision: 3, reason: 'retired' }] });
+  assert.deepEqual(rows, [{ key: 'hero' }, { key }]);
+  assert.deepEqual(operations, ['create', 'advancements', 'deactivate', 'create', 'deactivate']);
+});
+
+test('a deactivation revision conflict rolls back an earlier catalog write', async (t) => {
+  const key = 'app-00000000-0000-4000-8000-000000000000';
+  const committed: string[] = [];
+  const attempted: string[] = [];
+  mockTransaction(t, async (run) => {
+    const result = await run({
+      jobRace: { createMany: async () => attempted.push('race') },
+      jobClass: { findUnique: async () => ({ key, revision: 3 }) },
+    });
+    committed.push(...attempted);
+    return result;
+  });
+  await assert.rejects(
+    applyJobClassChanges({
+      classes: [],
+      races: [{ key: 'new-race', label: '새 종족', sortOrder: 0 }],
+      deactivations: [{ key, expectedRevision: 2 }],
+    }),
+    JobClassConflictError,
+  );
+  assert.deepEqual(attempted, ['race']);
+  assert.deepEqual(committed, []);
+});
+
+test('updates and deactivates the same class against its original revision', async (t) => {
+  const key = 'app-00000000-0000-4000-8000-000000000000';
+  const jobClass: JobClassInput = { ...hero, key, source: 'app', advancements: [] };
+  let current = { ...jobClass, id: 1n, active: true, revision: 2 };
+  const revisions: { action: string; revision: number }[] = [];
+  mockTransaction(t, async (run) =>
+    run({
+      jobClass: {
+        findUnique: async () => current,
+        updateMany: async ({ where, data }: { where: { revision: number }; data: { englishName?: string; active?: boolean } }) => {
+          assert.equal(where.revision, current.revision);
+          current = { ...current, ...data, revision: current.revision + 1 };
+          return { count: 1 };
+        },
+        findUniqueOrThrow: async () => current,
+      },
+      jobClassAdvancement: { deleteMany: async () => {} },
+      jobClassWeapon: { deleteMany: async () => {} },
+      jobClassRevision: { create: async ({ data }: { data: { action: string; revision: number } }) => revisions.push({ action: data.action, revision: data.revision }) },
+    }),
+  );
+  const rows = await applyJobClassChanges({
+    classes: [{ jobClass: { ...jobClass, englishName: 'Updated' }, expectedRevision: 2 }],
+    deactivations: [{ key, expectedRevision: 2 }],
+  });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].active, false);
+  assert.equal(rows[0].englishName, 'Updated');
+  assert.deepEqual(revisions, [
+    { action: 'update', revision: 3 },
+    { action: 'deactivate', revision: 4 },
+  ]);
+});

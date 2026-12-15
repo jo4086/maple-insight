@@ -17,7 +17,6 @@ type Props = {
   taxonomy: JobTaxonomyCatalog
   selectedGroup: JobGroup | null
   weaponTypes: WeaponTypeOption[]
-  editorAvailable: boolean
   canOpenEditor: boolean
   onClose: () => void
   onOpenEditor: () => void
@@ -29,7 +28,6 @@ export function JobDetailPanel({
   taxonomy,
   selectedGroup,
   weaponTypes,
-  editorAvailable,
   canOpenEditor,
   onClose,
   onOpenEditor,
@@ -60,7 +58,7 @@ export function JobDetailPanel({
   return (
     <aside
       aria-label="직업 상세"
-      className="sticky top-[65px] flex h-[calc(100dvh-65px)] min-w-0 flex-col self-start border-l border-app-border bg-app-surface max-[1100px]:fixed max-[1100px]:top-auto max-[1100px]:right-0 max-[1100px]:bottom-0 max-[1100px]:z-20 max-[1100px]:h-auto max-[1100px]:max-h-[75dvh] max-[1100px]:w-[min(420px,100vw)] max-[1100px]:border-t max-[1100px]:shadow-2xl"
+      className="flex h-full min-w-0 flex-col self-start border-l border-app-border bg-app-surface max-[1100px]:fixed max-[1100px]:top-auto max-[1100px]:right-0 max-[1100px]:bottom-0 max-[1100px]:z-20 max-[1100px]:h-auto max-[1100px]:max-h-[75dvh] max-[1100px]:w-[min(420px,100vw)] max-[1100px]:border-t max-[1100px]:shadow-2xl"
     >
       <div className="flex items-start justify-between gap-1 px-4 pt-4">
         <header className="mb-3 min-w-0 flex items-center gap-3">
@@ -73,7 +71,9 @@ export function JobDetailPanel({
             aria-label={`${selectedJob.jobName} 전체 편집`}
             className="grid h-8 w-8 shrink-0 place-items-center rounded-md border-0 bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-accent disabled:cursor-not-allowed disabled:opacity-40"
             disabled={!canOpenEditor}
-            title={canOpenEditor ? '전체 편집' : '편집 작업본을 사용할 수 없습니다'}
+            title={
+              canOpenEditor ? '전체 편집' : '현재 버전에서 편집할 대표 직업을 찾을 수 없습니다'
+            }
             type="button"
             onClick={onOpenEditor}
           >
@@ -145,14 +145,22 @@ export function JobDetailPanel({
           <JobBasicInfo
             beginInlineEdit={beginInlineEdit}
             taxonomy={taxonomy}
-            raceLabel={effectiveRaceLabel(currentDraft.race, selectedGroup, taxonomy.catalog)}
-            fallbackRaceLabel={effectiveRaceLabel('', selectedGroup, taxonomy.catalog)}
+            raceLabel={effectiveRaceLabel(
+              currentDraft.race,
+              selectedGroup,
+              taxonomy.catalog,
+              taxonomy.databaseTaxonomy?.race
+            )}
             currentDraft={currentDraft}
             editing={editing}
-            editorAvailable={editorAvailable}
+            canEdit={canOpenEditor}
             isClass={Boolean(selectedGroup)}
             saving={saving}
-            selectedJob={selectedJob}
+            selectedJob={
+              selectedGroup?.representativeUnavailable
+                ? { ...selectedJob, jobId: '—' }
+                : selectedJob
+            }
             setEditing={setEditing}
             weaponTypes={weaponTypes}
           />
@@ -255,7 +263,7 @@ export function JobDetailPanel({
             </button>
             <button
               className="action-primary"
-              disabled={saving || !hasInlineChanges || staleConflict || !editorAvailable}
+              disabled={saving || !hasInlineChanges || staleConflict || !canOpenEditor}
               type="button"
               onClick={() => void saveInline()}
             >

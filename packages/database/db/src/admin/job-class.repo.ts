@@ -35,7 +35,9 @@ export type JobClassInput = {
 export type JobClassCatalogInput = { key: string; label: string; sortOrder: number };
 
 type SaveInput = { jobClass: JobClassInput; expectedRevision: number; reason?: string };
+type DeactivationInput = { key: string; expectedRevision: number; reason?: string };
 export type JobClassChanges = {
+  deactivations?: DeactivationInput[];
   weaponTypes?: { key: string; weaponType: JobClassWeaponTypeInput }[];
   affiliations?: JobClassCatalogInput[];
   races?: JobClassCatalogInput[];
@@ -189,6 +191,21 @@ export function listJobClasses({ includeInactive = false } = {}) {
   return prisma.jobClass.findMany({ where: includeInactive ? {} : { active: true }, orderBy: { key: 'asc' }, include: classInclude });
 }
 
+export function listJobAffiliations() {
+  return prisma.jobAffiliation.findMany({ orderBy: [{ sortOrder: 'asc' }, { key: 'asc' }] });
+}
+
+export function listJobRaces() {
+  return prisma.jobRace.findMany({ orderBy: [{ sortOrder: 'asc' }, { key: 'asc' }] });
+}
+
+export function listJobClassWeaponOptions() {
+  return prisma.weaponType.findMany({
+    select: { id: true, category: true, part: true, normalizedPart: true, classGroupKeys: true, allowedJobIds: true, handType: true, weaponConstant: true },
+    orderBy: [{ category: 'asc' }, { part: 'asc' }, { id: 'asc' }],
+  });
+}
+
 export function listJobClassRevisions(classKey: string) {
   return prisma.jobClassRevision.findMany({ where: { classKey }, orderBy: { revision: 'desc' } });
 }
@@ -252,17 +269,22 @@ export async function applyJobClassChanges(batch: JobClassChanges) {
     if (!isNonnegativeInt(expectedRevision)) throw new Error(`Invalid expected revision: ${expectedRevision}`);
     return { jobClass: validateJobClassInput(jobClass), expectedRevision, reason };
   });
-  assertUnique(
-    changes.map(({ jobClass }) => jobClass.key),
-    'job class keys',
-  );
+  const deactivations = batch.deactivations ?? [];
+  for (const { key, expectedRevision } of deactivations) {
+    if (!isNonnegativeInt(expectedRevision)) throw new Error(`Invalid expected revision: ${expectedRevision} for ${key}`);
+  }
+  const updatedKeys = changes.map(({ jobClass }) => jobClass.key);
+  const deactivatedKeys = deactivations.map(({ key }) => key);
+  assertUnique(updatedKeys, 'job class keys');
+  assertUnique(deactivatedKeys, 'deactivation keys');
+  const keys = [...new Set([...updatedKeys, ...deactivatedKeys])];
   assertUnique(batch.weaponTypes?.map(({ key }) => key) ?? [], 'pending weapon keys');
   const affiliations = batch.affiliations?.map(validateCatalog) ?? [];
   const races = batch.races?.map(validateCatalog) ?? [];
 
   return prisma.$transaction(
     async (tx) => {
-      if (changes.length) await lockJobClassAdvancements(tx);
+      if (keys.length) await lockJobClassAdvancements(tx);
       const pending = new Map<string, bigint>();
       for (const { key, weaponType } of batch.weaponTypes ?? []) {
         if (!key.trim()) throw new Error('Pending weapon key is required');
@@ -307,12 +329,32 @@ export async function applyJobClassChanges(batch: JobClassChanges) {
         await assertAdvancementsAvailable(tx, id, key, source, advancements);
         await replaceChildren(tx, id, advancements, weapons);
       }
+      const writtenByKey = new Map(writes.map((write) => [write.key, write]));
+      const deactivated = [];
+      for (const { key, expectedRevision, reason } of deactivations) {
+        const current = await findClass(tx, key);
+        const write = writtenByKey.get(key);
+        // An update and a deactivation in this batch both refer to the original revision.
+        assertRevision(key, expectedRevision, write ? { revision: write.revision - 1 } : current);
+        if (!current || current.source !== 'app' || (write && !write.before)) {
+          throw new Error(`Only existing app job classes can be deactivated: ${key}`);
+        }
+        if (!current.active) continue;
+        await updateClass(tx, key, current.revision, { active: false });
+        const before = snapshotOf(current);
+        deactivated.push({ key, revision: current.revision + 1, reason, before });
+      }
       for (const { key, before, after, revision, reason } of writes) {
         await tx.jobClassRevision.create({
           data: { classKey: key, revision, action: before ? 'update' : 'create', ...(before ? { before } : {}), after, reason },
         });
       }
-      return Promise.all(changes.map(({ jobClass }) => tx.jobClass.findUniqueOrThrow({ where: { key: jobClass.key }, include: classInclude })));
+      for (const { key, revision, reason, before } of deactivated) {
+        await tx.jobClassRevision.create({
+          data: { classKey: key, revision, action: 'deactivate', before, after: { ...before, active: false }, reason },
+        });
+      }
+      return Promise.all(keys.map((key) => tx.jobClass.findUniqueOrThrow({ where: { key }, include: classInclude })));
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 30_000 },
   );
@@ -323,19 +365,9 @@ export async function saveJobClass(input: SaveInput) {
   return row;
 }
 
-export async function deactivateJobClass({ key, expectedRevision, reason }: { key: string; expectedRevision: number; reason?: string }) {
-  return prisma.$transaction(async (tx) => {
-    const current = await findClass(tx, key);
-    assertRevision(key, expectedRevision, current);
-    if (!current || current.source !== 'app') throw new Error(`Only app job classes can be deactivated: ${key}`);
-    if (!current.active) return current;
-    await updateClass(tx, key, expectedRevision, { active: false });
-    const before = snapshotOf(current);
-    await tx.jobClassRevision.create({
-      data: { classKey: key, revision: expectedRevision + 1, action: 'deactivate', before, after: { ...before, active: false }, reason },
-    });
-    return tx.jobClass.findUniqueOrThrow({ where: { key }, include: classInclude });
-  });
+export async function deactivateJobClass(input: DeactivationInput) {
+  const [row] = await applyJobClassChanges({ classes: [], deactivations: [input] });
+  return row;
 }
 
 type SeedWeapon = { classKey: string; part: string; slot: WeaponSlot };
