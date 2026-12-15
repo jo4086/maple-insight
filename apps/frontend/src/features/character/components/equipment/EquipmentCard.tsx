@@ -193,7 +193,7 @@ export const EquipmentCard = ({ item }: EquipmentCardProps) => {
           </div>
 
           <div className="flex h-full min-w-0 flex-1 flex-col align-middle">
-            <p>{item.classType}</p>
+            <p>{item.classTypes.join(', ')}</p>
             <p>{getRequiredLevelText({ baseLevel: item.baseLevel, levelDecrease })}</p>
             {specialSkillRingTypeText && <p>{specialSkillRingTypeText}</p>}
           </div>

@@ -32,5 +32,3 @@ packages/game-data/skill/src/fifth/temp*.ts
 samples/
 legacy/
 **/legacy/
-!packages/game-data/core/src/legacy/
-!packages/game-data/core/src/legacy/**

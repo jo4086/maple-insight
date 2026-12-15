@@ -49,7 +49,7 @@ export const archerClassKeyMap = {
   사수: 'crossbowman',
   저격수: 'sniper',
   신궁: 'marksman',
-  '에이션트 아처': 'ancient-archer',
+  '에인션트 아처': 'ancient-archer',
   체이서: 'chaser',
   패스파인더: 'pathfinder',
   윈드브레이커: 'wind-breaker',

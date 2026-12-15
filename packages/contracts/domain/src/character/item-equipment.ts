@@ -104,7 +104,7 @@ type BaseEquipmentShape = Scroll & {
   /** 아이템 분류 */
   category: string;
   /** 착용가능 직업군 */
-  classType: EquipmentClassType;
+  classTypes: EquipmentClassType[];
   /** 아이템 슬롯 */
   slot: string;
   /** 아이템 아이콘 */
