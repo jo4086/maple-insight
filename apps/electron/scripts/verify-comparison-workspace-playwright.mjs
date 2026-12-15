@@ -10,13 +10,7 @@ const currentDirectory = path.dirname(fileURLToPath(import.meta.url))
 const appDirectory = path.resolve(currentDirectory, '..')
 const repositoryRoot = path.resolve(appDirectory, '../..')
 const screenshotDirectory = path.join(repositoryRoot, 'screenshots', 'playwright', 'electron')
-const filenames = [
-  'ms_job.json',
-  'ms_skill.json',
-  'ms_skillH.json',
-  'ms_skillCommon.json',
-  'ms_skillLevel.json'
-]
+const filenames = ['ms_job.json', 'ms_skill.json', 'ms_skillH.json', 'ms_skillCommon.json']
 
 function assert(condition, message) {
   if (!condition) throw new Error(message)
@@ -190,12 +184,18 @@ async function assertFullSnapshotModifiedCard(
 
   const before = card.getByLabel('이전')
   const after = card.getByLabel('이후')
+  const jsonText = (box) =>
+    box.evaluate((element) => {
+      const copy = element.cloneNode(true)
+      copy.querySelectorAll('button').forEach((button) => button.remove())
+      return copy.textContent
+    })
   assert(
-    (await before.textContent()) === JSON.stringify(beforeRecord, null, 2),
+    (await jsonText(before)) === JSON.stringify(beforeRecord, null, 2),
     'Previous snapshot differs.'
   )
   assert(
-    (await after.textContent()) === JSON.stringify(afterRecord, null, 2),
+    (await jsonText(after)) === JSON.stringify(afterRecord, null, 2),
     'After snapshot differs.'
   )
   assert(
@@ -221,7 +221,7 @@ async function verifyInitialSelection(page, target) {
   const currentVersion = page.getByLabel('현재 버전')
   const compareVersion = sidebar.getByLabel('비교 버전')
   const file = sidebar.getByLabel('파일 선택')
-  const batch = sidebar.getByRole('button', { name: '5개 파일 비교·저장' })
+  const batch = sidebar.getByRole('button', { name: '4개 파일 비교·저장' })
 
   assert(
     (await currentVersion.inputValue()) === target.version,
@@ -248,9 +248,12 @@ async function verifyInitialSelection(page, target) {
   await assertCategoryCounts(page, { 전체: 0, 추가: 0, 수정: 0, 삭제: 0 })
 
   const filter = page.locator('aside').filter({
-    has: page.getByRole('heading', { name: '필터', exact: true })
+    has: page.getByRole('heading', { name: '관련 정보', exact: true })
   })
-  assert((await filter.innerText()).trim() === '필터', 'Reserved filter panel is not blank.')
+  assert(
+    (await filter.innerText()).includes('jobID나 skillID를 누르면 관련 정보가 여기에 표시됩니다.'),
+    'Missing context guidance.'
+  )
 }
 
 async function selectContext(page, base, filename) {
@@ -284,10 +287,10 @@ async function waitForLoadedFile(page, filename) {
 }
 
 async function runAll(page) {
-  const start = comparisonSidebar(page).getByRole('button', { name: '5개 파일 비교·저장' })
+  const start = comparisonSidebar(page).getByRole('button', { name: '4개 파일 비교·저장' })
   await start.click()
   await comparisonSidebar(page).getByRole('button', { name: '비교·저장 진행 중' }).waitFor()
-  await comparisonSidebar(page).getByRole('button', { name: '5개 파일 비교·저장' }).waitFor({
+  await comparisonSidebar(page).getByRole('button', { name: '4개 파일 비교·저장' }).waitFor({
     timeout: 30_000
   })
 }
@@ -335,6 +338,9 @@ async function verifyTopPagerAndResultRendering(page) {
   await detail.getByText('1 / 1 페이지 · 1건', { exact: true }).waitFor()
   await detail.locator('pre').filter({ hasText: '"jobID": "00002"' }).waitFor()
 
+  const deletedJob = detail.getByRole('button', { name: /^deleted/ })
+  await deletedJob.press('Enter')
+  await page.getByRole('link', { name: '직업 정보 열기' }).waitFor()
   await categoryButton(page, '수정').click()
   await detail.getByText('1 / 1 페이지 · 1건', { exact: true }).waitFor()
   await assertFullSnapshotModifiedCard(page, {
@@ -576,11 +582,11 @@ async function captureResponsiveScreenshots(page) {
     )
   }
   for (const control of [
-    page.getByRole('button', { name: '5개 파일 비교·저장' }),
+    page.getByRole('button', { name: '4개 파일 비교·저장' }),
     page.getByLabel('파일 선택'),
     page.getByLabel('결과 검색'),
     detailSection(page).getByRole('button', { name: '다음' }),
-    page.getByRole('heading', { name: '필터', exact: true })
+    page.getByRole('heading', { name: '관련 정보', exact: true })
   ])
     assert(await control.isVisible(), 'Mobile workspace control is not visible.')
   await page.screenshot({
@@ -742,7 +748,7 @@ async function main() {
     await verifyMissingFilePartialFailure(page, dataRoot, base, target)
     await verifyPerFileConflict(page, electronApp, dataRoot, base, target)
     console.log(
-      `verified comparison workspace for ${base.version} -> ${target.version}: initial placeholders, selector auto-load/reset/race behavior, five artifacts, top pager, responsive light/dark layout, navigation, reuse, partial failure, and persistent conflict approval with guarded replacement save`
+      `verified comparison workspace for ${base.version} -> ${target.version}: initial placeholders, selector auto-load/reset/race behavior, four artifacts, top pager, responsive light/dark layout, navigation, reuse, partial failure, and persistent conflict approval with guarded replacement save`
     )
   } finally {
     if (electronApp) await electronApp.close()

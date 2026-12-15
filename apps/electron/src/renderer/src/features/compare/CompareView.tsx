@@ -408,7 +408,7 @@ function CompareViewComponent({
           disabled={!canCompare || isBatchRunning}
           onClick={() => void runAllComparisons()}
         >
-          {isBatchRunning ? '비교·저장 진행 중' : '5개 파일 비교·저장'}
+          {isBatchRunning ? '비교·저장 진행 중' : `${comparisonFiles.length}개 파일 비교·저장`}
         </button>
 
         <div className="border-t border-app-border pt-5">
@@ -541,11 +541,8 @@ function CompareViewComponent({
         }
         error={visibleError}
         notice={visibleNotice}
+        countsRevision={comparisonFiles.map((file) => fileStates[file].status).join(',')}
       />
-
-      <aside className="min-w-0 border-x border-app-border-strong p-4 xl:h-full xl:min-h-0 xl:overflow-y-auto">
-        <h2 className="section-title">필터</h2>
-      </aside>
     </div>
   )
 }

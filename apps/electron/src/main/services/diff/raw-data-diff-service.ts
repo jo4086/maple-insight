@@ -4,6 +4,7 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 
 import { resolveGameDataVersion } from '@maple/db/game-data-version'
 
+import { comparisonFiles } from '../../../shared/compare-context'
 import type {
   CompareRawDataRequest,
   ListComparableFilesRequest,
@@ -18,13 +19,7 @@ import type {
 
 import { diffRawData } from './raw-data-diff'
 
-export const RAW_DATA_DIFF_FILENAMES = [
-  'ms_job.json',
-  'ms_skill.json',
-  'ms_skillH.json',
-  'ms_skillCommon.json',
-  'ms_skillLevel.json'
-] as const
+export const RAW_DATA_DIFF_FILENAMES = comparisonFiles
 
 const writeLocks = new Map<string, Promise<void>>()
 
@@ -46,7 +41,7 @@ function assertFilename(
 type VersionLocation = { version: string; environment: string }
 type ResolveVersion = (version: string) => Promise<VersionLocation>
 
-async function assertRequestVersions(
+export async function assertRequestVersions(
   request: ListComparableFilesRequest,
   resolveVersion?: ResolveVersion
 ): Promise<{ base: VersionLocation; compare: VersionLocation }> {
@@ -79,7 +74,11 @@ function isWithin(root: string, path: string): boolean {
   )
 }
 
-async function assertNoSymlinks(root: string, path: string, allowMissing: boolean): Promise<void> {
+export async function assertNoSymlinks(
+  root: string,
+  path: string,
+  allowMissing: boolean
+): Promise<void> {
   const absoluteRoot = resolve(root)
   const absolutePath = resolve(path)
   if (!isWithin(absoluteRoot, absolutePath)) throw new Error('Managed data path escapes root')
@@ -136,7 +135,7 @@ function outputPath(
   return join(dataRoot, 'diff', `${baseVersion}_to_${compareVersion}`, filename)
 }
 
-async function readRawInput(dataRoot: string, path: string): Promise<Buffer> {
+export async function readRawInput(dataRoot: string, path: string): Promise<Buffer> {
   await assertNoSymlinks(dataRoot, path, false)
   const entry = await lstat(path)
   if (!entry.isFile()) throw new Error(`Expected input file: ${path}`)
@@ -325,7 +324,7 @@ function assertStoredComparison(
   return result
 }
 
-async function readStoredComparison(
+export async function readStoredComparison(
   dataRoot: string,
   request: CompareRawDataRequest
 ): Promise<RawDataComparison | null> {

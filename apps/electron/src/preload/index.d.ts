@@ -1,3 +1,4 @@
+import type { ReadContext } from '../shared/compare-context'
 import type {
   JobEditorDraft,
   JobEditorDraftInput,
@@ -63,6 +64,7 @@ type MapleAdminApi = {
   changeJobClassKey: (from: string, to: string) => Promise<JobCatalog>
   demoteClass: (classKey: string) => Promise<JobCatalog>
   listSkillData: (request: ListSkillDataRequest) => Promise<SkillSummary[]>
+  readCompareContext: ReadContext
   listSkillLevels: (request: ListSkillLevelsRequest) => Promise<SkillLevel[]>
   listSkillImages: (request: ListSkillImagesRequest) => Promise<SkillImageData[]>
   extractSkillImages: (request: ExtractSkillImagesRequest) => Promise<ExtractSkillImagesResult>

@@ -53,7 +53,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   const clientVersionMismatch =
     clientVersion?.status === 'detected' && Boolean(version) && clientVersion.version !== version
   const clientLabel = clientVersion?.status === 'detected' ? clientVersionLabel(clientVersion) : ''
-  const [skillSearch, setSkillSearch] = useState('')
+  const [skillSearch, setSkillSearch] = useState(params.get('skillId') ?? '')
   const [selectedSkillId, setSelectedSkillId] = useState('')
   const [page, setPage] = useState(1)
 
@@ -61,6 +61,9 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     if (!jobs) return null
     return (
       jobs.jobGroups.find((group) => group.representativeJobId === params.get('jobId')) ??
+      jobs.jobGroups.find((group) =>
+        group.advancements.some((row) => row.jobId === params.get('jobId'))
+      ) ??
       jobs.jobGroups[0] ??
       null
     )
@@ -147,8 +150,8 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
 
   useEffect(() => {
     setPage(1)
-    setSelectedSkillId('')
-  }, [selectedGroup, selectedStage, skillSearch])
+    setSelectedSkillId(params.get('skillId') ?? '')
+  }, [params, selectedGroup, selectedStage, skillSearch])
 
   useEffect(() => {
     let active = true
@@ -242,6 +245,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   }
 
   const selectGroup = (group: JobGroup, stage = 'all'): void => {
+    if (params.has('skillId')) setSkillSearch('')
     const next = new URLSearchParams()
     next.set('jobId', group.representativeJobId)
     if (stage !== 'all') next.set('stage', stage)

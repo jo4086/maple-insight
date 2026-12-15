@@ -1,3 +1,4 @@
+import { comparisonFiles } from '../../../../shared/compare-context'
 import type {
   RawDataComparison,
   RawDataFieldValue as FieldValue,
@@ -6,13 +7,7 @@ import type {
   RawDataValue as JsonValue
 } from '../../../../shared/raw-data-diff'
 
-export const comparisonFiles = [
-  'ms_job.json',
-  'ms_skill.json',
-  'ms_skillH.json',
-  'ms_skillCommon.json',
-  'ms_skillLevel.json'
-] as const
+export { comparisonFiles }
 
 export type ComparisonFilename = (typeof comparisonFiles)[number]
 export type ResultCategory = 'all' | 'add' | 'modify' | 'delete'
@@ -129,9 +124,9 @@ export function isComparisonForContext(
 ): result is RawDataComparison {
   return Boolean(
     result &&
-      result.baseVersion === baseVersion &&
-      result.compareVersion === targetVersion &&
-      result.filename === filename
+    result.baseVersion === baseVersion &&
+    result.compareVersion === targetVersion &&
+    result.filename === filename
   )
 }
 

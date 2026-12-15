@@ -3,8 +3,11 @@ import { chmod, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { jobClassRepository } from '../jobs/job-db-repository'
+
+import { createContextReader } from './compare-context'
 import {
   compareRawData,
   listComparableRawDataFiles,
@@ -72,8 +75,7 @@ describe('raw data diff service', () => {
       'ms_skillCommon.json',
       { skillID: '00001', commonName: 'damage' },
       { skillID: '00002', commonName: 'damage' }
-    ],
-    ['ms_skillLevel.json', { skillID: '00001', level: '1' }, { skillID: '00002', level: '1' }]
+    ]
   ] as const)('compares required identity for %s', async (filename, base, changed) => {
     const root = await createRoot()
     await writeRaw(root, baseVersion, filename, [base])
@@ -84,6 +86,42 @@ describe('raw data diff service', () => {
     ).resolves.toMatchObject({ filename, add: [changed], delete: [base], modify: [] })
   })
 
+  it('caches one pair, reads saved counts and ignores legacy level output', async () => {
+    const root = await createRoot()
+    const pair = { baseVersion, compareVersion }
+    const filename = 'ms_skillH.json'
+    for (const version of [baseVersion, compareVersion]) {
+      await writeRaw(root, version, 'ms_skillLevel.json', [])
+      await writeRaw(root, version, 'ms_job.json', [{ jobID: '1', jobName: '직업' }])
+      await writeRaw(root, version, 'ms_skill.json', [
+        { jobID: '1', skillID: '10', skillName: '스킬' }
+      ])
+      await writeRaw(root, version, filename, [{ skillID: '10', h: version }])
+    }
+    const diff = await compareRawData(root, { ...pair, filename })
+    await saveRawDataDiff(root, { ...pair, filename, inputHash: diff.inputHash })
+    await writeFile(
+      join(root, 'diff', baseVersion + '_to_' + compareVersion, 'ms_skillLevel.json'),
+      'invalid'
+    )
+    expect(await listComparableRawDataFiles(root, pair)).not.toContain('ms_skillLevel.json')
+    const read = vi.spyOn(jobClassRepository, 'read').mockRejectedValue(new Error('offline'))
+    try {
+      const query = createContextReader()
+      const detail = { field: 'jobID', id: '1', deleted: false } as const
+      const request = { ...pair, references: [detail] }
+      expect(await query(root, request)).toEqual({ labels: ['직업'] })
+      const response = await query(root, { ...request, detail })
+      expect(response.detail).toMatchObject({
+        counts: [{ count: null }, { count: null }, { filename, count: 1 }, { count: null }]
+      })
+      expect(read).toHaveBeenCalledTimes(1)
+      await writeRaw(root, compareVersion, 'ms_job.json', [{ jobID: '1', jobName: '새 직업' }])
+      expect((await query(root, request)).labels).toEqual(['새 직업'])
+    } finally {
+      read.mockRestore()
+    }
+  })
   it('reads copy files from stored environment regardless of patch', async () => {
     const root = await createRoot()
     const copyVersion = '1.2.600'
