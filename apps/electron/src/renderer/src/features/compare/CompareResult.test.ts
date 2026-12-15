@@ -20,6 +20,7 @@ import {
   isStaleInputHashError
 } from './CompareResultModel'
 import { CompareView } from './CompareView'
+import { versionColumns } from './version-columns'
 
 const fullChange = {
   identity: { skillID: '0100' },
@@ -92,7 +93,10 @@ describe('integrated comparison workspace', () => {
       })
     )
 
-    expect(markup).toContain('xl:grid-cols-[290px_minmax(0,1fr)_230px]')
+    expect(markup).toContain(
+      'xl:grid-cols-[290px_minmax(460px,var(--compare-body-width))_minmax(280px,1fr)]'
+    )
+    expect(markup).toContain('--compare-body-width:820px')
     expect(markup).toContain('border-x border-app-border')
     expect(markup).toContain('aria-pressed="true"')
     expect(markup).toContain('aria-pressed="false"')
@@ -264,14 +268,18 @@ describe('result rendering', () => {
     } satisfies RawDataModifiedRecord & { before: RawDataRecord; after: RawDataRecord }
     const markup = renderToStaticMarkup(
       createElement(ResultCard, {
+        baseVersion: '1.2.419',
+        compareVersion: '1.2.421',
         item: { kind: 'modify', key: 'modify-job', change: jobChange }
       })
     )
 
-    expect(markup).toContain('>수정</strong>')
-    expect(markup).toContain('aria-label="이전"')
-    expect(markup).toContain('aria-label="이후"')
-    expect(markup).toContain('sm:grid-cols-2')
+    expect(markup).toContain('>수정</span>')
+    expect(markup).toContain('aria-label="1.2.419"')
+    expect(markup).toContain('aria-label="1.2.421"')
+    expect(markup.indexOf('1.2.419')).toBeLessThan(markup.indexOf('1.2.421'))
+    expect(markup).toContain('aria-label="현재 버전"')
+    expect(markup).toContain('@[720px]:grid-cols-2')
     expect(markup).toContain('border-app-warning-border')
     expect(jsonDocuments(markup)).toEqual([jobChange.before, jobChange.after])
     expect(changedValues(markup)).toEqual([10, 20])
@@ -285,6 +293,8 @@ describe('result rendering', () => {
     }
     const markup = renderToStaticMarkup(
       createElement(ResultCard, {
+        baseVersion: '1.2.419',
+        compareVersion: '1.2.421',
         item: { kind: 'modify', key: 'modify-skill', change: snapshotFreeChange }
       })
     )
@@ -315,6 +325,8 @@ describe('result rendering', () => {
     }
     const markup = renderToStaticMarkup(
       createElement(ResultCard, {
+        baseVersion: '1.2.419',
+        compareVersion: '1.2.421',
         item: { kind: 'modify', key: 'modify-fields', change: fieldChange }
       })
     )
@@ -340,6 +352,8 @@ describe('result rendering', () => {
     }`) as RawDataModifiedRecord
     const markup = renderToStaticMarkup(
       createElement(ResultCard, {
+        baseVersion: '1.2.419',
+        compareVersion: '1.2.421',
         item: { kind: 'modify', key: 'modify-proto', change }
       })
     )
@@ -374,6 +388,8 @@ describe('result rendering', () => {
     } satisfies RawDataModifiedRecord & { before: RawDataRecord; after: RawDataRecord }
     const markup = renderToStaticMarkup(
       createElement(ResultCard, {
+        baseVersion: '1.2.419',
+        compareVersion: '1.2.421',
         item: { kind: 'modify', key: 'modify-empty-containers', change: emptyContainerChange }
       })
     )
@@ -386,11 +402,15 @@ describe('result rendering', () => {
   it('keeps add and delete records as full JSON cards', () => {
     const added = renderToStaticMarkup(
       createElement(ResultCard, {
+        baseVersion: '1.2.419',
+        compareVersion: '1.2.421',
         item: { kind: 'add', key: 'add-0', record: result.add[0] }
       })
     )
     const deleted = renderToStaticMarkup(
       createElement(ResultCard, {
+        baseVersion: '1.2.419',
+        compareVersion: '1.2.421',
         item: { kind: 'delete', key: 'delete-0', record: result.delete[0] }
       })
     )
@@ -453,5 +473,18 @@ describe('compare result selection', () => {
     expect(isStaleInputHashError(new Error('Raw data input hash is stale'))).toBe(true)
     expect(isStaleInputHashError(new Error('Unable to save comparison'))).toBe(false)
     expect(isStaleInputHashError('Raw data input hash is stale')).toBe(false)
+  })
+})
+
+describe('version columns', () => {
+  it('always puts the older version on the left and marks the current one', () => {
+    expect(versionColumns('1.2.419', '1.2.421')).toEqual([
+      { version: '1.2.419', side: 'before', current: false },
+      { version: '1.2.421', side: 'after', current: true }
+    ])
+    expect(versionColumns('1.2.421', '1.2.419')).toEqual([
+      { version: '1.2.419', side: 'after', current: true },
+      { version: '1.2.421', side: 'before', current: false }
+    ])
   })
 })

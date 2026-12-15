@@ -8,8 +8,10 @@ import type {
   RawDataValue as JsonValue
 } from '../../../../shared/raw-data-diff'
 
+import { VersionLabel } from './compare-versions'
 import { formatValue, type ResultItem } from './CompareResultModel'
 import { ReferenceLabels } from './reference-labels'
+import { versionColumns, type VersionColumn } from './version-columns'
 
 export function ResultHeader({ result }: { result: RawDataComparison }): React.JSX.Element {
   return (
@@ -24,47 +26,69 @@ export function ResultHeader({ result }: { result: RawDataComparison }): React.J
   )
 }
 
-export function ResultCard({ item }: { item: ResultItem }): React.JSX.Element {
-  if (item.kind === 'modify') return <ModifyCard change={item.change} />
-  return (
-    <RecordCard
-      deleted={item.kind === 'delete'}
-      record={item.record}
-      tone={item.kind === 'add' ? 'text-app-accent' : 'text-app-danger'}
-    />
-  )
-}
-
-function RecordCard({
-  deleted,
-  record,
-  tone
+export function ResultCard({
+  item,
+  baseVersion,
+  compareVersion
 }: {
-  deleted: boolean
-  record: RawDataRecord
-  tone: string
+  item: ResultItem
+  baseVersion: string
+  compareVersion: string
 }): React.JSX.Element {
+  const columns = versionColumns(baseVersion, compareVersion)
+  if (item.kind === 'modify') return <ModifyCard change={item.change} columns={columns} />
+  const deleted = item.kind === 'delete'
+  const owner = columns.find((column) => column.side === (deleted ? 'before' : 'after'))!
   return (
-    <article className="min-w-0 rounded-md border border-app-border bg-app-input p-4">
-      <strong className={`text-small ${tone}`}>{deleted ? '삭제' : '추가'}</strong>
-      <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all font-mono text-caption text-app-text">
-        {renderJson(record, [], new Set(), deleted)}
+    <article
+      className={`relative min-w-0 rounded-md border bg-app-input p-4 ${
+        deleted ? 'border-app-danger-border' : 'border-app-accent-border'
+      }`}
+    >
+      <span
+        className={`absolute top-2 right-3 flex items-center gap-2 text-caption ${
+          deleted ? 'text-app-danger' : 'text-app-accent'
+        }`}
+      >
+        {deleted ? '삭제' : '추가'}
+        <VersionLabel column={owner} />
+      </span>
+      <pre className="overflow-x-auto whitespace-pre-wrap break-all font-mono text-caption text-app-text">
+        {renderJson(item.record, [], new Set(), deleted)}
       </pre>
     </article>
   )
 }
 
-function ModifyCard({ change }: { change: RawDataModifiedRecord }): React.JSX.Element {
-  const before = change.before ?? fallbackRecord(change, 'before')
-  const after = change.after ?? fallbackRecord(change, 'after')
+function ModifyCard({
+  change,
+  columns
+}: {
+  change: RawDataModifiedRecord
+  columns: [VersionColumn, VersionColumn]
+}): React.JSX.Element {
+  const records = {
+    before: change.before ?? fallbackRecord(change, 'before'),
+    after: change.after ?? fallbackRecord(change, 'after')
+  }
   const changedPaths = getChangedLeafPaths(change)
 
   return (
-    <article className="min-w-0 rounded-md border border-app-warning-border bg-app-input p-4">
-      <strong className="text-small text-app-warning">수정</strong>
-      <div className="mt-2 grid min-w-0 gap-3 sm:grid-cols-2">
-        <JsonCodeBox label="이전" record={before} changedPaths={changedPaths.before} />
-        <JsonCodeBox label="이후" record={after} changedPaths={changedPaths.after} />
+    <article className="@container min-w-0 rounded-md border border-app-warning-border bg-app-input p-3">
+      <div className="grid min-w-0 gap-x-3 gap-y-1 @[720px]:grid-flow-col @[720px]:grid-cols-2 @[720px]:grid-rows-[auto_1fr]">
+        {columns.map((column, index) => (
+          <Fragment key={column.side}>
+            <div className="flex items-center justify-between gap-2 px-1">
+              <VersionLabel column={column} />
+              {index === 1 && <span className="text-caption text-app-warning">수정</span>}
+            </div>
+            <JsonCodeBox
+              label={column.version}
+              record={records[column.side]}
+              changedPaths={changedPaths[column.side]}
+            />
+          </Fragment>
+        ))}
       </div>
     </article>
   )
@@ -98,7 +122,7 @@ function JsonCodeBox({
   return (
     <pre
       aria-label={label}
-      className="min-w-0 overflow-x-auto whitespace-pre-wrap break-all rounded border border-app-border bg-app-surface p-3 font-mono text-caption text-app-text"
+      className="h-full min-w-0 overflow-x-auto whitespace-pre-wrap break-all rounded border border-app-border bg-app-surface p-3 font-mono text-caption text-app-text"
     >
       {renderJson(record, [], changedPaths)}
     </pre>

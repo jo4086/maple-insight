@@ -4,8 +4,11 @@ import { Link } from 'react-router'
 import type { ContextRequest, ContextResponse, Reference } from '../../../../shared/compare-context'
 import type { RawDataComparison } from '../../../../shared/raw-data-diff'
 
+import { useCompareSplitHandle } from './compare-split'
+import { VersionLabel } from './compare-versions'
 import type { ResultItem } from './CompareResultModel'
 import { ReferenceLabels } from './reference-labels'
+import { versionColumns, type VersionColumn } from './version-columns'
 
 function references(items: ResultItem[]): Reference[] {
   const refs: Reference[] = []
@@ -43,6 +46,7 @@ export function CompareContext({
   children: React.ReactNode
   countsRevision?: string
 }): React.JSX.Element {
+  const split = useCompareSplitHandle()
   const [detail, setDetail] = useState<Reference>()
   const refs = useMemo(() => references(items), [items])
   const revision = detail?.field === 'jobID' ? countsRevision : undefined
@@ -83,27 +87,47 @@ export function CompareContext({
       <ReferenceLabels.Provider value={{ labels, select: setDetail }}>
         {children}
       </ReferenceLabels.Provider>
-      <aside
-        className="min-w-0 border-x border-app-border-strong p-4 text-small text-app-text [overflow-wrap:anywhere] xl:h-full xl:min-h-0 xl:overflow-y-auto"
-        aria-live="polite"
-      >
-        <h2 className="section-title mb-4">관련 정보</h2>
-        {state?.request === request && !response ? (
-          <p>관련 정보를 불러오지 못했습니다.</p>
-        ) : detail && !response ? (
-          <p>불러오는 중…</p>
-        ) : (
-          <ContextPanel detail={response?.detail} />
+      <aside className="relative min-w-0 border-x border-app-border-strong text-small text-app-text [overflow-wrap:anywhere] xl:h-full xl:min-h-0">
+        {split && (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="본문과 관련 정보 폭 조절"
+            aria-valuenow={split.width}
+            tabIndex={0}
+            title="드래그해서 폭 조절 · 두 번 누르면 기본 폭"
+            className="absolute inset-y-0 -left-1 z-10 hidden w-2 cursor-col-resize outline-none hover:bg-app-accent/30 focus-visible:bg-app-accent/40 xl:block"
+            onPointerDown={split.startDrag}
+            onKeyDown={split.onKeyDown}
+            onDoubleClick={split.reset}
+          />
         )}
+        <div className="h-full p-4 xl:min-h-0 xl:overflow-y-auto" aria-live="polite">
+          <h2 className="section-title mb-4">관련 정보</h2>
+          {state?.request === request && !response ? (
+            <p>관련 정보를 불러오지 못했습니다.</p>
+          ) : detail && !response ? (
+            <p>불러오는 중…</p>
+          ) : (
+            <ContextPanel
+              detail={response?.detail}
+              columns={
+                result ? versionColumns(result.baseVersion, result.compareVersion) : undefined
+              }
+            />
+          )}
+        </div>
       </aside>
     </>
   )
 }
 
 export function ContextPanel({
-  detail
+  detail,
+  columns
 }: {
   detail?: ContextResponse['detail']
+  columns?: [VersionColumn, VersionColumn]
 }): React.JSX.Element {
   if (!detail)
     return <p className="text-app-muted">jobID나 skillID를 누르면 관련 정보가 여기에 표시됩니다.</p>
@@ -161,16 +185,29 @@ export function ContextPanel({
         <thead>
           <tr>
             <th>항목</th>
-            <th>기준</th>
-            <th>비교</th>
+            {columns ? (
+              columns.map((column) => (
+                <th key={column.side}>
+                  <VersionLabel column={column} />
+                </th>
+              ))
+            ) : (
+              <>
+                <th>이전</th>
+                <th>이후</th>
+              </>
+            )}
           </tr>
         </thead>
         <tbody>
           {detail.common.map((row) => (
             <tr key={row.name} className="border-t border-app-border align-top">
               <td className="py-2">{row.name}</td>
-              <td className="py-2">{row.base ?? '—'}</td>
-              <td className="py-2">{row.compare ?? '—'}</td>
+              {(columns?.map((column) => column.side) ?? ['before', 'after']).map((side) => (
+                <td className="py-2" key={side}>
+                  {(side === 'before' ? row.base : row.compare) ?? '—'}
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>
