@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 
-import { candidates, indexSkills } from '../services/skill-groups'
+import { candidates, indexDetails, indexSkills } from '../services/skill-groups'
 
 import { applyGroups, groupError, registerSkillGroupHandlers } from './skill-groups'
 
@@ -90,4 +90,36 @@ it('checks skill IDs against the current version and supplies authoritative meta
   expect(applySkillGroupChanges).not.toHaveBeenCalled()
   await submit('0001')
   expect(applySkillGroupChanges).toHaveBeenCalledWith({ hideSkills: [members[0]] })
+})
+
+it('keeps two same-job remainders of a cross-job candidate until fewer than two remain', () => {
+  const rows = [...members, { ...members[0], skillId: '002' }, { ...members[0], skillId: '003' }]
+  const index = indexSkills(
+    rows.map((m) => ({ skillID: m.skillId, skillName: m.skillName, jobID: m.jobId })),
+    [],
+    []
+  )
+  expect(candidates(index, [])[0].members).toHaveLength(4)
+  expect(candidates(index, [group])[0].members.map((m) => m.skillId)).toEqual(['002', '003'])
+  expect(candidates(index, [{ ...group, members: rows.slice(0, 3) }])).toEqual([])
+})
+it('indexes raw detail by exact skillID including leading zeros', () => {
+  const skill = { skillID: '001', maxLevel: '3' }
+  const h = { skillID: '001', desc: '설명' }
+  const index = indexDetails([
+    [skill],
+    [h],
+    [{ skillID: '001', commonName: 'x', commonValue: '2*x' }],
+    [
+      { skillID: '1', level: '1', levelDesc: 'other' },
+      { skillID: '001', level: '2', levelDesc: '둘' }
+    ]
+  ])
+  expect(index.get('001')).toEqual({
+    skill,
+    h,
+    common: [{ name: 'x', value: '2*x' }],
+    levels: [{ level: 2, desc: '둘' }],
+    maxLevel: 3
+  })
 })

@@ -1,9 +1,10 @@
 import {
   type GroupAction,
+  type SkillDetailRequest,
   type GroupResult,
   type SkillGroupMember
 } from '../../shared/skill-groups'
-import { candidates, skillSource } from '../services/skill-groups'
+import { candidates, detailSource, skillSource } from '../services/skill-groups'
 
 import type { MainIpcContext } from './register'
 
@@ -92,5 +93,24 @@ export function registerSkillGroupHandlers(
       throw new Error(groupError(error))
     }
   })
-  return [list, apply]
+  const detail = 'skill-groups:detail'
+  const details = detailSource()
+  context.ipcMain.handle(detail, async (_, request: SkillDetailRequest) => {
+    if (typeof request?.skillId !== 'string' || !/^[0-9]+$/.test(request.skillId))
+      throw new Error('잘못된 skillID입니다.')
+    let index
+    try {
+      index = await details(
+        context.resolveManagedDataRoot(),
+        request.version,
+        context.resolveVisibleVersion
+      )
+    } catch {
+      throw new Error('선택한 버전의 스킬 상세 원본을 읽을 수 없습니다.')
+    }
+    const row = index.get(request.skillId)
+    if (!row) throw new Error('현재 버전에 없는 skillID입니다.')
+    return row
+  })
+  return [list, apply, detail]
 }

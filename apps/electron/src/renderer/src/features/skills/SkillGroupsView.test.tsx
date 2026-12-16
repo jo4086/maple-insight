@@ -57,9 +57,9 @@ it('renders details on demand, groups selected candidates and reverses the saved
         </MemoryRouter>
       )
     )
-    expect(host.textContent).not.toContain('x=3')
+    expect(host.textContent).not.toContain('스킬 공식')
     await click('펼치기')
-    expect(host.textContent).toContain('x=3')
+    expect(host.textContent).toContain('스킬 공식')
     await click('복사본 · 같은 공식 전체 선택')
     await click('묶고 숨기기')
     expect(applySkillGroupChanges).toHaveBeenCalledWith('1.2.421', {
@@ -70,6 +70,91 @@ it('renders details on demand, groups selected candidates and reverses the saved
     expect(applySkillGroupChanges.mock.calls[1][1].changes.delete).toEqual([
       { key: 'g001', expectedRevision: 2 }
     ])
+  } finally {
+    await act(async () => root.unmount())
+    vi.unstubAllGlobals()
+  }
+})
+
+it('filters hidden members, inspects a skill and creates only the checked subset', async () => {
+  const host = document.createElement('div')
+  const root = createRoot(host)
+  const members = ['001', '002', '003'].map((skillId) => ({
+    skillId,
+    jobId: skillId,
+    skillName: 'A'
+  }))
+  const data = {
+    groups: [{ key: 'g', name: '비공개', hidden: true, members }],
+    hidden: [members[1]],
+    candidates: [{ name: 'A', kind: 'same', members, jobCount: 3, invisibleCount: 0 }]
+  }
+  const applySkillGroupChanges = vi.fn().mockResolvedValue({ groups: [], changed: 0 })
+  const skillGroupDetail = vi.fn().mockResolvedValue({
+    maxLevel: 3,
+    levels: [{ level: 3, desc: '첫째\\n둘째' }],
+    common: [{ name: 'x', value: '3' }]
+  })
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('api', {
+    listSkillGroups: vi.fn().mockResolvedValue(data),
+    skillGroupDetail,
+    applySkillGroupChanges
+  })
+  const click = async (selector: string) =>
+    act(async () => host.querySelector<HTMLElement>(selector)!.click())
+  try {
+    await act(async () =>
+      root.render(
+        <MemoryRouter>
+          <SkillGroupsView version="1.2.421" />
+        </MemoryRouter>
+      )
+    )
+    await click('tbody input')
+    expect(host.textContent).not.toContain('스킬 레벨')
+    await click('tbody td:nth-child(2)')
+    expect(host.textContent).not.toContain('002')
+    await click('label input')
+    expect(host.textContent).toContain('002')
+    const submit = host.querySelector<HTMLButtonElement>(
+      'td[colspan] div div:last-child button:last-child'
+    )!
+    await click('[aria-label="001 선택"]')
+    expect(submit.disabled).toBe(true)
+    await click('[aria-label="003 선택"]')
+    expect(submit.disabled).toBe(false)
+    await click('td[colspan] div.flex button:nth-child(4)')
+    expect(skillGroupDetail).toHaveBeenCalledWith({ version: '1.2.421', skillId: '001' })
+    await click('aside input ~ button:last-child')
+    expect(host.textContent).toContain('첫째\n둘째')
+    const level = host.querySelector<HTMLInputElement>('aside input')!
+    for (const [raw, expected] of [
+      ['-1', '1'],
+      ['12', '3'],
+      ['2', '2']
+    ]) {
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(level, raw)
+        level.dispatchEvent(new Event('input', { bubbles: true }))
+      })
+      expect(level.value).toBe(expected)
+    }
+    const handle = host.querySelector('[role="separator"]')!
+    await act(async () => {
+      handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+    })
+    expect(localStorage.getItem('maple-insight-skill-groups-body-width')).toBe('780')
+    await act(async () => submit.click())
+    expect(applySkillGroupChanges).toHaveBeenCalledWith('1.2.421', {
+      hideCreated: true,
+      changes: { create: [{ name: 'A', members: [members[0], members[2]] }] }
+    })
+    await click('label input')
+    await click('section > div button:nth-of-type(2)')
+    expect(host.textContent).not.toContain('비공개')
+    await click('label input')
+    expect(host.textContent).toContain('비공개')
   } finally {
     await act(async () => root.unmount())
     vi.unstubAllGlobals()

@@ -1,7 +1,7 @@
 import { lstat } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import type { Candidate, CandidateMember, SkillGroup } from '../../shared/skill-groups'
+import type { Candidate, CandidateMember, SkillGroup, SkillDetail } from '../../shared/skill-groups'
 
 import { assertNoSymlinks, readRawInput, resolveRawVersion } from './diff/raw-data-diff-service'
 
@@ -54,15 +54,18 @@ export function candidates(
   const byName = new Map<string, (CandidateMember & { signature: string })[]>()
   for (const m of index.values()) {
     const name = m.skillName.trim()
-    if (!name || taken.has(m.skillId)) continue
+    if (!name) continue
     const rows = byName.get(name) ?? []
     rows.push(m)
     byName.set(name, rows)
   }
   const result: Candidate[] = []
-  for (const [name, rows] of byName) {
+  for (const [name, all] of byName) {
+    if (!all.some((m) => m.jobId !== all[0].jobId)) continue
+    const rows = all.filter((m) => !taken.has(m.skillId))
+    if (rows.length < 2) continue
     const jobCount = new Set(rows.map((m) => m.jobId)).size
-    if (jobCount < 2) continue
+
     const formulaCount = new Set(rows.map((m) => m.signature)).size
     const copy = rows.every((m) => m.skillId.slice(-4) === rows[0].skillId.slice(-4))
     result.push({
@@ -79,8 +82,8 @@ export function candidates(
   return result
 }
 
-export function skillSource() {
-  const cache = new Map<string, { stamp: string; index: ReturnType<typeof indexSkills> }>()
+function cachedSource<T>(names: string[], build: (rows: Row[][]) => T) {
+  const cache = new Map<string, { stamp: string; index: Promise<T> }>()
   return async (
     root: string,
     version: string,
@@ -88,7 +91,7 @@ export function skillSource() {
   ) => {
     const location = await resolveRawVersion(version, resolve)
     const dir = join(root, location.environment, version, 'json')
-    const files = ['ms_skill', 'ms_skillCommon', 'ms_job'].map((name) => join(dir, name + '.json'))
+    const files = names.map((name) => join(dir, name + '.json'))
     const stamp = (
       await Promise.all(
         files.map(async (file) => {
@@ -99,17 +102,58 @@ export function skillSource() {
       )
     ).join('|')
     const cached = cache.get(dir)
-    if (cached?.stamp === stamp) return cached.index
-    const [skills, common, jobs] = await Promise.all(
+    cache.delete(dir)
+    if (cached?.stamp === stamp) {
+      cache.set(dir, cached)
+      return cached.index
+    }
+    const index = Promise.all(
       files.map(async (file) => {
         const rows: unknown = JSON.parse((await readRawInput(root, file)).toString('utf8'))
         if (!Array.isArray(rows)) throw new Error('Invalid data')
         return rows as Row[]
       })
-    )
-    const index = indexSkills(skills, common, jobs)
-    if (cache.size >= 3) cache.delete(cache.keys().next().value!)
+    ).then(build)
+    if (cache.size >= 2) cache.delete(cache.keys().next().value!)
     cache.set(dir, { stamp, index })
-    return index
+    try {
+      return await index
+    } catch (error) {
+      if (cache.get(dir)?.index === index) cache.delete(dir)
+      throw error
+    }
   }
+}
+export function skillSource() {
+  return cachedSource(['ms_skill', 'ms_skillCommon', 'ms_job'], ([skills, common, jobs]) =>
+    indexSkills(skills, common, jobs)
+  )
+}
+
+export function indexDetails([skills, descriptions, common, levels]: Row[][]) {
+  const result = new Map<string, SkillDetail>()
+  for (const skill of skills)
+    result.set(String(skill.skillID), {
+      skill,
+      h: null,
+      common: [],
+      levels: [],
+      maxLevel: Math.max(1, Number(skill.maxLevel) || 1)
+    })
+  for (const row of descriptions) {
+    const detail = result.get(String(row.skillID))
+    if (detail) detail.h = row
+  }
+  for (const row of common)
+    result.get(String(row.skillID))?.common.push({ name: row.commonName, value: row.commonValue })
+  for (const row of levels) {
+    const detail = result.get(String(row.skillID))
+    const level = Number(row.level)
+    if (!detail || !Number.isInteger(level) || level < 1) continue
+    detail.levels.push({ level, desc: row.levelDesc ?? '' })
+  }
+  return result
+}
+export function detailSource() {
+  return cachedSource(['ms_skill', 'ms_skillH', 'ms_skillCommon', 'ms_skillLevel'], indexDetails)
 }

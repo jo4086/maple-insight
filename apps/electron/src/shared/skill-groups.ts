@@ -29,3 +29,11 @@ export type GroupResult = { groups: SkillGroup[]; changed: number; warning?: str
 export function target({ key, revision }: SkillGroup) {
   return { key, expectedRevision: revision }
 }
+export type SkillDetailRequest = { version: string; skillId: string }
+export type SkillDetail = {
+  skill: Record<string, string>
+  h: Record<string, string> | null
+  common: { name: string; value: string }[]
+  levels: { level: number; desc: string }[]
+  maxLevel: number
+}
