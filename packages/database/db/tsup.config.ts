@@ -12,6 +12,7 @@ export default defineConfig({
     'admin/game-data-version.repo': 'src/admin/game-data-version.repo.ts',
     'admin/skill-injection-rule.repo': 'src/admin/skill-injection-rule.repo.ts',
     'admin/skill-group.repo': 'src/admin/skill-group.repo.ts',
+    'admin/link-skill.repo': 'src/admin/link-skill.repo.ts',
     'admin/reset.repo': 'src/admin/reset.repo.ts',
     'admin/seed-boss.repo': 'src/admin/seed-boss.repo.ts',
     'admin/seed-equipment.repo': 'src/admin/seed-equipment.repo.ts',

@@ -256,6 +256,20 @@ export type SkillGroup = $Result.DefaultSelection<Prisma.$SkillGroupPayload>
  */
 export type SkillGroupMember = $Result.DefaultSelection<Prisma.$SkillGroupMemberPayload>
 /**
+ * Model LinkSkill
+ * INFO:
+ * 링크 스킬 하나(예: 데들리 인스팅트). 보유 직업 본인용(owner)과 넘겨받은 직업용(receiver) skillID를 잇는다.
+ */
+export type LinkSkill = $Result.DefaultSelection<Prisma.$LinkSkillPayload>
+/**
+ * Model LinkSkillMember
+ * INFO:
+ * - role owner: 링크 보유 직업의 0차 jobID(800000 미만). 그 직업이 접속했을 때 적용(3레벨 초월 추가 효과 포함).
+ * - role receiver: jobID 800000 이상. 다른 직업이 링크를 넘겨받았을 때 적용.
+ * - variant: `인빈서블 빌리프(히어로)` 같은 직업별 변형 이름. 없으면 null.
+ */
+export type LinkSkillMember = $Result.DefaultSelection<Prisma.$LinkSkillMemberPayload>
+/**
  * Model HiddenSkill
  * INFO:
  * 묶이지 않은 스킬의 개별 숨김이다.
@@ -731,6 +745,26 @@ export class PrismaClient<
     * ```
     */
   get skillGroupMember(): Prisma.SkillGroupMemberDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.linkSkill`: Exposes CRUD operations for the **LinkSkill** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more LinkSkills
+    * const linkSkills = await prisma.linkSkill.findMany()
+    * ```
+    */
+  get linkSkill(): Prisma.LinkSkillDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.linkSkillMember`: Exposes CRUD operations for the **LinkSkillMember** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more LinkSkillMembers
+    * const linkSkillMembers = await prisma.linkSkillMember.findMany()
+    * ```
+    */
+  get linkSkillMember(): Prisma.LinkSkillMemberDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.hiddenSkill`: Exposes CRUD operations for the **HiddenSkill** model.
@@ -1236,6 +1270,8 @@ export namespace Prisma {
     JobClassRevision: 'JobClassRevision',
     SkillGroup: 'SkillGroup',
     SkillGroupMember: 'SkillGroupMember',
+    LinkSkill: 'LinkSkill',
+    LinkSkillMember: 'LinkSkillMember',
     HiddenSkill: 'HiddenSkill',
     SkillGroupRevision: 'SkillGroupRevision',
     HiddenSkillRevision: 'HiddenSkillRevision'
@@ -1257,7 +1293,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "rankingRun" | "rankingRawPage" | "rankingOcidCursor" | "ocid" | "searchHistory" | "unionRanking" | "characterGroup" | "characterGroupMember" | "bossDifficulty" | "bossPhase" | "bossPhaseTarget" | "gameDataVersion" | "gameDataRawFile" | "gameDataRawRecord" | "gameJob" | "gameSkill" | "gameSkillCommon" | "gameSkillHint" | "gameSkillLevel" | "gameSkillPvpCommon" | "equipmentItem" | "weaponType" | "equipmentPotentialOptionText" | "skillInjectionRule" | "skillInjectionRuleSkill" | "skillInjectionRuleRevision" | "jobClass" | "jobClassAdvancement" | "jobClassWeapon" | "jobAffiliation" | "jobRace" | "jobClassRevision" | "skillGroup" | "skillGroupMember" | "hiddenSkill" | "skillGroupRevision" | "hiddenSkillRevision"
+      modelProps: "rankingRun" | "rankingRawPage" | "rankingOcidCursor" | "ocid" | "searchHistory" | "unionRanking" | "characterGroup" | "characterGroupMember" | "bossDifficulty" | "bossPhase" | "bossPhaseTarget" | "gameDataVersion" | "gameDataRawFile" | "gameDataRawRecord" | "gameJob" | "gameSkill" | "gameSkillCommon" | "gameSkillHint" | "gameSkillLevel" | "gameSkillPvpCommon" | "equipmentItem" | "weaponType" | "equipmentPotentialOptionText" | "skillInjectionRule" | "skillInjectionRuleSkill" | "skillInjectionRuleRevision" | "jobClass" | "jobClassAdvancement" | "jobClassWeapon" | "jobAffiliation" | "jobRace" | "jobClassRevision" | "skillGroup" | "skillGroupMember" | "linkSkill" | "linkSkillMember" | "hiddenSkill" | "skillGroupRevision" | "hiddenSkillRevision"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3777,6 +3813,154 @@ export namespace Prisma {
           }
         }
       }
+      LinkSkill: {
+        payload: Prisma.$LinkSkillPayload<ExtArgs>
+        fields: Prisma.LinkSkillFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.LinkSkillFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.LinkSkillFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillPayload>
+          }
+          findFirst: {
+            args: Prisma.LinkSkillFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.LinkSkillFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillPayload>
+          }
+          findMany: {
+            args: Prisma.LinkSkillFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillPayload>[]
+          }
+          create: {
+            args: Prisma.LinkSkillCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillPayload>
+          }
+          createMany: {
+            args: Prisma.LinkSkillCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.LinkSkillCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillPayload>[]
+          }
+          delete: {
+            args: Prisma.LinkSkillDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillPayload>
+          }
+          update: {
+            args: Prisma.LinkSkillUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillPayload>
+          }
+          deleteMany: {
+            args: Prisma.LinkSkillDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.LinkSkillUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.LinkSkillUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillPayload>[]
+          }
+          upsert: {
+            args: Prisma.LinkSkillUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillPayload>
+          }
+          aggregate: {
+            args: Prisma.LinkSkillAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateLinkSkill>
+          }
+          groupBy: {
+            args: Prisma.LinkSkillGroupByArgs<ExtArgs>
+            result: $Utils.Optional<LinkSkillGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.LinkSkillCountArgs<ExtArgs>
+            result: $Utils.Optional<LinkSkillCountAggregateOutputType> | number
+          }
+        }
+      }
+      LinkSkillMember: {
+        payload: Prisma.$LinkSkillMemberPayload<ExtArgs>
+        fields: Prisma.LinkSkillMemberFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.LinkSkillMemberFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillMemberPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.LinkSkillMemberFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillMemberPayload>
+          }
+          findFirst: {
+            args: Prisma.LinkSkillMemberFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillMemberPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.LinkSkillMemberFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillMemberPayload>
+          }
+          findMany: {
+            args: Prisma.LinkSkillMemberFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillMemberPayload>[]
+          }
+          create: {
+            args: Prisma.LinkSkillMemberCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillMemberPayload>
+          }
+          createMany: {
+            args: Prisma.LinkSkillMemberCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.LinkSkillMemberCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillMemberPayload>[]
+          }
+          delete: {
+            args: Prisma.LinkSkillMemberDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillMemberPayload>
+          }
+          update: {
+            args: Prisma.LinkSkillMemberUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillMemberPayload>
+          }
+          deleteMany: {
+            args: Prisma.LinkSkillMemberDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.LinkSkillMemberUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.LinkSkillMemberUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillMemberPayload>[]
+          }
+          upsert: {
+            args: Prisma.LinkSkillMemberUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LinkSkillMemberPayload>
+          }
+          aggregate: {
+            args: Prisma.LinkSkillMemberAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateLinkSkillMember>
+          }
+          groupBy: {
+            args: Prisma.LinkSkillMemberGroupByArgs<ExtArgs>
+            result: $Utils.Optional<LinkSkillMemberGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.LinkSkillMemberCountArgs<ExtArgs>
+            result: $Utils.Optional<LinkSkillMemberCountAggregateOutputType> | number
+          }
+        }
+      }
       HiddenSkill: {
         payload: Prisma.$HiddenSkillPayload<ExtArgs>
         fields: Prisma.HiddenSkillFieldRefs
@@ -4129,6 +4313,8 @@ export namespace Prisma {
     jobClassRevision?: JobClassRevisionOmit
     skillGroup?: SkillGroupOmit
     skillGroupMember?: SkillGroupMemberOmit
+    linkSkill?: LinkSkillOmit
+    linkSkillMember?: LinkSkillMemberOmit
     hiddenSkill?: HiddenSkillOmit
     skillGroupRevision?: SkillGroupRevisionOmit
     hiddenSkillRevision?: HiddenSkillRevisionOmit
@@ -4759,6 +4945,37 @@ export namespace Prisma {
    */
   export type SkillGroupCountOutputTypeCountMembersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SkillGroupMemberWhereInput
+  }
+
+
+  /**
+   * Count Type LinkSkillCountOutputType
+   */
+
+  export type LinkSkillCountOutputType = {
+    members: number
+  }
+
+  export type LinkSkillCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    members?: boolean | LinkSkillCountOutputTypeCountMembersArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * LinkSkillCountOutputType without action
+   */
+  export type LinkSkillCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkillCountOutputType
+     */
+    select?: LinkSkillCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * LinkSkillCountOutputType without action
+   */
+  export type LinkSkillCountOutputTypeCountMembersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: LinkSkillMemberWhereInput
   }
 
 
@@ -44730,6 +44947,2258 @@ export namespace Prisma {
 
 
   /**
+   * Model LinkSkill
+   */
+
+  export type AggregateLinkSkill = {
+    _count: LinkSkillCountAggregateOutputType | null
+    _avg: LinkSkillAvgAggregateOutputType | null
+    _sum: LinkSkillSumAggregateOutputType | null
+    _min: LinkSkillMinAggregateOutputType | null
+    _max: LinkSkillMaxAggregateOutputType | null
+  }
+
+  export type LinkSkillAvgAggregateOutputType = {
+    id: number | null
+    sortOrder: number | null
+  }
+
+  export type LinkSkillSumAggregateOutputType = {
+    id: bigint | null
+    sortOrder: number | null
+  }
+
+  export type LinkSkillMinAggregateOutputType = {
+    id: bigint | null
+    name: string | null
+    jobGroup: string | null
+    job: string | null
+    sortOrder: number | null
+    note: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type LinkSkillMaxAggregateOutputType = {
+    id: bigint | null
+    name: string | null
+    jobGroup: string | null
+    job: string | null
+    sortOrder: number | null
+    note: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type LinkSkillCountAggregateOutputType = {
+    id: number
+    name: number
+    jobGroup: number
+    job: number
+    sortOrder: number
+    note: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type LinkSkillAvgAggregateInputType = {
+    id?: true
+    sortOrder?: true
+  }
+
+  export type LinkSkillSumAggregateInputType = {
+    id?: true
+    sortOrder?: true
+  }
+
+  export type LinkSkillMinAggregateInputType = {
+    id?: true
+    name?: true
+    jobGroup?: true
+    job?: true
+    sortOrder?: true
+    note?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type LinkSkillMaxAggregateInputType = {
+    id?: true
+    name?: true
+    jobGroup?: true
+    job?: true
+    sortOrder?: true
+    note?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type LinkSkillCountAggregateInputType = {
+    id?: true
+    name?: true
+    jobGroup?: true
+    job?: true
+    sortOrder?: true
+    note?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type LinkSkillAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which LinkSkill to aggregate.
+     */
+    where?: LinkSkillWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of LinkSkills to fetch.
+     */
+    orderBy?: LinkSkillOrderByWithRelationInput | LinkSkillOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: LinkSkillWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` LinkSkills from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` LinkSkills.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned LinkSkills
+    **/
+    _count?: true | LinkSkillCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: LinkSkillAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: LinkSkillSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: LinkSkillMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: LinkSkillMaxAggregateInputType
+  }
+
+  export type GetLinkSkillAggregateType<T extends LinkSkillAggregateArgs> = {
+        [P in keyof T & keyof AggregateLinkSkill]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateLinkSkill[P]>
+      : GetScalarType<T[P], AggregateLinkSkill[P]>
+  }
+
+
+
+
+  export type LinkSkillGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: LinkSkillWhereInput
+    orderBy?: LinkSkillOrderByWithAggregationInput | LinkSkillOrderByWithAggregationInput[]
+    by: LinkSkillScalarFieldEnum[] | LinkSkillScalarFieldEnum
+    having?: LinkSkillScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: LinkSkillCountAggregateInputType | true
+    _avg?: LinkSkillAvgAggregateInputType
+    _sum?: LinkSkillSumAggregateInputType
+    _min?: LinkSkillMinAggregateInputType
+    _max?: LinkSkillMaxAggregateInputType
+  }
+
+  export type LinkSkillGroupByOutputType = {
+    id: bigint
+    name: string
+    jobGroup: string
+    job: string
+    sortOrder: number
+    note: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: LinkSkillCountAggregateOutputType | null
+    _avg: LinkSkillAvgAggregateOutputType | null
+    _sum: LinkSkillSumAggregateOutputType | null
+    _min: LinkSkillMinAggregateOutputType | null
+    _max: LinkSkillMaxAggregateOutputType | null
+  }
+
+  type GetLinkSkillGroupByPayload<T extends LinkSkillGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<LinkSkillGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof LinkSkillGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], LinkSkillGroupByOutputType[P]>
+            : GetScalarType<T[P], LinkSkillGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type LinkSkillSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    jobGroup?: boolean
+    job?: boolean
+    sortOrder?: boolean
+    note?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    members?: boolean | LinkSkill$membersArgs<ExtArgs>
+    _count?: boolean | LinkSkillCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["linkSkill"]>
+
+  export type LinkSkillSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    jobGroup?: boolean
+    job?: boolean
+    sortOrder?: boolean
+    note?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["linkSkill"]>
+
+  export type LinkSkillSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    jobGroup?: boolean
+    job?: boolean
+    sortOrder?: boolean
+    note?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["linkSkill"]>
+
+  export type LinkSkillSelectScalar = {
+    id?: boolean
+    name?: boolean
+    jobGroup?: boolean
+    job?: boolean
+    sortOrder?: boolean
+    note?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type LinkSkillOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "jobGroup" | "job" | "sortOrder" | "note" | "createdAt" | "updatedAt", ExtArgs["result"]["linkSkill"]>
+  export type LinkSkillInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    members?: boolean | LinkSkill$membersArgs<ExtArgs>
+    _count?: boolean | LinkSkillCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type LinkSkillIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type LinkSkillIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $LinkSkillPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "LinkSkill"
+    objects: {
+      members: Prisma.$LinkSkillMemberPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: bigint
+      name: string
+      jobGroup: string
+      job: string
+      sortOrder: number
+      note: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["linkSkill"]>
+    composites: {}
+  }
+
+  type LinkSkillGetPayload<S extends boolean | null | undefined | LinkSkillDefaultArgs> = $Result.GetResult<Prisma.$LinkSkillPayload, S>
+
+  type LinkSkillCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<LinkSkillFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: LinkSkillCountAggregateInputType | true
+    }
+
+  export interface LinkSkillDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['LinkSkill'], meta: { name: 'LinkSkill' } }
+    /**
+     * Find zero or one LinkSkill that matches the filter.
+     * @param {LinkSkillFindUniqueArgs} args - Arguments to find a LinkSkill
+     * @example
+     * // Get one LinkSkill
+     * const linkSkill = await prisma.linkSkill.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends LinkSkillFindUniqueArgs>(args: SelectSubset<T, LinkSkillFindUniqueArgs<ExtArgs>>): Prisma__LinkSkillClient<$Result.GetResult<Prisma.$LinkSkillPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one LinkSkill that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {LinkSkillFindUniqueOrThrowArgs} args - Arguments to find a LinkSkill
+     * @example
+     * // Get one LinkSkill
+     * const linkSkill = await prisma.linkSkill.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends LinkSkillFindUniqueOrThrowArgs>(args: SelectSubset<T, LinkSkillFindUniqueOrThrowArgs<ExtArgs>>): Prisma__LinkSkillClient<$Result.GetResult<Prisma.$LinkSkillPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first LinkSkill that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LinkSkillFindFirstArgs} args - Arguments to find a LinkSkill
+     * @example
+     * // Get one LinkSkill
+     * const linkSkill = await prisma.linkSkill.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends LinkSkillFindFirstArgs>(args?: SelectSubset<T, LinkSkillFindFirstArgs<ExtArgs>>): Prisma__LinkSkillClient<$Result.GetResult<Prisma.$LinkSkillPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first LinkSkill that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LinkSkillFindFirstOrThrowArgs} args - Arguments to find a LinkSkill
+     * @example
+     * // Get one LinkSkill
+     * const linkSkill = await prisma.linkSkill.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends LinkSkillFindFirstOrThrowArgs>(args?: SelectSubset<T, LinkSkillFindFirstOrThrowArgs<ExtArgs>>): Prisma__LinkSkillClient<$Result.GetResult<Prisma.$LinkSkillPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more LinkSkills that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LinkSkillFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all LinkSkills
+     * const linkSkills = await prisma.linkSkill.findMany()
+     *
+     * // Get first 10 LinkSkills
+     * const linkSkills = await prisma.linkSkill.findMany({ take: 10 })
+     *
+     * // Only select the `id`
+     * const linkSkillWithIdOnly = await prisma.linkSkill.findMany({ select: { id: true } })
+     *
+     */
+    findMany<T extends LinkSkillFindManyArgs>(args?: SelectSubset<T, LinkSkillFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LinkSkillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a LinkSkill.
+     * @param {LinkSkillCreateArgs} args - Arguments to create a LinkSkill.
+     * @example
+     * // Create one LinkSkill
+     * const LinkSkill = await prisma.linkSkill.create({
+     *   data: {
+     *     // ... data to create a LinkSkill
+     *   }
+     * })
+     *
+     */
+    create<T extends LinkSkillCreateArgs>(args: SelectSubset<T, LinkSkillCreateArgs<ExtArgs>>): Prisma__LinkSkillClient<$Result.GetResult<Prisma.$LinkSkillPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many LinkSkills.
+     * @param {LinkSkillCreateManyArgs} args - Arguments to create many LinkSkills.
+     * @example
+     * // Create many LinkSkills
+     * const linkSkill = await prisma.linkSkill.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends LinkSkillCreateManyArgs>(args?: SelectSubset<T, LinkSkillCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many LinkSkills and returns the data saved in the database.
+     * @param {LinkSkillCreateManyAndReturnArgs} args - Arguments to create many LinkSkills.
+     * @example
+     * // Create many LinkSkills
+     * const linkSkill = await prisma.linkSkill.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many LinkSkills and only return the `id`
+     * const linkSkillWithIdOnly = await prisma.linkSkill.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends LinkSkillCreateManyAndReturnArgs>(args?: SelectSubset<T, LinkSkillCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LinkSkillPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a LinkSkill.
+     * @param {LinkSkillDeleteArgs} args - Arguments to delete one LinkSkill.
+     * @example
+     * // Delete one LinkSkill
+     * const LinkSkill = await prisma.linkSkill.delete({
+     *   where: {
+     *     // ... filter to delete one LinkSkill
+     *   }
+     * })
+     *
+     */
+    delete<T extends LinkSkillDeleteArgs>(args: SelectSubset<T, LinkSkillDeleteArgs<ExtArgs>>): Prisma__LinkSkillClient<$Result.GetResult<Prisma.$LinkSkillPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one LinkSkill.
+     * @param {LinkSkillUpdateArgs} args - Arguments to update one LinkSkill.
+     * @example
+     * // Update one LinkSkill
+     * const linkSkill = await prisma.linkSkill.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends LinkSkillUpdateArgs>(args: SelectSubset<T, LinkSkillUpdateArgs<ExtArgs>>): Prisma__LinkSkillClient<$Result.GetResult<Prisma.$LinkSkillPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more LinkSkills.
+     * @param {LinkSkillDeleteManyArgs} args - Arguments to filter LinkSkills to delete.
+     * @example
+     * // Delete a few LinkSkills
+     * const { count } = await prisma.linkSkill.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends LinkSkillDeleteManyArgs>(args?: SelectSubset<T, LinkSkillDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more LinkSkills.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LinkSkillUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many LinkSkills
+     * const linkSkill = await prisma.linkSkill.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends LinkSkillUpdateManyArgs>(args: SelectSubset<T, LinkSkillUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more LinkSkills and returns the data updated in the database.
+     * @param {LinkSkillUpdateManyAndReturnArgs} args - Arguments to update many LinkSkills.
+     * @example
+     * // Update many LinkSkills
+     * const linkSkill = await prisma.linkSkill.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more LinkSkills and only return the `id`
+     * const linkSkillWithIdOnly = await prisma.linkSkill.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends LinkSkillUpdateManyAndReturnArgs>(args: SelectSubset<T, LinkSkillUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LinkSkillPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one LinkSkill.
+     * @param {LinkSkillUpsertArgs} args - Arguments to update or create a LinkSkill.
+     * @example
+     * // Update or create a LinkSkill
+     * const linkSkill = await prisma.linkSkill.upsert({
+     *   create: {
+     *     // ... data to create a LinkSkill
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the LinkSkill we want to update
+     *   }
+     * })
+     */
+    upsert<T extends LinkSkillUpsertArgs>(args: SelectSubset<T, LinkSkillUpsertArgs<ExtArgs>>): Prisma__LinkSkillClient<$Result.GetResult<Prisma.$LinkSkillPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of LinkSkills.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LinkSkillCountArgs} args - Arguments to filter LinkSkills to count.
+     * @example
+     * // Count the number of LinkSkills
+     * const count = await prisma.linkSkill.count({
+     *   where: {
+     *     // ... the filter for the LinkSkills we want to count
+     *   }
+     * })
+    **/
+    count<T extends LinkSkillCountArgs>(
+      args?: Subset<T, LinkSkillCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], LinkSkillCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a LinkSkill.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LinkSkillAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends LinkSkillAggregateArgs>(args: Subset<T, LinkSkillAggregateArgs>): Prisma.PrismaPromise<GetLinkSkillAggregateType<T>>
+
+    /**
+     * Group by LinkSkill.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LinkSkillGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends LinkSkillGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: LinkSkillGroupByArgs['orderBy'] }
+        : { orderBy?: LinkSkillGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, LinkSkillGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetLinkSkillGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the LinkSkill model
+   */
+  readonly fields: LinkSkillFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for LinkSkill.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__LinkSkillClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    members<T extends LinkSkill$membersArgs<ExtArgs> = {}>(args?: Subset<T, LinkSkill$membersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LinkSkillMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the LinkSkill model
+   */
+  interface LinkSkillFieldRefs {
+    readonly id: FieldRef<"LinkSkill", 'BigInt'>
+    readonly name: FieldRef<"LinkSkill", 'String'>
+    readonly jobGroup: FieldRef<"LinkSkill", 'String'>
+    readonly job: FieldRef<"LinkSkill", 'String'>
+    readonly sortOrder: FieldRef<"LinkSkill", 'Int'>
+    readonly note: FieldRef<"LinkSkill", 'String'>
+    readonly createdAt: FieldRef<"LinkSkill", 'DateTime'>
+    readonly updatedAt: FieldRef<"LinkSkill", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * LinkSkill findUnique
+   */
+  export type LinkSkillFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkill
+     */
+    select?: LinkSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkill
+     */
+    omit?: LinkSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which LinkSkill to fetch.
+     */
+    where: LinkSkillWhereUniqueInput
+  }
+
+  /**
+   * LinkSkill findUniqueOrThrow
+   */
+  export type LinkSkillFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkill
+     */
+    select?: LinkSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkill
+     */
+    omit?: LinkSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which LinkSkill to fetch.
+     */
+    where: LinkSkillWhereUniqueInput
+  }
+
+  /**
+   * LinkSkill findFirst
+   */
+  export type LinkSkillFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkill
+     */
+    select?: LinkSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkill
+     */
+    omit?: LinkSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which LinkSkill to fetch.
+     */
+    where?: LinkSkillWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of LinkSkills to fetch.
+     */
+    orderBy?: LinkSkillOrderByWithRelationInput | LinkSkillOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for LinkSkills.
+     */
+    cursor?: LinkSkillWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` LinkSkills from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` LinkSkills.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of LinkSkills.
+     */
+    distinct?: LinkSkillScalarFieldEnum | LinkSkillScalarFieldEnum[]
+  }
+
+  /**
+   * LinkSkill findFirstOrThrow
+   */
+  export type LinkSkillFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkill
+     */
+    select?: LinkSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkill
+     */
+    omit?: LinkSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which LinkSkill to fetch.
+     */
+    where?: LinkSkillWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of LinkSkills to fetch.
+     */
+    orderBy?: LinkSkillOrderByWithRelationInput | LinkSkillOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for LinkSkills.
+     */
+    cursor?: LinkSkillWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` LinkSkills from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` LinkSkills.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of LinkSkills.
+     */
+    distinct?: LinkSkillScalarFieldEnum | LinkSkillScalarFieldEnum[]
+  }
+
+  /**
+   * LinkSkill findMany
+   */
+  export type LinkSkillFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkill
+     */
+    select?: LinkSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkill
+     */
+    omit?: LinkSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which LinkSkills to fetch.
+     */
+    where?: LinkSkillWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of LinkSkills to fetch.
+     */
+    orderBy?: LinkSkillOrderByWithRelationInput | LinkSkillOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing LinkSkills.
+     */
+    cursor?: LinkSkillWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` LinkSkills from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` LinkSkills.
+     */
+    skip?: number
+    distinct?: LinkSkillScalarFieldEnum | LinkSkillScalarFieldEnum[]
+  }
+
+  /**
+   * LinkSkill create
+   */
+  export type LinkSkillCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkill
+     */
+    select?: LinkSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkill
+     */
+    omit?: LinkSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillInclude<ExtArgs> | null
+    /**
+     * The data needed to create a LinkSkill.
+     */
+    data: XOR<LinkSkillCreateInput, LinkSkillUncheckedCreateInput>
+  }
+
+  /**
+   * LinkSkill createMany
+   */
+  export type LinkSkillCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many LinkSkills.
+     */
+    data: LinkSkillCreateManyInput | LinkSkillCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * LinkSkill createManyAndReturn
+   */
+  export type LinkSkillCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkill
+     */
+    select?: LinkSkillSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkill
+     */
+    omit?: LinkSkillOmit<ExtArgs> | null
+    /**
+     * The data used to create many LinkSkills.
+     */
+    data: LinkSkillCreateManyInput | LinkSkillCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * LinkSkill update
+   */
+  export type LinkSkillUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkill
+     */
+    select?: LinkSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkill
+     */
+    omit?: LinkSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillInclude<ExtArgs> | null
+    /**
+     * The data needed to update a LinkSkill.
+     */
+    data: XOR<LinkSkillUpdateInput, LinkSkillUncheckedUpdateInput>
+    /**
+     * Choose, which LinkSkill to update.
+     */
+    where: LinkSkillWhereUniqueInput
+  }
+
+  /**
+   * LinkSkill updateMany
+   */
+  export type LinkSkillUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update LinkSkills.
+     */
+    data: XOR<LinkSkillUpdateManyMutationInput, LinkSkillUncheckedUpdateManyInput>
+    /**
+     * Filter which LinkSkills to update
+     */
+    where?: LinkSkillWhereInput
+    /**
+     * Limit how many LinkSkills to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * LinkSkill updateManyAndReturn
+   */
+  export type LinkSkillUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkill
+     */
+    select?: LinkSkillSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkill
+     */
+    omit?: LinkSkillOmit<ExtArgs> | null
+    /**
+     * The data used to update LinkSkills.
+     */
+    data: XOR<LinkSkillUpdateManyMutationInput, LinkSkillUncheckedUpdateManyInput>
+    /**
+     * Filter which LinkSkills to update
+     */
+    where?: LinkSkillWhereInput
+    /**
+     * Limit how many LinkSkills to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * LinkSkill upsert
+   */
+  export type LinkSkillUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkill
+     */
+    select?: LinkSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkill
+     */
+    omit?: LinkSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillInclude<ExtArgs> | null
+    /**
+     * The filter to search for the LinkSkill to update in case it exists.
+     */
+    where: LinkSkillWhereUniqueInput
+    /**
+     * In case the LinkSkill found by the `where` argument doesn't exist, create a new LinkSkill with this data.
+     */
+    create: XOR<LinkSkillCreateInput, LinkSkillUncheckedCreateInput>
+    /**
+     * In case the LinkSkill was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<LinkSkillUpdateInput, LinkSkillUncheckedUpdateInput>
+  }
+
+  /**
+   * LinkSkill delete
+   */
+  export type LinkSkillDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkill
+     */
+    select?: LinkSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkill
+     */
+    omit?: LinkSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillInclude<ExtArgs> | null
+    /**
+     * Filter which LinkSkill to delete.
+     */
+    where: LinkSkillWhereUniqueInput
+  }
+
+  /**
+   * LinkSkill deleteMany
+   */
+  export type LinkSkillDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which LinkSkills to delete
+     */
+    where?: LinkSkillWhereInput
+    /**
+     * Limit how many LinkSkills to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * LinkSkill.members
+   */
+  export type LinkSkill$membersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkillMember
+     */
+    select?: LinkSkillMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkillMember
+     */
+    omit?: LinkSkillMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillMemberInclude<ExtArgs> | null
+    where?: LinkSkillMemberWhereInput
+    orderBy?: LinkSkillMemberOrderByWithRelationInput | LinkSkillMemberOrderByWithRelationInput[]
+    cursor?: LinkSkillMemberWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: LinkSkillMemberScalarFieldEnum | LinkSkillMemberScalarFieldEnum[]
+  }
+
+  /**
+   * LinkSkill without action
+   */
+  export type LinkSkillDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkill
+     */
+    select?: LinkSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkill
+     */
+    omit?: LinkSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model LinkSkillMember
+   */
+
+  export type AggregateLinkSkillMember = {
+    _count: LinkSkillMemberCountAggregateOutputType | null
+    _avg: LinkSkillMemberAvgAggregateOutputType | null
+    _sum: LinkSkillMemberSumAggregateOutputType | null
+    _min: LinkSkillMemberMinAggregateOutputType | null
+    _max: LinkSkillMemberMaxAggregateOutputType | null
+  }
+
+  export type LinkSkillMemberAvgAggregateOutputType = {
+    linkId: number | null
+  }
+
+  export type LinkSkillMemberSumAggregateOutputType = {
+    linkId: bigint | null
+  }
+
+  export type LinkSkillMemberMinAggregateOutputType = {
+    linkId: bigint | null
+    skillId: string | null
+    skillName: string | null
+    jobId: string | null
+    role: string | null
+    variant: string | null
+  }
+
+  export type LinkSkillMemberMaxAggregateOutputType = {
+    linkId: bigint | null
+    skillId: string | null
+    skillName: string | null
+    jobId: string | null
+    role: string | null
+    variant: string | null
+  }
+
+  export type LinkSkillMemberCountAggregateOutputType = {
+    linkId: number
+    skillId: number
+    skillName: number
+    jobId: number
+    role: number
+    variant: number
+    _all: number
+  }
+
+
+  export type LinkSkillMemberAvgAggregateInputType = {
+    linkId?: true
+  }
+
+  export type LinkSkillMemberSumAggregateInputType = {
+    linkId?: true
+  }
+
+  export type LinkSkillMemberMinAggregateInputType = {
+    linkId?: true
+    skillId?: true
+    skillName?: true
+    jobId?: true
+    role?: true
+    variant?: true
+  }
+
+  export type LinkSkillMemberMaxAggregateInputType = {
+    linkId?: true
+    skillId?: true
+    skillName?: true
+    jobId?: true
+    role?: true
+    variant?: true
+  }
+
+  export type LinkSkillMemberCountAggregateInputType = {
+    linkId?: true
+    skillId?: true
+    skillName?: true
+    jobId?: true
+    role?: true
+    variant?: true
+    _all?: true
+  }
+
+  export type LinkSkillMemberAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which LinkSkillMember to aggregate.
+     */
+    where?: LinkSkillMemberWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of LinkSkillMembers to fetch.
+     */
+    orderBy?: LinkSkillMemberOrderByWithRelationInput | LinkSkillMemberOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: LinkSkillMemberWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` LinkSkillMembers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` LinkSkillMembers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned LinkSkillMembers
+    **/
+    _count?: true | LinkSkillMemberCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: LinkSkillMemberAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: LinkSkillMemberSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: LinkSkillMemberMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: LinkSkillMemberMaxAggregateInputType
+  }
+
+  export type GetLinkSkillMemberAggregateType<T extends LinkSkillMemberAggregateArgs> = {
+        [P in keyof T & keyof AggregateLinkSkillMember]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateLinkSkillMember[P]>
+      : GetScalarType<T[P], AggregateLinkSkillMember[P]>
+  }
+
+
+
+
+  export type LinkSkillMemberGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: LinkSkillMemberWhereInput
+    orderBy?: LinkSkillMemberOrderByWithAggregationInput | LinkSkillMemberOrderByWithAggregationInput[]
+    by: LinkSkillMemberScalarFieldEnum[] | LinkSkillMemberScalarFieldEnum
+    having?: LinkSkillMemberScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: LinkSkillMemberCountAggregateInputType | true
+    _avg?: LinkSkillMemberAvgAggregateInputType
+    _sum?: LinkSkillMemberSumAggregateInputType
+    _min?: LinkSkillMemberMinAggregateInputType
+    _max?: LinkSkillMemberMaxAggregateInputType
+  }
+
+  export type LinkSkillMemberGroupByOutputType = {
+    linkId: bigint
+    skillId: string
+    skillName: string
+    jobId: string
+    role: string
+    variant: string | null
+    _count: LinkSkillMemberCountAggregateOutputType | null
+    _avg: LinkSkillMemberAvgAggregateOutputType | null
+    _sum: LinkSkillMemberSumAggregateOutputType | null
+    _min: LinkSkillMemberMinAggregateOutputType | null
+    _max: LinkSkillMemberMaxAggregateOutputType | null
+  }
+
+  type GetLinkSkillMemberGroupByPayload<T extends LinkSkillMemberGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<LinkSkillMemberGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof LinkSkillMemberGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], LinkSkillMemberGroupByOutputType[P]>
+            : GetScalarType<T[P], LinkSkillMemberGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type LinkSkillMemberSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    linkId?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    jobId?: boolean
+    role?: boolean
+    variant?: boolean
+    link?: boolean | LinkSkillDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["linkSkillMember"]>
+
+  export type LinkSkillMemberSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    linkId?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    jobId?: boolean
+    role?: boolean
+    variant?: boolean
+    link?: boolean | LinkSkillDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["linkSkillMember"]>
+
+  export type LinkSkillMemberSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    linkId?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    jobId?: boolean
+    role?: boolean
+    variant?: boolean
+    link?: boolean | LinkSkillDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["linkSkillMember"]>
+
+  export type LinkSkillMemberSelectScalar = {
+    linkId?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    jobId?: boolean
+    role?: boolean
+    variant?: boolean
+  }
+
+  export type LinkSkillMemberOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"linkId" | "skillId" | "skillName" | "jobId" | "role" | "variant", ExtArgs["result"]["linkSkillMember"]>
+  export type LinkSkillMemberInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    link?: boolean | LinkSkillDefaultArgs<ExtArgs>
+  }
+  export type LinkSkillMemberIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    link?: boolean | LinkSkillDefaultArgs<ExtArgs>
+  }
+  export type LinkSkillMemberIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    link?: boolean | LinkSkillDefaultArgs<ExtArgs>
+  }
+
+  export type $LinkSkillMemberPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "LinkSkillMember"
+    objects: {
+      link: Prisma.$LinkSkillPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      linkId: bigint
+      skillId: string
+      skillName: string
+      jobId: string
+      role: string
+      variant: string | null
+    }, ExtArgs["result"]["linkSkillMember"]>
+    composites: {}
+  }
+
+  type LinkSkillMemberGetPayload<S extends boolean | null | undefined | LinkSkillMemberDefaultArgs> = $Result.GetResult<Prisma.$LinkSkillMemberPayload, S>
+
+  type LinkSkillMemberCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<LinkSkillMemberFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: LinkSkillMemberCountAggregateInputType | true
+    }
+
+  export interface LinkSkillMemberDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['LinkSkillMember'], meta: { name: 'LinkSkillMember' } }
+    /**
+     * Find zero or one LinkSkillMember that matches the filter.
+     * @param {LinkSkillMemberFindUniqueArgs} args - Arguments to find a LinkSkillMember
+     * @example
+     * // Get one LinkSkillMember
+     * const linkSkillMember = await prisma.linkSkillMember.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends LinkSkillMemberFindUniqueArgs>(args: SelectSubset<T, LinkSkillMemberFindUniqueArgs<ExtArgs>>): Prisma__LinkSkillMemberClient<$Result.GetResult<Prisma.$LinkSkillMemberPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one LinkSkillMember that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {LinkSkillMemberFindUniqueOrThrowArgs} args - Arguments to find a LinkSkillMember
+     * @example
+     * // Get one LinkSkillMember
+     * const linkSkillMember = await prisma.linkSkillMember.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends LinkSkillMemberFindUniqueOrThrowArgs>(args: SelectSubset<T, LinkSkillMemberFindUniqueOrThrowArgs<ExtArgs>>): Prisma__LinkSkillMemberClient<$Result.GetResult<Prisma.$LinkSkillMemberPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first LinkSkillMember that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LinkSkillMemberFindFirstArgs} args - Arguments to find a LinkSkillMember
+     * @example
+     * // Get one LinkSkillMember
+     * const linkSkillMember = await prisma.linkSkillMember.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends LinkSkillMemberFindFirstArgs>(args?: SelectSubset<T, LinkSkillMemberFindFirstArgs<ExtArgs>>): Prisma__LinkSkillMemberClient<$Result.GetResult<Prisma.$LinkSkillMemberPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first LinkSkillMember that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LinkSkillMemberFindFirstOrThrowArgs} args - Arguments to find a LinkSkillMember
+     * @example
+     * // Get one LinkSkillMember
+     * const linkSkillMember = await prisma.linkSkillMember.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends LinkSkillMemberFindFirstOrThrowArgs>(args?: SelectSubset<T, LinkSkillMemberFindFirstOrThrowArgs<ExtArgs>>): Prisma__LinkSkillMemberClient<$Result.GetResult<Prisma.$LinkSkillMemberPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more LinkSkillMembers that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LinkSkillMemberFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all LinkSkillMembers
+     * const linkSkillMembers = await prisma.linkSkillMember.findMany()
+     *
+     * // Get first 10 LinkSkillMembers
+     * const linkSkillMembers = await prisma.linkSkillMember.findMany({ take: 10 })
+     *
+     * // Only select the `linkId`
+     * const linkSkillMemberWithLinkIdOnly = await prisma.linkSkillMember.findMany({ select: { linkId: true } })
+     *
+     */
+    findMany<T extends LinkSkillMemberFindManyArgs>(args?: SelectSubset<T, LinkSkillMemberFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LinkSkillMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a LinkSkillMember.
+     * @param {LinkSkillMemberCreateArgs} args - Arguments to create a LinkSkillMember.
+     * @example
+     * // Create one LinkSkillMember
+     * const LinkSkillMember = await prisma.linkSkillMember.create({
+     *   data: {
+     *     // ... data to create a LinkSkillMember
+     *   }
+     * })
+     *
+     */
+    create<T extends LinkSkillMemberCreateArgs>(args: SelectSubset<T, LinkSkillMemberCreateArgs<ExtArgs>>): Prisma__LinkSkillMemberClient<$Result.GetResult<Prisma.$LinkSkillMemberPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many LinkSkillMembers.
+     * @param {LinkSkillMemberCreateManyArgs} args - Arguments to create many LinkSkillMembers.
+     * @example
+     * // Create many LinkSkillMembers
+     * const linkSkillMember = await prisma.linkSkillMember.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends LinkSkillMemberCreateManyArgs>(args?: SelectSubset<T, LinkSkillMemberCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many LinkSkillMembers and returns the data saved in the database.
+     * @param {LinkSkillMemberCreateManyAndReturnArgs} args - Arguments to create many LinkSkillMembers.
+     * @example
+     * // Create many LinkSkillMembers
+     * const linkSkillMember = await prisma.linkSkillMember.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many LinkSkillMembers and only return the `linkId`
+     * const linkSkillMemberWithLinkIdOnly = await prisma.linkSkillMember.createManyAndReturn({
+     *   select: { linkId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends LinkSkillMemberCreateManyAndReturnArgs>(args?: SelectSubset<T, LinkSkillMemberCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LinkSkillMemberPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a LinkSkillMember.
+     * @param {LinkSkillMemberDeleteArgs} args - Arguments to delete one LinkSkillMember.
+     * @example
+     * // Delete one LinkSkillMember
+     * const LinkSkillMember = await prisma.linkSkillMember.delete({
+     *   where: {
+     *     // ... filter to delete one LinkSkillMember
+     *   }
+     * })
+     *
+     */
+    delete<T extends LinkSkillMemberDeleteArgs>(args: SelectSubset<T, LinkSkillMemberDeleteArgs<ExtArgs>>): Prisma__LinkSkillMemberClient<$Result.GetResult<Prisma.$LinkSkillMemberPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one LinkSkillMember.
+     * @param {LinkSkillMemberUpdateArgs} args - Arguments to update one LinkSkillMember.
+     * @example
+     * // Update one LinkSkillMember
+     * const linkSkillMember = await prisma.linkSkillMember.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends LinkSkillMemberUpdateArgs>(args: SelectSubset<T, LinkSkillMemberUpdateArgs<ExtArgs>>): Prisma__LinkSkillMemberClient<$Result.GetResult<Prisma.$LinkSkillMemberPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more LinkSkillMembers.
+     * @param {LinkSkillMemberDeleteManyArgs} args - Arguments to filter LinkSkillMembers to delete.
+     * @example
+     * // Delete a few LinkSkillMembers
+     * const { count } = await prisma.linkSkillMember.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends LinkSkillMemberDeleteManyArgs>(args?: SelectSubset<T, LinkSkillMemberDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more LinkSkillMembers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LinkSkillMemberUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many LinkSkillMembers
+     * const linkSkillMember = await prisma.linkSkillMember.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends LinkSkillMemberUpdateManyArgs>(args: SelectSubset<T, LinkSkillMemberUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more LinkSkillMembers and returns the data updated in the database.
+     * @param {LinkSkillMemberUpdateManyAndReturnArgs} args - Arguments to update many LinkSkillMembers.
+     * @example
+     * // Update many LinkSkillMembers
+     * const linkSkillMember = await prisma.linkSkillMember.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more LinkSkillMembers and only return the `linkId`
+     * const linkSkillMemberWithLinkIdOnly = await prisma.linkSkillMember.updateManyAndReturn({
+     *   select: { linkId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends LinkSkillMemberUpdateManyAndReturnArgs>(args: SelectSubset<T, LinkSkillMemberUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LinkSkillMemberPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one LinkSkillMember.
+     * @param {LinkSkillMemberUpsertArgs} args - Arguments to update or create a LinkSkillMember.
+     * @example
+     * // Update or create a LinkSkillMember
+     * const linkSkillMember = await prisma.linkSkillMember.upsert({
+     *   create: {
+     *     // ... data to create a LinkSkillMember
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the LinkSkillMember we want to update
+     *   }
+     * })
+     */
+    upsert<T extends LinkSkillMemberUpsertArgs>(args: SelectSubset<T, LinkSkillMemberUpsertArgs<ExtArgs>>): Prisma__LinkSkillMemberClient<$Result.GetResult<Prisma.$LinkSkillMemberPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of LinkSkillMembers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LinkSkillMemberCountArgs} args - Arguments to filter LinkSkillMembers to count.
+     * @example
+     * // Count the number of LinkSkillMembers
+     * const count = await prisma.linkSkillMember.count({
+     *   where: {
+     *     // ... the filter for the LinkSkillMembers we want to count
+     *   }
+     * })
+    **/
+    count<T extends LinkSkillMemberCountArgs>(
+      args?: Subset<T, LinkSkillMemberCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], LinkSkillMemberCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a LinkSkillMember.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LinkSkillMemberAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends LinkSkillMemberAggregateArgs>(args: Subset<T, LinkSkillMemberAggregateArgs>): Prisma.PrismaPromise<GetLinkSkillMemberAggregateType<T>>
+
+    /**
+     * Group by LinkSkillMember.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LinkSkillMemberGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends LinkSkillMemberGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: LinkSkillMemberGroupByArgs['orderBy'] }
+        : { orderBy?: LinkSkillMemberGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, LinkSkillMemberGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetLinkSkillMemberGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the LinkSkillMember model
+   */
+  readonly fields: LinkSkillMemberFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for LinkSkillMember.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__LinkSkillMemberClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    link<T extends LinkSkillDefaultArgs<ExtArgs> = {}>(args?: Subset<T, LinkSkillDefaultArgs<ExtArgs>>): Prisma__LinkSkillClient<$Result.GetResult<Prisma.$LinkSkillPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the LinkSkillMember model
+   */
+  interface LinkSkillMemberFieldRefs {
+    readonly linkId: FieldRef<"LinkSkillMember", 'BigInt'>
+    readonly skillId: FieldRef<"LinkSkillMember", 'String'>
+    readonly skillName: FieldRef<"LinkSkillMember", 'String'>
+    readonly jobId: FieldRef<"LinkSkillMember", 'String'>
+    readonly role: FieldRef<"LinkSkillMember", 'String'>
+    readonly variant: FieldRef<"LinkSkillMember", 'String'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * LinkSkillMember findUnique
+   */
+  export type LinkSkillMemberFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkillMember
+     */
+    select?: LinkSkillMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkillMember
+     */
+    omit?: LinkSkillMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which LinkSkillMember to fetch.
+     */
+    where: LinkSkillMemberWhereUniqueInput
+  }
+
+  /**
+   * LinkSkillMember findUniqueOrThrow
+   */
+  export type LinkSkillMemberFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkillMember
+     */
+    select?: LinkSkillMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkillMember
+     */
+    omit?: LinkSkillMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which LinkSkillMember to fetch.
+     */
+    where: LinkSkillMemberWhereUniqueInput
+  }
+
+  /**
+   * LinkSkillMember findFirst
+   */
+  export type LinkSkillMemberFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkillMember
+     */
+    select?: LinkSkillMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkillMember
+     */
+    omit?: LinkSkillMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which LinkSkillMember to fetch.
+     */
+    where?: LinkSkillMemberWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of LinkSkillMembers to fetch.
+     */
+    orderBy?: LinkSkillMemberOrderByWithRelationInput | LinkSkillMemberOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for LinkSkillMembers.
+     */
+    cursor?: LinkSkillMemberWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` LinkSkillMembers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` LinkSkillMembers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of LinkSkillMembers.
+     */
+    distinct?: LinkSkillMemberScalarFieldEnum | LinkSkillMemberScalarFieldEnum[]
+  }
+
+  /**
+   * LinkSkillMember findFirstOrThrow
+   */
+  export type LinkSkillMemberFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkillMember
+     */
+    select?: LinkSkillMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkillMember
+     */
+    omit?: LinkSkillMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which LinkSkillMember to fetch.
+     */
+    where?: LinkSkillMemberWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of LinkSkillMembers to fetch.
+     */
+    orderBy?: LinkSkillMemberOrderByWithRelationInput | LinkSkillMemberOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for LinkSkillMembers.
+     */
+    cursor?: LinkSkillMemberWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` LinkSkillMembers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` LinkSkillMembers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of LinkSkillMembers.
+     */
+    distinct?: LinkSkillMemberScalarFieldEnum | LinkSkillMemberScalarFieldEnum[]
+  }
+
+  /**
+   * LinkSkillMember findMany
+   */
+  export type LinkSkillMemberFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkillMember
+     */
+    select?: LinkSkillMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkillMember
+     */
+    omit?: LinkSkillMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which LinkSkillMembers to fetch.
+     */
+    where?: LinkSkillMemberWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of LinkSkillMembers to fetch.
+     */
+    orderBy?: LinkSkillMemberOrderByWithRelationInput | LinkSkillMemberOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing LinkSkillMembers.
+     */
+    cursor?: LinkSkillMemberWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` LinkSkillMembers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` LinkSkillMembers.
+     */
+    skip?: number
+    distinct?: LinkSkillMemberScalarFieldEnum | LinkSkillMemberScalarFieldEnum[]
+  }
+
+  /**
+   * LinkSkillMember create
+   */
+  export type LinkSkillMemberCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkillMember
+     */
+    select?: LinkSkillMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkillMember
+     */
+    omit?: LinkSkillMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillMemberInclude<ExtArgs> | null
+    /**
+     * The data needed to create a LinkSkillMember.
+     */
+    data: XOR<LinkSkillMemberCreateInput, LinkSkillMemberUncheckedCreateInput>
+  }
+
+  /**
+   * LinkSkillMember createMany
+   */
+  export type LinkSkillMemberCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many LinkSkillMembers.
+     */
+    data: LinkSkillMemberCreateManyInput | LinkSkillMemberCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * LinkSkillMember createManyAndReturn
+   */
+  export type LinkSkillMemberCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkillMember
+     */
+    select?: LinkSkillMemberSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkillMember
+     */
+    omit?: LinkSkillMemberOmit<ExtArgs> | null
+    /**
+     * The data used to create many LinkSkillMembers.
+     */
+    data: LinkSkillMemberCreateManyInput | LinkSkillMemberCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillMemberIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * LinkSkillMember update
+   */
+  export type LinkSkillMemberUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkillMember
+     */
+    select?: LinkSkillMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkillMember
+     */
+    omit?: LinkSkillMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillMemberInclude<ExtArgs> | null
+    /**
+     * The data needed to update a LinkSkillMember.
+     */
+    data: XOR<LinkSkillMemberUpdateInput, LinkSkillMemberUncheckedUpdateInput>
+    /**
+     * Choose, which LinkSkillMember to update.
+     */
+    where: LinkSkillMemberWhereUniqueInput
+  }
+
+  /**
+   * LinkSkillMember updateMany
+   */
+  export type LinkSkillMemberUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update LinkSkillMembers.
+     */
+    data: XOR<LinkSkillMemberUpdateManyMutationInput, LinkSkillMemberUncheckedUpdateManyInput>
+    /**
+     * Filter which LinkSkillMembers to update
+     */
+    where?: LinkSkillMemberWhereInput
+    /**
+     * Limit how many LinkSkillMembers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * LinkSkillMember updateManyAndReturn
+   */
+  export type LinkSkillMemberUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkillMember
+     */
+    select?: LinkSkillMemberSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkillMember
+     */
+    omit?: LinkSkillMemberOmit<ExtArgs> | null
+    /**
+     * The data used to update LinkSkillMembers.
+     */
+    data: XOR<LinkSkillMemberUpdateManyMutationInput, LinkSkillMemberUncheckedUpdateManyInput>
+    /**
+     * Filter which LinkSkillMembers to update
+     */
+    where?: LinkSkillMemberWhereInput
+    /**
+     * Limit how many LinkSkillMembers to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillMemberIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * LinkSkillMember upsert
+   */
+  export type LinkSkillMemberUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkillMember
+     */
+    select?: LinkSkillMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkillMember
+     */
+    omit?: LinkSkillMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillMemberInclude<ExtArgs> | null
+    /**
+     * The filter to search for the LinkSkillMember to update in case it exists.
+     */
+    where: LinkSkillMemberWhereUniqueInput
+    /**
+     * In case the LinkSkillMember found by the `where` argument doesn't exist, create a new LinkSkillMember with this data.
+     */
+    create: XOR<LinkSkillMemberCreateInput, LinkSkillMemberUncheckedCreateInput>
+    /**
+     * In case the LinkSkillMember was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<LinkSkillMemberUpdateInput, LinkSkillMemberUncheckedUpdateInput>
+  }
+
+  /**
+   * LinkSkillMember delete
+   */
+  export type LinkSkillMemberDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkillMember
+     */
+    select?: LinkSkillMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkillMember
+     */
+    omit?: LinkSkillMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillMemberInclude<ExtArgs> | null
+    /**
+     * Filter which LinkSkillMember to delete.
+     */
+    where: LinkSkillMemberWhereUniqueInput
+  }
+
+  /**
+   * LinkSkillMember deleteMany
+   */
+  export type LinkSkillMemberDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which LinkSkillMembers to delete
+     */
+    where?: LinkSkillMemberWhereInput
+    /**
+     * Limit how many LinkSkillMembers to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * LinkSkillMember without action
+   */
+  export type LinkSkillMemberDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LinkSkillMember
+     */
+    select?: LinkSkillMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LinkSkillMember
+     */
+    omit?: LinkSkillMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LinkSkillMemberInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model HiddenSkill
    */
 
@@ -48351,6 +50820,32 @@ export namespace Prisma {
   export type SkillGroupMemberScalarFieldEnum = (typeof SkillGroupMemberScalarFieldEnum)[keyof typeof SkillGroupMemberScalarFieldEnum]
 
 
+  export const LinkSkillScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    jobGroup: 'jobGroup',
+    job: 'job',
+    sortOrder: 'sortOrder',
+    note: 'note',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type LinkSkillScalarFieldEnum = (typeof LinkSkillScalarFieldEnum)[keyof typeof LinkSkillScalarFieldEnum]
+
+
+  export const LinkSkillMemberScalarFieldEnum: {
+    linkId: 'linkId',
+    skillId: 'skillId',
+    skillName: 'skillName',
+    jobId: 'jobId',
+    role: 'role',
+    variant: 'variant'
+  };
+
+  export type LinkSkillMemberScalarFieldEnum = (typeof LinkSkillMemberScalarFieldEnum)[keyof typeof LinkSkillMemberScalarFieldEnum]
+
+
   export const HiddenSkillScalarFieldEnum: {
     skillId: 'skillId',
     skillName: 'skillName',
@@ -51355,6 +53850,140 @@ export namespace Prisma {
     skillId?: StringWithAggregatesFilter<"SkillGroupMember"> | string
     skillName?: StringWithAggregatesFilter<"SkillGroupMember"> | string
     jobId?: StringWithAggregatesFilter<"SkillGroupMember"> | string
+  }
+
+  export type LinkSkillWhereInput = {
+    AND?: LinkSkillWhereInput | LinkSkillWhereInput[]
+    OR?: LinkSkillWhereInput[]
+    NOT?: LinkSkillWhereInput | LinkSkillWhereInput[]
+    id?: BigIntFilter<"LinkSkill"> | bigint | number
+    name?: StringFilter<"LinkSkill"> | string
+    jobGroup?: StringFilter<"LinkSkill"> | string
+    job?: StringFilter<"LinkSkill"> | string
+    sortOrder?: IntFilter<"LinkSkill"> | number
+    note?: StringNullableFilter<"LinkSkill"> | string | null
+    createdAt?: DateTimeFilter<"LinkSkill"> | Date | string
+    updatedAt?: DateTimeFilter<"LinkSkill"> | Date | string
+    members?: LinkSkillMemberListRelationFilter
+  }
+
+  export type LinkSkillOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    jobGroup?: SortOrder
+    job?: SortOrder
+    sortOrder?: SortOrder
+    note?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    members?: LinkSkillMemberOrderByRelationAggregateInput
+  }
+
+  export type LinkSkillWhereUniqueInput = Prisma.AtLeast<{
+    id?: bigint | number
+    name?: string
+    AND?: LinkSkillWhereInput | LinkSkillWhereInput[]
+    OR?: LinkSkillWhereInput[]
+    NOT?: LinkSkillWhereInput | LinkSkillWhereInput[]
+    jobGroup?: StringFilter<"LinkSkill"> | string
+    job?: StringFilter<"LinkSkill"> | string
+    sortOrder?: IntFilter<"LinkSkill"> | number
+    note?: StringNullableFilter<"LinkSkill"> | string | null
+    createdAt?: DateTimeFilter<"LinkSkill"> | Date | string
+    updatedAt?: DateTimeFilter<"LinkSkill"> | Date | string
+    members?: LinkSkillMemberListRelationFilter
+  }, "id" | "name">
+
+  export type LinkSkillOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    jobGroup?: SortOrder
+    job?: SortOrder
+    sortOrder?: SortOrder
+    note?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: LinkSkillCountOrderByAggregateInput
+    _avg?: LinkSkillAvgOrderByAggregateInput
+    _max?: LinkSkillMaxOrderByAggregateInput
+    _min?: LinkSkillMinOrderByAggregateInput
+    _sum?: LinkSkillSumOrderByAggregateInput
+  }
+
+  export type LinkSkillScalarWhereWithAggregatesInput = {
+    AND?: LinkSkillScalarWhereWithAggregatesInput | LinkSkillScalarWhereWithAggregatesInput[]
+    OR?: LinkSkillScalarWhereWithAggregatesInput[]
+    NOT?: LinkSkillScalarWhereWithAggregatesInput | LinkSkillScalarWhereWithAggregatesInput[]
+    id?: BigIntWithAggregatesFilter<"LinkSkill"> | bigint | number
+    name?: StringWithAggregatesFilter<"LinkSkill"> | string
+    jobGroup?: StringWithAggregatesFilter<"LinkSkill"> | string
+    job?: StringWithAggregatesFilter<"LinkSkill"> | string
+    sortOrder?: IntWithAggregatesFilter<"LinkSkill"> | number
+    note?: StringNullableWithAggregatesFilter<"LinkSkill"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"LinkSkill"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"LinkSkill"> | Date | string
+  }
+
+  export type LinkSkillMemberWhereInput = {
+    AND?: LinkSkillMemberWhereInput | LinkSkillMemberWhereInput[]
+    OR?: LinkSkillMemberWhereInput[]
+    NOT?: LinkSkillMemberWhereInput | LinkSkillMemberWhereInput[]
+    linkId?: BigIntFilter<"LinkSkillMember"> | bigint | number
+    skillId?: StringFilter<"LinkSkillMember"> | string
+    skillName?: StringFilter<"LinkSkillMember"> | string
+    jobId?: StringFilter<"LinkSkillMember"> | string
+    role?: StringFilter<"LinkSkillMember"> | string
+    variant?: StringNullableFilter<"LinkSkillMember"> | string | null
+    link?: XOR<LinkSkillScalarRelationFilter, LinkSkillWhereInput>
+  }
+
+  export type LinkSkillMemberOrderByWithRelationInput = {
+    linkId?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    jobId?: SortOrder
+    role?: SortOrder
+    variant?: SortOrderInput | SortOrder
+    link?: LinkSkillOrderByWithRelationInput
+  }
+
+  export type LinkSkillMemberWhereUniqueInput = Prisma.AtLeast<{
+    skillId?: string
+    AND?: LinkSkillMemberWhereInput | LinkSkillMemberWhereInput[]
+    OR?: LinkSkillMemberWhereInput[]
+    NOT?: LinkSkillMemberWhereInput | LinkSkillMemberWhereInput[]
+    linkId?: BigIntFilter<"LinkSkillMember"> | bigint | number
+    skillName?: StringFilter<"LinkSkillMember"> | string
+    jobId?: StringFilter<"LinkSkillMember"> | string
+    role?: StringFilter<"LinkSkillMember"> | string
+    variant?: StringNullableFilter<"LinkSkillMember"> | string | null
+    link?: XOR<LinkSkillScalarRelationFilter, LinkSkillWhereInput>
+  }, "skillId">
+
+  export type LinkSkillMemberOrderByWithAggregationInput = {
+    linkId?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    jobId?: SortOrder
+    role?: SortOrder
+    variant?: SortOrderInput | SortOrder
+    _count?: LinkSkillMemberCountOrderByAggregateInput
+    _avg?: LinkSkillMemberAvgOrderByAggregateInput
+    _max?: LinkSkillMemberMaxOrderByAggregateInput
+    _min?: LinkSkillMemberMinOrderByAggregateInput
+    _sum?: LinkSkillMemberSumOrderByAggregateInput
+  }
+
+  export type LinkSkillMemberScalarWhereWithAggregatesInput = {
+    AND?: LinkSkillMemberScalarWhereWithAggregatesInput | LinkSkillMemberScalarWhereWithAggregatesInput[]
+    OR?: LinkSkillMemberScalarWhereWithAggregatesInput[]
+    NOT?: LinkSkillMemberScalarWhereWithAggregatesInput | LinkSkillMemberScalarWhereWithAggregatesInput[]
+    linkId?: BigIntWithAggregatesFilter<"LinkSkillMember"> | bigint | number
+    skillId?: StringWithAggregatesFilter<"LinkSkillMember"> | string
+    skillName?: StringWithAggregatesFilter<"LinkSkillMember"> | string
+    jobId?: StringWithAggregatesFilter<"LinkSkillMember"> | string
+    role?: StringWithAggregatesFilter<"LinkSkillMember"> | string
+    variant?: StringNullableWithAggregatesFilter<"LinkSkillMember"> | string | null
   }
 
   export type HiddenSkillWhereInput = {
@@ -54611,6 +57240,149 @@ export namespace Prisma {
     jobId?: StringFieldUpdateOperationsInput | string
   }
 
+  export type LinkSkillCreateInput = {
+    id?: bigint | number
+    name: string
+    jobGroup: string
+    job: string
+    sortOrder: number
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: LinkSkillMemberCreateNestedManyWithoutLinkInput
+  }
+
+  export type LinkSkillUncheckedCreateInput = {
+    id?: bigint | number
+    name: string
+    jobGroup: string
+    job: string
+    sortOrder: number
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: LinkSkillMemberUncheckedCreateNestedManyWithoutLinkInput
+  }
+
+  export type LinkSkillUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    name?: StringFieldUpdateOperationsInput | string
+    jobGroup?: StringFieldUpdateOperationsInput | string
+    job?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: LinkSkillMemberUpdateManyWithoutLinkNestedInput
+  }
+
+  export type LinkSkillUncheckedUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    name?: StringFieldUpdateOperationsInput | string
+    jobGroup?: StringFieldUpdateOperationsInput | string
+    job?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: LinkSkillMemberUncheckedUpdateManyWithoutLinkNestedInput
+  }
+
+  export type LinkSkillCreateManyInput = {
+    id?: bigint | number
+    name: string
+    jobGroup: string
+    job: string
+    sortOrder: number
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type LinkSkillUpdateManyMutationInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    name?: StringFieldUpdateOperationsInput | string
+    jobGroup?: StringFieldUpdateOperationsInput | string
+    job?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LinkSkillUncheckedUpdateManyInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    name?: StringFieldUpdateOperationsInput | string
+    jobGroup?: StringFieldUpdateOperationsInput | string
+    job?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LinkSkillMemberCreateInput = {
+    skillId: string
+    skillName: string
+    jobId: string
+    role: string
+    variant?: string | null
+    link: LinkSkillCreateNestedOneWithoutMembersInput
+  }
+
+  export type LinkSkillMemberUncheckedCreateInput = {
+    linkId: bigint | number
+    skillId: string
+    skillName: string
+    jobId: string
+    role: string
+    variant?: string | null
+  }
+
+  export type LinkSkillMemberUpdateInput = {
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    variant?: NullableStringFieldUpdateOperationsInput | string | null
+    link?: LinkSkillUpdateOneRequiredWithoutMembersNestedInput
+  }
+
+  export type LinkSkillMemberUncheckedUpdateInput = {
+    linkId?: BigIntFieldUpdateOperationsInput | bigint | number
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    variant?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type LinkSkillMemberCreateManyInput = {
+    linkId: bigint | number
+    skillId: string
+    skillName: string
+    jobId: string
+    role: string
+    variant?: string | null
+  }
+
+  export type LinkSkillMemberUpdateManyMutationInput = {
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    variant?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type LinkSkillMemberUncheckedUpdateManyInput = {
+    linkId?: BigIntFieldUpdateOperationsInput | bigint | number
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    variant?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
   export type HiddenSkillCreateInput = {
     skillId: string
     skillName: string
@@ -57332,6 +60104,99 @@ export namespace Prisma {
     groupId?: SortOrder
   }
 
+  export type LinkSkillMemberListRelationFilter = {
+    every?: LinkSkillMemberWhereInput
+    some?: LinkSkillMemberWhereInput
+    none?: LinkSkillMemberWhereInput
+  }
+
+  export type LinkSkillMemberOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type LinkSkillCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    jobGroup?: SortOrder
+    job?: SortOrder
+    sortOrder?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type LinkSkillAvgOrderByAggregateInput = {
+    id?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type LinkSkillMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    jobGroup?: SortOrder
+    job?: SortOrder
+    sortOrder?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type LinkSkillMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    jobGroup?: SortOrder
+    job?: SortOrder
+    sortOrder?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type LinkSkillSumOrderByAggregateInput = {
+    id?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type LinkSkillScalarRelationFilter = {
+    is?: LinkSkillWhereInput
+    isNot?: LinkSkillWhereInput
+  }
+
+  export type LinkSkillMemberCountOrderByAggregateInput = {
+    linkId?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    jobId?: SortOrder
+    role?: SortOrder
+    variant?: SortOrder
+  }
+
+  export type LinkSkillMemberAvgOrderByAggregateInput = {
+    linkId?: SortOrder
+  }
+
+  export type LinkSkillMemberMaxOrderByAggregateInput = {
+    linkId?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    jobId?: SortOrder
+    role?: SortOrder
+    variant?: SortOrder
+  }
+
+  export type LinkSkillMemberMinOrderByAggregateInput = {
+    linkId?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    jobId?: SortOrder
+    role?: SortOrder
+    variant?: SortOrder
+  }
+
+  export type LinkSkillMemberSumOrderByAggregateInput = {
+    linkId?: SortOrder
+  }
+
   export type HiddenSkillCountOrderByAggregateInput = {
     skillId?: SortOrder
     skillName?: SortOrder
@@ -59130,6 +61995,62 @@ export namespace Prisma {
     upsert?: SkillGroupUpsertWithoutMembersInput
     connect?: SkillGroupWhereUniqueInput
     update?: XOR<XOR<SkillGroupUpdateToOneWithWhereWithoutMembersInput, SkillGroupUpdateWithoutMembersInput>, SkillGroupUncheckedUpdateWithoutMembersInput>
+  }
+
+  export type LinkSkillMemberCreateNestedManyWithoutLinkInput = {
+    create?: XOR<LinkSkillMemberCreateWithoutLinkInput, LinkSkillMemberUncheckedCreateWithoutLinkInput> | LinkSkillMemberCreateWithoutLinkInput[] | LinkSkillMemberUncheckedCreateWithoutLinkInput[]
+    connectOrCreate?: LinkSkillMemberCreateOrConnectWithoutLinkInput | LinkSkillMemberCreateOrConnectWithoutLinkInput[]
+    createMany?: LinkSkillMemberCreateManyLinkInputEnvelope
+    connect?: LinkSkillMemberWhereUniqueInput | LinkSkillMemberWhereUniqueInput[]
+  }
+
+  export type LinkSkillMemberUncheckedCreateNestedManyWithoutLinkInput = {
+    create?: XOR<LinkSkillMemberCreateWithoutLinkInput, LinkSkillMemberUncheckedCreateWithoutLinkInput> | LinkSkillMemberCreateWithoutLinkInput[] | LinkSkillMemberUncheckedCreateWithoutLinkInput[]
+    connectOrCreate?: LinkSkillMemberCreateOrConnectWithoutLinkInput | LinkSkillMemberCreateOrConnectWithoutLinkInput[]
+    createMany?: LinkSkillMemberCreateManyLinkInputEnvelope
+    connect?: LinkSkillMemberWhereUniqueInput | LinkSkillMemberWhereUniqueInput[]
+  }
+
+  export type LinkSkillMemberUpdateManyWithoutLinkNestedInput = {
+    create?: XOR<LinkSkillMemberCreateWithoutLinkInput, LinkSkillMemberUncheckedCreateWithoutLinkInput> | LinkSkillMemberCreateWithoutLinkInput[] | LinkSkillMemberUncheckedCreateWithoutLinkInput[]
+    connectOrCreate?: LinkSkillMemberCreateOrConnectWithoutLinkInput | LinkSkillMemberCreateOrConnectWithoutLinkInput[]
+    upsert?: LinkSkillMemberUpsertWithWhereUniqueWithoutLinkInput | LinkSkillMemberUpsertWithWhereUniqueWithoutLinkInput[]
+    createMany?: LinkSkillMemberCreateManyLinkInputEnvelope
+    set?: LinkSkillMemberWhereUniqueInput | LinkSkillMemberWhereUniqueInput[]
+    disconnect?: LinkSkillMemberWhereUniqueInput | LinkSkillMemberWhereUniqueInput[]
+    delete?: LinkSkillMemberWhereUniqueInput | LinkSkillMemberWhereUniqueInput[]
+    connect?: LinkSkillMemberWhereUniqueInput | LinkSkillMemberWhereUniqueInput[]
+    update?: LinkSkillMemberUpdateWithWhereUniqueWithoutLinkInput | LinkSkillMemberUpdateWithWhereUniqueWithoutLinkInput[]
+    updateMany?: LinkSkillMemberUpdateManyWithWhereWithoutLinkInput | LinkSkillMemberUpdateManyWithWhereWithoutLinkInput[]
+    deleteMany?: LinkSkillMemberScalarWhereInput | LinkSkillMemberScalarWhereInput[]
+  }
+
+  export type LinkSkillMemberUncheckedUpdateManyWithoutLinkNestedInput = {
+    create?: XOR<LinkSkillMemberCreateWithoutLinkInput, LinkSkillMemberUncheckedCreateWithoutLinkInput> | LinkSkillMemberCreateWithoutLinkInput[] | LinkSkillMemberUncheckedCreateWithoutLinkInput[]
+    connectOrCreate?: LinkSkillMemberCreateOrConnectWithoutLinkInput | LinkSkillMemberCreateOrConnectWithoutLinkInput[]
+    upsert?: LinkSkillMemberUpsertWithWhereUniqueWithoutLinkInput | LinkSkillMemberUpsertWithWhereUniqueWithoutLinkInput[]
+    createMany?: LinkSkillMemberCreateManyLinkInputEnvelope
+    set?: LinkSkillMemberWhereUniqueInput | LinkSkillMemberWhereUniqueInput[]
+    disconnect?: LinkSkillMemberWhereUniqueInput | LinkSkillMemberWhereUniqueInput[]
+    delete?: LinkSkillMemberWhereUniqueInput | LinkSkillMemberWhereUniqueInput[]
+    connect?: LinkSkillMemberWhereUniqueInput | LinkSkillMemberWhereUniqueInput[]
+    update?: LinkSkillMemberUpdateWithWhereUniqueWithoutLinkInput | LinkSkillMemberUpdateWithWhereUniqueWithoutLinkInput[]
+    updateMany?: LinkSkillMemberUpdateManyWithWhereWithoutLinkInput | LinkSkillMemberUpdateManyWithWhereWithoutLinkInput[]
+    deleteMany?: LinkSkillMemberScalarWhereInput | LinkSkillMemberScalarWhereInput[]
+  }
+
+  export type LinkSkillCreateNestedOneWithoutMembersInput = {
+    create?: XOR<LinkSkillCreateWithoutMembersInput, LinkSkillUncheckedCreateWithoutMembersInput>
+    connectOrCreate?: LinkSkillCreateOrConnectWithoutMembersInput
+    connect?: LinkSkillWhereUniqueInput
+  }
+
+  export type LinkSkillUpdateOneRequiredWithoutMembersNestedInput = {
+    create?: XOR<LinkSkillCreateWithoutMembersInput, LinkSkillUncheckedCreateWithoutMembersInput>
+    connectOrCreate?: LinkSkillCreateOrConnectWithoutMembersInput
+    upsert?: LinkSkillUpsertWithoutMembersInput
+    connect?: LinkSkillWhereUniqueInput
+    update?: XOR<XOR<LinkSkillUpdateToOneWithWhereWithoutMembersInput, LinkSkillUpdateWithoutMembersInput>, LinkSkillUncheckedUpdateWithoutMembersInput>
   }
 
   export type NestedBigIntFilter<$PrismaModel = never> = {
@@ -63519,6 +66440,120 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type LinkSkillMemberCreateWithoutLinkInput = {
+    skillId: string
+    skillName: string
+    jobId: string
+    role: string
+    variant?: string | null
+  }
+
+  export type LinkSkillMemberUncheckedCreateWithoutLinkInput = {
+    skillId: string
+    skillName: string
+    jobId: string
+    role: string
+    variant?: string | null
+  }
+
+  export type LinkSkillMemberCreateOrConnectWithoutLinkInput = {
+    where: LinkSkillMemberWhereUniqueInput
+    create: XOR<LinkSkillMemberCreateWithoutLinkInput, LinkSkillMemberUncheckedCreateWithoutLinkInput>
+  }
+
+  export type LinkSkillMemberCreateManyLinkInputEnvelope = {
+    data: LinkSkillMemberCreateManyLinkInput | LinkSkillMemberCreateManyLinkInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type LinkSkillMemberUpsertWithWhereUniqueWithoutLinkInput = {
+    where: LinkSkillMemberWhereUniqueInput
+    update: XOR<LinkSkillMemberUpdateWithoutLinkInput, LinkSkillMemberUncheckedUpdateWithoutLinkInput>
+    create: XOR<LinkSkillMemberCreateWithoutLinkInput, LinkSkillMemberUncheckedCreateWithoutLinkInput>
+  }
+
+  export type LinkSkillMemberUpdateWithWhereUniqueWithoutLinkInput = {
+    where: LinkSkillMemberWhereUniqueInput
+    data: XOR<LinkSkillMemberUpdateWithoutLinkInput, LinkSkillMemberUncheckedUpdateWithoutLinkInput>
+  }
+
+  export type LinkSkillMemberUpdateManyWithWhereWithoutLinkInput = {
+    where: LinkSkillMemberScalarWhereInput
+    data: XOR<LinkSkillMemberUpdateManyMutationInput, LinkSkillMemberUncheckedUpdateManyWithoutLinkInput>
+  }
+
+  export type LinkSkillMemberScalarWhereInput = {
+    AND?: LinkSkillMemberScalarWhereInput | LinkSkillMemberScalarWhereInput[]
+    OR?: LinkSkillMemberScalarWhereInput[]
+    NOT?: LinkSkillMemberScalarWhereInput | LinkSkillMemberScalarWhereInput[]
+    linkId?: BigIntFilter<"LinkSkillMember"> | bigint | number
+    skillId?: StringFilter<"LinkSkillMember"> | string
+    skillName?: StringFilter<"LinkSkillMember"> | string
+    jobId?: StringFilter<"LinkSkillMember"> | string
+    role?: StringFilter<"LinkSkillMember"> | string
+    variant?: StringNullableFilter<"LinkSkillMember"> | string | null
+  }
+
+  export type LinkSkillCreateWithoutMembersInput = {
+    id?: bigint | number
+    name: string
+    jobGroup: string
+    job: string
+    sortOrder: number
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type LinkSkillUncheckedCreateWithoutMembersInput = {
+    id?: bigint | number
+    name: string
+    jobGroup: string
+    job: string
+    sortOrder: number
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type LinkSkillCreateOrConnectWithoutMembersInput = {
+    where: LinkSkillWhereUniqueInput
+    create: XOR<LinkSkillCreateWithoutMembersInput, LinkSkillUncheckedCreateWithoutMembersInput>
+  }
+
+  export type LinkSkillUpsertWithoutMembersInput = {
+    update: XOR<LinkSkillUpdateWithoutMembersInput, LinkSkillUncheckedUpdateWithoutMembersInput>
+    create: XOR<LinkSkillCreateWithoutMembersInput, LinkSkillUncheckedCreateWithoutMembersInput>
+    where?: LinkSkillWhereInput
+  }
+
+  export type LinkSkillUpdateToOneWithWhereWithoutMembersInput = {
+    where?: LinkSkillWhereInput
+    data: XOR<LinkSkillUpdateWithoutMembersInput, LinkSkillUncheckedUpdateWithoutMembersInput>
+  }
+
+  export type LinkSkillUpdateWithoutMembersInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    name?: StringFieldUpdateOperationsInput | string
+    jobGroup?: StringFieldUpdateOperationsInput | string
+    job?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LinkSkillUncheckedUpdateWithoutMembersInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    name?: StringFieldUpdateOperationsInput | string
+    jobGroup?: StringFieldUpdateOperationsInput | string
+    job?: StringFieldUpdateOperationsInput | string
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type RankingRawPageCreateManyRunInput = {
     id?: bigint | number
     rankingDate: string
@@ -64907,6 +67942,38 @@ export namespace Prisma {
     skillId?: StringFieldUpdateOperationsInput | string
     skillName?: StringFieldUpdateOperationsInput | string
     jobId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type LinkSkillMemberCreateManyLinkInput = {
+    skillId: string
+    skillName: string
+    jobId: string
+    role: string
+    variant?: string | null
+  }
+
+  export type LinkSkillMemberUpdateWithoutLinkInput = {
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    variant?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type LinkSkillMemberUncheckedUpdateWithoutLinkInput = {
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    variant?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type LinkSkillMemberUncheckedUpdateManyWithoutLinkInput = {
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    variant?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
 

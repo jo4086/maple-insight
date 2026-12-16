@@ -289,3 +289,11 @@
 - 개발 DB 적용은 하지 않았다(별도 승인 대기). REQ004 GOAL·ROADMAP은 완료 처리하지 않는다.
 - 2026-12-15 사용자 승인으로 개발 DB에 `migrate deploy` 적용. `migrate status` up to date, 새 테이블 5개 생성·빈 상태를 읽기 전용으로 확인했다.
 - 이어서 `create`에 `hidden`·`hiddenReason`·`note`를 받고 목록에 `updatedAt`을 돌려주게 했다(「묶고 숨기기」 한 transaction). `updated_at`은 DB가 정한다. 단위 5개, 임시 DB scratch 1개, typecheck·lint·build 통과.
+
+## REQ004 링크 스킬 관계 (2026-12-16)
+
+- 사용자 확인 규칙: 0차 jobID 링크는 본인용, 80만번대는 넘겨받은 직업용. 상세는 [link-skills.md](REQUESTS/REQ004/link-skills.md).
+- 묶음 정리: 링크 skillID 107개 중 묶여 있던 8개 묶음(하이브리드 로직·와일드 레이지·인텐시브 인썰트·노블레스·무아·강체·판단·커버넌트)을 해체하고 107개 모두 단독으로 저장(한 transaction). 해체 전 상태는 `~/archive/skill-groups-link-before-2026-12-16.json`과 `skill_group_revisions`에 남아 있다.
+- 새 테이블 `game_rule.link_skills`·`link_skill_members`(migration `20261216100000_add_link_skills`, additive). repository `admin/link-skill.repo.ts`(검증·목록·멱등 seed, 이미 있는 링크는 덮어쓰지 않고 differing 보고).
+- 검증: 단위 2개, data-admin seed 입력 테스트 1개(31개·107개, role 800000 기준). 임시 DB `maple_job_class_scratch`에 `migrate deploy`, `migrate diff`는 기존 `game_data_versions.updated_at` 차이만. seed 2회(31 inserted → 31 unchanged).
+- 개발 DB: 사용자 승인으로 `migrate deploy` 후 `seed:link-skills` 2회(31 inserted → 31 unchanged). 링크 31·구성 107(본인용 48·링크용 59), `migrate status` 최신.

@@ -551,6 +551,26 @@ exports.Prisma.SkillGroupMemberScalarFieldEnum = {
   jobId: 'jobId'
 };
 
+exports.Prisma.LinkSkillScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  jobGroup: 'jobGroup',
+  job: 'job',
+  sortOrder: 'sortOrder',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LinkSkillMemberScalarFieldEnum = {
+  linkId: 'linkId',
+  skillId: 'skillId',
+  skillName: 'skillName',
+  jobId: 'jobId',
+  role: 'role',
+  variant: 'variant'
+};
+
 exports.Prisma.HiddenSkillScalarFieldEnum = {
   skillId: 'skillId',
   skillName: 'skillName',
@@ -644,6 +664,8 @@ exports.Prisma.ModelName = {
   JobClassRevision: 'JobClassRevision',
   SkillGroup: 'SkillGroup',
   SkillGroupMember: 'SkillGroupMember',
+  LinkSkill: 'LinkSkill',
+  LinkSkillMember: 'LinkSkillMember',
   HiddenSkill: 'HiddenSkill',
   SkillGroupRevision: 'SkillGroupRevision',
   HiddenSkillRevision: 'HiddenSkillRevision'

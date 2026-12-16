@@ -784,6 +784,41 @@ model SkillGroupMember {
 }
 
 /// INFO:
+/// 링크 스킬 하나(예: 데들리 인스팅트). 보유 직업 본인용(owner)과 넘겨받은 직업용(receiver) skillID를 잇는다.
+model LinkSkill {
+  id        BigInt             @id @default(autoincrement())
+  name      String             @unique
+  jobGroup  String             @map("job_group")
+  job       String
+  sortOrder Int                @map("sort_order")
+  note      String?
+  createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  members   LinkSkillMember[]
+
+  @@map("link_skills")
+  @@schema("game_rule")
+}
+
+/// INFO:
+/// - role owner: 링크 보유 직업의 0차 jobID(800000 미만). 그 직업이 접속했을 때 적용(3레벨 초월 추가 효과 포함).
+/// - role receiver: jobID 800000 이상. 다른 직업이 링크를 넘겨받았을 때 적용.
+/// - variant: `인빈서블 빌리프(히어로)` 같은 직업별 변형 이름. 없으면 null.
+model LinkSkillMember {
+  linkId    BigInt    @map("link_id")
+  skillId   String    @unique @map("skill_id")
+  skillName String    @map("skill_name")
+  jobId     String    @map("job_id")
+  role      String
+  variant   String?
+  link      LinkSkill @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@index([linkId])
+  @@map("link_skill_members")
+  @@schema("game_rule")
+}
+
+/// INFO:
 /// 묶이지 않은 스킬의 개별 숨김이다.
 model HiddenSkill {
   skillId   String   @id @map("skill_id")

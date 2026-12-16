@@ -48,6 +48,11 @@
       "import": "./dist/admin/skill-group.repo.cjs",
       "require": "./dist/admin/skill-group.repo.cjs"
     },
+    "./admin/link-skill": {
+      "types": "./dist/admin/link-skill.repo.d.ts",
+      "import": "./dist/admin/link-skill.repo.cjs",
+      "require": "./dist/admin/link-skill.repo.cjs"
+    },
     "./game-data-version": {
       "types": "./dist/domain/game-data-version.d.ts",
       "import": "./dist/domain/game-data-version.cjs",
