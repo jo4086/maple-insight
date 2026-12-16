@@ -132,7 +132,8 @@ function normalize(input: SkillGroupChanges) {
     create: (input.create ?? []).map((v, i) => {
       const path = `create[${i}]`;
       const items = members(v?.members, path);
-      check(items.length >= 2, path, 'expected at least two members');
+      // 구성 1개는 「단독」: 이름만 같은 다른 스킬과 묶지 않기로 확정한 스킬이다.
+      check(items.length >= 1, path, 'expected at least one member');
       const first = items.map((m) => m.skillId).reduce((a, b) => (BigInt(a) < BigInt(b) || (BigInt(a) === BigInt(b) && a < b) ? a : b));
       check(v.hidden === undefined || typeof v.hidden === 'boolean', path, 'expected boolean hidden');
       const hidden = v.hidden === true;
@@ -260,7 +261,7 @@ export async function applySkillGroupChanges(input: SkillGroupChanges) {
         const { key, add, remove } = patch;
         const remaining = new Map(before.members.map((m) => [m.skillId, m]));
         for (const id of remove) check(remaining.delete(id), key, `not a member: ${id}`);
-        check(remaining.size + add.length >= 2, key, 'expected at least two members');
+        check(remaining.size + add.length >= 1, key, 'expected at least one member');
         const visibility = await absorb(key, add);
         const name = patch.name ?? before.name;
         const note = patch.note === undefined ? before.note : patch.note;

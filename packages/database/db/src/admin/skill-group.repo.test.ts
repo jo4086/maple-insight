@@ -61,7 +61,7 @@ test('invalid inputs report their item before opening a transaction', async (t) 
   t.after(db.restore);
   for (const input of [
     { create: [{ name: ' ', members: create[0].members }] },
-    { create: [{ name: 'x', members: [skill('1')] }] },
+    { create: [{ name: 'x', members: [] }] },
     { create: [{ name: 'x', members: [skill('1'), skill('1')] }] },
     { hideSkills: [skill('12x')] },
     { showSkills: [''] },
@@ -80,7 +80,7 @@ test('rejects duplicate membership, grouped visibility, undersized groups and st
   await assert.rejects(apply({ create: [{ name: 'x', members: [skill('1'), skill('10')] }] }), /10 already belongs/);
   await assert.rejects(apply({ hideSkills: [skill('10')] }), SkillGroupValidationError);
   await assert.rejects(apply({ showSkills: ['10'] }), SkillGroupValidationError);
-  await assert.rejects(apply({ update: [{ ...ref, removeMembers: ['10'] }] }), SkillGroupValidationError);
+  await assert.rejects(apply({ update: [{ ...ref, removeMembers: ['10', '002'] }] }), SkillGroupValidationError);
   const edited = await apply({ update: [{ ...ref, name: 'new' }], hideGroups: [ref] });
   assert.equal(edited.groups[0].revision, 3);
   await assert.rejects(apply({ delete: [ref] }), SkillGroupConflictError);
@@ -112,6 +112,14 @@ test('adding a hidden skill transfers visibility and preserves the original key'
   await apply({ showGroups: [{ ...ref, expectedRevision: 2 }] });
   await apply({ delete: [{ ...ref, expectedRevision: 3 }] });
   assert.deepEqual(db.actions.slice(-2), ['show', 'delete']);
+});
+
+test('a single-member group records a standalone skill', async (t) => {
+  const db = fake();
+  t.after(db.restore);
+  const result = await apply({ create: [{ name: '단독', members: [skill('7')] }] });
+  assert.equal(result.groups[0].key, 'g7');
+  assert.equal(result.groups[0].members.length, 1);
 });
 
 test('creation can hide the new group and keep its note in one transaction', async (t) => {

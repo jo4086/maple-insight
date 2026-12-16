@@ -48,7 +48,7 @@ game_data 버전별 스킬과 FK를 두지 않는다(버전 독립). 존재 확�
 
 - `listSkillGroups()`: 묶음과 구성, `listHiddenSkills()`
 - `applySkillGroupChanges(changes)`: 한 transaction, 하나라도 실패하면 전부 되돌림.
-  - `create: { name, members: { skillId, skillName, jobId }[] }[]` — 구성 2개 이상, 이미 다른 묶음에 있는 skillID 거부
+  - `create: { name, members: { skillId, skillName, jobId }[] }[]` — 구성 1개 이상(1개는 「단독」 확정), 이미 다른 묶음에 있는 skillID 거부
   - `update: { key, expectedRevision, name?, note?, addMembers?, removeMembers? }[]` — 구성이 1개 이하가 되면 거부(해체는 delete)
   - `delete: { key, expectedRevision }[]`
   - `hideGroups`·`showGroups: { key, expectedRevision, reason? }[]`
