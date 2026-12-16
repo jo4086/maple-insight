@@ -182,6 +182,8 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
   const [selected, setSelected] = useState<string[]>([])
   const [expanded, setExpanded] = useState<string[]>([])
   const [showHidden, setShowHidden] = useState(!!focus)
+  // 「숨긴 항목만 보기」가 켜지면 「숨김 항목 보기」와 상관없이 숨긴 묶음만 보인다.
+  const [onlyHidden, setOnlyHidden] = useState(false)
   const hidden = new Set(data?.hidden.map((m) => m.skillId))
   const [selection, inspect] = useState<string>()
   const [openSections, setOpenSections] = useState<Section[]>([])
@@ -196,7 +198,10 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
   const candidates = data?.candidates.filter((r) => matches(r) && (!kind || r.kind === kind)) ?? []
   const groups =
     data?.groups.filter(
-      (g) => matches(g) && (showHidden || !g.hidden) && (!focus || g.key === focus)
+      (g) =>
+        matches(g) &&
+        (onlyHidden ? g.hidden : showHidden || !g.hidden) &&
+        (!focus || g.key === focus)
     ) ?? []
   const rows = grouped ? groups : candidates
   const ids = new Set(selected)
@@ -298,6 +303,20 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
               />
               숨김 항목 보기
             </label>
+            {grouped && (
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={onlyHidden}
+                  onChange={(e) => {
+                    setOnlyHidden(e.target.checked)
+                    clearSelection()
+                    inspect(undefined)
+                  }}
+                />
+                숨긴 항목만 보기
+              </label>
+            )}
             <span className="text-app-muted">{rows.length}개</span>
             <fieldset
               className="ml-auto flex items-center gap-2 disabled:[&_button]:cursor-not-allowed disabled:[&_button]:opacity-40"

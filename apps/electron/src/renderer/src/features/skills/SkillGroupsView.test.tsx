@@ -165,3 +165,50 @@ it('filters hidden members, inspects a skill and creates only the checked subset
     vi.unstubAllGlobals()
   }
 })
+
+it('shows only hidden groups when that filter is on, regardless of the show-hidden box', async () => {
+  const host = document.createElement('div')
+  const root = createRoot(host)
+  const members = [
+    { skillId: '1', jobId: '1', skillName: 'A' },
+    { skillId: '2', jobId: '2', skillName: 'A' }
+  ]
+  const group = { revision: 1, updatedAt: new Date(0), note: null, hiddenReason: null, members }
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('api', {
+    listSkillGroups: vi.fn().mockResolvedValue({
+      groups: [
+        { ...group, key: 'g1', name: '보이는 묶음', hidden: false },
+        { ...group, key: 'g2', name: '숨긴 묶음', hidden: true }
+      ],
+      hidden: [],
+      candidates: []
+    })
+  })
+  const box = (label: string) =>
+    [...host.querySelectorAll('label')]
+      .find((l) => l.textContent?.includes(label))!
+      .querySelector('input')!
+  try {
+    await act(async () =>
+      root.render(
+        <MemoryRouter initialEntries={['/?view=groups']}>
+          <SkillGroupsView version="1.2.421" />
+        </MemoryRouter>
+      )
+    )
+    expect(host.textContent).toContain('보이는 묶음')
+    expect(host.textContent).not.toContain('숨긴 묶음')
+    await act(async () => box('숨긴 항목만 보기').click())
+    expect(host.textContent).toContain('숨긴 묶음')
+    expect(host.textContent).not.toContain('보이는 묶음')
+    await act(async () => box('숨김 항목 보기').click())
+    expect(host.textContent).not.toContain('보이는 묶음')
+    await act(async () => box('숨긴 항목만 보기').click())
+    expect(host.textContent).toContain('보이는 묶음')
+    expect(host.textContent).toContain('숨긴 묶음')
+  } finally {
+    await act(async () => root.unmount())
+    vi.unstubAllGlobals()
+  }
+})
