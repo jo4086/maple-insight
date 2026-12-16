@@ -119,7 +119,7 @@ function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
   }, [level, max])
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2 py-3 [&_button]:rounded [&_button]:border [&_button]:border-app-border-strong [&_button]:bg-app-input [&_button]:whitespace-nowrap [&_button]:px-2 [&_button]:py-1 [&_button:disabled]:opacity-40">
+      <div className="flex flex-wrap items-center justify-center gap-2 py-3 [&_button]:rounded [&_button]:border [&_button]:border-app-border-strong [&_button]:bg-app-input [&_button]:whitespace-nowrap [&_button]:px-2 [&_button]:py-1 [&_button:disabled]:opacity-40">
         <button onClick={() => setValue('1')}>min</button>
         <button aria-label="이전 레벨" disabled={level === 1} {...hold(-1)}>
           &lt;
