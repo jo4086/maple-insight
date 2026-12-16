@@ -78,10 +78,15 @@ export function useSkillGroups(
           </button>
         </div>
       )}
+      {/* 자리를 차지하지 않게 가장 가까운 relative 영역 가운데에 띄운다(탭 전환 때 높이가 흔들리지 않게). */}
       {busy && (
-        <p role="status" className="text-small text-app-muted">
-          스킬 묶음 처리 중…
-        </p>
+        <div
+          role="status"
+          aria-label="스킬 묶음 처리 중"
+          className="pointer-events-none absolute inset-0 z-30 grid place-items-center"
+        >
+          <span className="size-8 animate-spin rounded-full border-4 border-app-border border-t-app-accent" />
+        </div>
       )}
       {undo && !busy && data && (
         <UndoToast

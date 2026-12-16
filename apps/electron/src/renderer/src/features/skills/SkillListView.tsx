@@ -305,7 +305,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
         selectedStage={selectedStage}
       />
 
-      <section aria-label="스킬 목록" className="min-w-0 p-4 max-[1199px]:border-r-0">
+      <section aria-label="스킬 목록" className="relative min-w-0 p-4 max-[1199px]:border-r-0">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-app-border pb-4">
           <div className="flex items-center gap-2">
             <strong className="mr-2 text-[18px] text-app-text">

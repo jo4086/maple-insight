@@ -269,7 +269,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
     apply({ changes: hidden ? { hideGroups: refs } : { showGroups: refs } })
   }
   return (
-    <section className="flex h-[calc(100vh-65px)] flex-col overflow-hidden px-7 py-5 text-small text-app-text">
+    <section className="relative flex h-[calc(100vh-65px)] flex-col overflow-hidden px-7 py-5 text-small text-app-text">
       <div className="flex items-end gap-1 border-b border-app-border-strong pt-2">
         <h2 className="mr-6 self-center pb-2 text-[18px] font-bold">스킬 묶음</h2>
         <div role="tablist" aria-label="스킬 묶음 보기" className="flex items-end gap-1">
