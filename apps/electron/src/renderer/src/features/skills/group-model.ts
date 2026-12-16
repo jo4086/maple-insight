@@ -20,6 +20,16 @@ export function createAction(rows: Candidate[], hideCreated: boolean): GroupActi
     hideCreated
   }
 }
+/** 고른 스킬을 하나씩 「단독」(구성 1개 묶음)으로 확정한다. 이름만 같은 다른 스킬과 묶지 않는다. */
+export function singleAction(rows: Candidate[]): GroupAction {
+  return {
+    changes: {
+      create: rows.flatMap(({ name, members }) =>
+        members.map((m) => ({ name, members: [member(m)] }))
+      )
+    }
+  }
+}
 export function simpleCandidates(rows: Candidate[]) {
   return rows.filter((row) => row.kind !== 'diff').map((row) => row.name)
 }

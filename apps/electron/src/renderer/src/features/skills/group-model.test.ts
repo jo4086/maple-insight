@@ -6,6 +6,7 @@ import { navigation } from '../navigation/model'
 import {
   simpleCandidates,
   createAction,
+  singleAction,
   visibility,
   filterSkills,
   visibilityAction,
@@ -57,6 +58,9 @@ it('selects simple candidates and sends only DB member fields', () => {
   expect(createAction([row], true)).toEqual({
     changes: { create: [{ name: 'A', members }] },
     hideCreated: true
+  })
+  expect(singleAction([row])).toEqual({
+    changes: { create: members.map((m) => ({ name: 'A', members: [m] })) }
   })
 })
 it('filters group and individual visibility separately from helper flags', () => {

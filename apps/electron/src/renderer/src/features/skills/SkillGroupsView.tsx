@@ -9,11 +9,17 @@ import {
 } from '../../../../shared/skill-groups'
 import { useCompareSplit } from '../compare/compare-split'
 
-import { createAction, simpleCandidates } from './group-model'
+import { createAction, simpleCandidates, singleAction } from './group-model'
 import type { SkillSourceSection as Section } from './source/skill-markup'
 import { SkillSourcePanel } from './source/SkillSourcePanel'
 import { useSkillGroups } from './useSkillGroups'
 
+type View = 'candidates' | 'groups' | 'singles'
+const views: [View, string][] = [
+  ['candidates', '후보'],
+  ['groups', '묶음'],
+  ['singles', '단독']
+]
 const labels = { copy: '복사본', same: '같은 공식', diff: '공식 여러 종' }
 const input = 'h-9 rounded-md border border-app-border-strong bg-app-input px-3'
 const bar = 'flex flex-wrap items-center gap-3 border-b border-app-border py-3'
@@ -113,10 +119,13 @@ function Details({
   function submit(hide: boolean) {
     if (members.length >= 2) apply(createAction([{ ...row, members }], hide))
   }
+  function single() {
+    if (members.length) apply(singleAction([{ ...row, members }]))
+  }
   if (!visible.length)
     return <p className="py-2 text-app-muted">모든 구성 스킬이 숨겨져 있습니다.</p>
   const cols =
-    'grid grid-cols-[36px_24px_96px_minmax(120px,1fr)_72px_minmax(80px,1fr)_160px] items-center gap-2'
+    'grid grid-cols-[36px_24px_96px_minmax(120px,1fr)_72px_minmax(40px,1fr)_208px] items-center gap-2'
   return (
     <div data-members className="border border-r-0 border-app-border-strong bg-app-bg">
       <div className={cols + ' h-8 border-b border-app-border pl-2 text-caption text-app-muted'}>
@@ -135,6 +144,13 @@ function Details({
           </button>
           <button disabled={members.length < 2} onClick={() => submit(true)}>
             묶고 숨기기
+          </button>
+          <button
+            disabled={!members.length}
+            title="체크한 스킬을 하나씩 단독으로 확정합니다"
+            onClick={single}
+          >
+            단독
           </button>
         </div>
       </div>
@@ -175,7 +191,15 @@ function Details({
 export function SkillGroupsView({ version }: { version: string }): React.JSX.Element {
   const [params, setParams] = useSearchParams()
   const focus = params.get('group')
-  const grouped = !!focus || params.get('view') === 'groups'
+  // 후보 | 묶음(구성 2개 이상) | 단독(구성 1개, 묶지 않기로 확정한 스킬)
+  const view = focus
+    ? 'groups'
+    : params.get('view') === 'singles'
+      ? 'singles'
+      : params.get('view') === 'groups'
+        ? 'groups'
+        : 'candidates'
+  const grouped = view !== 'candidates'
   // 정식 등록 직업의 1~3차 스킬은 직업마다 계산이 달라 후보에서 기본으로 뺀다.
   const [excludeLowStages, setExcludeLowStages] = useState(true)
   const { data, busy, status, run } = useSkillGroups(version, !grouped, excludeLowStages)
@@ -220,7 +244,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
       (g) =>
         matches(g) &&
         (onlyHidden ? g.hidden : showHidden || !g.hidden) &&
-        (!focus || g.key === focus)
+        (focus ? g.key === focus : (view === 'singles') === (g.members.length === 1))
     ) ?? []
   const rows = grouped ? groups : candidates
   const ids = new Set(selected)
@@ -232,9 +256,9 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
     inspect(undefined)
     void run(action)
   }
-  function tab(groups: boolean) {
+  function tab(next: View) {
     inspect(undefined)
-    setParams(groups ? { view: 'groups' } : {})
+    setParams(next === 'candidates' ? {} : { view: next })
     setQuery('')
     setKind('')
     setExpanded([])
@@ -246,26 +270,35 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
   }
   return (
     <section className="flex h-[calc(100vh-65px)] flex-col overflow-hidden px-7 py-5 text-small text-app-text">
-      <div className={bar}>
-        <h2 className="mr-4 text-[18px] font-bold">스킬 묶음</h2>
-        {['후보', '묶음'].map((label, i) => (
-          <button
-            key={label}
-            aria-pressed={grouped === !!i}
-            className={'w-28 shrink-0 ' + (grouped === !!i ? 'action-primary' : 'action-secondary')}
-            onClick={() => tab(!!i)}
-          >
-            {label} {i ? data?.groups.length : !grouped && data?.candidates.length}
-          </button>
-        ))}
-        <span className="ml-auto text-app-muted">{version || '버전을 선택하세요.'}</span>
+      <div className="flex items-end gap-1 border-b border-app-border-strong pt-2">
+        <h2 className="mr-6 self-center pb-2 text-[18px] font-bold">스킬 묶음</h2>
+        <div role="tablist" aria-label="스킬 묶음 보기" className="flex items-end gap-1">
+          {views.map(([value, label]) => (
+            <button
+              key={value}
+              role="tab"
+              aria-selected={view === value}
+              className="-mb-px h-9 w-28 shrink-0 rounded-t-md border border-app-border-strong bg-app-surface-2 text-app-muted hover:text-app-text aria-selected:h-10 aria-selected:border-t-2 aria-selected:border-t-app-accent aria-selected:border-b-app-bg aria-selected:bg-app-bg aria-selected:font-bold aria-selected:text-app-accent"
+              onClick={() => tab(value)}
+            >
+              {label}{' '}
+              {value === 'candidates'
+                ? !grouped && data?.candidates.length
+                : data?.groups.filter((g) => (value === 'singles') === (g.members.length === 1))
+                    .length}
+            </button>
+          ))}
+        </div>
+        <span className="ml-auto self-center pb-2 text-app-muted">
+          {version || '버전을 선택하세요.'}
+        </span>
       </div>
       {status}
       {data && (
         <fieldset disabled={busy} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className={bar}>
             {focus && (
-              <button className="action-secondary" onClick={() => tab(true)}>
+              <button className="action-secondary" onClick={() => tab('groups')}>
                 전체 묶음 보기
               </button>
             )}
@@ -376,11 +409,17 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                   <button
                     className="action-secondary"
                     onClick={() => {
-                      if (window.confirm(count + '개 묶음을 해체할까요?'))
+                      if (
+                        window.confirm(
+                          view === 'singles'
+                            ? count + '개 스킬의 단독 확정을 풀고 후보로 되돌릴까요?'
+                            : count + '개 묶음을 해체할까요?'
+                        )
+                      )
                         apply({ changes: { delete: picked.map(target) } })
                     }}
                   >
-                    해체
+                    {view === 'singles' ? '단독 해제' : '해체'}
                   </button>
                 </>
               ) : (
@@ -396,6 +435,13 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                     onClick={() => apply(createAction(choices, true))}
                   >
                     묶고 숨기기
+                  </button>
+                  <button
+                    className="action-secondary"
+                    title="고른 후보의 스킬을 하나씩 단독으로 확정합니다"
+                    onClick={() => apply(singleAction(choices))}
+                  >
+                    단독
                   </button>
                 </>
               )}
@@ -556,7 +602,8 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
               </table>
               {!rows.length && (
                 <p className="py-10 text-center text-app-muted">
-                  표시할 {grouped ? '묶음이' : '후보가'} 없습니다.
+                  표시할 {view === 'singles' ? '단독 스킬이' : grouped ? '묶음이' : '후보가'}{' '}
+                  없습니다.
                 </p>
               )}
             </div>

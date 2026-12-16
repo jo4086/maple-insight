@@ -116,9 +116,14 @@ it('filters hidden members, inspects a skill and creates only the checked subset
     expect(host.textContent).not.toContain('002')
     await click('label input')
     expect(host.textContent).toContain('002')
-    const submit = host.querySelector<HTMLButtonElement>('[data-member-actions] button:last-child')!
+    const submit = host.querySelector<HTMLButtonElement>(
+      '[data-member-actions] button:nth-child(2)'
+    )!
+    const single = host.querySelector<HTMLButtonElement>('[data-member-actions] button:last-child')!
+    expect(single.disabled).toBe(true)
     await click('[aria-label="001 선택"]')
     expect(submit.disabled).toBe(true)
+    expect(single.disabled).toBe(false)
     await click('[aria-label="003 선택"]')
     expect(submit.disabled).toBe(false)
     const parent = host.querySelector<HTMLInputElement>('[aria-label="A 선택"]')!
