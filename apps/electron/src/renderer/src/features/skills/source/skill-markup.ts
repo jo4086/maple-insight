@@ -8,12 +8,12 @@ const VAR = /^[A-Za-z][A-Za-z0-9_]*/
 
 /**
  * 스킬 설명의 게임 표시 문법을 나눈다.
- * - `\n`(원본의 리터럴 두 글자)은 줄바꿈
+ * - `\r\n`·`\n`·`\r`(원본의 리터럴 백슬래시 표기)은 줄바꿈
  * - `#이름`이 그 스킬 공식(`ms_skillCommon`)의 항목이거나 `x`이면 변수
  * - 그 밖의 `#c`는 다음 `#`까지 색 강조 (`#c반전 카드#`). 닫는 `#`이 없으면 끝까지
  */
 export function parseSkillMarkup(raw: string, vars: ReadonlySet<string>): MarkupToken[] {
-  const text = raw.replaceAll('\\n', '\n')
+  const text = raw.replace(/\\r\\n|\\n|\\r/g, '\n')
   const out: MarkupToken[] = []
   let color = false
   let buf = ''

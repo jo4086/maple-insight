@@ -30,3 +30,10 @@ it('colors to the end when the span is not closed and keeps unknown marks', () =
   ])
   expect(parseSkillMarkup('# 표시', vars)).toEqual([{ kind: 'text', text: '# 표시' }])
 })
+
+it('treats literal \\r\\n and a lone \\r as one line break', () => {
+  expect(parseSkillMarkup('#damage%\\r\\n받는 피해\\r감소', vars)).toEqual([
+    { kind: 'var', name: 'damage' },
+    { kind: 'text', text: '%\n받는 피해\n감소' }
+  ])
+})
