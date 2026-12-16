@@ -56,7 +56,8 @@ export function registerSkillGroupHandlers(
   context: MainIpcContext,
   connect: () => Promise<DB> = () => import('@maple/db/admin/skill-group'),
   source = skillSource(),
-  lowStages: () => Promise<Set<string>> = lowStageJobIds
+  lowStages: () => Promise<Set<string>> = lowStageJobIds,
+  linkSkills = async () => (await import('@maple/db/admin/link-skill')).listLinkSkills()
 ) {
   const list = 'skill-groups:list',
     apply = 'skill-groups:apply'
@@ -132,5 +133,14 @@ export function registerSkillGroupHandlers(
     if (!row) throw new Error('현재 버전에 없는 skillID입니다.')
     return row
   })
-  return [list, apply, detail]
+  // 링크 스킬: 보유 직업 본인용(owner)과 넘겨받은 직업용(receiver) skillID 관계
+  const links = 'skill-groups:links'
+  context.ipcMain.handle(links, async () => {
+    try {
+      return await linkSkills()
+    } catch {
+      throw new Error('링크 스킬 DB에 접근하지 못했습니다. 연결과 테이블을 확인하세요.')
+    }
+  })
+  return [list, apply, detail, links]
 }

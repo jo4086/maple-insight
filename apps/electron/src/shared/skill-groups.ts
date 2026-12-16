@@ -5,6 +5,7 @@ import type {
   HiddenSkill
 } from '@maple/db/admin/skill-group'
 export type { SkillGroup, SkillGroupChanges, SkillGroupMember, HiddenSkill }
+export type { LinkSkill, LinkSkillMember, LinkSkillRole } from '@maple/db/admin/link-skill'
 
 export type CandidateMember = SkillGroupMember & {
   jobName: string

@@ -41,7 +41,11 @@ it('renders details on demand, groups selected candidates and reverses the saved
     .mockResolvedValueOnce({ groups: [group], changed: 1 })
     .mockResolvedValue({ groups: [], changed: 1 })
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
-  vi.stubGlobal('api', { listSkillGroups, applySkillGroupChanges })
+  vi.stubGlobal('api', {
+    listLinkSkills: vi.fn().mockResolvedValue([]),
+    listSkillGroups,
+    applySkillGroupChanges
+  })
   async function click(label: string) {
     const button = [...host.querySelectorAll('button')].find((b) =>
       b.textContent?.startsWith(label)
@@ -97,6 +101,7 @@ it('filters hidden members, inspects a skill and creates only the checked subset
   })
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('api', {
+    listLinkSkills: vi.fn().mockResolvedValue([]),
     listSkillGroups: vi.fn().mockResolvedValue(data),
     skillGroupDetail,
     applySkillGroupChanges
@@ -183,6 +188,7 @@ it('shows only hidden groups when that filter is on, regardless of the show-hidd
   const group = { revision: 1, updatedAt: new Date(0), note: null, hiddenReason: null, members }
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('api', {
+    listLinkSkills: vi.fn().mockResolvedValue([]),
     listSkillGroups: vi.fn().mockResolvedValue({
       groups: [
         { ...group, key: 'g1', name: '보이는 묶음', hidden: false },
@@ -226,6 +232,7 @@ it('lists excluded skills in their own tab and releases the checked ones', async
   const applySkillGroupChanges = vi.fn().mockResolvedValue({ groups: [], changed: 1 })
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('api', {
+    listLinkSkills: vi.fn().mockResolvedValue([]),
     listSkillGroups: vi.fn().mockResolvedValue({
       groups: [],
       hidden: [
@@ -254,6 +261,55 @@ it('lists excluded skills in their own tab and releases the checked ones', async
     expect(applySkillGroupChanges).toHaveBeenCalledWith('1.2.421', {
       changes: { showSkills: ['80001800'] }
     })
+  } finally {
+    await act(async () => root.unmount())
+    vi.unstubAllGlobals()
+  }
+})
+
+it('shows each link skill with its owner and receiver skillIDs', async () => {
+  const host = document.createElement('div')
+  const root = createRoot(host)
+  const member = (skillId: string, jobId: string, role: string) => ({
+    skillId,
+    jobId,
+    role,
+    skillName: '데들리 인스팅트',
+    variant: null
+  })
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('api', {
+    listLinkSkills: vi.fn().mockResolvedValue([
+      {
+        name: '데들리 인스팅트',
+        jobGroup: '영웅',
+        job: '팬텀',
+        sortOrder: 0,
+        note: null,
+        members: [member('20030204', '2003', 'owner'), member('80000002', '800000', 'receiver')]
+      }
+    ]),
+    listSkillGroups: vi.fn().mockResolvedValue({ groups: [], hidden: [], candidates: [] })
+  })
+  try {
+    await act(async () =>
+      root.render(
+        <MemoryRouter initialEntries={['/?view=links']}>
+          <SkillGroupsView version="1.2.421" />
+        </MemoryRouter>
+      )
+    )
+    expect(host.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toContain(
+      '링크 1'
+    )
+    const row = host.querySelector('tbody tr')!
+    expect(row.textContent).toContain('팬텀')
+    expect(row.textContent).toContain('20030204')
+    expect(row.textContent).toContain('80000002')
+    await act(async () => host.querySelector<HTMLElement>('[aria-expanded]')!.click())
+    const members = host.querySelector('[data-link-members]')!.textContent
+    expect(members).toContain('본인용')
+    expect(members).toContain('링크용')
   } finally {
     await act(async () => root.unmount())
     vi.unstubAllGlobals()

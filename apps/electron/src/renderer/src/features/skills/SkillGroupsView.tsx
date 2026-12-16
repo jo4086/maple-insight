@@ -5,22 +5,25 @@ import {
   target,
   type Candidate,
   type CandidateMember,
+  type LinkSkill,
   type GroupAction,
   type SkillGroup
 } from '../../../../shared/skill-groups'
 import { useCompareSplit } from '../compare/compare-split'
 
 import { createAction, simpleCandidates, singleAction } from './group-model'
+import { LinkSkillTable } from './LinkSkillTable'
 import type { SkillSourceSection as Section } from './source/skill-markup'
 import { SkillSourcePanel } from './source/SkillSourcePanel'
 import { useSkillGroups } from './useSkillGroups'
 
-type View = 'candidates' | 'groups' | 'singles' | 'excluded'
+type View = 'candidates' | 'groups' | 'singles' | 'excluded' | 'links'
 const views: [View, string][] = [
   ['candidates', '후보'],
   ['groups', '묶음'],
   ['singles', '단독'],
-  ['excluded', '제외']
+  ['excluded', '제외'],
+  ['links', '링크']
 ]
 /** 더미·미사용처럼 묶지 않고 숨길 스킬. 묶음 밖 개별 숨김(HiddenSkill)으로 저장한다. */
 function excludeAction(members: CandidateMember[]): GroupAction {
@@ -223,6 +226,19 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
     : (views.find(([value]) => value === param && value !== 'candidates')?.[0] ?? 'candidates')
   const grouped = view !== 'candidates'
   const excludedView = view === 'excluded'
+  const linksView = view === 'links'
+  const [links, setLinks] = useState<LinkSkill[]>()
+  const [linkError, setLinkError] = useState('')
+  useEffect(() => {
+    let active = true
+    void window.api.listLinkSkills().then(
+      (value) => active && setLinks(value),
+      (e: unknown) => active && setLinkError(e instanceof Error ? e.message : String(e))
+    )
+    return () => {
+      active = false
+    }
+  }, [])
   // 정식 등록 직업의 1~3차 스킬은 직업마다 계산이 달라 후보에서 기본으로 뺀다.
   const [excludeLowStages, setExcludeLowStages] = useState(true)
   const { data, busy, status, run } = useSkillGroups(version, !grouped, excludeLowStages)
@@ -265,6 +281,13 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
     data?.candidates.filter(
       (r) =>
         matches(r) && (!kind || r.kind === kind) && visibleMembers(r, hidden, showHidden).length > 0
+    ) ?? []
+  const q = query.trim().toLowerCase()
+  const shownLinks =
+    links?.filter((l) =>
+      [l.name, l.job, l.jobGroup, ...l.members.map((m) => m.skillId)].some((v) =>
+        v.toLowerCase().includes(q)
+      )
     ) ?? []
   const excluded =
     data?.hidden.filter((m) =>
@@ -316,10 +339,12 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
               {label}{' '}
               {value === 'candidates'
                 ? !grouped && data?.candidates.length
-                : value === 'excluded'
-                  ? data?.hidden.length
-                  : data?.groups.filter((g) => (value === 'singles') === (g.members.length === 1))
-                      .length}
+                : value === 'links'
+                  ? links?.length
+                  : value === 'excluded'
+                    ? data?.hidden.length
+                    : data?.groups.filter((g) => (value === 'singles') === (g.members.length === 1))
+                        .length}
             </button>
           ))}
         </div>
@@ -377,7 +402,9 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                 </button>
               </>
             )}
-            <label className={'flex items-center gap-2' + (excludedView ? ' hidden' : '')}>
+            <label
+              className={'flex items-center gap-2' + (excludedView || linksView ? ' hidden' : '')}
+            >
               <input
                 type="checkbox"
                 checked={showHidden}
@@ -412,7 +439,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                 1~3차 제외
               </label>
             )}
-            {grouped && !excludedView && (
+            {grouped && !excludedView && !linksView && (
               <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
@@ -426,8 +453,16 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                 숨긴 항목만 보기
               </label>
             )}
-            <span className="text-app-muted">{excludedView ? excluded.length : rows.length}개</span>
+            <span className="text-app-muted">
+              {linksView ? shownLinks.length : excludedView ? excluded.length : rows.length}개
+            </span>
+            {linksView && (
+              <span className="text-app-muted">
+                본인용: 보유 직업 0차 jobID(접속 시 적용) · 링크용: 80만번대 jobID(넘겨받을 때 적용)
+              </span>
+            )}
             <fieldset
+              hidden={linksView}
               className="ml-auto flex items-center gap-2 disabled:[&_button]:cursor-not-allowed disabled:[&_button]:opacity-40"
               disabled={!count}
             >
@@ -512,7 +547,12 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
             }}
           >
             <div className="overflow-auto [scrollbar-gutter:stable]">
-              {excludedView ? (
+              {linksView ? (
+                <>
+                  {linkError && <p className="py-4 text-app-danger">{linkError}</p>}
+                  <LinkSkillTable links={shownLinks} inspect={inspect} selection={selection} />
+                </>
+              ) : excludedView ? (
                 <table className="w-full min-w-[780px] table-fixed text-left [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-3">
                   <thead className="sticky top-0 z-10 bg-app-surface-2 text-app-muted">
                     <tr>
