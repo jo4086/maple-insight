@@ -57,9 +57,9 @@ it('renders details on demand, groups selected candidates and reverses the saved
         </MemoryRouter>
       )
     )
-    expect(host.textContent).not.toContain('스킬 공식')
+    expect(host.textContent).not.toContain('정보 보기')
     await click('펼치기')
-    expect(host.textContent).toContain('스킬 공식')
+    expect(host.textContent).toContain('정보 보기')
     await click('복사본 · 같은 공식 전체 선택')
     await click('묶고 숨기기')
     expect(applySkillGroupChanges).toHaveBeenCalledWith('1.2.421', {
@@ -111,8 +111,7 @@ it('filters hidden members, inspects a skill and creates only the checked subset
         </MemoryRouter>
       )
     )
-    await click('tbody input')
-    expect(host.textContent).not.toContain('스킬 레벨')
+    expect(host.textContent).not.toContain('정보 보기')
     await click('tbody td:nth-child(2)')
     expect(host.textContent).not.toContain('002')
     await click('label input')
@@ -122,8 +121,16 @@ it('filters hidden members, inspects a skill and creates only the checked subset
     expect(submit.disabled).toBe(true)
     await click('[aria-label="003 선택"]')
     expect(submit.disabled).toBe(false)
-    await click('[data-sections] button:nth-child(4)')
+    const parent = host.querySelector<HTMLInputElement>('[aria-label="A 선택"]')!
+    expect(parent.checked).toBe(false)
+    await click('[aria-label="002 선택"]')
+    expect(parent.checked).toBe(true)
+    await click('[aria-label="002 선택"]')
+    expect(parent.checked).toBe(false)
+    await click('[data-inspect]')
     expect(skillGroupDetail).toHaveBeenCalledWith({ version: '1.2.421', skillId: '001' })
+    expect(host.textContent).not.toContain('첫째')
+    await click('[data-section="스킬 레벨"]')
     await click('aside input ~ button:last-child')
     expect(host.textContent).toContain('첫째\n둘째')
     const level = host.querySelector<HTMLInputElement>('aside input')!

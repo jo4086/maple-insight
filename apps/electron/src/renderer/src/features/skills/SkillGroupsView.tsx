@@ -85,12 +85,18 @@ function toggle(items: string[], key: string) {
   return items.includes(key) ? items.filter((i) => i !== key) : [...items, key]
 }
 const sections = ['스킬 정보', '스킬 설명', '스킬 공식', '스킬 레벨'] as const
-type Selection = { skillId: string; section: (typeof sections)[number] }
+type Section = (typeof sections)[number]
+
+function visibleMembers(row: Candidate, hidden: Set<string>, showHidden: boolean) {
+  return row.members.filter((m) => showHidden || !hidden.has(m.skillId))
+}
 
 function Details({
   row,
   hidden,
   showHidden,
+  checked,
+  setChecked,
   apply,
   inspect,
   selection
@@ -98,30 +104,33 @@ function Details({
   row: Candidate
   hidden: Set<string>
   showHidden: boolean
+  checked: string[]
+  setChecked: (ids: string[]) => void
   apply: (action: GroupAction) => void
-  inspect: (selection: Selection) => void
-  selection?: Selection
+  inspect: (skillId: string) => void
+  selection?: string
 }): React.JSX.Element {
-  const [checked, setChecked] = useState<string[]>([])
-  const visible = row.members.filter((m) => showHidden || !hidden.has(m.skillId))
+  const visible = visibleMembers(row, hidden, showHidden)
   const members = visible.filter((m) => checked.includes(m.skillId))
   function submit(hide: boolean) {
     if (members.length >= 2) apply(createAction([{ ...row, members }], hide))
   }
   if (!visible.length)
-    return <p className="py-2 text-app-muted">모든 구성 스킬이 숨겨져 있습니다.</p>
-  const cols = 'grid grid-cols-[24px_96px_minmax(120px,1fr)_72px_264px_132px] items-center gap-2'
+    return <p className="py-2 pl-12 text-app-muted">모든 구성 스킬이 숨겨져 있습니다.</p>
+  const cols =
+    'grid grid-cols-[36px_24px_96px_minmax(120px,1fr)_72px_minmax(80px,1fr)_auto] items-center gap-2'
   return (
-    <div data-members className="pl-6">
-      <div className={cols + ' h-8 border-b border-app-border text-caption text-app-muted'}>
+    <div data-members className="ml-10 border border-r-0 border-app-border-strong bg-app-bg">
+      <div className={cols + ' h-8 border-b border-app-border pl-2 text-caption text-app-muted'}>
+        <span>No</span>
         <span />
         <span>skillID</span>
         <span>jobID · 직업</span>
         <span>invisible</span>
-        <span>원본</span>
+        <span />
         <div
           data-member-actions
-          className="flex justify-end font-semibold text-app-accent [&_button]:whitespace-nowrap [&_button]:px-2 [&_button]:py-1 [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40 [&_button:not(:disabled)]:hover:bg-app-accent-bg"
+          className="flex gap-1 pr-2 [&_button]:whitespace-nowrap [&_button]:border [&_button]:border-app-border [&_button]:px-2 [&_button]:py-0.5 [&_button]:font-bold [&_button]:text-app-accent [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40 [&_button:not(:disabled)]:hover:bg-app-surface-hover"
         >
           <button disabled={members.length < 2} onClick={() => submit(false)}>
             묶기
@@ -131,8 +140,12 @@ function Details({
           </button>
         </div>
       </div>
-      {visible.map((m) => (
-        <div key={m.skillId} className={cols + ' h-9 border-b border-app-border last:border-0'}>
+      {visible.map((m, i) => (
+        <div
+          key={m.skillId}
+          className={cols + ' h-9 border-b border-app-border pl-2 last:border-0'}
+        >
+          <span className="text-app-muted">{i + 1}</span>
           <input
             aria-label={m.skillId + ' 선택'}
             type="checkbox"
@@ -146,19 +159,15 @@ function Details({
           <span className={m.invisible ? 'text-app-warning' : 'text-app-muted'}>
             {m.invisible ? 'invisible' : '보임'}
           </span>
-          <div data-sections className="flex">
-            {sections.map((section) => (
-              <button
-                key={section}
-                aria-pressed={selection?.skillId === m.skillId && selection.section === section}
-                className="w-16 whitespace-nowrap py-1.5 hover:bg-app-accent-bg hover:text-app-accent aria-pressed:bg-app-accent-bg aria-pressed:text-app-accent"
-                onClick={() => inspect({ skillId: m.skillId, section })}
-              >
-                {section}
-              </button>
-            ))}
-          </div>
           <span />
+          <button
+            data-inspect
+            aria-pressed={selection === m.skillId}
+            className="mr-2 whitespace-nowrap px-3 py-1.5 hover:bg-app-surface-hover aria-pressed:bg-app-accent aria-pressed:text-app-accent-contrast"
+            onClick={() => inspect(m.skillId)}
+          >
+            정보 보기
+          </button>
         </div>
       ))}
     </div>
@@ -213,13 +222,7 @@ function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
   )
 }
 
-function Fields({
-  detail,
-  section
-}: {
-  detail: SkillDetail
-  section: Selection['section']
-}): React.JSX.Element {
+function Fields({ detail, section }: { detail: SkillDetail; section: Section }): React.JSX.Element {
   if (section === '스킬 레벨') return <LevelView detail={detail} />
   const rows =
     section === '스킬 공식'
@@ -256,12 +259,16 @@ function Fields({
 
 function DetailPanel({
   version,
-  selection: { skillId, section },
+  skillId,
+  open,
+  setOpen,
   close,
   split
 }: {
   version: string
-  selection: Selection
+  skillId: string
+  open: Section[]
+  setOpen: (open: Section[]) => void
   close: () => void
   split: ReturnType<typeof useCompareSplit>
 }): React.JSX.Element {
@@ -294,9 +301,8 @@ function DetailPanel({
         onDoubleClick={split.reset}
       />
       <div className="h-full overflow-auto px-4">
-        <div className="flex items-center gap-2 border-b border-app-border py-3">
-          <strong>{section}</strong>
-          <span className="font-mono text-app-muted">{skillId}</span>
+        <div className="flex items-center gap-2 py-3">
+          <strong className="font-mono">{skillId}</strong>
           <button className="ml-auto text-app-accent" onClick={close}>
             닫기
           </button>
@@ -304,7 +310,27 @@ function DetailPanel({
         {error ? (
           <p role="alert">{error}</p>
         ) : detail ? (
-          <Fields detail={detail} section={section} />
+          sections.map((section) => {
+            const expanded = open.includes(section)
+            return (
+              <div key={section}>
+                <button
+                  data-section={section}
+                  aria-expanded={expanded}
+                  className="flex h-7 w-full items-center justify-between border border-app-border-strong px-2 text-left font-semibold"
+                  onClick={() => setOpen(toggle(open, section) as Section[])}
+                >
+                  {section}
+                  <span className="text-app-muted">{expanded ? '−' : '+'}</span>
+                </button>
+                {expanded && (
+                  <div className="px-2 pb-3">
+                    <Fields detail={detail} section={section} />
+                  </div>
+                )}
+              </div>
+            )
+          })
         ) : (
           <p>불러오는 중…</p>
         )}
@@ -324,7 +350,13 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
   const [expanded, setExpanded] = useState<string[]>([])
   const [showHidden, setShowHidden] = useState(!!focus)
   const hidden = new Set(data?.hidden.map((m) => m.skillId))
-  const [selection, inspect] = useState<Selection>()
+  const [selection, inspect] = useState<string>()
+  const [openSections, setOpenSections] = useState<Section[]>([])
+  const [memberChecks, setMemberChecks] = useState<Record<string, string[]>>({})
+  function clearSelection() {
+    setSelected([])
+    setMemberChecks({})
+  }
   const split = useCompareSplit('maple-insight-skill-groups-body-width', 0)
   const matches = (row: Candidate | SkillGroup) =>
     row.name.toLowerCase().includes(query.trim().toLowerCase())
@@ -339,7 +371,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
   const choices = candidates.filter((r) => ids.has(r.name))
   const count = grouped ? picked.length : choices.length
   function apply(action: GroupAction) {
-    setSelected([])
+    clearSelection()
     inspect(undefined)
     void run(action)
   }
@@ -349,7 +381,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
     setQuery('')
     setKind('')
     setExpanded([])
-    setSelected([])
+    clearSelection()
   }
   function changeVisibility(hidden: boolean) {
     const refs = picked.filter((g) => g.hidden !== hidden).map(target)
@@ -388,7 +420,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value)
-                setSelected([])
+                clearSelection()
               }}
             />
             {!grouped && (
@@ -399,7 +431,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                   value={kind}
                   onChange={(e) => {
                     setKind(e.target.value)
-                    setSelected([])
+                    clearSelection()
                   }}
                 >
                   <option value="">모든 형태</option>
@@ -427,7 +459,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                 checked={showHidden}
                 onChange={(e) => {
                   setShowHidden(e.target.checked)
-                  setSelected([])
+                  clearSelection()
                   inspect(undefined)
                 }}
               />
@@ -473,7 +505,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                   </button>
                 </>
               )}
-              <button className="action-secondary" onClick={() => setSelected([])}>
+              <button className="action-secondary" onClick={() => clearSelection()}>
                 선택 해제
               </button>
             </fieldset>
@@ -536,7 +568,10 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                               type="checkbox"
                               aria-label={row.name + ' 선택'}
                               checked={ids.has(id)}
-                              onChange={() => setSelected(toggle(selected, id))}
+                              onChange={() => {
+                                setSelected(toggle(selected, id))
+                                setMemberChecks({ ...memberChecks, [id]: [] })
+                              }}
                             />
                           </td>
                           <td className="font-semibold">{row.name}</td>
@@ -571,8 +606,8 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                           </td>
                         </tr>
                         {open && (
-                          <tr className="bg-app-accent-bg/50">
-                            <td colSpan={6} className="py-0!">
+                          <tr>
+                            <td colSpan={6} className="py-0! pr-0!">
                               {'key' in row ? (
                                 <GroupEdit key={row.revision} group={row} apply={apply} />
                               ) : (
@@ -583,6 +618,22 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                                   row={row}
                                   hidden={hidden}
                                   showHidden={showHidden}
+                                  checked={
+                                    ids.has(id)
+                                      ? visibleMembers(row, hidden, showHidden).map(
+                                          (m) => m.skillId
+                                        )
+                                      : (memberChecks[id] ?? [])
+                                  }
+                                  setChecked={(next) => {
+                                    setMemberChecks({ ...memberChecks, [id]: next })
+                                    const all =
+                                      next.length === visibleMembers(row, hidden, showHidden).length
+                                    if (all !== ids.has(id))
+                                      setSelected(
+                                        all ? [...selected, id] : selected.filter((i) => i !== id)
+                                      )
+                                  }}
                                   apply={apply}
                                   inspect={inspect}
                                   selection={selection}
@@ -604,9 +655,11 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
             </div>
             {selection && (
               <DetailPanel
-                key={selection.skillId}
+                key={selection}
                 version={version}
-                selection={selection}
+                skillId={selection}
+                open={openSections}
+                setOpen={setOpenSections}
                 split={split}
                 close={() => inspect(undefined)}
               />
