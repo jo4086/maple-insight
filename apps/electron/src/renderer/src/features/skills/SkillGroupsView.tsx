@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import {
@@ -182,19 +182,46 @@ function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
   }
   const level = clamp(Number(value))
   const current = detail.levels.find((row) => row.level === level)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  function step(delta: number) {
+    setValue((v) => String(clamp(clamp(Number(v)) + delta)))
+  }
+  function stop() {
+    clearTimeout(timer.current)
+    clearInterval(timer.current)
+  }
+  // 꾹 누르면 0.4초 뒤부터 연속으로 넘긴다. 키보드(Enter·Space)는 onClick으로 한 칸.
+  function hold(delta: number) {
+    return {
+      onPointerDown: (e: React.PointerEvent) => {
+        if (e.button !== 0) return
+        step(delta)
+        stop()
+        timer.current = setTimeout(() => {
+          timer.current = setInterval(() => step(delta), 80)
+        }, 400)
+      },
+      onPointerUp: stop,
+      onPointerLeave: stop,
+      onPointerCancel: stop,
+      onClick: (e: React.MouseEvent) => {
+        if (e.detail === 0) step(delta)
+      }
+    }
+  }
+  useEffect(() => stop, [])
+  useEffect(() => {
+    if (level === 1 || level === max) stop()
+  }, [level, max])
   return (
     <>
       <div className="flex flex-wrap items-center gap-2 py-3 [&_button]:rounded [&_button]:border [&_button]:border-app-border-strong [&_button]:bg-app-input [&_button]:whitespace-nowrap [&_button]:px-2 [&_button]:py-1 [&_button:disabled]:opacity-40">
         Level
-        <button
-          aria-label="이전 레벨"
-          disabled={level === 1}
-          onClick={() => setValue(String(level - 1))}
-        >
+        <button aria-label="이전 레벨" disabled={level === 1} {...hold(-1)}>
           &lt;
         </button>
         <input
-          className="w-14 rounded border border-app-border-strong bg-app-input p-1 text-center"
+          className="w-12 [appearance:textfield] rounded border border-app-border-strong bg-app-input p-1 text-center [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           type="number"
           aria-label="스킬 레벨"
           min={1}
@@ -205,11 +232,7 @@ function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
           }
           onBlur={() => setValue(String(level))}
         />
-        <button
-          aria-label="다음 레벨"
-          disabled={level === max}
-          onClick={() => setValue(String(level + 1))}
-        >
+        <button aria-label="다음 레벨" disabled={level === max} {...hold(1)}>
           &gt;
         </button>
         <button onClick={() => setValue('1')}>min</button>
