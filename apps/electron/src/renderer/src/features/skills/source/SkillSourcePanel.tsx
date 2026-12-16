@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 
+import {
+  formatSkillNumber,
+  isLevelDependent,
+  skillVariableValue
+} from '../../../../../shared/skill-formula'
 import type { SkillDetail } from '../../../../../shared/skill-groups'
 import { getErrorMessage } from '../../../shared/lib/error-message'
 import type { useCompareSplit } from '../../compare/compare-split'
@@ -14,10 +19,13 @@ function toggle<T>(items: T[], key: T) {
 /** 원본 문구의 `#c…#` 색 구간과 `#변수`를 강조해 보인다. */
 export function SkillMarkup({
   text,
-  vars
+  vars,
+  values
 }: {
   text: string
   vars: ReadonlySet<string>
+  /** 주면 변수 자리에 그 레벨의 계산값을 보인다(공식은 툴팁). */
+  values?: (name: string) => { value?: number; formula?: string; constant?: boolean }
 }): React.JSX.Element {
   return (
     <>
@@ -25,10 +33,20 @@ export function SkillMarkup({
         token.kind === 'var' ? (
           <span
             key={i}
-            data-var
-            className="rounded-sm bg-app-info-bg px-0.5 font-mono text-app-info"
+            data-var={token.name}
+            title={
+              values ? '#' + token.name + ' = ' + (values(token.name).formula ?? '레벨') : undefined
+            }
+            data-constant={values?.(token.name).constant || undefined}
+            className={
+              values?.(token.name).constant
+                ? 'rounded-sm bg-app-accent-bg px-0.5 font-mono text-app-accent'
+                : 'rounded-sm bg-app-info-bg px-0.5 font-mono text-app-info'
+            }
           >
-            #{token.name}
+            {values && values(token.name).value !== undefined
+              ? formatSkillNumber(values(token.name).value!)
+              : '#' + token.name}
           </span>
         ) : (
           <span
@@ -48,12 +66,26 @@ const none: ReadonlySet<string> = new Set()
 
 function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
   const [value, setValue] = useState('1')
+  // h 설명의 #변수를 현재 레벨로 계산해 강조한다. 원문과 문구가 다를 수 있어 원문도 함께 보인다.
+  const template = typeof detail.h?.h === 'string' ? detail.h.h : ''
+  const common = new Map(detail.common.map((row) => [row.name, String(row.value).trim()]))
+  const vars = new Set(common.keys())
   const max = detail.maxLevel
   function clamp(n: number) {
     return Math.min(max, Math.max(1, Math.trunc(n) || 1))
   }
   const level = clamp(Number(value))
   const current = detail.levels.find((row) => row.level === level)
+  // 계산한 설명(원문 표기 그대로)과 원문이 같으면 강조된 계산 설명 하나만 보인다.
+  const plain = template.replace(/#([A-Za-z][A-Za-z0-9_]*)/g, (mark, name: string) => {
+    for (let n = name.length; n > 0; n -= 1) {
+      const key = name.slice(0, n)
+      if (!vars.has(key) && key !== 'x') continue
+      const v = skillVariableValue(key, common, level)
+      return v === undefined ? mark : formatSkillNumber(v) + name.slice(n)
+    }
+    return mark
+  })
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   function step(delta: number) {
     setValue((v) => String(clamp(clamp(Number(v)) + delta)))
@@ -89,6 +121,7 @@ function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
     <>
       <div className="flex flex-wrap items-center gap-2 py-3 [&_button]:rounded [&_button]:border [&_button]:border-app-border-strong [&_button]:bg-app-input [&_button]:whitespace-nowrap [&_button]:px-2 [&_button]:py-1 [&_button:disabled]:opacity-40">
         Level
+        <button onClick={() => setValue('1')}>min</button>
         <button aria-label="이전 레벨" disabled={level === 1} {...hold(-1)}>
           &lt;
         </button>
@@ -107,12 +140,37 @@ function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
         <button aria-label="다음 레벨" disabled={level === max} {...hold(1)}>
           &gt;
         </button>
-        <button onClick={() => setValue('1')}>min</button>
         <button onClick={() => setValue(String(max))}>max</button>
       </div>
-      <p className="whitespace-pre-wrap break-words leading-6">
-        {current?.desc ? <SkillMarkup text={current.desc} vars={none} /> : '레벨 설명이 없습니다.'}
-      </p>
+      {template && (
+        <p data-computed className="whitespace-pre-wrap break-words leading-6">
+          <SkillMarkup
+            text={template}
+            vars={vars}
+            values={(name) => ({
+              value: skillVariableValue(name, common, level),
+              formula: common.get(name),
+              constant: !isLevelDependent(name, common)
+            })}
+          />
+        </p>
+      )}
+      {(!template || plain !== current?.desc) && (
+        <>
+          {template && (
+            <p className="mt-3 text-caption text-app-muted">
+              계산한 설명과 ms_skillLevel 원문이 다릅니다. 원문:
+            </p>
+          )}
+          <p className="whitespace-pre-wrap break-words leading-6">
+            {current?.desc ? (
+              <SkillMarkup text={current.desc} vars={none} />
+            ) : (
+              '레벨 설명이 없습니다.'
+            )}
+          </p>
+        </>
+      )}
     </>
   )
 }
