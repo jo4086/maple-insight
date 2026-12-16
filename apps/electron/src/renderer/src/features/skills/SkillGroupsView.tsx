@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import {
@@ -188,6 +188,23 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
   const [selection, inspect] = useState<string>()
   const [openSections, setOpenSections] = useState<Section[]>([])
   const [memberChecks, setMemberChecks] = useState<Record<string, string[]>>({})
+  // 체크박스를 누른 채 아래·위로 끌면 지나간 행을 같은 상태(체크 또는 해제)로 맞춘다.
+  const drag = useRef<boolean | null>(null)
+  useEffect(() => {
+    const end = () => (drag.current = null)
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', end)
+    return () => {
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+    }
+  }, [])
+  function setRow(id: string, on: boolean) {
+    setSelected((prev) =>
+      on ? (prev.includes(id) ? prev : [...prev, id]) : prev.filter((i) => i !== id)
+    )
+    setMemberChecks((prev) => ({ ...prev, [id]: [] }))
+  }
   function clearSelection() {
     setSelected([])
     setMemberChecks({})
@@ -375,9 +392,10 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
               <table className="w-full min-w-[780px] table-fixed text-left [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-3">
                 <thead className="sticky top-0 z-10 bg-app-surface-2 text-app-muted">
                   <tr>
-                    <th className="w-12">
+                    <th className="w-12 align-middle">
                       <input
                         type="checkbox"
+                        className="block"
                         aria-label="검색 결과 전체 선택"
                         checked={!!rows.length && count === rows.length}
                         onChange={(e) =>
@@ -404,6 +422,9 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                     return (
                       <Fragment key={id}>
                         <tr
+                          onPointerEnter={() => {
+                            if (drag.current !== null) setRow(id, drag.current)
+                          }}
                           onClick={(e) => {
                             if (!busy && !(e.target as Element).closest('input,button,a,label'))
                               setExpanded(toggle(expanded, id))
@@ -415,15 +436,24 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                               : 'hover:bg-app-surface-hover')
                           }
                         >
-                          <td>
+                          <td className="align-middle">
                             <input
                               type="checkbox"
+                              className="block"
                               aria-label={row.name + ' 선택'}
                               checked={ids.has(id)}
-                              onChange={() => {
-                                setSelected(toggle(selected, id))
-                                setMemberChecks({ ...memberChecks, [id]: [] })
+                              onPointerDown={(e) => {
+                                if (e.button !== 0) return
+                                e.preventDefault()
+                                drag.current = !ids.has(id)
+                                setRow(id, drag.current)
                               }}
+                              onClick={(e) => {
+                                // 마우스는 pointerdown에서 처리했다. 키보드(Space)만 여기서 바꾼다.
+                                if (e.detail === 0) setRow(id, !ids.has(id))
+                                else e.preventDefault()
+                              }}
+                              onChange={() => {}}
                             />
                           </td>
                           <td className="font-semibold">{row.name}</td>
