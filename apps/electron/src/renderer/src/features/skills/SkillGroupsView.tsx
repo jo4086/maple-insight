@@ -157,7 +157,7 @@ function Details({
             {m.jobId} · {m.jobName || '직업명 없음'} {hidden.has(m.skillId) && ' (숨김)'}
           </span>
           <span className={m.invisible ? 'text-app-warning' : 'text-app-muted'}>
-            {m.invisible ? 'invisible' : '보임'}
+            {m.invisible ? 'True' : 'False'}
           </span>
           <span />
           <button
@@ -323,7 +323,7 @@ function DetailPanel({
         onKeyDown={split.onKeyDown}
         onDoubleClick={split.reset}
       />
-      <div className="h-full overflow-auto px-4">
+      <div className="h-full overflow-auto px-4 [scrollbar-gutter:stable]">
         <div className="flex items-center gap-2 py-3">
           <strong className="font-mono">{skillId}</strong>
           <button className="ml-auto text-app-accent" onClick={close}>
@@ -542,7 +542,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                 : 'minmax(0,1fr)'
             }}
           >
-            <div className="overflow-auto">
+            <div className="overflow-auto [scrollbar-gutter:stable]">
               <table className="w-full min-w-[780px] table-fixed text-left [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-3">
                 <thead className="sticky top-0 z-10 bg-app-surface-2 text-app-muted">
                   <tr>

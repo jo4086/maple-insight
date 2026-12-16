@@ -40,7 +40,7 @@ export function useSkillGroups(version: string, includeCandidates = false) {
   }, [version, refresh, includeCandidates])
   useEffect(() => {
     if (!undo) return
-    const timeout = setTimeout(() => setUndo(undefined), 15000)
+    const timeout = setTimeout(() => setUndo(undefined), 6000)
     return () => clearTimeout(timeout)
   }, [undo])
   async function run(action: GroupAction, reversing = false) {
@@ -80,7 +80,11 @@ export function useSkillGroups(version: string, includeCandidates = false) {
         </p>
       )}
       {undo && !busy && data && (
-        <UndoToast message="변경을 반영했습니다" onUndo={() => void run(undo, true)} />
+        <UndoToast
+          message="변경을 반영했습니다"
+          onUndo={() => void run(undo, true)}
+          onClose={() => setUndo(undefined)}
+        />
       )}
     </>
   )
