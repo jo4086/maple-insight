@@ -110,13 +110,29 @@ function Details({
   }
   if (!visible.length)
     return <p className="py-2 text-app-muted">모든 구성 스킬이 숨겨져 있습니다.</p>
+  const cols = 'grid grid-cols-[24px_96px_minmax(120px,1fr)_72px_264px_132px] items-center gap-2'
   return (
-    <>
-      {visible.map((m) => (
+    <div data-members className="pl-6">
+      <div className={cols + ' h-8 border-b border-app-border text-caption text-app-muted'}>
+        <span />
+        <span>skillID</span>
+        <span>jobID · 직업</span>
+        <span>invisible</span>
+        <span>원본</span>
         <div
-          key={m.skillId}
-          className="grid grid-cols-[24px_84px_minmax(100px,1fr)_92px_auto_auto] items-center gap-2 border-b border-app-border py-2 last:border-0"
+          data-member-actions
+          className="flex justify-end font-semibold text-app-accent [&_button]:whitespace-nowrap [&_button]:px-2 [&_button]:py-1 [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40 [&_button:not(:disabled)]:hover:bg-app-accent-bg"
         >
+          <button disabled={members.length < 2} onClick={() => submit(false)}>
+            묶기
+          </button>
+          <button disabled={members.length < 2} onClick={() => submit(true)}>
+            묶고 숨기기
+          </button>
+        </div>
+      </div>
+      {visible.map((m) => (
+        <div key={m.skillId} className={cols + ' h-9 border-b border-app-border last:border-0'}>
           <input
             aria-label={m.skillId + ' 선택'}
             type="checkbox"
@@ -130,29 +146,22 @@ function Details({
           <span className={m.invisible ? 'text-app-warning' : 'text-app-muted'}>
             {m.invisible ? 'invisible' : '보임'}
           </span>
-          <div className="flex gap-1">
+          <div data-sections className="flex">
             {sections.map((section) => (
               <button
                 key={section}
                 aria-pressed={selection?.skillId === m.skillId && selection.section === section}
-                className="rounded border border-app-border-strong bg-app-input px-2 py-1.5 hover:text-app-accent aria-pressed:border-app-accent aria-pressed:text-app-accent"
+                className="w-16 whitespace-nowrap py-1.5 hover:bg-app-accent-bg hover:text-app-accent aria-pressed:bg-app-accent-bg aria-pressed:text-app-accent"
                 onClick={() => inspect({ skillId: m.skillId, section })}
               >
                 {section}
               </button>
             ))}
           </div>
-          <div className="ml-2 flex gap-3 font-semibold text-app-accent [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40">
-            <button disabled={members.length < 2} onClick={() => submit(false)}>
-              묶기
-            </button>
-            <button disabled={members.length < 2} onClick={() => submit(true)}>
-              묶고 숨기기
-            </button>
-          </div>
+          <span />
         </div>
       ))}
-    </>
+    </div>
   )
 }
 
@@ -166,7 +175,7 @@ function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
   const current = detail.levels.find((row) => row.level === level)
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2 py-3 [&_button]:rounded [&_button]:border [&_button]:border-app-border-strong [&_button]:bg-app-input [&_button]:px-2 [&_button]:py-1 [&_button:disabled]:opacity-40">
+      <div className="flex flex-wrap items-center gap-2 py-3 [&_button]:rounded [&_button]:border [&_button]:border-app-border-strong [&_button]:bg-app-input [&_button]:whitespace-nowrap [&_button]:px-2 [&_button]:py-1 [&_button:disabled]:opacity-40">
         Level
         <button
           aria-label="이전 레벨"
@@ -563,7 +572,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                         </tr>
                         {open && (
                           <tr className="bg-app-accent-bg/50">
-                            <td colSpan={6}>
+                            <td colSpan={6} className="py-0!">
                               {'key' in row ? (
                                 <GroupEdit key={row.revision} group={row} apply={apply} />
                               ) : (
