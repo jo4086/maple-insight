@@ -116,11 +116,11 @@ function Details({
     if (members.length >= 2) apply(createAction([{ ...row, members }], hide))
   }
   if (!visible.length)
-    return <p className="py-2 pl-12 text-app-muted">모든 구성 스킬이 숨겨져 있습니다.</p>
+    return <p className="py-2 text-app-muted">모든 구성 스킬이 숨겨져 있습니다.</p>
   const cols =
-    'grid grid-cols-[36px_24px_96px_minmax(120px,1fr)_72px_minmax(80px,1fr)_auto] items-center gap-2'
+    'grid grid-cols-[36px_24px_96px_minmax(120px,1fr)_72px_minmax(80px,1fr)_160px] items-center gap-2'
   return (
-    <div data-members className="ml-10 border border-r-0 border-app-border-strong bg-app-bg">
+    <div data-members className="border border-r-0 border-app-border-strong bg-app-bg">
       <div className={cols + ' h-8 border-b border-app-border pl-2 text-caption text-app-muted'}>
         <span>No</span>
         <span />
@@ -130,7 +130,7 @@ function Details({
         <span />
         <div
           data-member-actions
-          className="flex gap-1 pr-2 [&_button]:whitespace-nowrap [&_button]:border [&_button]:border-app-border [&_button]:px-2 [&_button]:py-0.5 [&_button]:font-bold [&_button]:text-app-accent [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40 [&_button:not(:disabled)]:hover:bg-app-surface-hover"
+          className="flex justify-end gap-1 pr-2 [&_button]:whitespace-nowrap [&_button]:border [&_button]:border-app-border [&_button]:px-2 [&_button]:py-0.5 [&_button]:font-bold [&_button]:text-app-accent [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40 [&_button:not(:disabled)]:hover:bg-app-surface-hover"
         >
           <button disabled={members.length < 2} onClick={() => submit(false)}>
             묶기
@@ -163,7 +163,7 @@ function Details({
           <button
             data-inspect
             aria-pressed={selection === m.skillId}
-            className="mr-2 whitespace-nowrap px-3 py-1.5 hover:bg-app-surface-hover aria-pressed:bg-app-accent aria-pressed:text-app-accent-contrast"
+            className="mr-2 justify-self-end whitespace-nowrap px-3 py-1.5 hover:bg-app-surface-hover aria-pressed:bg-app-accent aria-pressed:text-app-accent-contrast"
             onClick={() => inspect(m.skillId)}
           >
             정보 보기
@@ -607,7 +607,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                         </tr>
                         {open && (
                           <tr>
-                            <td colSpan={6} className="py-0! pr-0!">
+                            <td colSpan={6} className="py-0! pr-0! pl-0!">
                               {'key' in row ? (
                                 <GroupEdit key={row.revision} group={row} apply={apply} />
                               ) : (
