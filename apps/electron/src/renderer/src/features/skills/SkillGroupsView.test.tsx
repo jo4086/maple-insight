@@ -119,7 +119,9 @@ it('filters hidden members, inspects a skill and creates only the checked subset
     const submit = host.querySelector<HTMLButtonElement>(
       '[data-member-actions] button:nth-child(2)'
     )!
-    const single = host.querySelector<HTMLButtonElement>('[data-member-actions] button:last-child')!
+    const single = host.querySelector<HTMLButtonElement>(
+      '[data-member-actions] button:nth-child(3)'
+    )!
     expect(single.disabled).toBe(true)
     await click('[aria-label="001 선택"]')
     expect(submit.disabled).toBe(true)
@@ -212,6 +214,46 @@ it('shows only hidden groups when that filter is on, regardless of the show-hidd
     await act(async () => box('숨긴 항목만 보기').click())
     expect(host.textContent).toContain('보이는 묶음')
     expect(host.textContent).toContain('숨긴 묶음')
+  } finally {
+    await act(async () => root.unmount())
+    vi.unstubAllGlobals()
+  }
+})
+
+it('lists excluded skills in their own tab and releases the checked ones', async () => {
+  const host = document.createElement('div')
+  const root = createRoot(host)
+  const applySkillGroupChanges = vi.fn().mockResolvedValue({ groups: [], changed: 1 })
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('api', {
+    listSkillGroups: vi.fn().mockResolvedValue({
+      groups: [],
+      hidden: [
+        { skillId: '80001800', skillName: '느와르 카르트', jobId: '800018', reason: '제외' }
+      ],
+      candidates: []
+    }),
+    applySkillGroupChanges
+  })
+  try {
+    await act(async () =>
+      root.render(
+        <MemoryRouter initialEntries={['/?view=excluded']}>
+          <SkillGroupsView version="1.2.421" />
+        </MemoryRouter>
+      )
+    )
+    expect(host.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toContain(
+      '제외 1'
+    )
+    expect(host.textContent).toContain('느와르 카르트')
+    const box = host.querySelector<HTMLInputElement>('[aria-label="80001800 선택"]')!
+    await act(async () => box.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 })))
+    const release = [...host.querySelectorAll('button')].find((b) => b.textContent === '제외 해제')!
+    await act(async () => release.click())
+    expect(applySkillGroupChanges).toHaveBeenCalledWith('1.2.421', {
+      changes: { showSkills: ['80001800'] }
+    })
   } finally {
     await act(async () => root.unmount())
     vi.unstubAllGlobals()

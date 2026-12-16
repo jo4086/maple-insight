@@ -66,7 +66,8 @@ export function candidates(
   for (const [name, all] of byName) {
     if (!all.some((m) => m.jobId !== all[0].jobId)) continue
     const rows = all.filter((m) => !taken.has(m.skillId))
-    if (rows.length < 2) continue
+    // 한 번 후보에 오른 이름은 남은 스킬이 1개여도 남긴다(나머지를 단독·제외로 마저 정리하게).
+    if (!rows.length) continue
     const jobCount = new Set(rows.map((m) => m.jobId)).size
 
     const formulaCount = new Set(rows.map((m) => m.signature)).size

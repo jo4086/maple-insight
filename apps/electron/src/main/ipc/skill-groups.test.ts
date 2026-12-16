@@ -92,7 +92,7 @@ it('checks skill IDs against the current version and supplies authoritative meta
   expect(applySkillGroupChanges).toHaveBeenCalledWith({ hideSkills: [members[0]] })
 })
 
-it('keeps two same-job remainders of a cross-job candidate until fewer than two remain', () => {
+it('keeps a cross-job candidate until every member is grouped', () => {
   const rows = [...members, { ...members[0], skillId: '002' }, { ...members[0], skillId: '003' }]
   const index = indexSkills(
     rows.map((m) => ({ skillID: m.skillId, skillName: m.skillName, jobID: m.jobId })),
@@ -101,7 +101,10 @@ it('keeps two same-job remainders of a cross-job candidate until fewer than two 
   )
   expect(candidates(index, [])[0].members).toHaveLength(4)
   expect(candidates(index, [group])[0].members.map((m) => m.skillId)).toEqual(['002', '003'])
-  expect(candidates(index, [{ ...group, members: rows.slice(0, 3) }])).toEqual([])
+  expect(
+    candidates(index, [{ ...group, members: rows.slice(0, 3) }])[0].members.map((m) => m.skillId)
+  ).toEqual(['003'])
+  expect(candidates(index, [{ ...group, members: rows }])).toEqual([])
 })
 it('indexes raw detail by exact skillID including leading zeros', () => {
   const skill = { skillID: '001', maxLevel: '3' }
