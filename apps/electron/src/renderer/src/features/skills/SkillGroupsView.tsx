@@ -176,7 +176,9 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
   const [params, setParams] = useSearchParams()
   const focus = params.get('group')
   const grouped = !!focus || params.get('view') === 'groups'
-  const { data, busy, status, run } = useSkillGroups(version, !grouped)
+  // 정식 등록 직업의 1~3차 스킬은 직업마다 계산이 달라 후보에서 기본으로 뺀다.
+  const [excludeLowStages, setExcludeLowStages] = useState(true)
+  const { data, busy, status, run } = useSkillGroups(version, !grouped, excludeLowStages)
   const [query, setQuery] = useState('')
   const [kind, setKind] = useState('')
   const [selected, setSelected] = useState<string[]>([])
@@ -320,6 +322,29 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
               />
               숨김 항목 보기
             </label>
+            {!grouped && (
+              <label
+                className="flex items-center gap-2"
+                title={
+                  data?.excludedJobCount
+                    ? '정식 등록 직업의 1~3차 jobID ' +
+                      data.excludedJobCount +
+                      '개를 후보에서 뺍니다'
+                    : undefined
+                }
+              >
+                <input
+                  type="checkbox"
+                  checked={excludeLowStages}
+                  onChange={(e) => {
+                    setExcludeLowStages(e.target.checked)
+                    clearSelection()
+                    inspect(undefined)
+                  }}
+                />
+                1~3차 제외
+              </label>
+            )}
             {grouped && (
               <label className="flex items-center gap-2">
                 <input

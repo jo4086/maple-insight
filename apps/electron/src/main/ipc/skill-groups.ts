@@ -2,7 +2,8 @@ import {
   type GroupAction,
   type SkillDetailRequest,
   type GroupResult,
-  type SkillGroupMember
+  type SkillGroupMember,
+  type GroupListOptions
 } from '../../shared/skill-groups'
 import { candidates, detailSource, skillSource } from '../services/skill-groups'
 
@@ -39,10 +40,23 @@ export async function applyGroups(
   return db.applySkillGroupChanges(create ? { ...changes, create } : changes)
 }
 
+/** 정식 등록 직업의 1~3차(1.5·2.5차 포함) jobID. */
+export async function lowStageJobIds(): Promise<Set<string>> {
+  const { listJobClasses } = await import('@maple/db/admin')
+  const ids = new Set<string>()
+  for (const job of await listJobClasses())
+    for (const a of job.advancements) {
+      const stage = Number(a.stage)
+      if (stage >= 1 && stage <= 3) ids.add(a.jobId)
+    }
+  return ids
+}
+
 export function registerSkillGroupHandlers(
   context: MainIpcContext,
   connect: () => Promise<DB> = () => import('@maple/db/admin/skill-group'),
-  source = skillSource()
+  source = skillSource(),
+  lowStages: () => Promise<Set<string>> = lowStageJobIds
 ) {
   const list = 'skill-groups:list',
     apply = 'skill-groups:apply'
@@ -53,18 +67,24 @@ export function registerSkillGroupHandlers(
       throw new Error('선택한 버전의 스킬·공식·직업 원본을 읽을 수 없습니다.')
     }
   }
-  context.ipcMain.handle(list, async (_, version?: string) => {
+  context.ipcMain.handle(list, async (_, version?: string, options?: GroupListOptions) => {
     let groups, hidden
+    let exclude = new Set<string>()
     try {
       const db = await connect()
-      ;[groups, hidden] = await Promise.all([db.listSkillGroups(), db.listHiddenSkills()])
+      ;[groups, hidden, exclude] = await Promise.all([
+        db.listSkillGroups(),
+        db.listHiddenSkills(),
+        version !== undefined && options?.excludeLowStages === true ? lowStages() : exclude
+      ])
     } catch (error) {
       throw new Error(groupError(error))
     }
     return {
       groups,
       hidden,
-      candidates: version === undefined ? [] : candidates(await load(version), groups)
+      candidates: version === undefined ? [] : candidates(await load(version), groups, exclude),
+      excludedJobCount: exclude.size
     }
   })
   context.ipcMain.handle(apply, async (_, version: string, action: GroupAction) => {

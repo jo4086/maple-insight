@@ -62,6 +62,7 @@ import type {
   GroupAction,
   GroupResult,
   GroupData,
+  GroupListOptions,
   SkillDetailRequest,
   SkillDetail
 } from '../shared/skill-groups'
@@ -150,8 +151,8 @@ const api = {
     ipcRenderer.invoke('job-catalog:demote', classKey),
   skillGroupDetail: (request: SkillDetailRequest): Promise<SkillDetail> =>
     ipcRenderer.invoke('skill-groups:detail', request),
-  listSkillGroups: (version?: string): Promise<GroupData> =>
-    ipcRenderer.invoke('skill-groups:list', version),
+  listSkillGroups: (version?: string, options?: GroupListOptions): Promise<GroupData> =>
+    ipcRenderer.invoke('skill-groups:list', version, options),
   applySkillGroupChanges: (version: string, action: GroupAction): Promise<GroupResult> =>
     ipcRenderer.invoke('skill-groups:apply', version, action),
   listSkillData: (request: ListSkillDataRequest): Promise<SkillSummary[]> =>

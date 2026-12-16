@@ -45,14 +45,17 @@ const candidateCache = new WeakMap<
 >()
 export function candidates(
   index: ReturnType<typeof indexSkills>,
-  groups: SkillGroup[]
+  groups: SkillGroup[],
+  /** 후보에서 뺄 jobID (정식 등록 직업의 1~3차). 직업마다 계산이 다른 계열 스킬이라 묶지 않는다. */
+  excludeJobIds: ReadonlySet<string> = new Set()
 ): Candidate[] {
   const taken = new Set(groups.flatMap((g) => g.members.map((m) => m.skillId)))
-  const membership = JSON.stringify([...taken].sort())
+  const membership = JSON.stringify([[...taken].sort(), [...excludeJobIds].sort()])
   const cached = candidateCache.get(index)
   if (cached?.membership === membership) return cached.rows
   const byName = new Map<string, (CandidateMember & { signature: string })[]>()
   for (const m of index.values()) {
+    if (excludeJobIds.has(m.jobId)) continue
     const name = m.skillName.trim()
     if (!name) continue
     const rows = byName.get(name) ?? []

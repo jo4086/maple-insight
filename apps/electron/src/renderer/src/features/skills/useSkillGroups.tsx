@@ -6,7 +6,11 @@ import { UndoToast } from '../jobs/list/UndoToast'
 
 import { inverse } from './group-model'
 
-export function useSkillGroups(version: string, includeCandidates = false) {
+export function useSkillGroups(
+  version: string,
+  includeCandidates = false,
+  excludeLowStages = false
+) {
   const [data, setData] = useState<GroupData>()
   const [error, setError] = useState('')
   const [readError, setReadError] = useState('')
@@ -19,7 +23,7 @@ export function useSkillGroups(version: string, includeCandidates = false) {
     setBusy(true)
     setReadError('')
     void window.api
-      .listSkillGroups(includeCandidates ? version : undefined)
+      .listSkillGroups(includeCandidates ? version : undefined, { excludeLowStages })
       .then(
         (value) => {
           if (active) setData(value)
@@ -37,7 +41,7 @@ export function useSkillGroups(version: string, includeCandidates = false) {
     return () => {
       active = false
     }
-  }, [version, refresh, includeCandidates])
+  }, [version, refresh, includeCandidates, excludeLowStages])
   useEffect(() => {
     if (!undo) return
     const timeout = setTimeout(() => setUndo(undefined), 6000)

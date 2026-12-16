@@ -2,6 +2,7 @@ import type {
   GroupAction,
   GroupResult,
   GroupData,
+  GroupListOptions,
   SkillDetailRequest,
   SkillDetail
 } from '../shared/skill-groups'
@@ -71,7 +72,7 @@ type MapleAdminApi = {
   changeJobClassKey: (from: string, to: string) => Promise<JobCatalog>
   demoteClass: (classKey: string) => Promise<JobCatalog>
   skillGroupDetail: (request: SkillDetailRequest) => Promise<SkillDetail>
-  listSkillGroups: (version?: string) => Promise<GroupData>
+  listSkillGroups: (version?: string, options?: GroupListOptions) => Promise<GroupData>
   applySkillGroupChanges: (version: string, action: GroupAction) => Promise<GroupResult>
   listSkillData: (request: ListSkillDataRequest) => Promise<SkillSummary[]>
   listPreviewFiles: ListPreviewFiles

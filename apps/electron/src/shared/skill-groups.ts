@@ -19,7 +19,14 @@ export type Candidate = {
   invisibleCount: number
   members: CandidateMember[]
 }
-export type GroupData = { groups: SkillGroup[]; hidden: HiddenSkill[]; candidates: Candidate[] }
+export type GroupData = {
+  groups: SkillGroup[]
+  hidden: HiddenSkill[]
+  candidates: Candidate[]
+  /** 후보 계산에서 뺀 jobID 수(1~3차 제외를 켰을 때) */
+  excludedJobCount?: number
+}
+export type GroupListOptions = { excludeLowStages?: boolean }
 export type GroupAction = {
   changes: SkillGroupChanges
   hideCreated?: boolean

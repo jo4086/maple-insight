@@ -123,3 +123,42 @@ it('indexes raw detail by exact skillID including leading zeros', () => {
     maxLevel: 3
   })
 })
+
+it('leaves out 1~3차 jobIDs only when asked and drops names left with fewer than two', async () => {
+  const index = indexSkills(
+    [
+      { skillID: '1001', jobID: '110', skillName: '웨폰 액셀레이션' },
+      { skillID: '1201', jobID: '120', skillName: '웨폰 액셀레이션' },
+      { skillID: '0012', jobID: '000', skillName: '정령의 축복' },
+      { skillID: '10000012', jobID: '1000', skillName: '정령의 축복' },
+      { skillID: '1111', jobID: '111', skillName: '돌진' },
+      { skillID: '8000', jobID: '800035', skillName: '돌진' }
+    ],
+    [],
+    []
+  )
+  const low = new Set(['110', '120', '111'])
+  expect(candidates(index, []).map((r) => r.name)).toHaveLength(3)
+  expect(candidates(index, [], low).map((r) => r.name)).toEqual(['정령의 축복'])
+
+  const handle = vi.fn()
+  const lowStages = vi.fn().mockResolvedValue(low)
+  registerSkillGroupHandlers(
+    { ipcMain: { handle }, resolveManagedDataRoot: () => '' } as unknown as Parameters<
+      typeof registerSkillGroupHandlers
+    >[0],
+    async () => ({
+      listSkillGroups: vi.fn().mockResolvedValue([]),
+      listHiddenSkills: vi.fn().mockResolvedValue([]),
+      applySkillGroupChanges: vi.fn()
+    }),
+    async () => index,
+    lowStages
+  )
+  const list = handle.mock.calls.find(([name]) => name === 'skill-groups:list')![1]
+  expect((await list(null, '1.2.421')).candidates).toHaveLength(3)
+  expect(lowStages).not.toHaveBeenCalled()
+  const filtered = await list(null, '1.2.421', { excludeLowStages: true })
+  expect(filtered.candidates.map((r: { name: string }) => r.name)).toEqual(['정령의 축복'])
+  expect(filtered.excludedJobCount).toBe(3)
+})
