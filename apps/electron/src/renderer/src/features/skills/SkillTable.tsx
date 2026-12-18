@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import type { JobGroup } from '../../../../shared/job-data'
 import type { SkillSummary } from '../../../../shared/skill-data'
 import type { SkillImageData } from '../../../../shared/skill-images'
+import { selectingText } from '../../shared/lib/text-selection'
 
 import type { visibility } from './group-model'
 import { stageLabel } from './skill-stage'
@@ -79,7 +80,9 @@ export function SkillTable({
                 className={`${hidden ? 'opacity-55' : ''} cursor-pointer border-b border-app-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-app-accent ${selectedSkillId === skill.skillId ? 'bg-app-accent-bg' : 'hover:bg-app-surface-hover'}`}
                 key={skill.skillId}
                 tabIndex={0}
-                onClick={() => onSelectSkill(skill.skillId)}
+                onClick={() => {
+                  if (!selectingText()) onSelectSkill(skill.skillId)
+                }}
                 onKeyDown={(event) => {
                   if (event.target !== event.currentTarget) return
                   if (event.key === 'Enter' || event.key === ' ') {

@@ -2,6 +2,7 @@ import { ArrowDown, Check, Lock, LockOpen, Pencil } from 'lucide-react'
 
 import { jobCatalogEntry } from '../../../../../shared/job-catalog'
 import { describeConfirmationMissing } from '../../../../../shared/job-db'
+import { selectingText } from '../../../shared/lib/text-selection'
 
 import { ColumnResizeHandle } from './ColumnResizeHandle'
 import type { ClassJobRow } from './job-list-model'
@@ -140,7 +141,11 @@ export function ClassJobTable({
                 className={`border-b border-app-border ${canOpen ? 'cursor-pointer' : ''} ${active ? 'bg-app-accent-bg' : 'hover:bg-app-surface-hover'}`}
                 key={row.classKey}
                 onClick={(event) => {
-                  if (canOpen && !(event.target as Element).closest('input, [data-row-action]')) {
+                  if (
+                    canOpen &&
+                    !selectingText() &&
+                    !(event.target as Element).closest('input, [data-row-action]')
+                  ) {
                     onOpen(jobId)
                   }
                 }}

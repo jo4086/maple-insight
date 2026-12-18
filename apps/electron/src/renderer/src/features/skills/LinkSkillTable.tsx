@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react'
 
 import type { LinkSkill } from '../../../../shared/skill-groups'
+import { selectingText } from '../../shared/lib/text-selection'
 
 const roles = { owner: '본인용', merged: '합산', receiver: '링크용', dummy: '더미' }
 const roleClass = {
@@ -49,7 +50,7 @@ export function LinkSkillTable({
             <Fragment key={link.name}>
               <tr
                 onClick={(e) => {
-                  if (!(e.target as Element).closest('button')) toggle()
+                  if (!selectingText() && !(e.target as Element).closest('button')) toggle()
                 }}
                 className={
                   'cursor-pointer border-b border-app-border ' +
@@ -76,6 +77,7 @@ export function LinkSkillTable({
                     >
                       {link.members.map((m) => (
                         <div
+                          data-selectable
                           key={m.skillId}
                           className="grid h-9 grid-cols-[72px_96px_minmax(160px,1fr)_96px_minmax(80px,1fr)_120px] items-center gap-2 border-b border-app-border pl-3 last:border-0"
                         >

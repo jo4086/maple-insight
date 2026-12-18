@@ -9,6 +9,7 @@ import {
   type GroupAction,
   type SkillGroup
 } from '../../../../shared/skill-groups'
+import { selectingText } from '../../shared/lib/text-selection'
 import { useCompareSplit } from '../compare/compare-split'
 
 import { createAction, simpleCandidates, singleAction } from './group-model'
@@ -90,7 +91,7 @@ function GroupEdit({
         {group.members.length === 2 && <span>구성이 2개이면 해체만 가능합니다.</span>}
       </div>
       {group.members.map((m) => (
-        <div className={bar} key={m.skillId}>
+        <div data-selectable className={bar} key={m.skillId}>
           <span className="w-28 font-mono">{m.skillId}</span>
           {m.skillName} · jobID {m.jobId}
           <button
@@ -184,6 +185,7 @@ function Details({
       </div>
       {visible.map((m, i) => (
         <div
+          data-selectable
           key={m.skillId}
           className={cols + ' h-9 border-b border-app-border pl-2 last:border-0'}
         >
@@ -664,7 +666,11 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                                 if (drag.current !== null) setRow(id, drag.current)
                               }}
                               onClick={(e) => {
-                                if (!busy && !(e.target as Element).closest('input,button,a,label'))
+                                if (
+                                  !busy &&
+                                  !selectingText() &&
+                                  !(e.target as Element).closest('input,button,a,label')
+                                )
                                   setExpanded(toggle(expanded, id))
                               }}
                               className={
