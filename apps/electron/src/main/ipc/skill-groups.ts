@@ -57,7 +57,9 @@ export function registerSkillGroupHandlers(
   connect: () => Promise<DB> = () => import('@maple/db/admin/skill-group'),
   source = skillSource(),
   lowStages: () => Promise<Set<string>> = lowStageJobIds,
-  linkSkills = async () => (await import('@maple/db/admin/link-skill')).listLinkSkills()
+  linkSkills = async () => (await import('@maple/db/admin/link-skill')).listLinkSkills(),
+  memos: () => Promise<Pick<typeof import('@maple/db/admin/skill-memo'), 'listSkillMemos' | 'saveSkillMemo'>> = () =>
+    import('@maple/db/admin/skill-memo')
 ) {
   const list = 'skill-groups:list',
     apply = 'skill-groups:apply'
@@ -142,5 +144,24 @@ export function registerSkillGroupHandlers(
       throw new Error('링크 스킬 DB에 접근하지 못했습니다. 연결과 테이블을 확인하세요.')
     }
   })
-  return [list, apply, detail, links]
+  // skillID별 사용자 메모
+  const memoList = 'skill-groups:memos',
+    memoSave = 'skill-groups:save-memo'
+  context.ipcMain.handle(memoList, async () => {
+    try {
+      return await (await memos()).listSkillMemos()
+    } catch {
+      throw new Error('스킬 메모 DB에 접근하지 못했습니다. 연결과 테이블을 확인하세요.')
+    }
+  })
+  context.ipcMain.handle(memoSave, async (_, skillId: unknown, memo: unknown) => {
+    try {
+      return await (await memos()).saveSkillMemo(skillId, memo)
+    } catch (error) {
+      if (error instanceof Error && error.name === 'SkillMemoValidationError')
+        throw new Error('메모를 저장하지 못했습니다. ' + error.message)
+      throw new Error('스킬 메모 DB에 접근하지 못했습니다. 연결과 테이블을 확인하세요.')
+    }
+  })
+  return [list, apply, detail, links, memoList, memoSave]
 }

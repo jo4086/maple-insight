@@ -64,6 +64,7 @@ import type {
   GroupData,
   GroupListOptions,
   LinkSkill,
+  SkillMemo,
   SkillDetailRequest,
   SkillDetail
 } from '../shared/skill-groups'
@@ -153,6 +154,9 @@ const api = {
   skillGroupDetail: (request: SkillDetailRequest): Promise<SkillDetail> =>
     ipcRenderer.invoke('skill-groups:detail', request),
   listLinkSkills: (): Promise<LinkSkill[]> => ipcRenderer.invoke('skill-groups:links'),
+  listSkillMemos: (): Promise<SkillMemo[]> => ipcRenderer.invoke('skill-groups:memos'),
+  saveSkillMemo: (skillId: string, memo: string): Promise<SkillMemo | null> =>
+    ipcRenderer.invoke('skill-groups:save-memo', skillId, memo),
   listSkillGroups: (version?: string, options?: GroupListOptions): Promise<GroupData> =>
     ipcRenderer.invoke('skill-groups:list', version, options),
   applySkillGroupChanges: (version: string, action: GroupAction): Promise<GroupResult> =>

@@ -43,6 +43,7 @@ it('renders details on demand, groups selected candidates and reverses the saved
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('api', {
     listLinkSkills: vi.fn().mockResolvedValue([]),
+    listSkillMemos: vi.fn().mockResolvedValue([]),
     listSkillGroups,
     applySkillGroupChanges
   })
@@ -102,6 +103,7 @@ it('filters hidden members, inspects a skill and creates only the checked subset
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('api', {
     listLinkSkills: vi.fn().mockResolvedValue([]),
+    listSkillMemos: vi.fn().mockResolvedValue([]),
     listSkillGroups: vi.fn().mockResolvedValue(data),
     skillGroupDetail,
     applySkillGroupChanges
@@ -189,6 +191,7 @@ it('shows only hidden groups when that filter is on, regardless of the show-hidd
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('api', {
     listLinkSkills: vi.fn().mockResolvedValue([]),
+    listSkillMemos: vi.fn().mockResolvedValue([]),
     listSkillGroups: vi.fn().mockResolvedValue({
       groups: [
         { ...group, key: 'g1', name: '보이는 묶음', hidden: false },
@@ -233,6 +236,7 @@ it('lists excluded skills in their own tab and releases the checked ones', async
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('api', {
     listLinkSkills: vi.fn().mockResolvedValue([]),
+    listSkillMemos: vi.fn().mockResolvedValue([]),
     listSkillGroups: vi.fn().mockResolvedValue({
       groups: [],
       hidden: [
@@ -279,6 +283,7 @@ it('shows each link skill with its owner, merged, receiver and dummy skillIDs', 
   })
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('api', {
+    listSkillMemos: vi.fn().mockResolvedValue([]),
     listLinkSkills: vi.fn().mockResolvedValue([
       {
         name: '데들리 인스팅트',
@@ -332,6 +337,63 @@ it('shows each link skill with its owner, merged, receiver and dummy skillIDs', 
     expect(roles).toContain('더미')
   } finally {
     await act(async () => root.unmount())
+    vi.unstubAllGlobals()
+  }
+})
+
+it('shows a saved memo per skillID and saves edits on blur', async () => {
+  const host = document.createElement('div')
+  document.body.append(host)
+  const root = createRoot(host)
+  const members = ['31141500', '31141501'].map((skillId) => ({
+    skillId,
+    jobId: '3114',
+    skillName: '나이트메어',
+    formula: 'x=1',
+    jobName: '데몬 슬레이어',
+    invisible: skillId !== '31141500'
+  }))
+  const row = { name: '나이트메어', kind: 'diff', formulaCount: 2, invisibleCount: 1, jobCount: 1, members }
+  const saveSkillMemo = vi
+    .fn()
+    .mockResolvedValue({ skillId: '31141501', memo: '지속시간 정보', updatedAt: new Date(0) })
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('api', {
+    listLinkSkills: vi.fn().mockResolvedValue([]),
+    listSkillMemos: vi
+      .fn()
+      .mockResolvedValue([{ skillId: '31141500', memo: '본체', updatedAt: new Date(0) }]),
+    saveSkillMemo,
+    listSkillGroups: vi.fn().mockResolvedValue({ groups: [], hidden: [], candidates: [row] })
+  })
+  try {
+    await act(async () =>
+      root.render(
+        <MemoryRouter>
+          <SkillGroupsView version="1.2.421" />
+        </MemoryRouter>
+      )
+    )
+    await act(async () => host.querySelector<HTMLElement>('[aria-expanded]')!.click())
+    const inputs = host.querySelectorAll<HTMLInputElement>('[data-memo]')
+    expect([...inputs].map((i) => i.value)).toEqual(['본체', ''])
+    const input = inputs[1]
+    await act(async () => {
+      input.focus()
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
+      set.call(input, ' 지속시간 정보 ')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await act(async () => input.blur())
+    expect(saveSkillMemo).toHaveBeenCalledWith('31141501', ' 지속시간 정보 ')
+    expect(host.querySelectorAll<HTMLInputElement>('[data-memo]')[1].value).toBe('지속시간 정보')
+    // 바뀌지 않은 메모는 다시 저장하지 않는다.
+    await act(async () => host.querySelectorAll<HTMLInputElement>('[data-memo]')[0].focus())
+    await act(async () => host.querySelectorAll<HTMLInputElement>('[data-memo]')[0].blur())
+    expect(saveSkillMemo).toHaveBeenCalledOnce()
+  } finally {
+    await act(async () => root.unmount())
+    host.remove()
     vi.unstubAllGlobals()
   }
 })

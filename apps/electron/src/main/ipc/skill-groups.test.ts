@@ -165,3 +165,31 @@ it('leaves out 1~3차 jobIDs only when asked and drops names left with fewer tha
   expect(filtered.candidates.map((r: { name: string }) => r.name)).toEqual(['정령의 축복'])
   expect(filtered.excludedJobCount).toBe(3)
 })
+
+it('lists and saves skill memos, turning DB errors into Korean messages', async () => {
+  const handle = vi.fn()
+  const saveSkillMemo = vi
+    .fn()
+    .mockResolvedValueOnce({ skillId: '31141501', memo: '지속시간 정보', updatedAt: new Date(0) })
+    .mockRejectedValueOnce(Object.assign(new Error('invalid skillId'), { name: 'SkillMemoValidationError' }))
+    .mockRejectedValueOnce(new Error('connect ECONNREFUSED'))
+  const listSkillMemos = vi.fn().mockResolvedValue([])
+  registerSkillGroupHandlers(
+    { ipcMain: { handle }, resolveManagedDataRoot: () => '' } as unknown as Parameters<
+      typeof registerSkillGroupHandlers
+    >[0],
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    async () => ({ listSkillMemos, saveSkillMemo })
+  )
+  const call = (name: string) => handle.mock.calls.find(([n]) => n === name)![1]
+  expect(await call('skill-groups:memos')(null)).toEqual([])
+  expect((await call('skill-groups:save-memo')(null, '31141501', '지속시간 정보')).memo).toBe(
+    '지속시간 정보'
+  )
+  expect(saveSkillMemo).toHaveBeenCalledWith('31141501', '지속시간 정보')
+  await expect(call('skill-groups:save-memo')(null, 'x', 'a')).rejects.toThrow('메모를 저장하지 못했습니다')
+  await expect(call('skill-groups:save-memo')(null, '1', 'a')).rejects.toThrow('스킬 메모 DB')
+})

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import {
@@ -14,6 +14,7 @@ import { useCompareSplit } from '../compare/compare-split'
 
 import { createAction, simpleCandidates, singleAction } from './group-model'
 import { LinkSkillTable } from './LinkSkillTable'
+import { SkillMemoInput } from './SkillMemoInput'
 import type { SkillSourceSection as Section } from './source/skill-markup'
 import { SkillSourcePanel } from './source/SkillSourcePanel'
 import { useSkillGroups } from './useSkillGroups'
@@ -106,6 +107,39 @@ function GroupEdit({
     </>
   )
 }
+type Memos = ReturnType<typeof useSkillMemos>
+
+/** skillID 메모를 한 번 불러오고, 저장 결과로 갱신한다(빈 메모는 지운다). */
+function useSkillMemos() {
+  const [values, setValues] = useState<Record<string, string>>({})
+  const [loaded, setLoaded] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let active = true
+    void window.api.listSkillMemos().then(
+      (rows) => {
+        if (!active) return
+        setValues(Object.fromEntries(rows.map((r) => [r.skillId, r.memo])))
+        setLoaded(true)
+      },
+      (e: unknown) => active && setError(e instanceof Error ? e.message : String(e))
+    )
+    return () => {
+      active = false
+    }
+  }, [])
+  const save = useCallback(async (skillId: string, memo: string) => {
+    const saved = await window.api.saveSkillMemo(skillId, memo)
+    setValues((current) => {
+      const next = { ...current }
+      if (saved) next[skillId] = saved.memo
+      else delete next[skillId]
+      return next
+    })
+  }, [])
+  return { values, loaded, error, save }
+}
+
 function toggle(items: string[], key: string) {
   return items.includes(key) ? items.filter((i) => i !== key) : [...items, key]
 }
@@ -122,7 +156,8 @@ function Details({
   setChecked,
   apply,
   inspect,
-  selection
+  selection,
+  memos
 }: {
   row: Candidate
   hidden: Set<string>
@@ -132,6 +167,7 @@ function Details({
   apply: (action: GroupAction) => void
   inspect: (skillId: string) => void
   selection?: string
+  memos: Memos
 }): React.JSX.Element {
   const visible = visibleMembers(row, hidden, showHidden)
   const members = visible.filter((m) => checked.includes(m.skillId))
@@ -150,13 +186,14 @@ function Details({
     'grid grid-cols-[36px_24px_96px_minmax(120px,1fr)_72px_minmax(40px,1fr)_256px] items-center gap-2'
   return (
     <div data-members className="border border-r-0 border-app-border-strong bg-app-bg">
+      {memos.error && <p className="px-2 py-1 text-app-danger">{memos.error}</p>}
       <div className={cols + ' h-8 border-b border-app-border pl-2 text-caption text-app-muted'}>
         <span>No</span>
         <span />
         <span>skillID</span>
         <span>jobID · 직업</span>
         <span>invisible</span>
-        <span />
+        <span>메모</span>
         <div
           data-member-actions
           className="flex justify-end gap-1 pr-2 [&_button]:whitespace-nowrap [&_button]:border [&_button]:border-app-border [&_button]:px-2 [&_button]:py-0.5 [&_button]:font-bold [&_button]:text-app-accent [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40 [&_button:not(:disabled)]:hover:bg-app-surface-hover"
@@ -203,7 +240,13 @@ function Details({
           <span className={m.invisible ? 'text-app-warning' : 'text-app-muted'}>
             {m.invisible ? 'True' : 'False'}
           </span>
-          <span />
+          <SkillMemoInput
+            key={memos.values[m.skillId] ?? ''}
+            skillId={m.skillId}
+            memo={memos.values[m.skillId] ?? ''}
+            save={memos.save}
+            disabled={!memos.loaded}
+          />
           <button
             data-inspect
             aria-pressed={selection === m.skillId}
@@ -229,6 +272,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
   const grouped = view !== 'candidates'
   const excludedView = view === 'excluded'
   const linksView = view === 'links'
+  const memos = useSkillMemos()
   const [links, setLinks] = useState<LinkSkill[]>()
   const [linkError, setLinkError] = useState('')
   useEffect(() => {
@@ -767,6 +811,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                                       apply={apply}
                                       inspect={inspect}
                                       selection={selection}
+                                      memos={memos}
                                     />
                                   )}
                                 </td>
