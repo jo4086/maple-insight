@@ -1,10 +1,13 @@
 /**
  * 링크 스킬 seed 원천 (1.2.421 `ms_skill.json`, 확정 목록: `@maple/db` docs/REQUESTS/REQ004/link-skills.md).
  * - owner: 링크 보유 직업의 0차 jobID(800000 미만, 렌 16002·레테 19000 포함). 본인 접속 시 적용(3레벨 초월 추가 효과가 있을 수 있다).
- * - receiver: jobID 800000 이상. 링크를 넘겨받은 직업에 적용.
+ * - receiver: jobID 800000 이상. 링크를 넘겨받은 직업에 적용. 변형이 있으면 그 직업 원본에서 복사되는 링크 레벨(최대 3).
+ * - merged: 변형별 receiver 레벨을 합친 링크 정보(모험가 5종·시그너스 블레스·스피릿 오브 프리덤, 최대 3×변형 수).
+ *   본인용(owner)도 다른 변형에서 레벨을 받으므로 처음부터 같은 최대 레벨이다.
+ * - dummy: 쓰이지 않는 더미 skillID(사용자 확인 2026-12-18). 관계는 남기고 계산에서 뺀다.
  * - variant: `인빈서블 빌리프(히어로)`처럼 이름 뒤 괄호의 직업별 변형.
  */
-export type LinkSkillSeedMember = { skillId: string; skillName: string; jobId: string; role: 'owner' | 'receiver'; variant: string | null };
+export type LinkSkillSeedMember = { skillId: string; skillName: string; jobId: string; role: 'owner' | 'receiver' | 'merged' | 'dummy'; variant: string | null };
 export type LinkSkillSeed = { name: string; jobGroup: string; job: string; members: LinkSkillSeedMember[] };
 
 export const linkSkillSeeds: LinkSkillSeed[] = [
@@ -13,8 +16,8 @@ export const linkSkillSeeds: LinkSkillSeed[] = [
     jobGroup: '모험가',
     job: '모험가 전사',
     members: [
-      { skillId: '80002758', skillName: '인빈서블 빌리프', jobId: '800027', role: 'receiver', variant: null },
-      { skillId: '80004270', skillName: '인빈서블 빌리프', jobId: '800042', role: 'receiver', variant: null },
+      { skillId: '80002758', skillName: '인빈서블 빌리프', jobId: '800027', role: 'merged', variant: null },
+      { skillId: '80004270', skillName: '인빈서블 빌리프', jobId: '800042', role: 'dummy', variant: null },
       { skillId: '0000252', skillName: '인빈서블 빌리프(히어로)', jobId: '000', role: 'owner', variant: '히어로' },
       { skillId: '80002759', skillName: '인빈서블 빌리프(히어로)', jobId: '800027', role: 'receiver', variant: '히어로' },
       { skillId: '0000253', skillName: '인빈서블 빌리프(팔라딘)', jobId: '000', role: 'owner', variant: '팔라딘' },
@@ -28,7 +31,7 @@ export const linkSkillSeeds: LinkSkillSeed[] = [
     jobGroup: '모험가',
     job: '모험가 마법사',
     members: [
-      { skillId: '80002762', skillName: '임피리컬 널리지', jobId: '800027', role: 'receiver', variant: null },
+      { skillId: '80002762', skillName: '임피리컬 널리지', jobId: '800027', role: 'merged', variant: null },
       { skillId: '0000255', skillName: '임피리컬 널리지(아크메이지 불, 독)', jobId: '000', role: 'owner', variant: '아크메이지 불, 독' },
       { skillId: '80002763', skillName: '임피리컬 널리지(아크메이지 불, 독)', jobId: '800027', role: 'receiver', variant: '아크메이지 불, 독' },
       { skillId: '0000256', skillName: '임피리컬 널리지(아크메이지 썬, 콜)', jobId: '000', role: 'owner', variant: '아크메이지 썬, 콜' },
@@ -42,7 +45,7 @@ export const linkSkillSeeds: LinkSkillSeed[] = [
     jobGroup: '모험가',
     job: '모험가 궁수',
     members: [
-      { skillId: '80002766', skillName: '어드벤쳐러 큐리어스', jobId: '800027', role: 'receiver', variant: null },
+      { skillId: '80002766', skillName: '어드벤쳐러 큐리어스', jobId: '800027', role: 'merged', variant: null },
       { skillId: '0000258', skillName: '어드벤쳐러 큐리어스(보우마스터)', jobId: '000', role: 'owner', variant: '보우마스터' },
       { skillId: '80002767', skillName: '어드벤쳐러 큐리어스(보우마스터)', jobId: '800027', role: 'receiver', variant: '보우마스터' },
       { skillId: '0000259', skillName: '어드벤쳐러 큐리어스(신궁)', jobId: '000', role: 'owner', variant: '신궁' },
@@ -56,7 +59,7 @@ export const linkSkillSeeds: LinkSkillSeed[] = [
     jobGroup: '모험가',
     job: '모험가 도적',
     members: [
-      { skillId: '80002770', skillName: '시프 커닝', jobId: '800027', role: 'receiver', variant: null },
+      { skillId: '80002770', skillName: '시프 커닝', jobId: '800027', role: 'merged', variant: null },
       { skillId: '0000261', skillName: '시프 커닝(나이트로드)', jobId: '000', role: 'owner', variant: '나이트로드' },
       { skillId: '80002771', skillName: '시프 커닝(나이트로드)', jobId: '800027', role: 'receiver', variant: '나이트로드' },
       { skillId: '0000262', skillName: '시프 커닝(섀도어)', jobId: '000', role: 'owner', variant: '섀도어' },
@@ -70,7 +73,7 @@ export const linkSkillSeeds: LinkSkillSeed[] = [
     jobGroup: '모험가',
     job: '모험가 해적',
     members: [
-      { skillId: '80002774', skillName: '파이렛 블레스', jobId: '800027', role: 'receiver', variant: null },
+      { skillId: '80002774', skillName: '파이렛 블레스', jobId: '800027', role: 'merged', variant: null },
       { skillId: '0000264', skillName: '파이렛 블레스(바이퍼)', jobId: '000', role: 'owner', variant: '바이퍼' },
       { skillId: '80002775', skillName: '파이렛 블레스(바이퍼)', jobId: '800027', role: 'receiver', variant: '바이퍼' },
       { skillId: '0000265', skillName: '파이렛 블레스(캡틴)', jobId: '000', role: 'owner', variant: '캡틴' },
@@ -93,7 +96,7 @@ export const linkSkillSeeds: LinkSkillSeed[] = [
     jobGroup: '시그너스 기사단',
     job: '시그너스 직업군',
     members: [
-      { skillId: '80000055', skillName: '시그너스 블레스', jobId: '800000', role: 'receiver', variant: null },
+      { skillId: '80000055', skillName: '시그너스 블레스', jobId: '800000', role: 'merged', variant: null },
       { skillId: '10000255', skillName: '시그너스 블레스(전사)', jobId: '1000', role: 'owner', variant: '전사' },
       { skillId: '80000066', skillName: '시그너스 블레스(전사)', jobId: '800000', role: 'receiver', variant: '전사' },
       { skillId: '10000256', skillName: '시그너스 블레스(마법사)', jobId: '1000', role: 'owner', variant: '마법사' },
@@ -165,7 +168,7 @@ export const linkSkillSeeds: LinkSkillSeed[] = [
     jobGroup: '레지스탕스',
     job: '레지스탕스 직업군',
     members: [
-      { skillId: '80000329', skillName: '스피릿 오브 프리덤', jobId: '800003', role: 'receiver', variant: null },
+      { skillId: '80000329', skillName: '스피릿 오브 프리덤', jobId: '800003', role: 'merged', variant: null },
       { skillId: '30000074', skillName: '스피릿 오브 프리덤(마법사)', jobId: '3000', role: 'owner', variant: '마법사' },
       { skillId: '80000333', skillName: '스피릿 오브 프리덤(마법사)', jobId: '800003', role: 'receiver', variant: '마법사' },
       { skillId: '30000075', skillName: '스피릿 오브 프리덤(궁수)', jobId: '3000', role: 'owner', variant: '궁수' },
@@ -219,7 +222,7 @@ export const linkSkillSeeds: LinkSkillSeed[] = [
     members: [
       { skillId: '60030241', skillName: '프라이어 프리퍼레이션', jobId: '6003', role: 'owner', variant: null },
       { skillId: '80003015', skillName: '프라이어 프리퍼레이션', jobId: '800030', role: 'receiver', variant: null },
-      { skillId: '80003018', skillName: '프라이어 프리퍼레이션', jobId: '800030', role: 'receiver', variant: null },
+      { skillId: '80003018', skillName: '프라이어 프리퍼레이션', jobId: '800030', role: 'dummy', variant: null },
     ],
   },
   {
@@ -238,7 +241,7 @@ export const linkSkillSeeds: LinkSkillSeed[] = [
     members: [
       { skillId: '60011219', skillName: '소울 컨트랙트', jobId: '6001', role: 'owner', variant: null },
       { skillId: '80001155', skillName: '소울 컨트랙트', jobId: '800011', role: 'receiver', variant: null },
-      { skillId: '80004283', skillName: '소울 컨트랙트', jobId: '800042', role: 'receiver', variant: null },
+      { skillId: '80004283', skillName: '소울 컨트랙트', jobId: '800042', role: 'dummy', variant: null },
     ],
   },
   {
@@ -293,7 +296,7 @@ export const linkSkillSeeds: LinkSkillSeed[] = [
     members: [
       { skillId: '160010001', skillName: '자연의 벗', jobId: '16001', role: 'owner', variant: null },
       { skillId: '80003058', skillName: '자연의 벗', jobId: '800030', role: 'receiver', variant: null },
-      { skillId: '80003070', skillName: '자연의 벗', jobId: '800030', role: 'receiver', variant: null },
+      { skillId: '80003070', skillName: '자연의 벗', jobId: '800030', role: 'dummy', variant: null },
     ],
   },
   {
