@@ -9,6 +9,7 @@ import { JobDataView } from '../features/jobs/JobDataView'
 import { JobEditView } from '../features/jobs/JobEditView'
 import type { View } from '../features/navigation/model'
 import { OperationsView } from '../features/operations/OperationsView'
+import { SkillGroupsView } from '../features/skills/SkillGroupsView'
 import { SkillListView } from '../features/skills/SkillListView'
 import { UploadView } from '../features/upload/UploadView'
 import { VersionListView } from '../features/version/VersionListView'
@@ -93,9 +94,14 @@ export function JobEditPage(): React.JSX.Element {
   return <JobEditView version={version.currentVersion} />
 }
 
+export function SkillGroupsPage(): React.JSX.Element {
+  const { version } = useWorkspace()
+  return <SkillGroupsView key={version.currentVersion} version={version.currentVersion} />
+}
+
 export function SkillListPage(): React.JSX.Element {
   const { version } = useWorkspace()
-  return <SkillListView version={version.currentVersion} />
+  return <SkillListView key={version.currentVersion} version={version.currentVersion} />
 }
 
 export function OperationsPage(): React.JSX.Element {

@@ -59,6 +59,16 @@ import type {
   SkillSummary
 } from '../shared/skill-data'
 import type {
+  GroupAction,
+  GroupResult,
+  GroupData,
+  GroupListOptions,
+  LinkSkill,
+  SkillMemo,
+  SkillDetailRequest,
+  SkillDetail
+} from '../shared/skill-groups'
+import type {
   ExtractAllSkillImagesRequest,
   ExtractSkillImagesRequest,
   ExtractSkillImagesResult,
@@ -141,6 +151,16 @@ const api = {
     ipcRenderer.invoke('job-catalog:change-key', from, to),
   demoteClass: (classKey: string): Promise<JobCatalog> =>
     ipcRenderer.invoke('job-catalog:demote', classKey),
+  skillGroupDetail: (request: SkillDetailRequest): Promise<SkillDetail> =>
+    ipcRenderer.invoke('skill-groups:detail', request),
+  listLinkSkills: (): Promise<LinkSkill[]> => ipcRenderer.invoke('skill-groups:links'),
+  listSkillMemos: (): Promise<SkillMemo[]> => ipcRenderer.invoke('skill-groups:memos'),
+  saveSkillMemo: (skillId: string, memo: string): Promise<SkillMemo | null> =>
+    ipcRenderer.invoke('skill-groups:save-memo', skillId, memo),
+  listSkillGroups: (version?: string, options?: GroupListOptions): Promise<GroupData> =>
+    ipcRenderer.invoke('skill-groups:list', version, options),
+  applySkillGroupChanges: (version: string, action: GroupAction): Promise<GroupResult> =>
+    ipcRenderer.invoke('skill-groups:apply', version, action),
   listSkillData: (request: ListSkillDataRequest): Promise<SkillSummary[]> =>
     ipcRenderer.invoke('skill-data:list', request),
   listPreviewFiles: ((request) =>

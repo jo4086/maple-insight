@@ -10,17 +10,20 @@ import type {
   SkillImageExtractionProgress
 } from '../../../../shared/skill-images'
 import { getErrorMessage } from '../../shared/lib/error-message'
+import { BulkActionBar } from '../jobs/list/BulkActionBar'
 
+import { filterSkills, visibility, visibilityAction } from './group-model'
 import { stageLabel, stages } from './skill-stage'
 import { SkillDetailPanel } from './SkillDetailPanel'
 import { SkillJobSidebar } from './SkillJobSidebar'
 import { SkillTable } from './SkillTable'
+import { useSkillGroups } from './useSkillGroups'
 
 const pageSize = 10
 
 /**
  * 화면을 옮겼다 돌아와도 바로 보이도록 마지막 조회 결과를 기억한다.
- * 다시 들어오면 기억한 값을 먼저 보여 주고 최신 값을 다시 받아 바꾼다. 읽기 전용 화면이라 잠깐의 이전 값은 문제없다.
+ * 다시 들어오면 기억한 값을 먼저 보여 주고 최신 값을 다시 받아 바꾼다. 숨김 상태는 매번 DB에서 읽는다.
  */
 const jobDataCache = new Map<string, JobDataSnapshot>()
 const skillDataCache = new Map<string, SkillSummary[]>()
@@ -70,7 +73,16 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   }, [jobs, params])
   const selectedStage = params.get('stage') ?? 'all'
   const availableStages = selectedGroup ? stages(selectedGroup) : []
-  const filteredSkills = useMemo(() => {
+  const { data, busy, status, run } = useSkillGroups(version)
+  const [showHidden, setShowHidden] = useState(false)
+  const [onlyInvisible, setOnlyInvisible] = useState(false)
+  const [onlyEmpty, setOnlyEmpty] = useState(false)
+  const [checked, setChecked] = useState<string[]>([])
+  const state = useMemo(
+    () => visibility(data ?? { groups: [], hidden: [], candidates: [] }),
+    [data]
+  )
+  const matches = useMemo(() => {
     if (!selectedGroup) return []
     const matchingJobIds = new Set(
       selectedStage === 'all' || selectedStage === 'hyper'
@@ -90,6 +102,27 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
           skill.skillName.toLocaleLowerCase().includes(query))
     )
   }, [selectedGroup, selectedStage, skillSearch, skills])
+  const { filteredSkills, hiddenCount } = useMemo(
+    () => filterSkills(data ? matches : [], state.hidden, showHidden, onlyInvisible, onlyEmpty),
+    [data, matches, state, showHidden, onlyInvisible, onlyEmpty]
+  )
+  const picked = filteredSkills.filter((s) => checked.includes(s.skillId))
+  function changeVisibility(rows: SkillSummary[], hide: boolean) {
+    const action = visibilityAction(rows, state, hide)
+    const refs = action.changes.hideGroups ?? action.changes.showGroups
+    if (
+      refs?.length &&
+      !window.confirm(
+        '선택한 스킬이 속한 ' +
+          refs.length +
+          '개 묶음의 모든 스킬을 함께 ' +
+          (hide ? '숨길까요?' : '표시할까요?')
+      )
+    )
+      return
+    setChecked([])
+    void run(action)
+  }
   const pageCount = Math.max(1, Math.ceil(filteredSkills.length / pageSize))
   const visibleSkills = useMemo(
     () => filteredSkills.slice((page - 1) * pageSize, page * pageSize),
@@ -149,9 +182,19 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   }, [selectedGroup, version])
 
   useEffect(() => {
+    setChecked([])
     setPage(1)
     setSelectedSkillId(params.get('skillId') ?? '')
-  }, [params, selectedGroup, selectedStage, skillSearch])
+  }, [
+    params,
+    selectedGroup,
+    selectedStage,
+    skillSearch,
+    showHidden,
+    onlyInvisible,
+    onlyEmpty,
+    data
+  ])
 
   useEffect(() => {
     let active = true
@@ -262,7 +305,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
         selectedStage={selectedStage}
       />
 
-      <section aria-label="스킬 목록" className="min-w-0 p-4 max-[1199px]:border-r-0">
+      <section aria-label="스킬 목록" className="relative min-w-0 p-4 max-[1199px]:border-r-0">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-app-border pb-4">
           <div className="flex items-center gap-2">
             <strong className="mr-2 text-[18px] text-app-text">
@@ -349,14 +392,64 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
             />
           </label>
         </div>
+        {status}
+        {data && (
+          <>
+            <div className="flex flex-wrap items-center gap-3 pb-3 text-small text-app-muted">
+              <span>숨김 {hiddenCount}개</span>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={showHidden}
+                  onChange={(e) => setShowHidden(e.target.checked)}
+                />{' '}
+                숨김 항목 보기
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={onlyInvisible}
+                  onChange={(e) => setOnlyInvisible(e.target.checked)}
+                />{' '}
+                invisible만
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={onlyEmpty}
+                  onChange={(e) => setOnlyEmpty(e.target.checked)}
+                />{' '}
+                설명 없음만
+              </label>
+            </div>
+            <BulkActionBar
+              count={picked.length}
+              onClear={() => setChecked([])}
+              hiddenActions={{
+                disabled: busy,
+                onHide: () => changeVisibility(picked, true),
+                onShow: () => changeVisibility(picked, false)
+              }}
+            />
+          </>
+        )}
         {skillError && (
           <p className="text-small text-app-danger" role="alert">
             {skillError}
           </p>
         )}
         {loadingSkills && <p className="text-small text-app-muted">스킬을 불러오는 중입니다.</p>}
-        {!loadingSkills && !skillError && (
+        {data && !loadingSkills && !skillError && (
           <SkillTable
+            state={state}
+            checked={checked}
+            onCheck={(ids, value) =>
+              setChecked((current) =>
+                value
+                  ? [...new Set([...current, ...ids])]
+                  : current.filter((id) => !ids.includes(id))
+              )
+            }
             hasFilteredSkills={filteredSkills.length > 0}
             images={images}
             onSelectSkill={setSelectedSkillId}
@@ -395,6 +488,19 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
       </section>
 
       <SkillDetailPanel
+        action={
+          selectedSkill && (
+            <button
+              className="action-secondary mt-2"
+              disabled={busy}
+              onClick={() =>
+                changeVisibility([selectedSkill], !state.hidden.has(selectedSkill.skillId))
+              }
+            >
+              {state.hidden.has(selectedSkill.skillId) ? '보이기' : '숨기기'}
+            </button>
+          )
+        }
         images={selectedSkill ? images[selectedSkill.skillId] : undefined}
         skill={selectedSkill}
         version={version}

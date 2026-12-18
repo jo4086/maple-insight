@@ -279,3 +279,38 @@
 - 사용자 seed 실행은 기존 무기 행 비교 중 `Weapon type seed contains an invalid weaponConstant`로 중단됐다. 기존 `instanceof Prisma.Decimal` 판정을 `Prisma.Decimal.isDecimal`로 교체해 서로 다른 런타임의 Decimal을 수용하고, 문자열·Decimal 이외 입력 거부와 기존 정밀도 검증은 유지했다.
 - `instanceof`가 실패하는 Decimal을 모사한 회귀 테스트에서 기존 행 skip과 신규 보조무기 insert를 모의 transaction으로 확인했다. seed 집중 테스트 6개와 DB 타입 검사가 통과했다. 실제 재실행은 하지 않았다.
 - 읽기 전용 조회에서 DB에는 주무기 36행만 확인됐다. 이번 작업은 DB를 쓰지 않았고 실제 seed 성공은 미검증이다.
+
+## 2026-12-15: REQ004 1단계 스킬 묶음·숨김 DB 자동 검증
+
+- 구현(Codex, Claude 검토): `game_rule` 모델 5개(`skill_groups`·`skill_group_members`·`hidden_skills`·`skill_group_revisions`·`hidden_skill_revisions`), migration `20261216000000_add_skill_groups`, `@maple/db/admin/skill-group`(`listSkillGroups`·`listHiddenSkills`·`applySkillGroupChanges`, advisory lock + `expectedRevision`, 한 transaction).
+- 세부 결정: 대표 skillID는 숫자 크기로 비교(앞자리 0 유지), 결과는 `{ groups, changed, unchanged }`, 같은 요청에서 한 묶음을 여러 번 바꾸면 최초 revision 기준, 개별 숨김을 묶음으로 옮길 때 첫 사유를 승계.
+- `prisma validate`·`generate`, typecheck, lint, build, 단위 테스트 68개(신규 4), `git diff --check` 통과. 생성 client의 줄 끝 공백은 추가된 줄만 정리했다.
+- 임시 DB(`maple_job_class_scratch`): `migrate deploy`로 새 migration 적용, scratch 테스트 skill-group 1·job-class 4·skill-injection 3 통과. `migrate diff`로 새 테이블이 schema와 일치함을 확인(남은 차이 `game_data_versions.updated_at` 기본값은 이번 변경 전부터 있다).
+- 개발 DB 적용은 하지 않았다(별도 승인 대기). REQ004 GOAL·ROADMAP은 완료 처리하지 않는다.
+- 2026-12-15 사용자 승인으로 개발 DB에 `migrate deploy` 적용. `migrate status` up to date, 새 테이블 5개 생성·빈 상태를 읽기 전용으로 확인했다.
+- 이어서 `create`에 `hidden`·`hiddenReason`·`note`를 받고 목록에 `updatedAt`을 돌려주게 했다(「묶고 숨기기」 한 transaction). `updated_at`은 DB가 정한다. 단위 5개, 임시 DB scratch 1개, typecheck·lint·build 통과.
+
+## REQ004 링크 스킬 관계 (2026-12-16)
+
+- 사용자 확인 규칙: 0차 jobID 링크는 본인용, 80만번대는 넘겨받은 직업용. 상세는 [link-skills.md](REQUESTS/REQ004/link-skills.md).
+- 묶음 정리: 링크 skillID 107개 중 묶여 있던 8개 묶음(하이브리드 로직·와일드 레이지·인텐시브 인썰트·노블레스·무아·강체·판단·커버넌트)을 해체하고 107개 모두 단독으로 저장(한 transaction). 해체 전 상태는 `~/archive/skill-groups-link-before-2026-12-16.json`과 `skill_group_revisions`에 남아 있다.
+- 새 테이블 `game_rule.link_skills`·`link_skill_members`(migration `20261216100000_add_link_skills`, additive). repository `admin/link-skill.repo.ts`(검증·목록·멱등 seed, 이미 있는 링크는 덮어쓰지 않고 differing 보고).
+- 검증: 단위 2개, data-admin seed 입력 테스트 1개(31개·107개, role 800000 기준). 임시 DB `maple_job_class_scratch`에 `migrate deploy`, `migrate diff`는 기존 `game_data_versions.updated_at` 차이만. seed 2회(31 inserted → 31 unchanged).
+- 개발 DB: 사용자 승인으로 `migrate deploy` 후 `seed:link-skills` 2회(31 inserted → 31 unchanged). 링크 31·구성 107(본인용 48·링크용 59), `migrate status` 최신.
+
+## REQ004 링크 스킬 합산·더미 역할 (2026-12-18)
+
+- 사용자 확인: 모험가·시그너스·레지스탕스 공용 링크는 변형별 링크 레벨(receiver, 최대 3)을 합친 합산 skillID가 있고, 더미 4개(80004270·80003018·80004283·80003070)는 쓰이지 않는다. 상세는 [link-skills.md](REQUESTS/REQ004/link-skills.md).
+- migration `20261218100000_link_skill_merged_dummy_roles`: role CHECK에 `merged`·`dummy` 추가(기존 행 그대로 유효).
+- repository: 합산은 링크당 하나·변형 없음, 링크는 본인용과 (링크용 또는 합산)이 있어야 한다. `seedLinkSkills(input, { update: true })`(CLI `seed:link-skills -- --update`)는 확정 목록과 다른 링크의 구성을 교체한다. 기본은 여전히 보고만.
+- 검증: 단위 3개, seed 입력 테스트(합산 7·더미 4·합산 변형 없음). 임시 DB에 `migrate deploy` 후 seed → 10 differing, `--update` → 10 updated, 다시 seed → 31 unchanged. 역할 owner 48·merged 7·receiver 48·dummy 4.
+- 스킬 묶음 더미 정리(사용자 결정 「제외」): 개발 DB에서 더미 4개의 단독 묶음을 지우고 개별 숨김(사유 `제외`)으로 옮김(한 transaction, 변경 8). 이전 상태는 `~/archive/skill-groups-dummy-before-2026-12-18.json`과 revision 테이블.
+- 개발 DB: 사용자 승인으로 `migrate deploy` 후 seed → 10 differing, `--update` → 10 updated, 다시 seed → 31 unchanged. 역할 owner 48·merged 7·receiver 48·dummy 4, `migrate status` 최신.
+
+## REQ004 스킬 메모 (2026-12-18)
+
+- 사용자 요청: 스킬 묶음 후보의 구성 행(invisible 옆)에 skillID별 메모를 직접 적는다.
+- 새 테이블 `game_rule.skill_memos`(skill_id PK·숫자, memo 비어 있지 않음, updated_at), migration `20261218110000_add_skill_memos`(additive). 게임 버전과 무관하게 skillID에 붙는다.
+- repository `admin/skill-memo.repo.ts`: `listSkillMemos`, `saveSkillMemo`(앞뒤 공백 제거, 200자 제한, 비우면 행 삭제).
+- 검증: 단위 2개. 임시 DB에 `migrate deploy`, `migrate diff`는 기존 `game_data_versions.updated_at` 차이만.
+- 개발 DB: 사용자 승인으로 `migrate deploy`(미적용은 이 migration 하나), `migrate status` 최신, 메모 목록 조회 0건 확인.

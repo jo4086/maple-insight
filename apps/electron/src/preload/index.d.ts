@@ -1,3 +1,13 @@
+import type {
+  GroupAction,
+  GroupResult,
+  GroupData,
+  GroupListOptions,
+  LinkSkill,
+  SkillMemo,
+  SkillDetailRequest,
+  SkillDetail
+} from '../shared/skill-groups'
 import type { ReadContext } from '../shared/compare-context'
 import type {
   JobEditorDraft,
@@ -63,6 +73,12 @@ type MapleAdminApi = {
   setJobConfirmation: (classKey: string, confirmed: boolean | null) => Promise<JobCatalog>
   changeJobClassKey: (from: string, to: string) => Promise<JobCatalog>
   demoteClass: (classKey: string) => Promise<JobCatalog>
+  skillGroupDetail: (request: SkillDetailRequest) => Promise<SkillDetail>
+  listLinkSkills: () => Promise<LinkSkill[]>
+  listSkillMemos: () => Promise<SkillMemo[]>
+  saveSkillMemo: (skillId: string, memo: string) => Promise<SkillMemo | null>
+  listSkillGroups: (version?: string, options?: GroupListOptions) => Promise<GroupData>
+  applySkillGroupChanges: (version: string, action: GroupAction) => Promise<GroupResult>
   listSkillData: (request: ListSkillDataRequest) => Promise<SkillSummary[]>
   listPreviewFiles: ListPreviewFiles
   readPreview: ReadPreview

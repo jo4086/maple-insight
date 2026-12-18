@@ -1,6 +1,7 @@
 import { Eye, EyeOff } from 'lucide-react'
 
 import { isCatalogJobId } from '../../../../../shared/job-catalog'
+import { selectingText } from '../../../shared/lib/text-selection'
 
 import { rowPromotionTargets, type UnclassifiedJobRow } from './job-list-model'
 import { JobRowName } from './JobRowName'
@@ -84,7 +85,11 @@ export function UnclassifiedJobTable({
               className={`border-b border-app-border ${canOpen ? 'cursor-pointer' : ''} ${hidden ? 'opacity-60' : ''} ${active ? 'bg-app-accent-bg' : 'hover:bg-app-surface-hover'}`}
               key={jobId}
               onClick={(event) => {
-                if (canOpen && !(event.target as Element).closest('input, [data-row-action]')) {
+                if (
+                  canOpen &&
+                  !selectingText() &&
+                  !(event.target as Element).closest('input, [data-row-action]')
+                ) {
                   onOpen(jobId)
                 }
               }}

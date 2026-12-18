@@ -33,6 +33,8 @@
     "seed:skill-injection-rules": "tsx src/seed-skill-injection-rules.ts",
     "preseed:job-classes": "pnpm --filter @maple/data-class run build && pnpm --filter @maple/generator run build",
     "seed:job-classes": "tsx src/seed-job-classes.ts",
+    "preseed:link-skills": "pnpm --filter @maple/db run build",
+    "seed:link-skills": "tsx src/seed-link-skills.ts",
     "prisma:generate": "prisma generate",
     "lint": "eslint src --ext .ts"
   },

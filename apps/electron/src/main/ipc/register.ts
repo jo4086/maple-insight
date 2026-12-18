@@ -11,6 +11,7 @@ import { registerJobEditorDraftHandlers } from './job-editor-drafts'
 import { registerRawDataDiffHandlers } from './raw-data-diff'
 import { registerScreenshotHandlers } from './screenshot'
 import { registerSkillDataHandlers } from './skill-data'
+import { registerSkillGroupHandlers } from './skill-groups'
 import { registerSkillImageHandlers } from './skill-images'
 import { registerValidationHandlers } from './validation'
 import { registerWcr2Handlers } from './wcr2'
@@ -26,6 +27,7 @@ export function registerIpcHandlers(context: MainIpcContext): () => void {
     ...registerJobDbHandlers(context),
     ...registerJobEditorDraftHandlers(context),
     ...registerSkillDataHandlers(context),
+    ...registerSkillGroupHandlers(context),
     ...registerSkillImageHandlers(context),
     ...registerRawDataDiffHandlers(context),
     ...registerDataVersionHandlers(context),

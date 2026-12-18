@@ -43,6 +43,21 @@
       "import": "./dist/admin/skill-injection-rule.repo.cjs",
       "require": "./dist/admin/skill-injection-rule.repo.cjs"
     },
+    "./admin/skill-group": {
+      "types": "./dist/admin/skill-group.repo.d.ts",
+      "import": "./dist/admin/skill-group.repo.cjs",
+      "require": "./dist/admin/skill-group.repo.cjs"
+    },
+    "./admin/link-skill": {
+      "types": "./dist/admin/link-skill.repo.d.ts",
+      "import": "./dist/admin/link-skill.repo.cjs",
+      "require": "./dist/admin/link-skill.repo.cjs"
+    },
+    "./admin/skill-memo": {
+      "types": "./dist/admin/skill-memo.repo.d.ts",
+      "import": "./dist/admin/skill-memo.repo.cjs",
+      "require": "./dist/admin/skill-memo.repo.cjs"
+    },
     "./game-data-version": {
       "types": "./dist/domain/game-data-version.d.ts",
       "import": "./dist/domain/game-data-version.cjs",

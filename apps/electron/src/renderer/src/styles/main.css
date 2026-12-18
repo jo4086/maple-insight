@@ -63,6 +63,12 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* 화면 틀은 선택되지 않게 두되, 표 칸과 [data-selectable] 값은 드래그해 복사할 수 있다. */
+  td,
+  [data-selectable] {
+    user-select: text;
+  }
+
   button,
   select {
     font: inherit;

@@ -5,12 +5,14 @@ import { SkillIconGallery } from './SkillIcon'
 import { SkillLevelPanel } from './SkillLevelPanel'
 
 type SkillDetailPanelProps = {
+  action: React.ReactNode
   skill: SkillSummary | null
   images: SkillImageData | undefined
   version: string
 }
 
 export function SkillDetailPanel({
+  action,
   skill,
   images,
   version
@@ -25,6 +27,7 @@ export function SkillDetailPanel({
         <div className="mt-4">
           <strong className="block text-[17px]">{skill.skillName}</strong>
           <span className="mt-1 block font-mono text-caption text-app-muted">{skill.skillId}</span>
+          {action}
           <SkillIconGallery images={images} skillName={skill.skillName} />
           <dl className="mt-5 divide-y divide-app-border text-small">
             {(

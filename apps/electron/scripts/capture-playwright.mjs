@@ -19,6 +19,7 @@ const viewLabels = {
   equipment: '장비 데이터',
   class: '직업 데이터',
   'skill-list': '스킬 목록',
+  'skill-groups': '스킬 묶음',
   'skill-editor': '스킬 에디터',
   operations: 'DB · 타입 작업'
 }
@@ -29,6 +30,7 @@ const viewsWithoutPageTitle = new Set([
   'equipment',
   'class',
   'skill-list',
+  'skill-groups',
   'skill-editor',
   'operations'
 ])
