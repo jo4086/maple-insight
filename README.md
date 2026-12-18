@@ -74,3 +74,7 @@ pnpm --filter @apps/electron typecheck
 - [Electron 요구사항](./apps/electron/docs/REQUIREMENTS/README.md) · [단계별 목표](./apps/electron/docs/GOAL/README.md) · [검증 기록](./apps/electron/docs/REVIEW.md)
 - [기존 아키텍처 기록](./docs/Architecture.md) · [개발 일지](./docs/dev-log.md)
 - [초기 개발 회고](./docs/Technical_Insights_on_Driving_a_Service_to_Completion%28korean%29.md) · [Nexon Open API 참고](./docs/nexon-maplestory-open-api.md)
+
+## 라이선스
+
+All rights reserved. 열람 목적으로만 공개하며, 허락 없이 사용·복제·수정·배포할 수 없습니다. 자세한 내용은 [LICENSE](./LICENSE)를 참고하세요.
