@@ -305,4 +305,4 @@
 - repository: 합산은 링크당 하나·변형 없음, 링크는 본인용과 (링크용 또는 합산)이 있어야 한다. `seedLinkSkills(input, { update: true })`(CLI `seed:link-skills -- --update`)는 확정 목록과 다른 링크의 구성을 교체한다. 기본은 여전히 보고만.
 - 검증: 단위 3개, seed 입력 테스트(합산 7·더미 4·합산 변형 없음). 임시 DB에 `migrate deploy` 후 seed → 10 differing, `--update` → 10 updated, 다시 seed → 31 unchanged. 역할 owner 48·merged 7·receiver 48·dummy 4.
 - 스킬 묶음 더미 정리(사용자 결정 「제외」): 개발 DB에서 더미 4개의 단독 묶음을 지우고 개별 숨김(사유 `제외`)으로 옮김(한 transaction, 변경 8). 이전 상태는 `~/archive/skill-groups-dummy-before-2026-12-18.json`과 revision 테이블.
-- 개발 DB 링크 역할 migration·`--update` seed: 미적용(사용자 승인 대기).
+- 개발 DB: 사용자 승인으로 `migrate deploy` 후 seed → 10 differing, `--update` → 10 updated, 다시 seed → 31 unchanged. 역할 owner 48·merged 7·receiver 48·dummy 4, `migrate status` 최신.
