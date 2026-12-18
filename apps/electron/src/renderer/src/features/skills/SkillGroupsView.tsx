@@ -589,12 +589,19 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
               ref={split.gridRef}
               className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]"
               style={{
-                // 비교를 펴면 패널 영역을 메인과 같은 폭으로 한 칸 더 넓힌다(손잡이 없음). 표는 최소 480px.
                 gridTemplateColumns: !selection
                   ? 'minmax(0,1fr)'
-                  : comparing && !comparing.collapsed
-                    ? 'minmax(480px,1fr) minmax(560px,calc((100% - ' + split.width + 'px) * 2))'
-                    : 'minmax(460px,' + split.width + 'px) minmax(280px,1fr)'
+                  : !comparing
+                    ? 'minmax(460px,' + split.width + 'px) minmax(280px,1fr)'
+                    : // 비교 중: 메인·비교 패널 한 칸 폭은 원래 패널 폭(100% - 표 폭)이되 표가 480px 아래로 줄지 않는 만큼.
+                      // 펴면 두 칸, 접으면 한 칸 + 32px 띠. 접으면 비교 칸 자리를 표가 가져간다(손잡이 없음).
+                      'minmax(480px,1fr) minmax(' +
+                      (comparing.collapsed ? '312px' : '560px') +
+                      ',calc(min(100% - ' +
+                      split.width +
+                      'px, (100% - 480px) / 2) * ' +
+                      (comparing.collapsed ? '1 + 32px' : '2') +
+                      '))'
               }}
             >
               <div className="overflow-auto [scrollbar-gutter:stable]">
@@ -847,7 +854,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                     skillId={selection}
                     open={openSections}
                     setOpen={setOpenSections}
-                    split={comparing && !comparing.collapsed ? undefined : split}
+                    split={comparing ? undefined : split}
                     close={() => inspect(undefined)}
                   />
                   <SkillCompareArea
