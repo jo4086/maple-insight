@@ -316,6 +316,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
     setMemberChecks({})
   }
   const split = useCompareSplit('maple-insight-skill-groups-body-width', 0)
+  const panel = 'min(100% - ' + split.width + 'px, (100% - 480px) / 2)'
   const matches = (row: Candidate | SkillGroup) =>
     row.name.toLowerCase().includes(query.trim().toLowerCase())
   const candidates =
@@ -591,17 +592,14 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
               style={{
                 gridTemplateColumns: !selection
                   ? 'minmax(0,1fr)'
-                  : !comparing
-                    ? 'minmax(460px,' + split.width + 'px) minmax(280px,1fr)'
-                    : // 비교 중: 메인·비교 패널 한 칸 폭은 원래 패널 폭(100% - 표 폭)이되 표가 480px 아래로 줄지 않는 만큼.
-                      // 펴면 두 칸, 접으면 한 칸 + 32px 띠. 접으면 비교 칸 자리를 표가 가져간다(손잡이 없음).
-                      'minmax(480px,1fr) minmax(' +
-                      (comparing.collapsed ? '312px' : '560px') +
-                      ',calc(min(100% - ' +
-                      split.width +
-                      'px, (100% - 480px) / 2) * ' +
-                      (comparing.collapsed ? '1 + 32px' : '2') +
-                      '))'
+                  : // 패널 한 칸 폭은 비교 여부와 상관없이 같다: 원래 패널 폭(100% - 표 폭)이되 반을 넘지 않게(표 최소 480px).
+                    // 비교를 펴면 같은 폭 한 칸이 더 붙고, 접으면 32px 띠만 남아 그 자리를 표가 가져간다(손잡이 없음).
+                    'minmax(480px,1fr) ' +
+                    (!comparing
+                      ? 'minmax(280px,' + panel + ')'
+                      : comparing.collapsed
+                        ? 'minmax(312px,calc(' + panel + ' + 32px))'
+                        : 'minmax(560px,calc(' + panel + ' * 2))')
               }}
             >
               <div className="overflow-auto [scrollbar-gutter:stable]">
