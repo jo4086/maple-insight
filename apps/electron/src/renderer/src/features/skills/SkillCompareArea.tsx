@@ -15,11 +15,13 @@ export function InspectButtons({ skillId }: { skillId: string }): React.JSX.Elem
   const { selection, inspect, compare } = ctx
   const count = compare.entry(skillId)?.tabs.length ?? 0
   const current = compare.entry(selection)
+  const inTabs = !!current?.tabs.includes(skillId)
+  const shown = inTabs && !current!.collapsed && current!.active === skillId
   const button =
     'whitespace-nowrap px-3 py-1.5 hover:bg-app-surface-hover aria-pressed:bg-app-accent aria-pressed:text-app-accent-contrast'
   return (
     <span className="mr-2 flex items-center justify-end gap-1 justify-self-end">
-      {count > 0 && selection !== skillId && (
+      {count > 0 && (
         <span
           data-compare-count
           className="text-caption text-app-muted"
@@ -31,8 +33,17 @@ export function InspectButtons({ skillId }: { skillId: string }): React.JSX.Elem
       <button
         data-compare
         disabled={selection === skillId}
-        aria-pressed={!!current && !current.collapsed && current.active === skillId}
-        className={button + ' disabled:cursor-not-allowed disabled:opacity-40'}
+        // 현재 메인의 비교 목록에 있으면 접혀 있어도 강조한다. 지금 보이는 탭은 진하게, 나머지는 옅게.
+        aria-pressed={inTabs}
+        data-compare-shown={shown || undefined}
+        className={
+          'whitespace-nowrap px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-40 ' +
+          (shown
+            ? 'bg-app-accent text-app-accent-contrast'
+            : inTabs
+              ? 'bg-app-accent-bg text-app-accent hover:bg-app-surface-hover'
+              : 'hover:bg-app-surface-hover')
+        }
         title={selection ? selection + '과 나란히 보기' : '정보 보기로 엽니다'}
         onClick={() => (selection ? compare.add(selection, skillId) : inspect(skillId))}
       >

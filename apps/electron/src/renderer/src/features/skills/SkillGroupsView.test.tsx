@@ -466,14 +466,23 @@ it('keeps compare tabs per main skill, restores them and remembers them across r
     expect(host.querySelector('aside[aria-label="비교 스킬 원본"]')!.textContent).toContain(
       'S100002'
     )
+    const pressed = (id: string) =>
+      row(id).querySelector('[data-compare]')!.getAttribute('aria-pressed') === 'true'
+    expect(pressed('100001')).toBe(true)
+    expect(pressed('100002')).toBe(true)
+    expect(row('100002').querySelector('[data-compare-shown]')).not.toBeNull()
+    expect(row('100001').querySelector('[data-compare-shown]')).toBeNull()
+    expect(row('100000').querySelector('[data-compare-count]')!.textContent).toBe('비교 2')
     // 메인 자신은 비교할 수 없다.
     expect(row('100000').querySelector<HTMLButtonElement>('[data-compare]')!.disabled).toBe(true)
 
     await press('200000', 'inspect')
     expect(tabs()).toEqual([])
     expect(row('100000').querySelector('[data-compare-count]')!.textContent).toBe('비교 2')
+    expect(pressed('100001')).toBe(false)
     await press('200005', 'compare')
     expect(tabs()).toEqual(['200005'])
+    expect(pressed('200005')).toBe(true)
 
     await press('100000', 'inspect')
     expect(tabs()).toEqual(['100001', '100002'])
@@ -488,6 +497,8 @@ it('keeps compare tabs per main skill, restores them and remembers them across r
 
     await act(async () => host.querySelector<HTMLElement>('[data-compare-collapse]')!.click())
     expect(tabs()).toEqual([])
+    // 접혀 있어도 비교 목록에 있으면 강조는 남는다.
+    expect(pressed('100002')).toBe(true)
     expect(host.querySelector('[data-compare-expand]')!.getAttribute('aria-label')).toBe(
       '비교 1개 펼치기'
     )
