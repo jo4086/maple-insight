@@ -802,7 +802,9 @@ model LinkSkill {
 
 /// INFO:
 /// - role owner: 링크 보유 직업의 0차 jobID(800000 미만). 그 직업이 접속했을 때 적용(3레벨 초월 추가 효과 포함).
-/// - role receiver: jobID 800000 이상. 다른 직업이 링크를 넘겨받았을 때 적용.
+/// - role receiver: jobID 800000 이상. 다른 직업이 링크를 넘겨받았을 때 적용. 변형이 있으면 그 직업 원본에서 복사되는 링크 레벨.
+/// - role merged: 변형별 receiver 레벨을 합친 링크 정보(모험가·시그너스·레지스탕스 공용 링크). 링크당 하나, 변형 없음.
+/// - role dummy: 쓰이지 않는 더미 skillID. 관계만 남기고 계산에서 뺀다.
 /// - variant: `인빈서블 빌리프(히어로)` 같은 직업별 변형 이름. 없으면 null.
 model LinkSkillMember {
   linkId    BigInt    @map("link_id")

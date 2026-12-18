@@ -297,3 +297,11 @@
 - 새 테이블 `game_rule.link_skills`·`link_skill_members`(migration `20261216100000_add_link_skills`, additive). repository `admin/link-skill.repo.ts`(검증·목록·멱등 seed, 이미 있는 링크는 덮어쓰지 않고 differing 보고).
 - 검증: 단위 2개, data-admin seed 입력 테스트 1개(31개·107개, role 800000 기준). 임시 DB `maple_job_class_scratch`에 `migrate deploy`, `migrate diff`는 기존 `game_data_versions.updated_at` 차이만. seed 2회(31 inserted → 31 unchanged).
 - 개발 DB: 사용자 승인으로 `migrate deploy` 후 `seed:link-skills` 2회(31 inserted → 31 unchanged). 링크 31·구성 107(본인용 48·링크용 59), `migrate status` 최신.
+
+## REQ004 링크 스킬 합산·더미 역할 (2026-12-18)
+
+- 사용자 확인: 모험가·시그너스·레지스탕스 공용 링크는 변형별 링크 레벨(receiver, 최대 3)을 합친 합산 skillID가 있고, 더미 4개(80004270·80003018·80004283·80003070)는 쓰이지 않는다. 상세는 [link-skills.md](REQUESTS/REQ004/link-skills.md).
+- migration `20261218100000_link_skill_merged_dummy_roles`: role CHECK에 `merged`·`dummy` 추가(기존 행 그대로 유효).
+- repository: 합산은 링크당 하나·변형 없음, 링크는 본인용과 (링크용 또는 합산)이 있어야 한다. `seedLinkSkills(input, { update: true })`(CLI `seed:link-skills -- --update`)는 확정 목록과 다른 링크의 구성을 교체한다. 기본은 여전히 보고만.
+- 검증: 단위 3개, seed 입력 테스트(합산 7·더미 4·합산 변형 없음). 임시 DB에 `migrate deploy` 후 seed → 10 differing, `--update` → 10 updated, 다시 seed → 31 unchanged. 역할 owner 48·merged 7·receiver 48·dummy 4.
+- 개발 DB: 미적용(사용자 승인 대기).
