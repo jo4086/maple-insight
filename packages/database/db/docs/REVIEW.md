@@ -313,4 +313,4 @@
 - 새 테이블 `game_rule.skill_memos`(skill_id PK·숫자, memo 비어 있지 않음, updated_at), migration `20261218110000_add_skill_memos`(additive). 게임 버전과 무관하게 skillID에 붙는다.
 - repository `admin/skill-memo.repo.ts`: `listSkillMemos`, `saveSkillMemo`(앞뒤 공백 제거, 200자 제한, 비우면 행 삭제).
 - 검증: 단위 2개. 임시 DB에 `migrate deploy`, `migrate diff`는 기존 `game_data_versions.updated_at` 차이만.
-- 개발 DB: 미적용(사용자 승인 대기).
+- 개발 DB: 사용자 승인으로 `migrate deploy`(미적용은 이 migration 하나), `migrate status` 최신, 메모 목록 조회 0건 확인.
