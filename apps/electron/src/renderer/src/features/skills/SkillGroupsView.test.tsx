@@ -267,7 +267,7 @@ it('lists excluded skills in their own tab and releases the checked ones', async
   }
 })
 
-it('shows each link skill with its owner and receiver skillIDs', async () => {
+it('shows each link skill with its owner, merged, receiver and dummy skillIDs', async () => {
   const host = document.createElement('div')
   const root = createRoot(host)
   const member = (skillId: string, jobId: string, role: string) => ({
@@ -287,6 +287,19 @@ it('shows each link skill with its owner and receiver skillIDs', async () => {
         sortOrder: 0,
         note: null,
         members: [member('20030204', '2003', 'owner'), member('80000002', '800000', 'receiver')]
+      },
+      {
+        name: '인빈서블 빌리프',
+        jobGroup: '모험가',
+        job: '전사',
+        sortOrder: 1,
+        note: null,
+        members: [
+          member('0000252', '000', 'owner'),
+          member('80002758', '800027', 'merged'),
+          member('80002759', '800027', 'receiver'),
+          member('80004270', '800042', 'dummy')
+        ]
       }
     ]),
     listSkillGroups: vi.fn().mockResolvedValue({ groups: [], hidden: [], candidates: [] })
@@ -300,8 +313,11 @@ it('shows each link skill with its owner and receiver skillIDs', async () => {
       )
     )
     expect(host.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toContain(
-      '링크 1'
+      '링크 2'
     )
+    const merged = host.querySelectorAll('tbody tr')[1]
+    expect(merged.textContent).toContain('80002758, 80002759')
+    expect(merged.textContent).not.toContain('80004270')
     const row = host.querySelector('tbody tr')!
     expect(row.textContent).toContain('팬텀')
     expect(row.textContent).toContain('20030204')
@@ -310,6 +326,10 @@ it('shows each link skill with its owner and receiver skillIDs', async () => {
     const members = host.querySelector('[data-link-members]')!.textContent
     expect(members).toContain('본인용')
     expect(members).toContain('링크용')
+    await act(async () => host.querySelectorAll<HTMLElement>('[aria-expanded]')[1]!.click())
+    const roles = host.querySelectorAll('[data-link-members]')[1].textContent
+    expect(roles).toContain('합산')
+    expect(roles).toContain('더미')
   } finally {
     await act(async () => root.unmount())
     vi.unstubAllGlobals()
