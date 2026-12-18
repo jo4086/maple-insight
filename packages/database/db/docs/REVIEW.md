@@ -306,3 +306,11 @@
 - 검증: 단위 3개, seed 입력 테스트(합산 7·더미 4·합산 변형 없음). 임시 DB에 `migrate deploy` 후 seed → 10 differing, `--update` → 10 updated, 다시 seed → 31 unchanged. 역할 owner 48·merged 7·receiver 48·dummy 4.
 - 스킬 묶음 더미 정리(사용자 결정 「제외」): 개발 DB에서 더미 4개의 단독 묶음을 지우고 개별 숨김(사유 `제외`)으로 옮김(한 transaction, 변경 8). 이전 상태는 `~/archive/skill-groups-dummy-before-2026-12-18.json`과 revision 테이블.
 - 개발 DB: 사용자 승인으로 `migrate deploy` 후 seed → 10 differing, `--update` → 10 updated, 다시 seed → 31 unchanged. 역할 owner 48·merged 7·receiver 48·dummy 4, `migrate status` 최신.
+
+## REQ004 스킬 메모 (2026-12-18)
+
+- 사용자 요청: 스킬 묶음 후보의 구성 행(invisible 옆)에 skillID별 메모를 직접 적는다.
+- 새 테이블 `game_rule.skill_memos`(skill_id PK·숫자, memo 비어 있지 않음, updated_at), migration `20261218110000_add_skill_memos`(additive). 게임 버전과 무관하게 skillID에 붙는다.
+- repository `admin/skill-memo.repo.ts`: `listSkillMemos`, `saveSkillMemo`(앞뒤 공백 제거, 200자 제한, 비우면 행 삭제).
+- 검증: 단위 2개. 임시 DB에 `migrate deploy`, `migrate diff`는 기존 `game_data_versions.updated_at` 차이만.
+- 개발 DB: 미적용(사용자 승인 대기).

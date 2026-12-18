@@ -272,6 +272,12 @@ export type LinkSkill = $Result.DefaultSelection<Prisma.$LinkSkillPayload>
  */
 export type LinkSkillMember = $Result.DefaultSelection<Prisma.$LinkSkillMemberPayload>
 /**
+ * Model SkillMemo
+ * INFO:
+ * 스킬 묶음 화면에서 사용자가 skillID마다 적는 메모(예: 「지속시간 정보」). 게임 버전과 무관하게 skillID에 붙는다.
+ */
+export type SkillMemo = $Result.DefaultSelection<Prisma.$SkillMemoPayload>
+/**
  * Model HiddenSkill
  * INFO:
  * 묶이지 않은 스킬의 개별 숨김이다.
@@ -767,6 +773,16 @@ export class PrismaClient<
     * ```
     */
   get linkSkillMember(): Prisma.LinkSkillMemberDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.skillMemo`: Exposes CRUD operations for the **SkillMemo** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SkillMemos
+    * const skillMemos = await prisma.skillMemo.findMany()
+    * ```
+    */
+  get skillMemo(): Prisma.SkillMemoDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.hiddenSkill`: Exposes CRUD operations for the **HiddenSkill** model.
@@ -1274,6 +1290,7 @@ export namespace Prisma {
     SkillGroupMember: 'SkillGroupMember',
     LinkSkill: 'LinkSkill',
     LinkSkillMember: 'LinkSkillMember',
+    SkillMemo: 'SkillMemo',
     HiddenSkill: 'HiddenSkill',
     SkillGroupRevision: 'SkillGroupRevision',
     HiddenSkillRevision: 'HiddenSkillRevision'
@@ -1295,7 +1312,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "rankingRun" | "rankingRawPage" | "rankingOcidCursor" | "ocid" | "searchHistory" | "unionRanking" | "characterGroup" | "characterGroupMember" | "bossDifficulty" | "bossPhase" | "bossPhaseTarget" | "gameDataVersion" | "gameDataRawFile" | "gameDataRawRecord" | "gameJob" | "gameSkill" | "gameSkillCommon" | "gameSkillHint" | "gameSkillLevel" | "gameSkillPvpCommon" | "equipmentItem" | "weaponType" | "equipmentPotentialOptionText" | "skillInjectionRule" | "skillInjectionRuleSkill" | "skillInjectionRuleRevision" | "jobClass" | "jobClassAdvancement" | "jobClassWeapon" | "jobAffiliation" | "jobRace" | "jobClassRevision" | "skillGroup" | "skillGroupMember" | "linkSkill" | "linkSkillMember" | "hiddenSkill" | "skillGroupRevision" | "hiddenSkillRevision"
+      modelProps: "rankingRun" | "rankingRawPage" | "rankingOcidCursor" | "ocid" | "searchHistory" | "unionRanking" | "characterGroup" | "characterGroupMember" | "bossDifficulty" | "bossPhase" | "bossPhaseTarget" | "gameDataVersion" | "gameDataRawFile" | "gameDataRawRecord" | "gameJob" | "gameSkill" | "gameSkillCommon" | "gameSkillHint" | "gameSkillLevel" | "gameSkillPvpCommon" | "equipmentItem" | "weaponType" | "equipmentPotentialOptionText" | "skillInjectionRule" | "skillInjectionRuleSkill" | "skillInjectionRuleRevision" | "jobClass" | "jobClassAdvancement" | "jobClassWeapon" | "jobAffiliation" | "jobRace" | "jobClassRevision" | "skillGroup" | "skillGroupMember" | "linkSkill" | "linkSkillMember" | "skillMemo" | "hiddenSkill" | "skillGroupRevision" | "hiddenSkillRevision"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3963,6 +3980,80 @@ export namespace Prisma {
           }
         }
       }
+      SkillMemo: {
+        payload: Prisma.$SkillMemoPayload<ExtArgs>
+        fields: Prisma.SkillMemoFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SkillMemoFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillMemoPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SkillMemoFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillMemoPayload>
+          }
+          findFirst: {
+            args: Prisma.SkillMemoFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillMemoPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SkillMemoFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillMemoPayload>
+          }
+          findMany: {
+            args: Prisma.SkillMemoFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillMemoPayload>[]
+          }
+          create: {
+            args: Prisma.SkillMemoCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillMemoPayload>
+          }
+          createMany: {
+            args: Prisma.SkillMemoCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SkillMemoCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillMemoPayload>[]
+          }
+          delete: {
+            args: Prisma.SkillMemoDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillMemoPayload>
+          }
+          update: {
+            args: Prisma.SkillMemoUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillMemoPayload>
+          }
+          deleteMany: {
+            args: Prisma.SkillMemoDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SkillMemoUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SkillMemoUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillMemoPayload>[]
+          }
+          upsert: {
+            args: Prisma.SkillMemoUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillMemoPayload>
+          }
+          aggregate: {
+            args: Prisma.SkillMemoAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSkillMemo>
+          }
+          groupBy: {
+            args: Prisma.SkillMemoGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SkillMemoGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SkillMemoCountArgs<ExtArgs>
+            result: $Utils.Optional<SkillMemoCountAggregateOutputType> | number
+          }
+        }
+      }
       HiddenSkill: {
         payload: Prisma.$HiddenSkillPayload<ExtArgs>
         fields: Prisma.HiddenSkillFieldRefs
@@ -4317,6 +4408,7 @@ export namespace Prisma {
     skillGroupMember?: SkillGroupMemberOmit
     linkSkill?: LinkSkillOmit
     linkSkillMember?: LinkSkillMemberOmit
+    skillMemo?: SkillMemoOmit
     hiddenSkill?: HiddenSkillOmit
     skillGroupRevision?: SkillGroupRevisionOmit
     hiddenSkillRevision?: HiddenSkillRevisionOmit
@@ -47201,6 +47293,975 @@ export namespace Prisma {
 
 
   /**
+   * Model SkillMemo
+   */
+
+  export type AggregateSkillMemo = {
+    _count: SkillMemoCountAggregateOutputType | null
+    _min: SkillMemoMinAggregateOutputType | null
+    _max: SkillMemoMaxAggregateOutputType | null
+  }
+
+  export type SkillMemoMinAggregateOutputType = {
+    skillId: string | null
+    memo: string | null
+    updatedAt: Date | null
+  }
+
+  export type SkillMemoMaxAggregateOutputType = {
+    skillId: string | null
+    memo: string | null
+    updatedAt: Date | null
+  }
+
+  export type SkillMemoCountAggregateOutputType = {
+    skillId: number
+    memo: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SkillMemoMinAggregateInputType = {
+    skillId?: true
+    memo?: true
+    updatedAt?: true
+  }
+
+  export type SkillMemoMaxAggregateInputType = {
+    skillId?: true
+    memo?: true
+    updatedAt?: true
+  }
+
+  export type SkillMemoCountAggregateInputType = {
+    skillId?: true
+    memo?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SkillMemoAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillMemo to aggregate.
+     */
+    where?: SkillMemoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillMemos to fetch.
+     */
+    orderBy?: SkillMemoOrderByWithRelationInput | SkillMemoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: SkillMemoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillMemos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillMemos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned SkillMemos
+    **/
+    _count?: true | SkillMemoCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: SkillMemoMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: SkillMemoMaxAggregateInputType
+  }
+
+  export type GetSkillMemoAggregateType<T extends SkillMemoAggregateArgs> = {
+        [P in keyof T & keyof AggregateSkillMemo]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSkillMemo[P]>
+      : GetScalarType<T[P], AggregateSkillMemo[P]>
+  }
+
+
+
+
+  export type SkillMemoGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SkillMemoWhereInput
+    orderBy?: SkillMemoOrderByWithAggregationInput | SkillMemoOrderByWithAggregationInput[]
+    by: SkillMemoScalarFieldEnum[] | SkillMemoScalarFieldEnum
+    having?: SkillMemoScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SkillMemoCountAggregateInputType | true
+    _min?: SkillMemoMinAggregateInputType
+    _max?: SkillMemoMaxAggregateInputType
+  }
+
+  export type SkillMemoGroupByOutputType = {
+    skillId: string
+    memo: string
+    updatedAt: Date
+    _count: SkillMemoCountAggregateOutputType | null
+    _min: SkillMemoMinAggregateOutputType | null
+    _max: SkillMemoMaxAggregateOutputType | null
+  }
+
+  type GetSkillMemoGroupByPayload<T extends SkillMemoGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SkillMemoGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SkillMemoGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SkillMemoGroupByOutputType[P]>
+            : GetScalarType<T[P], SkillMemoGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SkillMemoSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    skillId?: boolean
+    memo?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["skillMemo"]>
+
+  export type SkillMemoSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    skillId?: boolean
+    memo?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["skillMemo"]>
+
+  export type SkillMemoSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    skillId?: boolean
+    memo?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["skillMemo"]>
+
+  export type SkillMemoSelectScalar = {
+    skillId?: boolean
+    memo?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SkillMemoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"skillId" | "memo" | "updatedAt", ExtArgs["result"]["skillMemo"]>
+
+  export type $SkillMemoPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SkillMemo"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      skillId: string
+      memo: string
+      updatedAt: Date
+    }, ExtArgs["result"]["skillMemo"]>
+    composites: {}
+  }
+
+  type SkillMemoGetPayload<S extends boolean | null | undefined | SkillMemoDefaultArgs> = $Result.GetResult<Prisma.$SkillMemoPayload, S>
+
+  type SkillMemoCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SkillMemoFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SkillMemoCountAggregateInputType | true
+    }
+
+  export interface SkillMemoDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SkillMemo'], meta: { name: 'SkillMemo' } }
+    /**
+     * Find zero or one SkillMemo that matches the filter.
+     * @param {SkillMemoFindUniqueArgs} args - Arguments to find a SkillMemo
+     * @example
+     * // Get one SkillMemo
+     * const skillMemo = await prisma.skillMemo.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SkillMemoFindUniqueArgs>(args: SelectSubset<T, SkillMemoFindUniqueArgs<ExtArgs>>): Prisma__SkillMemoClient<$Result.GetResult<Prisma.$SkillMemoPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SkillMemo that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SkillMemoFindUniqueOrThrowArgs} args - Arguments to find a SkillMemo
+     * @example
+     * // Get one SkillMemo
+     * const skillMemo = await prisma.skillMemo.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SkillMemoFindUniqueOrThrowArgs>(args: SelectSubset<T, SkillMemoFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SkillMemoClient<$Result.GetResult<Prisma.$SkillMemoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillMemo that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillMemoFindFirstArgs} args - Arguments to find a SkillMemo
+     * @example
+     * // Get one SkillMemo
+     * const skillMemo = await prisma.skillMemo.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SkillMemoFindFirstArgs>(args?: SelectSubset<T, SkillMemoFindFirstArgs<ExtArgs>>): Prisma__SkillMemoClient<$Result.GetResult<Prisma.$SkillMemoPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillMemo that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillMemoFindFirstOrThrowArgs} args - Arguments to find a SkillMemo
+     * @example
+     * // Get one SkillMemo
+     * const skillMemo = await prisma.skillMemo.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SkillMemoFindFirstOrThrowArgs>(args?: SelectSubset<T, SkillMemoFindFirstOrThrowArgs<ExtArgs>>): Prisma__SkillMemoClient<$Result.GetResult<Prisma.$SkillMemoPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SkillMemos that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillMemoFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SkillMemos
+     * const skillMemos = await prisma.skillMemo.findMany()
+     *
+     * // Get first 10 SkillMemos
+     * const skillMemos = await prisma.skillMemo.findMany({ take: 10 })
+     *
+     * // Only select the `skillId`
+     * const skillMemoWithSkillIdOnly = await prisma.skillMemo.findMany({ select: { skillId: true } })
+     *
+     */
+    findMany<T extends SkillMemoFindManyArgs>(args?: SelectSubset<T, SkillMemoFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillMemoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SkillMemo.
+     * @param {SkillMemoCreateArgs} args - Arguments to create a SkillMemo.
+     * @example
+     * // Create one SkillMemo
+     * const SkillMemo = await prisma.skillMemo.create({
+     *   data: {
+     *     // ... data to create a SkillMemo
+     *   }
+     * })
+     *
+     */
+    create<T extends SkillMemoCreateArgs>(args: SelectSubset<T, SkillMemoCreateArgs<ExtArgs>>): Prisma__SkillMemoClient<$Result.GetResult<Prisma.$SkillMemoPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SkillMemos.
+     * @param {SkillMemoCreateManyArgs} args - Arguments to create many SkillMemos.
+     * @example
+     * // Create many SkillMemos
+     * const skillMemo = await prisma.skillMemo.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends SkillMemoCreateManyArgs>(args?: SelectSubset<T, SkillMemoCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SkillMemos and returns the data saved in the database.
+     * @param {SkillMemoCreateManyAndReturnArgs} args - Arguments to create many SkillMemos.
+     * @example
+     * // Create many SkillMemos
+     * const skillMemo = await prisma.skillMemo.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many SkillMemos and only return the `skillId`
+     * const skillMemoWithSkillIdOnly = await prisma.skillMemo.createManyAndReturn({
+     *   select: { skillId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends SkillMemoCreateManyAndReturnArgs>(args?: SelectSubset<T, SkillMemoCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillMemoPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SkillMemo.
+     * @param {SkillMemoDeleteArgs} args - Arguments to delete one SkillMemo.
+     * @example
+     * // Delete one SkillMemo
+     * const SkillMemo = await prisma.skillMemo.delete({
+     *   where: {
+     *     // ... filter to delete one SkillMemo
+     *   }
+     * })
+     *
+     */
+    delete<T extends SkillMemoDeleteArgs>(args: SelectSubset<T, SkillMemoDeleteArgs<ExtArgs>>): Prisma__SkillMemoClient<$Result.GetResult<Prisma.$SkillMemoPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SkillMemo.
+     * @param {SkillMemoUpdateArgs} args - Arguments to update one SkillMemo.
+     * @example
+     * // Update one SkillMemo
+     * const skillMemo = await prisma.skillMemo.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends SkillMemoUpdateArgs>(args: SelectSubset<T, SkillMemoUpdateArgs<ExtArgs>>): Prisma__SkillMemoClient<$Result.GetResult<Prisma.$SkillMemoPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SkillMemos.
+     * @param {SkillMemoDeleteManyArgs} args - Arguments to filter SkillMemos to delete.
+     * @example
+     * // Delete a few SkillMemos
+     * const { count } = await prisma.skillMemo.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends SkillMemoDeleteManyArgs>(args?: SelectSubset<T, SkillMemoDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillMemos.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillMemoUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SkillMemos
+     * const skillMemo = await prisma.skillMemo.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends SkillMemoUpdateManyArgs>(args: SelectSubset<T, SkillMemoUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillMemos and returns the data updated in the database.
+     * @param {SkillMemoUpdateManyAndReturnArgs} args - Arguments to update many SkillMemos.
+     * @example
+     * // Update many SkillMemos
+     * const skillMemo = await prisma.skillMemo.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more SkillMemos and only return the `skillId`
+     * const skillMemoWithSkillIdOnly = await prisma.skillMemo.updateManyAndReturn({
+     *   select: { skillId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends SkillMemoUpdateManyAndReturnArgs>(args: SelectSubset<T, SkillMemoUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillMemoPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SkillMemo.
+     * @param {SkillMemoUpsertArgs} args - Arguments to update or create a SkillMemo.
+     * @example
+     * // Update or create a SkillMemo
+     * const skillMemo = await prisma.skillMemo.upsert({
+     *   create: {
+     *     // ... data to create a SkillMemo
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SkillMemo we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SkillMemoUpsertArgs>(args: SelectSubset<T, SkillMemoUpsertArgs<ExtArgs>>): Prisma__SkillMemoClient<$Result.GetResult<Prisma.$SkillMemoPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SkillMemos.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillMemoCountArgs} args - Arguments to filter SkillMemos to count.
+     * @example
+     * // Count the number of SkillMemos
+     * const count = await prisma.skillMemo.count({
+     *   where: {
+     *     // ... the filter for the SkillMemos we want to count
+     *   }
+     * })
+    **/
+    count<T extends SkillMemoCountArgs>(
+      args?: Subset<T, SkillMemoCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SkillMemoCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SkillMemo.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillMemoAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SkillMemoAggregateArgs>(args: Subset<T, SkillMemoAggregateArgs>): Prisma.PrismaPromise<GetSkillMemoAggregateType<T>>
+
+    /**
+     * Group by SkillMemo.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillMemoGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends SkillMemoGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SkillMemoGroupByArgs['orderBy'] }
+        : { orderBy?: SkillMemoGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SkillMemoGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSkillMemoGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SkillMemo model
+   */
+  readonly fields: SkillMemoFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SkillMemo.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SkillMemoClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SkillMemo model
+   */
+  interface SkillMemoFieldRefs {
+    readonly skillId: FieldRef<"SkillMemo", 'String'>
+    readonly memo: FieldRef<"SkillMemo", 'String'>
+    readonly updatedAt: FieldRef<"SkillMemo", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * SkillMemo findUnique
+   */
+  export type SkillMemoFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillMemo
+     */
+    select?: SkillMemoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillMemo
+     */
+    omit?: SkillMemoOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillMemo to fetch.
+     */
+    where: SkillMemoWhereUniqueInput
+  }
+
+  /**
+   * SkillMemo findUniqueOrThrow
+   */
+  export type SkillMemoFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillMemo
+     */
+    select?: SkillMemoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillMemo
+     */
+    omit?: SkillMemoOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillMemo to fetch.
+     */
+    where: SkillMemoWhereUniqueInput
+  }
+
+  /**
+   * SkillMemo findFirst
+   */
+  export type SkillMemoFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillMemo
+     */
+    select?: SkillMemoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillMemo
+     */
+    omit?: SkillMemoOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillMemo to fetch.
+     */
+    where?: SkillMemoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillMemos to fetch.
+     */
+    orderBy?: SkillMemoOrderByWithRelationInput | SkillMemoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for SkillMemos.
+     */
+    cursor?: SkillMemoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillMemos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillMemos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of SkillMemos.
+     */
+    distinct?: SkillMemoScalarFieldEnum | SkillMemoScalarFieldEnum[]
+  }
+
+  /**
+   * SkillMemo findFirstOrThrow
+   */
+  export type SkillMemoFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillMemo
+     */
+    select?: SkillMemoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillMemo
+     */
+    omit?: SkillMemoOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillMemo to fetch.
+     */
+    where?: SkillMemoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillMemos to fetch.
+     */
+    orderBy?: SkillMemoOrderByWithRelationInput | SkillMemoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for SkillMemos.
+     */
+    cursor?: SkillMemoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillMemos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillMemos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of SkillMemos.
+     */
+    distinct?: SkillMemoScalarFieldEnum | SkillMemoScalarFieldEnum[]
+  }
+
+  /**
+   * SkillMemo findMany
+   */
+  export type SkillMemoFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillMemo
+     */
+    select?: SkillMemoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillMemo
+     */
+    omit?: SkillMemoOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillMemos to fetch.
+     */
+    where?: SkillMemoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillMemos to fetch.
+     */
+    orderBy?: SkillMemoOrderByWithRelationInput | SkillMemoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing SkillMemos.
+     */
+    cursor?: SkillMemoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillMemos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillMemos.
+     */
+    skip?: number
+    distinct?: SkillMemoScalarFieldEnum | SkillMemoScalarFieldEnum[]
+  }
+
+  /**
+   * SkillMemo create
+   */
+  export type SkillMemoCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillMemo
+     */
+    select?: SkillMemoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillMemo
+     */
+    omit?: SkillMemoOmit<ExtArgs> | null
+    /**
+     * The data needed to create a SkillMemo.
+     */
+    data: XOR<SkillMemoCreateInput, SkillMemoUncheckedCreateInput>
+  }
+
+  /**
+   * SkillMemo createMany
+   */
+  export type SkillMemoCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SkillMemos.
+     */
+    data: SkillMemoCreateManyInput | SkillMemoCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SkillMemo createManyAndReturn
+   */
+  export type SkillMemoCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillMemo
+     */
+    select?: SkillMemoSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillMemo
+     */
+    omit?: SkillMemoOmit<ExtArgs> | null
+    /**
+     * The data used to create many SkillMemos.
+     */
+    data: SkillMemoCreateManyInput | SkillMemoCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SkillMemo update
+   */
+  export type SkillMemoUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillMemo
+     */
+    select?: SkillMemoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillMemo
+     */
+    omit?: SkillMemoOmit<ExtArgs> | null
+    /**
+     * The data needed to update a SkillMemo.
+     */
+    data: XOR<SkillMemoUpdateInput, SkillMemoUncheckedUpdateInput>
+    /**
+     * Choose, which SkillMemo to update.
+     */
+    where: SkillMemoWhereUniqueInput
+  }
+
+  /**
+   * SkillMemo updateMany
+   */
+  export type SkillMemoUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SkillMemos.
+     */
+    data: XOR<SkillMemoUpdateManyMutationInput, SkillMemoUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillMemos to update
+     */
+    where?: SkillMemoWhereInput
+    /**
+     * Limit how many SkillMemos to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillMemo updateManyAndReturn
+   */
+  export type SkillMemoUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillMemo
+     */
+    select?: SkillMemoSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillMemo
+     */
+    omit?: SkillMemoOmit<ExtArgs> | null
+    /**
+     * The data used to update SkillMemos.
+     */
+    data: XOR<SkillMemoUpdateManyMutationInput, SkillMemoUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillMemos to update
+     */
+    where?: SkillMemoWhereInput
+    /**
+     * Limit how many SkillMemos to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillMemo upsert
+   */
+  export type SkillMemoUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillMemo
+     */
+    select?: SkillMemoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillMemo
+     */
+    omit?: SkillMemoOmit<ExtArgs> | null
+    /**
+     * The filter to search for the SkillMemo to update in case it exists.
+     */
+    where: SkillMemoWhereUniqueInput
+    /**
+     * In case the SkillMemo found by the `where` argument doesn't exist, create a new SkillMemo with this data.
+     */
+    create: XOR<SkillMemoCreateInput, SkillMemoUncheckedCreateInput>
+    /**
+     * In case the SkillMemo was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SkillMemoUpdateInput, SkillMemoUncheckedUpdateInput>
+  }
+
+  /**
+   * SkillMemo delete
+   */
+  export type SkillMemoDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillMemo
+     */
+    select?: SkillMemoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillMemo
+     */
+    omit?: SkillMemoOmit<ExtArgs> | null
+    /**
+     * Filter which SkillMemo to delete.
+     */
+    where: SkillMemoWhereUniqueInput
+  }
+
+  /**
+   * SkillMemo deleteMany
+   */
+  export type SkillMemoDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillMemos to delete
+     */
+    where?: SkillMemoWhereInput
+    /**
+     * Limit how many SkillMemos to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillMemo without action
+   */
+  export type SkillMemoDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillMemo
+     */
+    select?: SkillMemoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillMemo
+     */
+    omit?: SkillMemoOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Model HiddenSkill
    */
 
@@ -50848,6 +51909,15 @@ export namespace Prisma {
   export type LinkSkillMemberScalarFieldEnum = (typeof LinkSkillMemberScalarFieldEnum)[keyof typeof LinkSkillMemberScalarFieldEnum]
 
 
+  export const SkillMemoScalarFieldEnum: {
+    skillId: 'skillId',
+    memo: 'memo',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SkillMemoScalarFieldEnum = (typeof SkillMemoScalarFieldEnum)[keyof typeof SkillMemoScalarFieldEnum]
+
+
   export const HiddenSkillScalarFieldEnum: {
     skillId: 'skillId',
     skillName: 'skillName',
@@ -53986,6 +55056,48 @@ export namespace Prisma {
     jobId?: StringWithAggregatesFilter<"LinkSkillMember"> | string
     role?: StringWithAggregatesFilter<"LinkSkillMember"> | string
     variant?: StringNullableWithAggregatesFilter<"LinkSkillMember"> | string | null
+  }
+
+  export type SkillMemoWhereInput = {
+    AND?: SkillMemoWhereInput | SkillMemoWhereInput[]
+    OR?: SkillMemoWhereInput[]
+    NOT?: SkillMemoWhereInput | SkillMemoWhereInput[]
+    skillId?: StringFilter<"SkillMemo"> | string
+    memo?: StringFilter<"SkillMemo"> | string
+    updatedAt?: DateTimeFilter<"SkillMemo"> | Date | string
+  }
+
+  export type SkillMemoOrderByWithRelationInput = {
+    skillId?: SortOrder
+    memo?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SkillMemoWhereUniqueInput = Prisma.AtLeast<{
+    skillId?: string
+    AND?: SkillMemoWhereInput | SkillMemoWhereInput[]
+    OR?: SkillMemoWhereInput[]
+    NOT?: SkillMemoWhereInput | SkillMemoWhereInput[]
+    memo?: StringFilter<"SkillMemo"> | string
+    updatedAt?: DateTimeFilter<"SkillMemo"> | Date | string
+  }, "skillId">
+
+  export type SkillMemoOrderByWithAggregationInput = {
+    skillId?: SortOrder
+    memo?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SkillMemoCountOrderByAggregateInput
+    _max?: SkillMemoMaxOrderByAggregateInput
+    _min?: SkillMemoMinOrderByAggregateInput
+  }
+
+  export type SkillMemoScalarWhereWithAggregatesInput = {
+    AND?: SkillMemoScalarWhereWithAggregatesInput | SkillMemoScalarWhereWithAggregatesInput[]
+    OR?: SkillMemoScalarWhereWithAggregatesInput[]
+    NOT?: SkillMemoScalarWhereWithAggregatesInput | SkillMemoScalarWhereWithAggregatesInput[]
+    skillId?: StringWithAggregatesFilter<"SkillMemo"> | string
+    memo?: StringWithAggregatesFilter<"SkillMemo"> | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SkillMemo"> | Date | string
   }
 
   export type HiddenSkillWhereInput = {
@@ -57385,6 +58497,48 @@ export namespace Prisma {
     variant?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
+  export type SkillMemoCreateInput = {
+    skillId: string
+    memo: string
+    updatedAt?: Date | string
+  }
+
+  export type SkillMemoUncheckedCreateInput = {
+    skillId: string
+    memo: string
+    updatedAt?: Date | string
+  }
+
+  export type SkillMemoUpdateInput = {
+    skillId?: StringFieldUpdateOperationsInput | string
+    memo?: StringFieldUpdateOperationsInput | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillMemoUncheckedUpdateInput = {
+    skillId?: StringFieldUpdateOperationsInput | string
+    memo?: StringFieldUpdateOperationsInput | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillMemoCreateManyInput = {
+    skillId: string
+    memo: string
+    updatedAt?: Date | string
+  }
+
+  export type SkillMemoUpdateManyMutationInput = {
+    skillId?: StringFieldUpdateOperationsInput | string
+    memo?: StringFieldUpdateOperationsInput | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillMemoUncheckedUpdateManyInput = {
+    skillId?: StringFieldUpdateOperationsInput | string
+    memo?: StringFieldUpdateOperationsInput | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type HiddenSkillCreateInput = {
     skillId: string
     skillName: string
@@ -60197,6 +61351,24 @@ export namespace Prisma {
 
   export type LinkSkillMemberSumOrderByAggregateInput = {
     linkId?: SortOrder
+  }
+
+  export type SkillMemoCountOrderByAggregateInput = {
+    skillId?: SortOrder
+    memo?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SkillMemoMaxOrderByAggregateInput = {
+    skillId?: SortOrder
+    memo?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SkillMemoMinOrderByAggregateInput = {
+    skillId?: SortOrder
+    memo?: SortOrder
+    updatedAt?: SortOrder
   }
 
   export type HiddenSkillCountOrderByAggregateInput = {

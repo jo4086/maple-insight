@@ -571,6 +571,12 @@ exports.Prisma.LinkSkillMemberScalarFieldEnum = {
   variant: 'variant'
 };
 
+exports.Prisma.SkillMemoScalarFieldEnum = {
+  skillId: 'skillId',
+  memo: 'memo',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.HiddenSkillScalarFieldEnum = {
   skillId: 'skillId',
   skillName: 'skillName',
@@ -666,6 +672,7 @@ exports.Prisma.ModelName = {
   SkillGroupMember: 'SkillGroupMember',
   LinkSkill: 'LinkSkill',
   LinkSkillMember: 'LinkSkillMember',
+  SkillMemo: 'SkillMemo',
   HiddenSkill: 'HiddenSkill',
   SkillGroupRevision: 'SkillGroupRevision',
   HiddenSkillRevision: 'HiddenSkillRevision'

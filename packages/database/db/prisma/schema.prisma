@@ -821,6 +821,17 @@ model LinkSkillMember {
 }
 
 /// INFO:
+/// 스킬 묶음 화면에서 사용자가 skillID마다 적는 메모(예: 「지속시간 정보」). 게임 버전과 무관하게 skillID에 붙는다.
+model SkillMemo {
+  skillId   String   @id @map("skill_id")
+  memo      String
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("skill_memos")
+  @@schema("game_rule")
+}
+
+/// INFO:
 /// 묶이지 않은 스킬의 개별 숨김이다.
 model HiddenSkill {
   skillId   String   @id @map("skill_id")
