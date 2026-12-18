@@ -165,7 +165,8 @@ it('filters hidden members, inspects a skill and creates only the checked subset
     await act(async () => {
       handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
     })
-    expect(localStorage.getItem('maple-insight-skill-groups-body-width')).toBe('780')
+    // 표 쪽으로 40px 당기면 패널 한 칸이 40px 넓어진다.
+    expect(localStorage.getItem('maple-insight-skill-groups-panel-width')).toBe('600')
     await act(async () => submit.click())
     expect(applySkillGroupChanges).toHaveBeenCalledWith('1.2.421', {
       hideCreated: true,
@@ -473,6 +474,14 @@ it('keeps compare tabs per main skill, restores them and remembers them across r
     expect(row('100002').querySelector('[data-compare-shown]')).not.toBeNull()
     expect(row('100001').querySelector('[data-compare-shown]')).toBeNull()
     expect(row('100000').querySelector('[data-compare-count]')!.textContent).toBe('비교 2')
+    // 손잡이는 하나뿐이고, 비교를 펴 두면 이동량을 두 칸이 반씩 나눈다.
+    expect(host.querySelectorAll('[role="separator"]')).toHaveLength(1)
+    await act(async () =>
+      host
+        .querySelector('[role="separator"]')!
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+    )
+    expect(localStorage.getItem('maple-insight-skill-groups-panel-width')).toBe('580')
     // 메인 자신은 비교할 수 없다.
     expect(row('100000').querySelector<HTMLButtonElement>('[data-compare]')!.disabled).toBe(true)
 

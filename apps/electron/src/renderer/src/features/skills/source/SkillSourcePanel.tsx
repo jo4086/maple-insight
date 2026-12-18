@@ -7,7 +7,7 @@ import {
 } from '../../../../../shared/skill-formula'
 import type { SkillDetail } from '../../../../../shared/skill-groups'
 import { getErrorMessage } from '../../../shared/lib/error-message'
-import type { useCompareSplit } from '../../compare/compare-split'
+import type { usePanelSplit } from '../panel-split'
 
 import { parseSkillMarkup } from './skill-markup'
 import { skillSourceSections as sections, type SkillSourceSection as Section } from './skill-markup'
@@ -235,7 +235,7 @@ export function SkillSourcePanel({
   open: Section[]
   setOpen: (open: Section[]) => void
   close?: () => void
-  split?: ReturnType<typeof useCompareSplit>
+  split?: Pick<ReturnType<typeof usePanelSplit>, 'startDrag' | 'onKeyDown' | 'reset'>
   /** 패널 이름(접근성). 기본은 메인 패널. */
   label?: string
 }): React.JSX.Element {

@@ -10,10 +10,10 @@ import {
   type SkillGroup
 } from '../../../../shared/skill-groups'
 import { selectingText } from '../../shared/lib/text-selection'
-import { useCompareSplit } from '../compare/compare-split'
 
 import { createAction, simpleCandidates, singleAction } from './group-model'
 import { LinkSkillTable } from './LinkSkillTable'
+import { panelColumns, usePanelSplit } from './panel-split'
 import { useSkillCompare } from './skill-compare'
 import { SkillInspectContext } from './skill-inspect'
 import { InspectButtons, SkillCompareArea } from './SkillCompareArea'
@@ -292,6 +292,8 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
   // 비교 탭은 메인(정보 보기) skillID에 딸리고 앱을 다시 켜도 남는다.
   const compare = useSkillCompare()
   const comparing = compare.entry(selection)
+  const layout = !comparing ? 'single' : comparing.collapsed ? 'collapsed' : 'expanded'
+  const split = usePanelSplit(layout)
   const [openSections, setOpenSections] = useState<Section[]>([])
   const [memberChecks, setMemberChecks] = useState<Record<string, string[]>>({})
   // 체크박스를 누른 채 아래·위로 끌면 지나간 행을 같은 상태(체크 또는 해제)로 맞춘다.
@@ -315,8 +317,6 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
     setSelected([])
     setMemberChecks({})
   }
-  const split = useCompareSplit('maple-insight-skill-groups-body-width', 0)
-  const panel = 'min(100% - ' + split.width + 'px, (100% - 480px) / 2)'
   const matches = (row: Candidate | SkillGroup) =>
     row.name.toLowerCase().includes(query.trim().toLowerCase())
   const candidates =
@@ -590,16 +590,10 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
               ref={split.gridRef}
               className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]"
               style={{
+                // 손잡이는 표 | 메인 패널 사이 하나. 패널 한 칸 폭은 정보 보기·비교 펼침·접힘에서 같다.
                 gridTemplateColumns: !selection
                   ? 'minmax(0,1fr)'
-                  : // 패널 한 칸 폭은 비교 여부와 상관없이 같다: 원래 패널 폭(100% - 표 폭)이되 반을 넘지 않게(표 최소 480px).
-                    // 비교를 펴면 같은 폭 한 칸이 더 붙고, 접으면 32px 띠만 남아 그 자리를 표가 가져간다(손잡이 없음).
-                    'minmax(480px,1fr) ' +
-                    (!comparing
-                      ? 'minmax(280px,' + panel + ')'
-                      : comparing.collapsed
-                        ? 'minmax(312px,calc(' + panel + ' + 32px))'
-                        : 'minmax(560px,calc(' + panel + ' * 2))')
+                  : panelColumns(split.width, layout)
               }}
             >
               <div className="overflow-auto [scrollbar-gutter:stable]">
@@ -852,7 +846,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                     skillId={selection}
                     open={openSections}
                     setOpen={setOpenSections}
-                    split={comparing ? undefined : split}
+                    split={split}
                     close={() => inspect(undefined)}
                   />
                   <SkillCompareArea
