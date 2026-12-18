@@ -488,7 +488,9 @@ it('keeps compare tabs per main skill, restores them and remembers them across r
 
     await act(async () => host.querySelector<HTMLElement>('[data-compare-collapse]')!.click())
     expect(tabs()).toEqual([])
-    expect(host.querySelector('[data-compare-expand]')!.textContent).toContain('비교 1')
+    expect(host.querySelector('[data-compare-expand]')!.getAttribute('aria-label')).toBe(
+      '비교 1개 펼치기'
+    )
 
     // 다시 켜도 남는다.
     await act(async () => root.unmount())

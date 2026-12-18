@@ -102,7 +102,14 @@ export function SkillCompareArea({
         onClick={() => compare.collapse(main, false)}
       >
         <span aria-hidden>‹</span>
-        <span className="[writing-mode:vertical-rl]">비교 {entry.tabs.length}</span>
+        {/* writing-mode 세로쓰기는 글꼴에 따라 한글이 눕거나 겹쳐서 한 자씩 쌓는다. */}
+        <span className="flex flex-col items-center text-caption font-semibold leading-tight">
+          <span>비</span>
+          <span>교</span>
+        </span>
+        <span className="rounded-full bg-app-accent-bg px-1.5 text-caption font-semibold leading-5 text-app-accent">
+          {entry.tabs.length}
+        </span>
       </button>
     )
   const scroll = (dx: number) => strip.current?.scrollBy?.({ left: dx, behavior: 'smooth' })
