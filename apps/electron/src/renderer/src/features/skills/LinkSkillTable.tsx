@@ -3,6 +3,8 @@ import { Fragment, useState } from 'react'
 import type { LinkSkill } from '../../../../shared/skill-groups'
 import { selectingText } from '../../shared/lib/text-selection'
 
+import { InspectButtons } from './SkillCompareArea'
+
 const roles = { owner: '본인용', merged: '합산', receiver: '링크용', dummy: '더미' }
 const roleClass = {
   owner: 'text-app-accent',
@@ -17,15 +19,7 @@ const roleClass = {
  * 모험가·시그너스·레지스탕스 공용 링크는 직업별 링크 레벨(receiver)을 합산(merged) skillID 하나로 합친다.
  * 더미(dummy)는 관계만 남긴 쓰이지 않는 skillID라 링크용 열에서 뺀다.
  */
-export function LinkSkillTable({
-  links,
-  inspect,
-  selection
-}: {
-  links: LinkSkill[]
-  inspect: (skillId: string) => void
-  selection?: string
-}): React.JSX.Element {
+export function LinkSkillTable({ links }: { links: LinkSkill[] }): React.JSX.Element {
   const [expanded, setExpanded] = useState<string[]>([])
   const ids = (link: LinkSkill, ...wanted: (keyof typeof roles)[]) =>
     wanted.flatMap((role) => link.members.filter((m) => m.role === role).map((m) => m.skillId))
@@ -79,21 +73,14 @@ export function LinkSkillTable({
                         <div
                           data-selectable
                           key={m.skillId}
-                          className="grid h-9 grid-cols-[72px_96px_minmax(160px,1fr)_96px_minmax(80px,1fr)_120px] items-center gap-2 border-b border-app-border pl-3 last:border-0"
+                          className="grid h-9 grid-cols-[72px_96px_minmax(160px,1fr)_96px_minmax(80px,1fr)_272px] items-center gap-2 border-b border-app-border pl-3 last:border-0"
                         >
                           <span className={roleClass[m.role]}>{roles[m.role]}</span>
                           <span className="font-mono">{m.skillId}</span>
                           <span>{m.skillName}</span>
                           <span className="text-app-muted">jobID {m.jobId}</span>
                           <span className="text-app-muted">{m.variant ?? ''}</span>
-                          <button
-                            data-inspect
-                            aria-pressed={selection === m.skillId}
-                            className="mr-2 justify-self-end whitespace-nowrap px-3 py-1.5 hover:bg-app-surface-hover aria-pressed:bg-app-accent aria-pressed:text-app-accent-contrast"
-                            onClick={() => inspect(m.skillId)}
-                          >
-                            정보 보기
-                          </button>
+                          <InspectButtons skillId={m.skillId} />
                         </div>
                       ))}
                     </div>
