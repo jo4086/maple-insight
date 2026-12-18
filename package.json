@@ -26,7 +26,7 @@
     "db:generate": "pnpm --filter @maple/db run prisma:generate"
   },
   "author": "jo4086",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "devDependencies": {
     "@eslint/js": "^9.38.0",
     "@types/node": "^24.9.1",
