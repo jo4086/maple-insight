@@ -137,17 +137,17 @@ export function LevelStepper({
   )
 }
 
-function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
-  const [value, setValue] = useState('1')
-  // h 설명의 #변수를 현재 레벨로 계산해 강조한다. 원문과 문구가 다를 수 있어 원문도 함께 보인다.
+/** 한 레벨의 설명. h 설명의 #변수를 그 레벨 값으로 계산해 색으로 강조하고, 원문과 다르면 원문도 보인다. */
+export function LevelText({
+  detail,
+  level
+}: {
+  detail: SkillDetail
+  level: number
+}): React.JSX.Element {
   const template = typeof detail.h?.h === 'string' ? detail.h.h : ''
   const common = new Map(detail.common.map((row) => [row.name, String(row.value).trim()]))
   const vars = new Set(common.keys())
-  const max = detail.maxLevel
-  function clamp(n: number) {
-    return Math.min(max, Math.max(1, Math.trunc(n) || 1))
-  }
-  const level = clamp(Number(value))
   const current = detail.levels.find((row) => row.level === level)
   // 계산한 설명(원문 표기 그대로)과 원문이 같으면 강조된 계산 설명 하나만 보인다.
   const plain = template.replace(/#([A-Za-z][A-Za-z0-9_]*)/g, (mark, name: string) => {
@@ -161,10 +161,6 @@ function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
   })
   return (
     <>
-      <LevelStepper max={max} value={value} setValue={setValue} />
-      <p data-current-level className="pb-2 font-semibold">
-        현재 {level}레벨
-      </p>
       {template && (
         <p data-computed className="whitespace-pre-wrap break-words leading-6">
           <SkillMarkup
@@ -194,6 +190,21 @@ function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
           </p>
         </>
       )}
+    </>
+  )
+}
+
+function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
+  const [value, setValue] = useState('1')
+  const max = detail.maxLevel
+  const level = Math.min(max, Math.max(1, Math.trunc(Number(value)) || 1))
+  return (
+    <>
+      <LevelStepper max={max} value={value} setValue={setValue} />
+      <p data-current-level className="pb-2 font-semibold">
+        현재 {level}레벨
+      </p>
+      <LevelText detail={detail} level={level} />
     </>
   )
 }

@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 
 import type { LinkSkill } from '../../../../shared/skill-groups'
 
-import { exclusiveEffects, exclusiveRule, linkView } from './link-model'
+import { exclusiveEffects, exclusiveRule, linkView, withoutRule } from './link-model'
 
 const m = (
   skillId: string,
@@ -68,4 +68,11 @@ it('reads the exclusive level from the owner description and computes the extra 
     ['madX', '5+2*x']
   ])
   expect(exclusiveEffects(signus, signusUse, 11)).toEqual(['공격력과 마력 4 증가'])
+})
+
+it('compares owner and link descriptions without the exclusive line', () => {
+  expect(withoutRule('설명\\n\\n#c7레벨 : 모험가 전사 직업군은 영구적으로 데미지 증가')).toBe(
+    '설명'
+  )
+  expect(withoutRule('설명')).toBe('설명')
 })

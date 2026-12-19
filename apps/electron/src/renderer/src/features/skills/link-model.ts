@@ -85,3 +85,8 @@ export function exclusiveEffects(
       if (extra.has(k)) lines.push(names[k] + ' ' + formatSkillNumber(extra.get(k)!) + ' 증가')
   return lines
 }
+
+/** 설명에서 본인용 전용 효과 줄(`#c7레벨 : …`)을 뺀다. 소유자·링크 설명이 같은지 비교할 때 쓴다. */
+export function withoutRule(desc: string) {
+  return desc.replace(/#c\d+레벨\s*:[^#]*#?/, '').replace(/(\\n|\s)+$/, '')
+}

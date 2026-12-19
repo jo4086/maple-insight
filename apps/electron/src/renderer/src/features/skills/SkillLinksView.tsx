@@ -4,11 +4,11 @@ import type { LinkSkill, SkillDetail } from '../../../../shared/skill-groups'
 import type { SkillImageData } from '../../../../shared/skill-images'
 import { getErrorMessage } from '../../shared/lib/error-message'
 
-import { exclusiveEffects, exclusiveRule, linkView, type LinkView } from './link-model'
+import { exclusiveEffects, exclusiveRule, linkView, withoutRule, type LinkView } from './link-model'
 import { panelColumns, usePanelSplit } from './panel-split'
 import { PANEL_BAR } from './source/panel-bar'
 import type { SkillSourceSection as Section } from './source/skill-markup'
-import { LevelStepper, SkillMarkup, SkillSourcePanel } from './source/SkillSourcePanel'
+import { LevelStepper, LevelText, SkillMarkup, SkillSourcePanel } from './source/SkillSourcePanel'
 
 const none: ReadonlySet<string> = new Set()
 const commonOf = (detail?: SkillDetail) =>
@@ -60,8 +60,21 @@ function LinkSummary({
     rule && owner && current >= rule.level
       ? exclusiveEffects(commonOf(owner), commonOf(use), current)
       : []
-  const desc = (use.skill.skillDesc ?? '') + (rule ? '\\n\\n' + rule.line + '#' : '')
+  // 소유자: 전용 효과 줄이 있는 본인용, 없으면 첫 본인용.
+  const holder = owner ?? view.owners.map((m) => details[m.skillId]).find(Boolean)
+  const ownerDesc = holder?.skill.skillDesc ?? ''
+  const linkDesc = use.skill.skillDesc ?? ''
+  const sameDesc = !!holder && withoutRule(ownerDesc) === withoutRule(linkDesc)
+  const ownerLevel = holder && Math.min(holder.maxLevel, current)
+  const levelDesc = (d: SkillDetail, lv: number) => d.levels.find((l) => l.level === lv)?.desc ?? ''
+  const sameLevel = !!holder && levelDesc(holder, ownerLevel!) === levelDesc(use, current)
   const row = 'grid grid-cols-[88px_minmax(0,1fr)] gap-3 border-b border-app-border py-2'
+  const label = (title: string, who: string) => (
+    <dt className="text-app-muted">
+      {title}
+      <br />({who})
+    </dt>
+  )
   return (
     <div className="px-4 pb-6">
       <div className="flex items-center gap-3 py-3">
@@ -71,10 +84,18 @@ function LinkSummary({
         </strong>
       </div>
       <dl data-selectable data-link-summary>
-        <div className={row}>
-          <dt className="text-app-muted">스킬 설명</dt>
+        {holder && (
+          <div className={row} data-desc="owner">
+            {label('스킬 설명', '소유자')}
+            <dd className="whitespace-pre-wrap break-words leading-6">
+              <SkillMarkup text={ownerDesc} vars={none} />
+            </dd>
+          </div>
+        )}
+        <div className={row} data-desc="link">
+          {label('스킬 설명', '링크')}
           <dd className="whitespace-pre-wrap break-words leading-6">
-            <SkillMarkup text={desc} vars={none} />
+            {sameDesc ? '-' : <SkillMarkup text={linkDesc} vars={none} />}
           </dd>
         </div>
         <div className={row}>
@@ -106,13 +127,20 @@ function LinkSummary({
       <p data-current-level className="pb-2 font-semibold">
         현재 {current}레벨
       </p>
-      <p className="whitespace-pre-wrap break-words leading-6">
-        {use.levels.find((l) => l.level === current)?.desc ? (
-          <SkillMarkup text={use.levels.find((l) => l.level === current)!.desc} vars={none} />
-        ) : (
-          '레벨 설명이 없습니다.'
+      <dl data-selectable>
+        {holder && (
+          <div className={row} data-level="owner">
+            {label('레벨 설명', '소유자')}
+            <dd>
+              <LevelText detail={holder} level={ownerLevel!} />
+            </dd>
+          </div>
         )}
-      </p>
+        <div className={row} data-level="link">
+          {label('레벨 설명', '링크')}
+          <dd>{sameLevel ? '-' : <LevelText detail={use} level={current} />}</dd>
+        </div>
+      </dl>
       {rule && effects.length > 0 && (
         <div data-exclusive className="mt-3 text-app-warning">
           <p className="font-semibold">{rule.target} 전용 추가 효과</p>
