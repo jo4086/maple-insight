@@ -357,10 +357,11 @@ export function SkillSourcePanel({
           data-panel-bar
           className={
             PANEL_BAR +
-            ' flex shrink-0 items-center gap-2 border-b border-app-border bg-app-surface-2 px-4'
+            ' flex shrink-0 items-end gap-2 border-b border-app-border bg-app-surface-2 px-4'
           }
         >
-          <button className="ml-auto text-app-accent" onClick={close}>
+          {/* 비교 탭 줄의 「접기」와 같은 아래 정렬·여백 */}
+          <button className="ml-auto pb-1.5 text-app-accent" onClick={close}>
             닫기
           </button>
         </div>
