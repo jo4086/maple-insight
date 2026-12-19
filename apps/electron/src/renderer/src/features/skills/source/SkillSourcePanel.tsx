@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { ArrowDown, ArrowUp } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import {
   formatSkillNumber,
@@ -9,6 +10,7 @@ import type { SkillDetail } from '../../../../../shared/skill-groups'
 import { getErrorMessage } from '../../../shared/lib/error-message'
 import type { usePanelSplit } from '../panel-split'
 
+import { PANEL_BAR } from './panel-bar'
 import { parseSkillMarkup } from './skill-markup'
 import { skillSourceSections as sections, type SkillSourceSection as Section } from './skill-markup'
 
@@ -218,6 +220,71 @@ function Fields({ detail, section }: { detail: SkillDetail; section: Section }):
 }
 
 /**
+ * 스크롤 영역. 맨 위가 가려지면 위쪽 가운데에 위 화살표, 맨 아래가 가려지면 아래쪽 가운데에 아래 화살표 버튼을 띄워
+ * 누르면 바로 맨 위·맨 아래로 간다.
+ */
+function ScrollJump({ children }: { children: React.ReactNode }): React.JSX.Element {
+  const box = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
+  const [edge, setEdge] = useState({ top: true, bottom: true })
+  const measure = useCallback(() => {
+    const el = box.current
+    if (!el) return
+    const top = el.scrollTop <= 1
+    const bottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1
+    setEdge((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }))
+  }, [])
+  useEffect(() => {
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    if (box.current) observer.observe(box.current)
+    if (content.current) observer.observe(content.current)
+    return () => observer.disconnect()
+  }, [measure])
+  const jump = (to: 'top' | 'bottom') => {
+    const el = box.current
+    if (!el) return
+    el.scrollTo?.({ top: to === 'top' ? 0 : el.scrollHeight })
+    if (!el.scrollTo) el.scrollTop = to === 'top' ? 0 : el.scrollHeight
+    measure()
+  }
+  const button =
+    'absolute left-1/2 z-10 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full border border-app-border-strong bg-app-surface text-app-accent shadow hover:bg-app-surface-hover'
+  return (
+    <div className="relative min-h-0 flex-1">
+      <div
+        ref={box}
+        className="h-full overflow-auto px-4 [scrollbar-gutter:stable]"
+        onScroll={measure}
+      >
+        <div ref={content}>{children}</div>
+      </div>
+      {!edge.top && (
+        <button
+          data-jump-top
+          aria-label="맨 위로"
+          className={button + ' top-2'}
+          onClick={() => jump('top')}
+        >
+          <ArrowUp aria-hidden size={18} strokeWidth={3} />
+        </button>
+      )}
+      {!edge.bottom && (
+        <button
+          data-jump-bottom
+          aria-label="맨 아래로"
+          className={button + ' bottom-2'}
+          onClick={() => jump('bottom')}
+        >
+          <ArrowDown aria-hidden size={18} strokeWidth={3} />
+        </button>
+      )}
+    </div>
+  )
+}
+
+/**
  * 한 skillID의 원본 상세. 메인 패널은 표와의 폭 조절 손잡이(`split`)와 닫기를 갖고,
  * 비교 패널은 둘 다 없이(탭에서 닫는다) 같은 폭으로 붙는다.
  */
@@ -255,10 +322,22 @@ export function SkillSourcePanel({
       active = false
     }
   }, [version, skillId])
+  const title = (
+    <>
+      <strong data-selectable className="font-mono">
+        {skillId}
+      </strong>
+      {detail?.skill.skillName && (
+        <span data-selectable className="truncate">
+          {detail.skill.skillName}
+        </span>
+      )}
+    </>
+  )
   return (
     <aside
       aria-label={label ?? '스킬 원본'}
-      className="relative min-h-0 min-w-0 border-l border-app-border bg-app-surface"
+      className="relative flex min-h-0 min-w-0 flex-col border-l border-app-border bg-app-surface"
     >
       {split && (
         <div
@@ -272,18 +351,23 @@ export function SkillSourcePanel({
           onDoubleClick={split.reset}
         />
       )}
-      <div className="h-full overflow-auto px-4 [scrollbar-gutter:stable]">
-        <div className="flex items-center gap-2 py-3">
-          <strong data-selectable className="font-mono">
-            {skillId}
-          </strong>
-          {detail?.skill.skillName && <span data-selectable>{detail.skill.skillName}</span>}
-          {close && (
-            <button className="ml-auto text-app-accent" onClick={close}>
-              닫기
-            </button>
-          )}
+      {close && (
+        // 메인 패널은 머리 줄을 스크롤 밖에 고정한다. 높이는 비교 탭 줄(PANEL_BAR)과 같다.
+        <div
+          data-panel-bar
+          className={
+            PANEL_BAR +
+            ' flex shrink-0 items-center gap-2 border-b border-app-border bg-app-surface-2 px-4'
+          }
+        >
+          {title}
+          <button className="ml-auto text-app-accent" onClick={close}>
+            닫기
+          </button>
         </div>
+      )}
+      <ScrollJump>
+        {!close && <div className="flex items-center gap-2 py-3">{title}</div>}
         {error ? (
           <p role="alert">{error}</p>
         ) : detail ? (
@@ -311,7 +395,7 @@ export function SkillSourcePanel({
         ) : (
           <p>불러오는 중…</p>
         )}
-      </div>
+      </ScrollJump>
     </aside>
   )
 }

@@ -2,6 +2,7 @@ import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 
 import type { SkillCompare } from './skill-compare'
 import { SkillInspectContext } from './skill-inspect'
+import { PANEL_BAR } from './source/panel-bar'
 import type { SkillSourceSection as Section } from './source/skill-markup'
 import { SkillSourcePanel } from './source/SkillSourcePanel'
 
@@ -126,7 +127,12 @@ export function SkillCompareArea({
   const scroll = (dx: number) => strip.current?.scrollBy?.({ left: dx, behavior: 'smooth' })
   return (
     <div data-compare-area className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)]">
-      <div className="flex min-w-0 items-end gap-1 border-b border-l border-app-border bg-app-surface-2 pr-2 pt-1">
+      <div
+        className={
+          PANEL_BAR +
+          ' flex min-w-0 items-end gap-1 border-b border-l border-app-border bg-app-surface-2 pr-2'
+        }
+      >
         <button
           aria-label="앞 비교 탭"
           disabled={!hidden.left}
