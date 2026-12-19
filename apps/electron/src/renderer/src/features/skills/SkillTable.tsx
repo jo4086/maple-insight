@@ -106,19 +106,28 @@ export function SkillTable({
                 <td className="px-0 py-2 text-center">
                   <SkillIcon src={images[skill.skillId]?.icon} />
                 </td>
-                <td className="px-3 py-3 font-semibold">
-                  <span className="block truncate">{skill.skillName}</span>
-                  {hidden && <span className="mr-2 text-caption">숨김</span>}
-                  {owner && (
-                    <Link
-                      className="text-caption text-app-accent underline"
-                      title={owner.name}
-                      to={'/skill-groups?group=' + owner.key}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      묶음 · {owner.name}
-                    </Link>
-                  )}
+                {/* 이름·숨김·묶음을 한 줄에 두어 행 높이가 같다. 구성 1개 묶음은 단독이다. */}
+                <td className="px-3 py-3">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="truncate font-semibold" title={skill.skillName}>
+                      {skill.skillName}
+                    </span>
+                    {hidden && <span className="shrink-0 text-caption text-app-muted">숨김</span>}
+                    {owner && (
+                      <Link
+                        className="ml-auto min-w-0 shrink truncate text-caption text-app-accent underline"
+                        title={owner.name}
+                        to={
+                          '/skill-groups?group=' +
+                          owner.key +
+                          (owner.members.length === 1 ? '&view=singles' : '')
+                        }
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {owner.members.length === 1 ? '단독' : '묶음 · ' + owner.name}
+                      </Link>
+                    )}
+                  </span>
                 </td>
                 <td className="truncate px-3 py-3 text-app-muted">
                   {job

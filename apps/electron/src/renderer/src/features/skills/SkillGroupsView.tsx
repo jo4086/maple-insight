@@ -369,8 +369,11 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
   const focus = params.get('group')
   // 후보 | 묶음(구성 2개 이상) | 단독(구성 1개, 묶지 않기로 확정한 스킬) | 제외(묶음 밖 개별 숨김)
   const param = params.get('view')
+  // 스킬 목록에서 한 묶음으로 들어오면(group=) 그 묶음만 본다. 구성 1개(단독)면 view=singles로 단독 탭에 있다.
   const view: View = focus
-    ? 'groups'
+    ? param === 'singles'
+      ? 'singles'
+      : 'groups'
     : (views.find(([value]) => value === param && value !== 'candidates')?.[0] ?? 'candidates')
   const grouped = view !== 'candidates'
   const excludedView = view === 'excluded'
@@ -512,8 +515,8 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
           <fieldset disabled={busy} className="flex min-h-0 min-w-0 flex-1 flex-col">
             <div className={bar}>
               {focus && (
-                <button className="action-secondary" onClick={() => tab('groups')}>
-                  전체 묶음 보기
+                <button className="action-secondary" onClick={() => tab(view)}>
+                  {view === 'singles' ? '전체 단독 보기' : '전체 묶음 보기'}
                 </button>
               )}
               <input

@@ -4,13 +4,13 @@ import { useSearchParams } from 'react-router'
 
 import type { JobDataSnapshot, JobGroup } from '../../../../shared/job-data'
 import type { SkillSummary } from '../../../../shared/skill-data'
+import type { LinkSkill } from '../../../../shared/skill-groups'
 import type {
   InstalledClientVersion,
   SkillImageData,
   SkillImageExtractionProgress
 } from '../../../../shared/skill-images'
 import { getErrorMessage } from '../../shared/lib/error-message'
-import { BulkActionBar } from '../jobs/list/BulkActionBar'
 
 import { filterSkills, visibility, visibilityAction } from './group-model'
 import { stageLabel, stages } from './skill-stage'
@@ -18,6 +18,7 @@ import { SkillDetailPanel } from './SkillDetailPanel'
 import { SkillJobSidebar } from './SkillJobSidebar'
 import { SkillTable } from './SkillTable'
 import { useSkillGroups } from './useSkillGroups'
+import { zeroStageHidden, zeroStageRule } from './zero-stage'
 
 const pageSize = 10
 
@@ -78,9 +79,30 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   const [onlyInvisible, setOnlyInvisible] = useState(false)
   const [onlyEmpty, setOnlyEmpty] = useState(false)
   const [checked, setChecked] = useState<string[]>([])
-  const state = useMemo(
+  const [links, setLinks] = useState<LinkSkill[] | null>(null)
+  useEffect(() => {
+    let active = true
+    // 링크 DB를 못 읽으면 0차 규칙 없이 보인다.
+    void window.api.listLinkSkills().then(
+      (result) => active && setLinks(result),
+      () => undefined
+    )
+    return () => {
+      active = false
+    }
+  }, [])
+  const zero = useMemo(
+    () => (selectedGroup && links ? zeroStageRule(selectedGroup, links) : null),
+    [selectedGroup, links]
+  )
+  const saved = useMemo(
     () => visibility(data ?? { groups: [], hidden: [], candidates: [] }),
     [data]
+  )
+  // 화면의 숨김 = DB 숨김 + 0차 규칙(자기 링크·주스탯 엘리멘탈 하모니만 보임)
+  const state = useMemo(
+    () => ({ ...saved, hidden: zeroStageHidden(saved.hidden, skills, zero) }),
+    [saved, skills, zero]
   )
   const matches = useMemo(() => {
     if (!selectedGroup) return []
@@ -92,7 +114,13 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
             .map(({ jobId }) => jobId)
     )
     const query = skillSearch.trim().toLocaleLowerCase()
-    return skills.filter(
+    const named = zero
+      ? skills.map((skill) => {
+          const name = zero.jobIds.has(skill.jobId) && zero.names.get(skill.skillId)
+          return name ? { ...skill, skillName: name } : skill
+        })
+      : skills
+    return named.filter(
       (skill) =>
         matchingJobIds.has(skill.jobId) &&
         (selectedStage === 'all' ||
@@ -101,14 +129,14 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
           skill.skillId.includes(query) ||
           skill.skillName.toLocaleLowerCase().includes(query))
     )
-  }, [selectedGroup, selectedStage, skillSearch, skills])
+  }, [selectedGroup, selectedStage, skillSearch, skills, zero])
   const { filteredSkills, hiddenCount } = useMemo(
     () => filterSkills(data ? matches : [], state.hidden, showHidden, onlyInvisible, onlyEmpty),
     [data, matches, state, showHidden, onlyInvisible, onlyEmpty]
   )
   const picked = filteredSkills.filter((s) => checked.includes(s.skillId))
   function changeVisibility(rows: SkillSummary[], hide: boolean) {
-    const action = visibilityAction(rows, state, hide)
+    const action = visibilityAction(rows, saved, hide)
     const refs = action.changes.hideGroups ?? action.changes.showGroups
     if (
       refs?.length &&
@@ -395,7 +423,8 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
         {status}
         {data && (
           <>
-            <div className="flex flex-wrap items-center gap-3 pb-3 text-small text-app-muted">
+            {/* 필터와 선택 동작을 한 줄에 두어 스킬을 고를 때 표가 밀리지 않는다. */}
+            <div className="flex min-h-11 flex-wrap items-center gap-3 pb-3 text-small text-app-muted">
               <span>숨김 {hiddenCount}개</span>
               <label>
                 <input
@@ -421,16 +450,42 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
                 />{' '}
                 설명 없음만
               </label>
+              <div
+                data-selection-actions
+                className="ml-auto flex items-center gap-2 [&_button]:h-8 [&_button]:px-3 [&_button]:py-0"
+              >
+                <span
+                  aria-live="polite"
+                  className={picked.length ? 'font-semibold text-app-text' : ''}
+                >
+                  선택 {picked.length}개
+                </span>
+                <button
+                  className="action-secondary"
+                  disabled={busy || !picked.length}
+                  type="button"
+                  onClick={() => changeVisibility(picked, true)}
+                >
+                  숨기기
+                </button>
+                <button
+                  className="action-secondary"
+                  disabled={busy || !picked.length}
+                  type="button"
+                  onClick={() => changeVisibility(picked, false)}
+                >
+                  보이기
+                </button>
+                <button
+                  className="action-secondary"
+                  disabled={!picked.length}
+                  type="button"
+                  onClick={() => setChecked([])}
+                >
+                  선택 해제
+                </button>
+              </div>
             </div>
-            <BulkActionBar
-              count={picked.length}
-              onClear={() => setChecked([])}
-              hiddenActions={{
-                disabled: busy,
-                onHide: () => changeVisibility(picked, true),
-                onShow: () => changeVisibility(picked, false)
-              }}
-            />
           </>
         )}
         {skillError && (
