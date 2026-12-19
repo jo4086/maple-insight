@@ -12,7 +12,7 @@ import type {
 } from '../../../../shared/skill-images'
 import { getErrorMessage } from '../../shared/lib/error-message'
 
-import { filterSkills, visibility, visibilityAction } from './group-model'
+import { filterSkills, listVisibilityAction, visibility } from './group-model'
 import { stageLabel, stages } from './skill-stage'
 import { SkillDetailPanel } from './SkillDetailPanel'
 import { SkillJobSidebar } from './SkillJobSidebar'
@@ -20,7 +20,7 @@ import { SkillTable } from './SkillTable'
 import { useSkillGroups } from './useSkillGroups'
 import { zeroStageHidden, zeroStageRule } from './zero-stage'
 
-const pageSize = 10
+const pageSize = 30
 
 /**
  * 화면을 옮겼다 돌아와도 바로 보이도록 마지막 조회 결과를 기억한다.
@@ -76,7 +76,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   const availableStages = selectedGroup ? stages(selectedGroup) : []
   const { data, busy, status, run } = useSkillGroups(version)
   const [showHidden, setShowHidden] = useState(false)
-  const [onlyInvisible, setOnlyInvisible] = useState(false)
+  const [hideInvisible, setHideInvisible] = useState(false)
   const [onlyEmpty, setOnlyEmpty] = useState(false)
   const [checked, setChecked] = useState<string[]>([])
   const [links, setLinks] = useState<LinkSkill[] | null>(null)
@@ -99,10 +99,12 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     () => visibility(data ?? { groups: [], hidden: [], candidates: [] }),
     [data]
   )
-  // 화면의 숨김 = DB 숨김 + 0차 규칙(자기 링크·주스탯 엘리멘탈 하모니만 보임)
+  // 목록의 숨김 = 개별 제외(인게임에서 안 보이는 스킬) + 0차 규칙(자기 링크·주스탯 엘리멘탈 하모니만 보임).
+  // 묶음 숨김(계산 무관)은 목록에서 쓰지 않는다(사용자 결정 2026-12-20).
+  const excluded = useMemo(() => new Set(data?.hidden.map((s) => s.skillId)), [data])
   const state = useMemo(
-    () => ({ ...saved, hidden: zeroStageHidden(saved.hidden, skills, zero) }),
-    [saved, skills, zero]
+    () => ({ ...saved, hidden: zeroStageHidden(excluded, skills, zero) }),
+    [saved, excluded, skills, zero]
   )
   const matches = useMemo(() => {
     if (!selectedGroup) return []
@@ -130,21 +132,21 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
           skill.skillName.toLocaleLowerCase().includes(query))
     )
   }, [selectedGroup, selectedStage, skillSearch, skills, zero])
-  const { filteredSkills, hiddenCount } = useMemo(
-    () => filterSkills(data ? matches : [], state.hidden, showHidden, onlyInvisible, onlyEmpty),
-    [data, matches, state, showHidden, onlyInvisible, onlyEmpty]
+  const { filteredSkills, hiddenCount, invisibleCount } = useMemo(
+    () => filterSkills(data ? matches : [], state.hidden, showHidden, hideInvisible, onlyEmpty),
+    [data, matches, state, showHidden, hideInvisible, onlyEmpty]
   )
   const picked = filteredSkills.filter((s) => checked.includes(s.skillId))
   function changeVisibility(rows: SkillSummary[], hide: boolean) {
-    const action = visibilityAction(rows, saved, hide)
-    const refs = action.changes.hideGroups ?? action.changes.showGroups
+    const action = listVisibilityAction(rows, saved.owners, excluded, hide)
+    const grouped = rows.filter((r) => !excluded.has(r.skillId) && saved.owners.has(r.skillId))
     if (
-      refs?.length &&
+      hide &&
+      grouped.length &&
       !window.confirm(
-        '선택한 스킬이 속한 ' +
-          refs.length +
-          '개 묶음의 모든 스킬을 함께 ' +
-          (hide ? '숨길까요?' : '표시할까요?')
+        '선택한 스킬 중 ' +
+          grouped.length +
+          '개는 묶음에 들어 있습니다. 묶음에서 빼고 숨길까요?\n(숨김은 인게임에서 안 보이는 스킬에만 씁니다.)'
       )
     )
       return
@@ -219,7 +221,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     selectedStage,
     skillSearch,
     showHidden,
-    onlyInvisible,
+    hideInvisible,
     onlyEmpty,
     data
   ])
@@ -426,6 +428,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
             {/* 필터와 선택 동작을 한 줄에 두어 스킬을 고를 때 표가 밀리지 않는다. */}
             <div className="flex min-h-11 flex-wrap items-center gap-3 pb-3 text-small text-app-muted">
               <span>숨김 {hiddenCount}개</span>
+              <span>invisible {invisibleCount}개</span>
               <label>
                 <input
                   type="checkbox"
@@ -437,10 +440,10 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
               <label>
                 <input
                   type="checkbox"
-                  checked={onlyInvisible}
-                  onChange={(e) => setOnlyInvisible(e.target.checked)}
+                  checked={hideInvisible}
+                  onChange={(e) => setHideInvisible(e.target.checked)}
                 />{' '}
-                invisible만
+                invisible 숨기기
               </label>
               <label>
                 <input

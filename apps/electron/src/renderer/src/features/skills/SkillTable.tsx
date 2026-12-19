@@ -36,21 +36,24 @@ export function SkillTable({
 }: SkillTableProps): React.JSX.Element {
   return (
     <div className="-mr-4 overflow-x-auto">
-      <table className="w-full min-w-[680px] table-fixed border-collapse text-left text-small">
+      <table className="w-full min-w-[900px] table-fixed border-collapse text-left text-small">
         <colgroup>
-          <col className="w-8" />
+          <col className="w-10" />
           <col className="w-[96px]" />
           <col className="w-[64px]" />
+          <col className="w-[280px]" />
           <col />
-          <col className="w-[145px]" />
+          <col className="w-[160px]" />
+          <col className="w-[80px]" />
           <col className="w-[50px]" />
           <col className="w-[64px]" />
         </colgroup>
         <thead className="bg-app-surface-2 text-app-muted">
           <tr>
-            <th>
+            <th className="pl-3 align-middle">
               <input
                 type="checkbox"
+                className="block"
                 aria-label="현재 페이지 전체 선택"
                 checked={skills.length > 0 && skills.every((s) => checked.includes(s.skillId))}
                 onChange={(e) =>
@@ -64,7 +67,9 @@ export function SkillTable({
             <th className="px-1 py-2">스킬 ID</th>
             <th className="px-0 py-2 text-center">아이콘</th>
             <th className="px-3 py-2">스킬명</th>
+            <th className="px-3 py-2">묶음</th>
             <th className="px-3 py-2">차수 · 직업</th>
+            <th className="px-3 py-2">invisible</th>
             <th className="px-0 py-2 text-center">타입</th>
             <th className="px-0 py-2 text-center">최대 레벨</th>
           </tr>
@@ -91,9 +96,10 @@ export function SkillTable({
                   }
                 }}
               >
-                <td>
+                <td className="pl-3 align-middle">
                   <input
                     type="checkbox"
+                    className="block"
                     aria-label={skill.skillName + ' 선택'}
                     checked={checked.includes(skill.skillId)}
                     onClick={(e) => e.stopPropagation()}
@@ -106,33 +112,42 @@ export function SkillTable({
                 <td className="px-0 py-2 text-center">
                   <SkillIcon src={images[skill.skillId]?.icon} />
                 </td>
-                {/* 이름·숨김·묶음을 한 줄에 두어 행 높이가 같다. 구성 1개 묶음은 단독이다. */}
                 <td className="px-3 py-3">
                   <span className="flex min-w-0 items-center gap-2">
                     <span className="truncate font-semibold" title={skill.skillName}>
                       {skill.skillName}
                     </span>
                     {hidden && <span className="shrink-0 text-caption text-app-muted">숨김</span>}
-                    {owner && (
-                      <Link
-                        className="ml-auto min-w-0 shrink truncate text-caption text-app-accent underline"
-                        title={owner.name}
-                        to={
-                          '/skill-groups?group=' +
-                          owner.key +
-                          (owner.members.length === 1 ? '&view=singles' : '')
-                        }
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {owner.members.length === 1 ? '단독' : '묶음 · ' + owner.name}
-                      </Link>
-                    )}
                   </span>
+                </td>
+                {/* 구성 1개 묶음은 단독이다. */}
+                <td className="truncate px-3 py-3">
+                  {owner && (
+                    <Link
+                      className="text-caption text-app-accent underline"
+                      title={owner.name}
+                      to={
+                        '/skill-groups?group=' +
+                        owner.key +
+                        (owner.members.length === 1 ? '&view=singles' : '')
+                      }
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {owner.members.length === 1 ? '단독' : '묶음 · ' + owner.name}
+                    </Link>
+                  )}
                 </td>
                 <td className="truncate px-3 py-3 text-app-muted">
                   {job
                     ? `${skill.hyper === 1 ? '하이퍼' : stageLabel(String(job.stage))} · ${job.displayName || job.jobName || selectedGroup?.representativeName}`
                     : skill.jobId}
+                </td>
+                <td
+                  className={
+                    'px-3 py-3 ' + (skill.invisible ? 'text-app-warning' : 'text-app-muted')
+                  }
+                >
+                  {skill.invisible === null ? '—' : skill.invisible ? 'True' : 'False'}
                 </td>
                 <td
                   className="px-0 py-3 text-center text-app-muted"
