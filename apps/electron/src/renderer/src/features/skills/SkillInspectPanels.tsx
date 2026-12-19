@@ -1,4 +1,5 @@
-import type { usePanelSplit } from './panel-split'
+import type { usePanelSplit } from '../../shared/ui/panel'
+
 import type { useSkillCompare } from './skill-compare'
 import { SkillCompareArea } from './SkillCompareArea'
 import type { SkillSourceSection as Section } from './source/skill-markup'

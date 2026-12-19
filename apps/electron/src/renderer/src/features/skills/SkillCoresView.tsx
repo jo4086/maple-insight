@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import type { CoreList, CoreTier } from '../../../../shared/skill-cores'
+import { PageTabs, WorkspacePage } from '../../shared/ui/page'
+import { panelColumns, usePanelSplit } from '../../shared/ui/panel'
 
-import { panelColumns, usePanelSplit } from './panel-split'
 import { useSkillCompare } from './skill-compare'
 import { SkillInspectContext } from './skill-inspect'
 import { useSkillMemos } from './skill-memos'
@@ -103,26 +104,18 @@ export function SkillCoresView({
 
   return (
     <SkillInspectContext.Provider value={{ selection, inspect, compare }}>
-      <section className="relative flex h-[calc(100vh-65px)] flex-col overflow-hidden px-7 py-5 text-small text-app-text">
-        <div className="flex items-end gap-1 border-b border-app-border-strong pt-2">
-          <h2 className="mr-6 self-center pb-2 text-[18px] font-bold">{TITLE[tier]}</h2>
-          <div role="tablist" aria-label={TITLE[tier] + ' 구분'} className="flex items-end gap-1">
-            {sections.map((s) => (
-              <button
-                key={s.id}
-                role="tab"
-                aria-selected={s.id === current?.id}
-                className="-mb-px h-9 shrink-0 rounded-t-md border border-app-border-strong bg-app-surface-2 px-4 text-app-muted hover:text-app-text aria-selected:h-10 aria-selected:border-t-2 aria-selected:border-t-app-accent aria-selected:border-b-app-bg aria-selected:bg-app-bg aria-selected:font-bold aria-selected:text-app-accent"
-                onClick={() => tab(s.id)}
-              >
-                {s.label} {s.rows.length}
-              </button>
-            ))}
-          </div>
-          <span className="ml-auto self-center pb-2 text-app-muted">
-            {version || '버전을 선택하세요.'}
-          </span>
-        </div>
+      <WorkspacePage
+        title={TITLE[tier]}
+        tabs={
+          <PageTabs
+            name={TITLE[tier] + ' 구분'}
+            tabs={sections.map((s) => ({ id: s.id, label: s.label + ' ' + s.rows.length }))}
+            active={current?.id}
+            onSelect={tab}
+          />
+        }
+        meta={version || '버전을 선택하세요.'}
+      >
         {error && <p className="py-3 text-app-danger">{error}</p>}
         {memos.error && <p className="py-1 text-app-danger">{memos.error}</p>}
         {data && !data.jobsLoaded && (
@@ -132,17 +125,17 @@ export function SkillCoresView({
         )}
         {current && (
           <>
-            <div className="flex items-center gap-3 py-4">
+            <div className="toolbar">
               <input
                 aria-label="검색"
                 placeholder="skillID · 이름 · 메모 검색"
-                className="h-9 w-64 rounded-md border border-app-border-strong bg-app-surface px-3"
+                className="field-input w-64"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
               <select
                 aria-label="세부 구분"
-                className="h-9 rounded-md border border-app-border-strong bg-app-surface px-2"
+                className="field-input"
                 value={group}
                 onChange={(e) => setGroup(e.target.value)}
               >
@@ -165,8 +158,8 @@ export function SkillCoresView({
               }}
             >
               <div className="overflow-auto [scrollbar-gutter:stable]">
-                <table className="w-full min-w-[1392px] table-fixed text-left [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-3">
-                  <thead className="sticky top-0 z-10 bg-app-surface-2 text-app-muted">
+                <table className="data-table min-w-[1392px]">
+                  <thead>
                     <tr>
                       <th className="w-28">skillID</th>
                       <th className="w-60">스킬 이름</th>
@@ -237,7 +230,7 @@ export function SkillCoresView({
             </div>
           </>
         )}
-      </section>
+      </WorkspacePage>
     </SkillInspectContext.Provider>
   )
 }

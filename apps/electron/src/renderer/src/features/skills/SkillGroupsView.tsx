@@ -11,10 +11,11 @@ import {
   type SkillGroup
 } from '../../../../shared/skill-groups'
 import { selectingText } from '../../shared/lib/text-selection'
+import { PageTabs, WorkspacePage } from '../../shared/ui/page'
+import { panelColumns, usePanelSplit } from '../../shared/ui/panel'
 
 import { createAction, memberAction, simpleCandidates, singleAction } from './group-model'
 import { LinkSkillTable } from './LinkSkillTable'
-import { panelColumns, usePanelSplit } from './panel-split'
 import { useSkillCompare } from './skill-compare'
 import { SkillInspectContext } from './skill-inspect'
 import { useSkillMemos, type Memos } from './skill-memos'
@@ -46,7 +47,7 @@ function excludeAction(members: CandidateMember[]): GroupAction {
   }
 }
 const labels = { copy: '복사본', same: '같은 공식', diff: '공식 여러 종' }
-const input = 'h-9 rounded-md border border-app-border-strong bg-app-input px-3'
+const input = 'field-input'
 const bar = 'flex flex-wrap items-center gap-3 border-b border-app-border py-3'
 function GroupEdit({
   group,
@@ -71,7 +72,7 @@ function GroupEdit({
   const cols =
     'grid grid-cols-[36px_24px_96px_minmax(120px,1fr)_minmax(120px,1fr)_72px_minmax(40px,1fr)_288px] items-center gap-2'
   return (
-    <div data-members className="border border-r-0 border-app-border-strong bg-app-bg">
+    <div data-members className="member-list">
       <div className={bar + ' px-2'}>
         <input
           className={input}
@@ -129,10 +130,7 @@ function GroupEdit({
         <span>jobID · 직업</span>
         <span>invisible</span>
         <span>메모</span>
-        <div
-          data-member-actions
-          className="flex justify-end gap-1 pr-2 [&_button]:whitespace-nowrap [&_button]:border [&_button]:border-app-border [&_button]:px-2 [&_button]:py-0.5 [&_button]:font-bold [&_button]:text-app-accent [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40 [&_button:not(:disabled)]:hover:bg-app-surface-hover"
-        >
+        <div data-member-actions className="row-actions">
           <button
             disabled={!picked.length}
             title="체크한 스킬을 묶음에서 빼 후보로 되돌립니다"
@@ -241,7 +239,7 @@ function Details({
   const cols =
     'grid grid-cols-[36px_24px_96px_minmax(120px,1fr)_72px_minmax(40px,1fr)_288px] items-center gap-2'
   return (
-    <div data-members className="border border-r-0 border-app-border-strong bg-app-bg">
+    <div data-members className="member-list">
       {memos.error && <p className="px-2 py-1 text-app-danger">{memos.error}</p>}
       <div className={cols + ' h-8 border-b border-app-border pl-2 text-caption text-app-muted'}>
         <span>No</span>
@@ -250,10 +248,7 @@ function Details({
         <span>jobID · 직업</span>
         <span>invisible</span>
         <span>메모</span>
-        <div
-          data-member-actions
-          className="flex justify-end gap-1 pr-2 [&_button]:whitespace-nowrap [&_button]:border [&_button]:border-app-border [&_button]:px-2 [&_button]:py-0.5 [&_button]:font-bold [&_button]:text-app-accent [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40 [&_button:not(:disabled)]:hover:bg-app-surface-hover"
-        >
+        <div data-member-actions className="row-actions">
           <button disabled={members.length < 2} onClick={() => submit(false)}>
             묶기
           </button>
@@ -424,35 +419,34 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
   }
   return (
     <SkillInspectContext.Provider value={{ selection, inspect, compare }}>
-      <section className="relative flex h-[calc(100vh-65px)] flex-col overflow-hidden px-7 py-5 text-small text-app-text">
-        <div className="flex items-end gap-1 border-b border-app-border-strong pt-2">
-          <h2 className="mr-6 self-center pb-2 text-[18px] font-bold">스킬 묶음</h2>
-          <div role="tablist" aria-label="스킬 묶음 보기" className="flex items-end gap-1">
-            {views.map(([value, label]) => (
-              <button
-                key={value}
-                role="tab"
-                aria-selected={view === value}
-                className="-mb-px h-9 w-28 shrink-0 rounded-t-md border border-app-border-strong bg-app-surface-2 text-app-muted hover:text-app-text aria-selected:h-10 aria-selected:border-t-2 aria-selected:border-t-app-accent aria-selected:border-b-app-bg aria-selected:bg-app-bg aria-selected:font-bold aria-selected:text-app-accent"
-                onClick={() => tab(value)}
-              >
-                {label}{' '}
-                {value === 'candidates'
-                  ? !grouped && data?.candidates.length
-                  : value === 'links'
-                    ? links?.length
-                    : value === 'excluded'
-                      ? data?.hidden.length
-                      : data?.groups.filter(
-                          (g) => (value === 'singles') === (g.members.length === 1)
-                        ).length}
-              </button>
-            ))}
-          </div>
-          <span className="ml-auto self-center pb-2 text-app-muted">
-            {version || '버전을 선택하세요.'}
-          </span>
-        </div>
+      <WorkspacePage
+        title="스킬 묶음"
+        tabs={
+          <PageTabs
+            name="스킬 묶음 보기"
+            tabs={views.map(([value, label]) => ({
+              id: value,
+              label: (
+                <>
+                  {label}{' '}
+                  {value === 'candidates'
+                    ? !grouped && data?.candidates.length
+                    : value === 'links'
+                      ? links?.length
+                      : value === 'excluded'
+                        ? data?.hidden.length
+                        : data?.groups.filter(
+                            (g) => (value === 'singles') === (g.members.length === 1)
+                          ).length}
+                </>
+              )
+            }))}
+            active={view}
+            onSelect={(id) => tab(id as View)}
+          />
+        }
+        meta={version || '버전을 선택하세요.'}
+      >
         {status}
         {data && (
           <fieldset disabled={busy} className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -660,8 +654,8 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                     <LinkSkillTable links={shownLinks} />
                   </>
                 ) : excludedView ? (
-                  <table className="w-full min-w-[780px] table-fixed text-left [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-3">
-                    <thead className="sticky top-0 z-10 bg-app-surface-2 text-app-muted">
+                  <table className="data-table min-w-[780px]">
+                    <thead>
                       <tr>
                         <th className="w-12 align-middle">
                           <input
@@ -725,8 +719,8 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                   </table>
                 ) : (
                   <>
-                    <table className="w-full min-w-[780px] table-fixed text-left [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-3">
-                      <thead className="sticky top-0 z-10 bg-app-surface-2 text-app-muted">
+                    <table className="data-table min-w-[780px]">
+                      <thead>
                         <tr>
                           <th className="w-12 align-middle">
                             <input
@@ -907,7 +901,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
             </div>
           </fieldset>
         )}
-      </section>
+      </WorkspacePage>
     </SkillInspectContext.Provider>
   )
 }

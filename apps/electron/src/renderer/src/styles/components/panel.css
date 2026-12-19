@@ -1,0 +1,61 @@
+/*
+ * 표 옆 패널(정보 보기·비교 보기·링크 스킬 등) 공통 모양. shared/ui/panel 컴포넌트가 쓴다.
+ * 패널 위 줄(닫기·접기 줄, 버퍼 탭 줄)은 모두 --panel-bar-height로 같은 높이다.
+ */
+@layer components {
+  :root {
+    --panel-bar-height: 2.5rem;
+  }
+
+  /* 옆 패널 틀: 왼쪽 경계, 위 줄 + 스크롤 본문 세로 배치 */
+  .side-panel {
+    @apply relative flex min-h-0 min-w-0 flex-col border-l border-app-border bg-app-surface;
+  }
+
+  /* 패널 위 고정 줄(닫기·상세 정보·접기). 글자는 버퍼 탭 줄과 같은 아래 정렬 */
+  .panel-bar {
+    @apply flex shrink-0 items-end gap-2 border-b border-app-border bg-app-surface-2 px-4;
+    height: var(--panel-bar-height);
+  }
+
+  .panel-bar-title {
+    @apply pb-1.5 font-semibold;
+  }
+
+  /* 위 줄 오른쪽 끝 글자 버튼(닫기·접기) */
+  .panel-bar-action {
+    @apply ml-auto whitespace-nowrap pb-1.5 pl-1 text-app-accent;
+  }
+
+  /* 스크롤 본문 + 맨 위·맨 아래 이동 버튼 */
+  .scroll-jump {
+    @apply relative min-h-0 flex-1;
+  }
+
+  .scroll-jump-body {
+    @apply h-full overflow-auto px-4;
+    scrollbar-gutter: stable;
+  }
+
+  .scroll-jump-button {
+    @apply absolute left-1/2 z-10 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full border border-app-border-strong bg-app-surface text-app-accent shadow hover:bg-app-surface-hover;
+  }
+
+  /* 접힌 패널의 32px 세로 줄 */
+  .collapsed-strip {
+    @apply flex min-h-0 flex-col items-center gap-2 border-l border-app-border bg-app-surface-2 py-3 text-app-accent hover:bg-app-surface-hover;
+  }
+
+  .collapsed-strip-label {
+    @apply flex flex-col items-center text-caption font-semibold leading-tight;
+  }
+
+  .collapsed-strip-count {
+    @apply rounded-full bg-app-accent-bg px-1.5 text-caption font-semibold leading-5 text-app-accent;
+  }
+
+  /* 표 | 패널 폭 조절 손잡이 */
+  .panel-separator {
+    @apply absolute inset-y-0 -left-1 z-20 w-2 cursor-col-resize touch-none hover:bg-app-accent;
+  }
+}

@@ -1,0 +1,36 @@
+/* 패널 위 버퍼 탭 줄(BufferTabs). 비교 보기·링크 스킬 등 탭이 쌓이는 패널은 모두 이 모양을 쓴다. */
+@layer components {
+  .buffer-tabs {
+    @apply flex min-w-0 shrink-0 items-end gap-1 border-b border-app-border bg-app-surface-2 pr-2;
+    height: var(--panel-bar-height);
+  }
+
+  .buffer-tabs-arrow {
+    @apply px-1 pb-1.5 text-app-muted disabled:opacity-30;
+  }
+
+  .buffer-tabs-more {
+    @apply pb-1.5 text-caption text-app-muted;
+  }
+
+  .buffer-tabs-strip {
+    @apply relative flex min-w-0 flex-1 overflow-x-auto;
+    scrollbar-width: none;
+  }
+
+  .buffer-tabs-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .buffer-tab {
+    @apply -mb-px flex h-8 shrink-0 cursor-pointer items-center gap-2 border border-app-border bg-app-surface px-3;
+  }
+
+  .buffer-tab[aria-selected='true'] {
+    @apply border-t-2 border-t-app-accent border-b-app-surface font-bold text-app-accent;
+  }
+
+  .buffer-tab-close {
+    @apply text-app-muted hover:text-app-danger;
+  }
+}

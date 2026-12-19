@@ -1,6 +1,11 @@
 @import 'tailwindcss';
 @import './theme.css';
 @import './components.css';
+@import './components/page.css';
+@import './components/data-table.css';
+@import './components/panel.css';
+@import './components/member-list.css';
+@import './components/buffer-tabs.css';
 
 @layer base {
   html {

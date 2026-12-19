@@ -35,10 +35,10 @@ it('pins the close bar and jumps to the top or bottom when either end is hidden'
     // 닫기 줄만 스크롤 영역 밖에 고정하고, skillID·이름은 비교 패널처럼 스크롤 영역 맨 위에 있다.
     const bar = host.querySelector('[data-panel-bar]')!
     expect(bar.textContent).toBe('닫기')
-    expect(bar.closest('.overflow-auto')).toBeNull()
-    expect(host.querySelector('.overflow-auto')!.textContent).toContain('테스트')
+    expect(bar.closest('.scroll-jump-body')).toBeNull()
+    expect(host.querySelector('.scroll-jump-body')!.textContent).toContain('테스트')
 
-    const box = host.querySelector<HTMLElement>('.overflow-auto')!
+    const box = host.querySelector<HTMLElement>('.scroll-jump-body')!
     const size = (scrollTop: number) => {
       Object.defineProperty(box, 'scrollHeight', { configurable: true, value: 1000 })
       Object.defineProperty(box, 'clientHeight', { configurable: true, value: 400 })

@@ -7,11 +7,9 @@ import {
 } from '../../../../../shared/skill-formula'
 import type { SkillDetail } from '../../../../../shared/skill-groups'
 import { getErrorMessage } from '../../../shared/lib/error-message'
-import type { usePanelSplit } from '../panel-split'
+import { PanelBar, ScrollJump, SidePanel, type usePanelSplit } from '../../../shared/ui/panel'
 
 import { levelText } from './level-text'
-import { PANEL_BAR } from './panel-bar'
-import { PanelSeparator, ScrollJump } from './panel-parts'
 import { parseSkillMarkup } from './skill-markup'
 import { skillSourceSections as sections, type SkillSourceSection as Section } from './skill-markup'
 
@@ -113,7 +111,7 @@ export function LevelStepper({
     if (level === 1 || level === max) stop()
   }, [level, max])
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2 py-3 [&_button]:rounded [&_button]:border [&_button]:border-app-border-strong [&_button]:bg-app-input [&_button]:whitespace-nowrap [&_button]:px-2 [&_button]:py-1 [&_button:disabled]:opacity-40">
+    <div className="level-stepper">
       <button onClick={() => setValue('1')}>min</button>
       <button aria-label="이전 레벨" disabled={level === 1} {...hold(-1)}>
         &lt;
@@ -287,25 +285,10 @@ export function SkillSourcePanel({
     </>
   )
   return (
-    <aside
-      aria-label={label ?? '스킬 원본'}
-      className="relative flex min-h-0 min-w-0 flex-col border-l border-app-border bg-app-surface"
-    >
-      {split && <PanelSeparator split={split} label="스킬 원본 패널 폭 조절" />}
+    <SidePanel label={label ?? '스킬 원본'} split={split} splitLabel="스킬 원본 패널 폭 조절">
       {close && (
-        // 메인 패널은 닫기 줄을 스크롤 밖에 고정한다. 높이는 비교 탭 줄(PANEL_BAR)과 같아서, 아래 skillID·이름부터는 두 패널의 시작 높이가 같다.
-        <div
-          data-panel-bar
-          className={
-            PANEL_BAR +
-            ' flex shrink-0 items-end gap-2 border-b border-app-border bg-app-surface-2 px-4'
-          }
-        >
-          {/* 비교 탭 줄의 「접기」와 같은 아래 정렬·여백 */}
-          <button className="ml-auto pb-1.5 text-app-accent" onClick={close}>
-            닫기
-          </button>
-        </div>
+        // 메인 패널은 닫기 줄을 스크롤 밖에 고정한다. 높이가 비교 탭 줄과 같아서 아래 skillID·이름부터는 두 패널의 시작 높이가 같다.
+        <PanelBar data-panel-bar action="닫기" onAction={close} />
       )}
       <ScrollJump>
         <div className="flex items-center gap-2 py-3">{title}</div>
@@ -337,6 +320,6 @@ export function SkillSourcePanel({
           <p>불러오는 중…</p>
         )}
       </ScrollJump>
-    </aside>
+    </SidePanel>
   )
 }

@@ -24,8 +24,8 @@ export function LinkSkillTable({ links }: { links: LinkSkill[] }): React.JSX.Ele
   const ids = (link: LinkSkill, ...wanted: (keyof typeof roles)[]) =>
     wanted.flatMap((role) => link.members.filter((m) => m.role === role).map((m) => m.skillId))
   return (
-    <table className="w-full min-w-[780px] table-fixed text-left [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-3">
-      <thead className="sticky top-0 z-10 bg-app-surface-2 text-app-muted">
+    <table className="data-table min-w-[780px]">
+      <thead>
         <tr>
           <th className="w-28">직업군</th>
           <th className="w-36">직업</th>
@@ -65,10 +65,7 @@ export function LinkSkillTable({ links }: { links: LinkSkill[] }): React.JSX.Ele
               {open && (
                 <tr>
                   <td colSpan={6} className="py-0! pr-0! pl-0!">
-                    <div
-                      data-link-members
-                      className="border border-r-0 border-app-border-strong bg-app-bg"
-                    >
+                    <div data-link-members className="member-list">
                       {link.members.map((m) => (
                         <div
                           data-selectable

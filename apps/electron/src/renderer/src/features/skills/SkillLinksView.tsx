@@ -3,12 +3,19 @@ import { useEffect, useMemo, useState } from 'react'
 import type { LinkSkill, SkillDetail } from '../../../../shared/skill-groups'
 import type { SkillImageData } from '../../../../shared/skill-images'
 import { getErrorMessage } from '../../shared/lib/error-message'
+import { WorkspacePage } from '../../shared/ui/page'
+import {
+  BufferTabs,
+  CollapsedStrip,
+  PanelBar,
+  ScrollJump,
+  SidePanel,
+  panelColumns,
+  usePanelSplit
+} from '../../shared/ui/panel'
 
 import { exclusiveEffects, exclusiveRule, linkView, withoutRule, type LinkView } from './link-model'
-import { panelColumns, usePanelSplit } from './panel-split'
 import { levelText } from './source/level-text'
-import { PANEL_BAR } from './source/panel-bar'
-import { CollapsedStrip, PanelSeparator, ScrollJump } from './source/panel-parts'
 import type { SkillSourceSection as Section } from './source/skill-markup'
 import { LevelStepper, LevelText, SkillMarkup, SkillSourcePanel } from './source/SkillSourcePanel'
 
@@ -264,20 +271,14 @@ export function SkillLinksView({ version }: { version: string }): React.JSX.Elem
   }
 
   return (
-    <section className="relative flex h-[calc(100vh-65px)] flex-col overflow-hidden px-7 py-5 text-small text-app-text">
-      <div className="flex items-end gap-1 border-b border-app-border-strong pt-2">
-        <h2 className="mr-6 self-center pb-2 text-[18px] font-bold">링크 스킬</h2>
-        <span className="ml-auto self-center pb-2 text-app-muted">
-          {version || '버전을 선택하세요.'}
-        </span>
-      </div>
+    <WorkspacePage title="링크 스킬" meta={version || '버전을 선택하세요.'}>
       {error && <p className="py-3 text-app-danger">{error}</p>}
-      <div className="flex items-center gap-3 py-4">
+      <div className="toolbar">
         <input
           type="search"
           aria-label="검색"
           placeholder="스킬명 · 직업 · skillID 검색"
-          className="h-9 w-64 rounded-md border border-app-border-strong bg-app-input px-3"
+          className="field-input w-64"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -289,8 +290,8 @@ export function SkillLinksView({ version }: { version: string }): React.JSX.Elem
         style={{ gridTemplateColumns: panelColumns(split.width, layout) }}
       >
         <div className="overflow-auto [scrollbar-gutter:stable]">
-          <table className="w-full table-fixed text-left [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-3">
-            <thead className="sticky top-0 z-10 bg-app-surface-2 text-app-muted">
+          <table className="data-table">
+            <thead>
               <tr>
                 <th className="w-16">아이콘</th>
                 <th>스킬명</th>
@@ -341,45 +342,14 @@ export function SkillLinksView({ version }: { version: string }): React.JSX.Elem
                 : 'minmax(0,1fr) 32px'
           }}
         >
-          <aside
-            aria-label="링크 스킬 정보"
-            className="relative flex min-h-0 min-w-0 flex-col border-l border-app-border bg-app-surface"
-          >
-            <PanelSeparator split={split} label="링크 스킬 패널 폭 조절" />
-            <div
-              role="tablist"
-              aria-label="링크 스킬 탭"
-              className={
-                PANEL_BAR +
-                ' flex min-w-0 shrink-0 items-end gap-1 overflow-x-auto border-b border-app-border bg-app-surface-2 px-2 [scrollbar-width:none]'
-              }
-            >
-              {tabs.map((name) => (
-                <div
-                  key={name}
-                  role="tab"
-                  tabIndex={0}
-                  aria-selected={active === name}
-                  onClick={() => setActive(name)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') setActive(name)
-                  }}
-                  className="-mb-px flex h-8 shrink-0 cursor-pointer items-center gap-2 border border-app-border bg-app-surface px-3 aria-selected:border-t-2 aria-selected:border-t-app-accent aria-selected:border-b-app-surface aria-selected:font-bold aria-selected:text-app-accent"
-                >
-                  {name}
-                  <button
-                    aria-label={name + ' 탭 닫기'}
-                    className="text-app-muted hover:text-app-text"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      close(name)
-                    }}
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-            </div>
+          <SidePanel label="링크 스킬 정보" split={split} splitLabel="링크 스킬 패널 폭 조절">
+            <BufferTabs
+              name="링크 스킬 탭"
+              tabs={tabs.map((name) => ({ id: name, label: name }))}
+              active={active}
+              onActivate={setActive}
+              onClose={close}
+            />
             <ScrollJump>
               {current ? (
                 <LinkSummary
@@ -406,25 +376,16 @@ export function SkillLinksView({ version }: { version: string }): React.JSX.Elem
                 <p className="p-6 text-center text-app-muted">왼쪽 표에서 링크 스킬을 고르세요.</p>
               )}
             </ScrollJump>
-          </aside>
+          </SidePanel>
           {tabs.length > 0 &&
             (detailOpen && detailId ? (
               <div className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] border-l border-app-border">
-                <div
-                  className={
-                    PANEL_BAR +
-                    ' flex items-end gap-2 border-b border-app-border bg-app-surface-2 px-4'
-                  }
-                >
-                  <span className="pb-1.5 font-semibold">상세 정보</span>
-                  <button
-                    data-detail-collapse
-                    className="ml-auto pb-1.5 text-app-accent"
-                    onClick={() => setDetailOpen(false)}
-                  >
-                    접기
-                  </button>
-                </div>
+                <PanelBar
+                  title="상세 정보"
+                  action="접기"
+                  onAction={() => setDetailOpen(false)}
+                  data-detail-collapse
+                />
                 <SkillSourcePanel
                   key={detailId}
                   version={version}
@@ -444,6 +405,6 @@ export function SkillLinksView({ version }: { version: string }): React.JSX.Elem
             ))}
         </div>
       </div>
-    </section>
+    </WorkspacePage>
   )
 }

@@ -39,9 +39,15 @@
 - 위·아래 이동 버튼이 없던 원인: 링크 패널 본문이 일반 스크롤 div였다. 정보 보기와 같은 `ScrollJump`로 바꿨다.
 - 패널 부품 공통화: `source/panel-parts.tsx`(ScrollJump, CollapsedStrip, PanelSeparator), `source/level-text.ts`(레벨 설명 계산), `SkillInspectPanels.tsx`(정보 보기 + 비교 보기 묶음, 스킬 묶음·5차·6차 스킬이 함께 씀).
 
+## 수정 (2026-12-19, 사용자 요청 4)
+
+- 링크 스킬 탭이 쌓이면 비교 보기처럼 ◀ ▶와 +N으로 이동한다. 탭이 쌓이는 패널은 언제나 공통 `BufferTabs`를 쓴다.
+- 화면 부품 규격화: [UI.md](../UI.md). 패널 부품은 `shared/ui/panel`, 페이지 틀은 `shared/ui/page`, 스타일은 `styles/components/*.css`로 옮겼다.
+
 ## REVIEW
 
 - 자동 검증: electron 테스트 499(링크 정리·전용 효과 계산 포함), data-admin seed 테스트, lint, typecheck, build 통과.
 - Playwright(1920×1080): 31행·아이콘 31개, 인빈서블 빌리프 6/7/9레벨과 엘프의 축복 3레벨 전용 효과 문구, 상세 정보 펼침 확인. 오류 없음.
 - 수정 2 Playwright: 빛의 수호(설명·레벨 모두 다름), 소울 컨트랙트(설명 같음 → `-`, 레벨 다름), 인빈서블 빌리프(레벨 같음 → `-`), 색 강조 값 표시 확인. 오류 없음.
 - 수정 3 Playwright: 인빈서블 빌리프 9레벨 한 칸 + 데미지 6%, 빛의 수호·소울 컨트랙트 두 칸, 원문 안내 0개. 1600×760에서 링크 패널 ↓ → 맨 아래 → ↑만 남음. 스킬 묶음 비교 접힘 줄(비교 1개 펼치기) 그대로. 오류 없음.
+- 수정 4 Playwright: 링크 탭 7개에서 ◀ 활성·+2 표시, 스킬 묶음 비교 탭 +N 그대로, 페이지 탭·패널 위 줄·버퍼 탭 줄 높이 모두 40px, 5개 화면 오류 없음.

@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import type { usePanelSplit } from '../panel-split'
+import type { usePanelSplit } from './panel-split'
 
 /*
  * 스킬 패널(정보 보기·비교 보기·링크 스킬)이 함께 쓰는 부품.
@@ -40,22 +40,16 @@ export function ScrollJump({ children }: { children: React.ReactNode }): React.J
     if (!el.scrollTo) el.scrollTop = to === 'top' ? 0 : el.scrollHeight
     measure()
   }
-  const button =
-    'absolute left-1/2 z-10 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full border border-app-border-strong bg-app-surface text-app-accent shadow hover:bg-app-surface-hover'
   return (
-    <div className="relative min-h-0 flex-1">
-      <div
-        ref={box}
-        className="h-full overflow-auto px-4 [scrollbar-gutter:stable]"
-        onScroll={measure}
-      >
+    <div className="scroll-jump">
+      <div ref={box} className="scroll-jump-body" onScroll={measure}>
         <div ref={content}>{children}</div>
       </div>
       {!edge.top && (
         <button
           data-jump-top
           aria-label="맨 위로"
-          className={button + ' top-2'}
+          className="scroll-jump-button top-2"
           onClick={() => jump('top')}
         >
           <ArrowUp aria-hidden size={18} strokeWidth={3} />
@@ -65,7 +59,7 @@ export function ScrollJump({ children }: { children: React.ReactNode }): React.J
         <button
           data-jump-bottom
           aria-label="맨 아래로"
-          className={button + ' bottom-2'}
+          className="scroll-jump-button bottom-2"
           onClick={() => jump('bottom')}
         >
           <ArrowDown aria-hidden size={18} strokeWidth={3} />
@@ -87,22 +81,14 @@ export function CollapsedStrip({
   onExpand: () => void
 } & Omit<React.ComponentProps<'button'>, 'onClick'>): React.JSX.Element {
   return (
-    <button
-      {...rest}
-      className="flex min-h-0 flex-col items-center gap-2 border-l border-app-border bg-app-surface-2 py-3 text-app-accent hover:bg-app-surface-hover"
-      onClick={onExpand}
-    >
+    <button {...rest} className="collapsed-strip" onClick={onExpand}>
       <span aria-hidden>‹</span>
-      <span className="flex flex-col items-center text-caption font-semibold leading-tight">
+      <span className="collapsed-strip-label">
         {[...label].map((c, i) => (
           <span key={i}>{c}</span>
         ))}
       </span>
-      {count !== undefined && (
-        <span className="rounded-full bg-app-accent-bg px-1.5 text-caption font-semibold leading-5 text-app-accent">
-          {count}
-        </span>
-      )}
+      {count !== undefined && <span className="collapsed-strip-count">{count}</span>}
     </button>
   )
 }
@@ -121,10 +107,53 @@ export function PanelSeparator({
       aria-label={label}
       aria-orientation="vertical"
       tabIndex={0}
-      className="absolute inset-y-0 -left-1 z-20 w-2 cursor-col-resize touch-none hover:bg-app-accent"
+      className="panel-separator"
       onPointerDown={split.startDrag}
       onKeyDown={split.onKeyDown}
       onDoubleClick={split.reset}
     />
+  )
+}
+
+/** 옆 패널 틀. 위 줄(PanelBar·BufferTabs)과 ScrollJump 본문을 세로로 놓는다. split을 주면 왼쪽에 폭 손잡이. */
+export function SidePanel({
+  label,
+  split,
+  splitLabel,
+  children
+}: {
+  label: string
+  split?: Pick<ReturnType<typeof usePanelSplit>, 'startDrag' | 'onKeyDown' | 'reset'>
+  splitLabel?: string
+  children: React.ReactNode
+}): React.JSX.Element {
+  return (
+    <aside aria-label={label} className="side-panel">
+      {split && <PanelSeparator split={split} label={splitLabel ?? label + ' 폭 조절'} />}
+      {children}
+    </aside>
+  )
+}
+
+/** 패널 위 고정 줄. 높이는 버퍼 탭 줄과 같다. title은 왼쪽, action(닫기·접기)은 오른쪽 끝. */
+export function PanelBar({
+  title,
+  action,
+  onAction,
+  ...rest
+}: {
+  title?: React.ReactNode
+  action?: string
+  onAction?: () => void
+} & Omit<React.ComponentProps<'div'>, 'title'>): React.JSX.Element {
+  return (
+    <div {...rest} className="panel-bar">
+      {title && <span className="panel-bar-title">{title}</span>}
+      {action && (
+        <button className="panel-bar-action" onClick={onAction}>
+          {action}
+        </button>
+      )}
+    </div>
   )
 }
