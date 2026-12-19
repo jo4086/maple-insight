@@ -164,9 +164,10 @@ it('leaves out 1~3차 jobIDs only when asked and drops names left with fewer tha
   const filtered = await list(null, '1.2.421', { excludeLowStages: true })
   expect(filtered.candidates.map((r: { name: string }) => r.name)).toEqual(['정령의 축복'])
   expect(filtered.excludedJobCount).toBe(3)
-  const grouped = await list(null, '1.2.421', { candidates: false })
+  const grouped = await list(null, '1.2.421', { candidates: false, members: true })
   expect(grouped.candidates).toEqual([])
   expect(grouped.memberInfo).toEqual({})
+  expect((await list(null, '1.2.421', { candidates: false })).memberInfo).toBeUndefined()
 })
 
 it('lists and saves skill memos, turning DB errors into Korean messages', async () => {

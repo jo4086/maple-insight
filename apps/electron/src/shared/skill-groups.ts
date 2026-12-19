@@ -32,7 +32,12 @@ export type GroupData = {
 }
 export type MemberInfo = { jobName: string; invisible: boolean }
 /** candidates: false면 후보 계산을 건너뛴다(묶음 보기). */
-export type GroupListOptions = { excludeLowStages?: boolean; candidates?: boolean }
+export type GroupListOptions = {
+  excludeLowStages?: boolean
+  candidates?: boolean
+  /** 묶음 구성의 직업명·invisible(memberInfo)도 받는다 */
+  members?: boolean
+}
 export type GroupAction = {
   changes: SkillGroupChanges
   hideCreated?: boolean

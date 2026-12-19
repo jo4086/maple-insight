@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
-import type { CoreList, CoreTier } from '../../../../shared/skill-cores'
+import type { CoreList, CoreRow, CoreTier } from '../../../../shared/skill-cores'
 import { PageTabs, WorkspacePage } from '../../shared/ui/page'
 import { panelColumns, usePanelSplit } from '../../shared/ui/panel'
 
 import { useSkillCompare } from './skill-compare'
 import { SkillInspectContext } from './skill-inspect'
-import { useSkillMemos } from './skill-memos'
+import { useSkillMemos, type Memos } from './skill-memos'
 import { InspectButtons } from './SkillCompareArea'
 import { SkillInspectPanels } from './SkillInspectPanels'
 import { SkillMemoInput } from './SkillMemoInput'
@@ -41,6 +41,47 @@ function useGroupStatus() {
   return status
 }
 
+/** 표 한 행. 정보 보기·비교·검색이 바뀌어도 내용이 같은 행은 다시 그리지 않는다(1000행 이상). */
+const CoreTableRow = memo(function CoreTableRow({
+  row: r,
+  selected,
+  status,
+  memo,
+  save,
+  loaded
+}: {
+  row: CoreRow
+  selected: boolean
+  status?: string
+  memo: string
+  save: Memos['save']
+  loaded: boolean
+}): React.JSX.Element {
+  return (
+    <tr className={selected ? 'bg-app-accent-bg' : 'hover:bg-app-surface-hover'}>
+      <td className="font-mono">{r.skillId}</td>
+      <td className="font-semibold">{r.skillName || '(이름 없음)'}</td>
+      <td>{r.jobId}</td>
+      <td className="text-app-muted">{r.group}</td>
+      <td className="truncate text-app-muted" title={r.source}>
+        {r.source ?? ''}
+      </td>
+      <td className={r.invisible ? 'text-app-warning' : 'text-app-muted'}>
+        {r.invisible ? 'True' : 'False'}
+      </td>
+      <td className="truncate text-app-muted" title={status}>
+        {status ?? ''}
+      </td>
+      <td>
+        <SkillMemoInput key={memo} skillId={r.skillId} memo={memo} save={save} disabled={!loaded} />
+      </td>
+      <td className="text-right">
+        <InspectButtons skillId={r.skillId} />
+      </td>
+    </tr>
+  )
+})
+
 /**
  * 스킬 데이터 > 5차·6차 스킬. 코어 스킬을 jobID 규칙으로 나눠 보여 준다(조회·정보 보기·비교 보기·메모).
  * 분류는 버전 원본에서 매번 계산하고 DB에 저장하지 않는다.
@@ -61,6 +102,7 @@ export function SkillCoresView({
   const memos = useSkillMemos()
   const [selection, inspect] = useState<string>()
   const compare = useSkillCompare()
+  const inspectValue = useMemo(() => ({ selection, inspect, compare }), [selection, compare])
   const comparing = compare.entry(selection)
   const layout = !comparing ? 'single' : comparing.collapsed ? 'collapsed' : 'expanded'
   const split = usePanelSplit(layout)
@@ -85,7 +127,8 @@ export function SkillCoresView({
     for (const r of current?.rows ?? []) counts.set(r.group, (counts.get(r.group) ?? 0) + 1)
     return [...counts]
   }, [current])
-  const q = query.trim().toLowerCase()
+  // 검색은 입력보다 한 박자 늦게 걸러 입력창이 먼저 반응하게 한다.
+  const q = useDeferredValue(query).trim().toLowerCase()
   const rows =
     current?.rows.filter(
       (r) =>
@@ -103,7 +146,7 @@ export function SkillCoresView({
   }
 
   return (
-    <SkillInspectContext.Provider value={{ selection, inspect, compare }}>
+    <SkillInspectContext.Provider value={inspectValue}>
       <WorkspacePage
         title={TITLE[tier]}
         tabs={
@@ -174,41 +217,15 @@ export function SkillCoresView({
                   </thead>
                   <tbody>
                     {rows.map((r) => (
-                      <tr
+                      <CoreTableRow
                         key={r.skillId}
-                        className={
-                          'border-b border-app-border ' +
-                          (selection === r.skillId
-                            ? 'bg-app-accent-bg'
-                            : 'hover:bg-app-surface-hover')
-                        }
-                      >
-                        <td className="font-mono">{r.skillId}</td>
-                        <td className="font-semibold">{r.skillName || '(이름 없음)'}</td>
-                        <td>{r.jobId}</td>
-                        <td className="text-app-muted">{r.group}</td>
-                        <td className="truncate text-app-muted" title={r.source}>
-                          {r.source ?? ''}
-                        </td>
-                        <td className={r.invisible ? 'text-app-warning' : 'text-app-muted'}>
-                          {r.invisible ? 'True' : 'False'}
-                        </td>
-                        <td className="truncate text-app-muted" title={status[r.skillId]}>
-                          {status[r.skillId] ?? ''}
-                        </td>
-                        <td>
-                          <SkillMemoInput
-                            key={memos.values[r.skillId] ?? ''}
-                            skillId={r.skillId}
-                            memo={memos.values[r.skillId] ?? ''}
-                            save={memos.save}
-                            disabled={!memos.loaded}
-                          />
-                        </td>
-                        <td className="text-right">
-                          <InspectButtons skillId={r.skillId} />
-                        </td>
-                      </tr>
+                        row={r}
+                        selected={selection === r.skillId}
+                        status={status[r.skillId]}
+                        memo={memos.values[r.skillId] ?? ''}
+                        save={memos.save}
+                        loaded={memos.loaded}
+                      />
                     ))}
                   </tbody>
                 </table>

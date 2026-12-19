@@ -69,6 +69,16 @@ export function registerSkillGroupHandlers(
 ) {
   const list = 'skill-groups:list',
     apply = 'skill-groups:apply'
+  const details = detailSource()
+  // 정보 보기 원본(ms_skillLevel 등 약 45MB)은 첫 클릭 때 읽으면 몇 초 걸린다.
+  // 목록 응답을 보낸 뒤 백그라운드로 미리 읽어 둔다(실패는 무시: 클릭 때 다시 읽고 오류를 보인다).
+  function warm(version: string) {
+    setTimeout(() => {
+      details(context.resolveManagedDataRoot(), version, context.resolveVisibleVersion).catch(
+        () => undefined
+      )
+    }, 0)
+  }
   async function load(version: string) {
     try {
       return await source(context.resolveManagedDataRoot(), version, context.resolveVisibleVersion)
@@ -90,9 +100,11 @@ export function registerSkillGroupHandlers(
       throw new Error(groupError(error))
     }
     const wantCandidates = options?.candidates !== false
+    if (version !== undefined) warm(version)
     // 묶음 보기는 원본을 못 읽어도 열리게 한다(직업명·invisible만 빠진다).
+    // 후보도 구성 정보도 필요 없으면(스킬 목록) 원본을 읽지 않는다.
     const index =
-      version === undefined
+      version === undefined || (!wantCandidates && !options?.members)
         ? undefined
         : wantCandidates
           ? await load(version)
@@ -139,7 +151,6 @@ export function registerSkillGroupHandlers(
     }
   })
   const detail = 'skill-groups:detail'
-  const details = detailSource()
   context.ipcMain.handle(detail, async (_, request: SkillDetailRequest) => {
     if (typeof request?.skillId !== 'string' || !/^[0-9]+$/.test(request.skillId))
       throw new Error('잘못된 skillID입니다.')
@@ -197,6 +208,7 @@ export function registerSkillGroupHandlers(
       throw new Error('선택한 버전의 스킬 원본(ms_skill, ms_skillH)을 읽을 수 없습니다.')
     }
     const jobs = await jobClasses().then(coreJobs, () => coreJobs([]))
+    warm(version)
     return {
       sections: classifyCores(source.skills, source.helps, jobs, tier as CoreTier),
       jobsLoaded: jobs.sixth.length > 0

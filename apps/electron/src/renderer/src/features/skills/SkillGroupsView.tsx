@@ -1,4 +1,13 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import {
+  Fragment,
+  memo,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 import { useSearchParams } from 'react-router'
 
 import {
@@ -7,6 +16,7 @@ import {
   type CandidateMember,
   type LinkSkill,
   type GroupAction,
+  type HiddenSkill,
   type MemberInfo,
   type SkillGroup
 } from '../../../../shared/skill-groups'
@@ -305,6 +315,55 @@ function Details({
   )
 }
 
+/** 제외 탭 한 행(1000행 이상). 체크·정보 보기가 바뀐 행만 다시 그린다. 체크박스를 누른 채 끌면 지나간 행을 같은 상태로 맞춘다. */
+const ExcludedRow = memo(function ExcludedRow({
+  skill: m,
+  checked,
+  drag,
+  setRow
+}: {
+  skill: HiddenSkill
+  checked: boolean
+  drag: React.RefObject<boolean | null>
+  setRow: (id: string, on: boolean) => void
+}): React.JSX.Element {
+  return (
+    <tr
+      onPointerEnter={() => {
+        if (drag.current !== null) setRow(m.skillId, drag.current)
+      }}
+      className={checked ? 'bg-app-accent-bg' : 'hover:bg-app-surface-hover'}
+    >
+      <td className="align-middle">
+        <input
+          type="checkbox"
+          className="block"
+          aria-label={m.skillId + ' 선택'}
+          checked={checked}
+          onPointerDown={(e) => {
+            if (e.button !== 0) return
+            e.preventDefault()
+            drag.current = !checked
+            setRow(m.skillId, drag.current)
+          }}
+          onClick={(e) => {
+            if (e.detail === 0) setRow(m.skillId, !checked)
+            else e.preventDefault()
+          }}
+          onChange={() => {}}
+        />
+      </td>
+      <td className="font-mono">{m.skillId}</td>
+      <td className="font-semibold">{m.skillName}</td>
+      <td>{m.jobId}</td>
+      <td className="text-app-muted">{m.reason || '-'}</td>
+      <td className="text-right">
+        <InspectButtons skillId={m.skillId} />
+      </td>
+    </tr>
+  )
+})
+
 export function SkillGroupsView({ version }: { version: string }): React.JSX.Element {
   const [params, setParams] = useSearchParams()
   const focus = params.get('group')
@@ -331,7 +390,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
   }, [])
   // 정식 등록 직업의 1~3차 스킬은 직업마다 계산이 달라 후보에서 기본으로 뺀다.
   const [excludeLowStages, setExcludeLowStages] = useState(true)
-  const { data, busy, status, run } = useSkillGroups(version, !grouped, excludeLowStages)
+  const { data, busy, status, run } = useSkillGroups(version, !grouped, excludeLowStages, grouped)
   const [query, setQuery] = useState('')
   const [kind, setKind] = useState('')
   const [selected, setSelected] = useState<string[]>([])
@@ -343,6 +402,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
   const [selection, inspect] = useState<string>()
   // 비교 탭은 메인(정보 보기) skillID에 딸리고 앱을 다시 켜도 남는다.
   const compare = useSkillCompare()
+  const inspectValue = useMemo(() => ({ selection, inspect, compare }), [selection, compare])
   const comparing = compare.entry(selection)
   const layout = !comparing ? 'single' : comparing.collapsed ? 'collapsed' : 'expanded'
   const split = usePanelSplit(layout)
@@ -359,24 +419,26 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
       window.removeEventListener('pointercancel', end)
     }
   }, [])
-  function setRow(id: string, on: boolean) {
+  const setRow = useCallback((id: string, on: boolean) => {
     setSelected((prev) =>
       on ? (prev.includes(id) ? prev : [...prev, id]) : prev.filter((i) => i !== id)
     )
     setMemberChecks((prev) => ({ ...prev, [id]: [] }))
-  }
+  }, [])
   function clearSelection() {
     setSelected([])
     setMemberChecks({})
   }
+  // 검색은 입력보다 한 박자 늦게 걸러 입력창이 먼저 반응하게 한다.
+  const deferredQuery = useDeferredValue(query)
   const matches = (row: Candidate | SkillGroup) =>
-    row.name.toLowerCase().includes(query.trim().toLowerCase())
+    row.name.toLowerCase().includes(deferredQuery.trim().toLowerCase())
   const candidates =
     data?.candidates.filter(
       (r) =>
         matches(r) && (!kind || r.kind === kind) && visibleMembers(r, hidden, showHidden).length > 0
     ) ?? []
-  const q = query.trim().toLowerCase()
+  const q = deferredQuery.trim().toLowerCase()
   const shownLinks =
     links?.filter((l) =>
       [l.name, l.job, l.jobGroup, ...l.members.map((m) => m.skillId)].some((v) =>
@@ -384,9 +446,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
       )
     ) ?? []
   const excluded =
-    data?.hidden.filter((m) =>
-      (m.skillName + ' ' + m.skillId).toLowerCase().includes(query.trim().toLowerCase())
-    ) ?? []
+    data?.hidden.filter((m) => (m.skillName + ' ' + m.skillId).toLowerCase().includes(q)) ?? []
   const groups =
     data?.groups.filter(
       (g) =>
@@ -418,7 +478,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
     apply({ changes: hidden ? { hideGroups: refs } : { showGroups: refs } })
   }
   return (
-    <SkillInspectContext.Provider value={{ selection, inspect, compare }}>
+    <SkillInspectContext.Provider value={inspectValue}>
       <WorkspacePage
         title="스킬 묶음"
         tabs={
@@ -677,43 +737,13 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                     </thead>
                     <tbody>
                       {excluded.map((m) => (
-                        <tr
+                        <ExcludedRow
                           key={m.skillId}
-                          onPointerEnter={() => {
-                            if (drag.current !== null) setRow(m.skillId, drag.current)
-                          }}
-                          className={
-                            'border-b border-app-border ' +
-                            (ids.has(m.skillId) ? 'bg-app-accent-bg' : 'hover:bg-app-surface-hover')
-                          }
-                        >
-                          <td className="align-middle">
-                            <input
-                              type="checkbox"
-                              className="block"
-                              aria-label={m.skillId + ' 선택'}
-                              checked={ids.has(m.skillId)}
-                              onPointerDown={(e) => {
-                                if (e.button !== 0) return
-                                e.preventDefault()
-                                drag.current = !ids.has(m.skillId)
-                                setRow(m.skillId, drag.current)
-                              }}
-                              onClick={(e) => {
-                                if (e.detail === 0) setRow(m.skillId, !ids.has(m.skillId))
-                                else e.preventDefault()
-                              }}
-                              onChange={() => {}}
-                            />
-                          </td>
-                          <td className="font-mono">{m.skillId}</td>
-                          <td className="font-semibold">{m.skillName}</td>
-                          <td>{m.jobId}</td>
-                          <td className="text-app-muted">{m.reason || '-'}</td>
-                          <td className="text-right">
-                            <InspectButtons skillId={m.skillId} />
-                          </td>
-                        </tr>
+                          skill={m}
+                          checked={ids.has(m.skillId)}
+                          drag={drag}
+                          setRow={setRow}
+                        />
                       ))}
                     </tbody>
                   </table>
