@@ -96,6 +96,8 @@ it('filters hidden members, inspects a skill and creates only the checked subset
   }
   const applySkillGroupChanges = vi.fn().mockResolvedValue({ groups: [], changed: 0 })
   const skillGroupDetail = vi.fn().mockResolvedValue({
+    skill: { skillID: '001', skillName: '테스트' },
+    h: null,
     maxLevel: 3,
     levels: [{ level: 3, desc: '첫째\\n둘째' }],
     common: [{ name: 'x', value: '3' }]
@@ -163,7 +165,8 @@ it('filters hidden members, inspects a skill and creates only the checked subset
     await act(async () => {
       handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
     })
-    expect(localStorage.getItem('maple-insight-skill-groups-body-width')).toBe('780')
+    // 표 쪽으로 40px 당기면 패널 한 칸이 40px 넓어진다.
+    expect(localStorage.getItem('maple-insight-skill-groups-panel-width')).toBe('600')
     await act(async () => submit.click())
     expect(applySkillGroupChanges).toHaveBeenCalledWith('1.2.421', {
       hideCreated: true,
@@ -353,7 +356,14 @@ it('shows a saved memo per skillID and saves edits on blur', async () => {
     jobName: '데몬 슬레이어',
     invisible: skillId !== '31141500'
   }))
-  const row = { name: '나이트메어', kind: 'diff', formulaCount: 2, invisibleCount: 1, jobCount: 1, members }
+  const row = {
+    name: '나이트메어',
+    kind: 'diff',
+    formulaCount: 2,
+    invisibleCount: 1,
+    jobCount: 1,
+    members
+  }
   const saveSkillMemo = vi
     .fn()
     .mockResolvedValue({ skillId: '31141501', memo: '지속시간 정보', updatedAt: new Date(0) })
@@ -394,6 +404,126 @@ it('shows a saved memo per skillID and saves edits on blur', async () => {
   } finally {
     await act(async () => root.unmount())
     host.remove()
+    vi.unstubAllGlobals()
+  }
+})
+
+it('keeps compare tabs per main skill, restores them and remembers them across restarts', async () => {
+  localStorage.clear()
+  const host = document.createElement('div')
+  document.body.append(host)
+  const ids = ['100000', '100001', '100002', '200000', '200005']
+  const hidden = ids.map((skillId) => ({
+    skillId,
+    skillName: 'S' + skillId,
+    jobId: '1',
+    reason: '제외'
+  }))
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('api', {
+    listLinkSkills: vi.fn().mockResolvedValue([]),
+    listSkillMemos: vi.fn().mockResolvedValue([]),
+    listSkillGroups: vi.fn().mockResolvedValue({ groups: [], hidden, candidates: [] }),
+    skillGroupDetail: vi.fn(async ({ skillId }: { skillId: string }) => ({
+      skill: { skillID: skillId, skillName: 'S' + skillId },
+      h: null,
+      common: [],
+      levels: [],
+      maxLevel: 1
+    }))
+  })
+  const row = (id: string) =>
+    [...host.querySelectorAll('tbody tr')].find((tr) => tr.textContent?.includes(id))!
+  const press = async (id: string, kind: 'inspect' | 'compare') =>
+    act(async () => row(id).querySelector<HTMLElement>(`[data-${kind}]`)!.click())
+  const tabs = () =>
+    [...host.querySelectorAll('[aria-label="비교 탭"] [role="tab"]')].map((t) =>
+      t.textContent!.replace('×', '')
+    )
+  const active = () =>
+    host
+      .querySelector('[aria-label="비교 탭"] [aria-selected="true"]')
+      ?.textContent?.replace('×', '')
+  const render = async () => {
+    const root = createRoot(host)
+    await act(async () =>
+      root.render(
+        <MemoryRouter initialEntries={['/?view=excluded']}>
+          <SkillGroupsView version="1.2.421" />
+        </MemoryRouter>
+      )
+    )
+    return root
+  }
+  let root = await render()
+  try {
+    // 메인이 없으면 비교 보기는 정보 보기처럼 연다.
+    await press('100000', 'compare')
+    expect(host.querySelector('aside[aria-label="스킬 원본"]')!.textContent).toContain('100000')
+    await press('100001', 'compare')
+    await press('100002', 'compare')
+    expect(tabs()).toEqual(['100001', '100002'])
+    expect(active()).toBe('100002')
+    expect(host.querySelector('aside[aria-label="비교 스킬 원본"]')!.textContent).toContain(
+      'S100002'
+    )
+    const pressed = (id: string) =>
+      row(id).querySelector('[data-compare]')!.getAttribute('aria-pressed') === 'true'
+    expect(pressed('100001')).toBe(true)
+    expect(pressed('100002')).toBe(true)
+    expect(row('100002').querySelector('[data-compare-shown]')).not.toBeNull()
+    expect(row('100001').querySelector('[data-compare-shown]')).toBeNull()
+    expect(row('100000').querySelector('[data-compare-count]')!.textContent).toBe('비교 2')
+    // 손잡이는 하나뿐이고, 비교를 펴 두면 이동량을 두 칸이 반씩 나눈다.
+    expect(host.querySelectorAll('[role="separator"]')).toHaveLength(1)
+    await act(async () =>
+      host
+        .querySelector('[role="separator"]')!
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+    )
+    expect(localStorage.getItem('maple-insight-skill-groups-panel-width')).toBe('580')
+    // 메인 자신은 비교할 수 없다.
+    expect(row('100000').querySelector<HTMLButtonElement>('[data-compare]')!.disabled).toBe(true)
+
+    await press('200000', 'inspect')
+    expect(tabs()).toEqual([])
+    expect(row('100000').querySelector('[data-compare-count]')!.textContent).toBe('비교 2')
+    expect(pressed('100001')).toBe(false)
+    await press('200005', 'compare')
+    expect(tabs()).toEqual(['200005'])
+    expect(pressed('200005')).toBe(true)
+
+    await press('100000', 'inspect')
+    expect(tabs()).toEqual(['100001', '100002'])
+    await act(async () =>
+      host.querySelector<HTMLElement>('[aria-label="비교 탭"] [role="tab"]')!.click()
+    )
+    expect(active()).toBe('100001')
+    await act(async () =>
+      host.querySelector<HTMLElement>('[aria-label="100001 비교 닫기"]')!.click()
+    )
+    expect(tabs()).toEqual(['100002'])
+
+    await act(async () => host.querySelector<HTMLElement>('[data-compare-collapse]')!.click())
+    expect(tabs()).toEqual([])
+    // 접혀 있어도 비교 목록에 있으면 강조는 남는다.
+    expect(pressed('100002')).toBe(true)
+    expect(host.querySelector('[data-compare-expand]')!.getAttribute('aria-label')).toBe(
+      '비교 1개 펼치기'
+    )
+
+    // 다시 켜도 남는다.
+    await act(async () => root.unmount())
+    root = await render()
+    await press('100000', 'inspect')
+    await act(async () => host.querySelector<HTMLElement>('[data-compare-expand]')!.click())
+    expect(tabs()).toEqual(['100002'])
+    await press('200000', 'inspect')
+    expect(tabs()).toEqual(['200005'])
+  } finally {
+    await act(async () => root.unmount())
+    host.remove()
+    localStorage.clear()
     vi.unstubAllGlobals()
   }
 })

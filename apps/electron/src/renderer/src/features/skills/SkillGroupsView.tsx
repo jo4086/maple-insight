@@ -10,10 +10,13 @@ import {
   type SkillGroup
 } from '../../../../shared/skill-groups'
 import { selectingText } from '../../shared/lib/text-selection'
-import { useCompareSplit } from '../compare/compare-split'
 
 import { createAction, simpleCandidates, singleAction } from './group-model'
 import { LinkSkillTable } from './LinkSkillTable'
+import { panelColumns, usePanelSplit } from './panel-split'
+import { useSkillCompare } from './skill-compare'
+import { SkillInspectContext } from './skill-inspect'
+import { InspectButtons, SkillCompareArea } from './SkillCompareArea'
 import { SkillMemoInput } from './SkillMemoInput'
 import type { SkillSourceSection as Section } from './source/skill-markup'
 import { SkillSourcePanel } from './source/SkillSourcePanel'
@@ -155,8 +158,6 @@ function Details({
   checked,
   setChecked,
   apply,
-  inspect,
-  selection,
   memos
 }: {
   row: Candidate
@@ -165,8 +166,6 @@ function Details({
   checked: string[]
   setChecked: (ids: string[]) => void
   apply: (action: GroupAction) => void
-  inspect: (skillId: string) => void
-  selection?: string
   memos: Memos
 }): React.JSX.Element {
   const visible = visibleMembers(row, hidden, showHidden)
@@ -183,7 +182,7 @@ function Details({
   if (!visible.length)
     return <p className="py-2 text-app-muted">모든 구성 스킬이 숨겨져 있습니다.</p>
   const cols =
-    'grid grid-cols-[36px_24px_96px_minmax(120px,1fr)_72px_minmax(40px,1fr)_256px] items-center gap-2'
+    'grid grid-cols-[36px_24px_96px_minmax(120px,1fr)_72px_minmax(40px,1fr)_288px] items-center gap-2'
   return (
     <div data-members className="border border-r-0 border-app-border-strong bg-app-bg">
       {memos.error && <p className="px-2 py-1 text-app-danger">{memos.error}</p>}
@@ -247,14 +246,7 @@ function Details({
             save={memos.save}
             disabled={!memos.loaded}
           />
-          <button
-            data-inspect
-            aria-pressed={selection === m.skillId}
-            className="mr-2 justify-self-end whitespace-nowrap px-3 py-1.5 hover:bg-app-surface-hover aria-pressed:bg-app-accent aria-pressed:text-app-accent-contrast"
-            onClick={() => inspect(m.skillId)}
-          >
-            정보 보기
-          </button>
+          <InspectButtons skillId={m.skillId} />
         </div>
       ))}
     </div>
@@ -297,6 +289,11 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
   const [onlyHidden, setOnlyHidden] = useState(false)
   const hidden = new Set(data?.hidden.map((m) => m.skillId))
   const [selection, inspect] = useState<string>()
+  // 비교 탭은 메인(정보 보기) skillID에 딸리고 앱을 다시 켜도 남는다.
+  const compare = useSkillCompare()
+  const comparing = compare.entry(selection)
+  const layout = !comparing ? 'single' : comparing.collapsed ? 'collapsed' : 'expanded'
+  const split = usePanelSplit(layout)
   const [openSections, setOpenSections] = useState<Section[]>([])
   const [memberChecks, setMemberChecks] = useState<Record<string, string[]>>({})
   // 체크박스를 누른 채 아래·위로 끌면 지나간 행을 같은 상태(체크 또는 해제)로 맞춘다.
@@ -320,7 +317,6 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
     setSelected([])
     setMemberChecks({})
   }
-  const split = useCompareSplit('maple-insight-skill-groups-body-width', 0)
   const matches = (row: Candidate | SkillGroup) =>
     row.name.toLowerCase().includes(query.trim().toLowerCase())
   const candidates =
@@ -370,307 +366,243 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
     apply({ changes: hidden ? { hideGroups: refs } : { showGroups: refs } })
   }
   return (
-    <section className="relative flex h-[calc(100vh-65px)] flex-col overflow-hidden px-7 py-5 text-small text-app-text">
-      <div className="flex items-end gap-1 border-b border-app-border-strong pt-2">
-        <h2 className="mr-6 self-center pb-2 text-[18px] font-bold">스킬 묶음</h2>
-        <div role="tablist" aria-label="스킬 묶음 보기" className="flex items-end gap-1">
-          {views.map(([value, label]) => (
-            <button
-              key={value}
-              role="tab"
-              aria-selected={view === value}
-              className="-mb-px h-9 w-28 shrink-0 rounded-t-md border border-app-border-strong bg-app-surface-2 text-app-muted hover:text-app-text aria-selected:h-10 aria-selected:border-t-2 aria-selected:border-t-app-accent aria-selected:border-b-app-bg aria-selected:bg-app-bg aria-selected:font-bold aria-selected:text-app-accent"
-              onClick={() => tab(value)}
-            >
-              {label}{' '}
-              {value === 'candidates'
-                ? !grouped && data?.candidates.length
-                : value === 'links'
-                  ? links?.length
-                  : value === 'excluded'
-                    ? data?.hidden.length
-                    : data?.groups.filter((g) => (value === 'singles') === (g.members.length === 1))
-                        .length}
-            </button>
-          ))}
-        </div>
-        <span className="ml-auto self-center pb-2 text-app-muted">
-          {version || '버전을 선택하세요.'}
-        </span>
-      </div>
-      {status}
-      {data && (
-        <fieldset disabled={busy} className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <div className={bar}>
-            {focus && (
-              <button className="action-secondary" onClick={() => tab('groups')}>
-                전체 묶음 보기
+    <SkillInspectContext.Provider value={{ selection, inspect, compare }}>
+      <section className="relative flex h-[calc(100vh-65px)] flex-col overflow-hidden px-7 py-5 text-small text-app-text">
+        <div className="flex items-end gap-1 border-b border-app-border-strong pt-2">
+          <h2 className="mr-6 self-center pb-2 text-[18px] font-bold">스킬 묶음</h2>
+          <div role="tablist" aria-label="스킬 묶음 보기" className="flex items-end gap-1">
+            {views.map(([value, label]) => (
+              <button
+                key={value}
+                role="tab"
+                aria-selected={view === value}
+                className="-mb-px h-9 w-28 shrink-0 rounded-t-md border border-app-border-strong bg-app-surface-2 text-app-muted hover:text-app-text aria-selected:h-10 aria-selected:border-t-2 aria-selected:border-t-app-accent aria-selected:border-b-app-bg aria-selected:bg-app-bg aria-selected:font-bold aria-selected:text-app-accent"
+                onClick={() => tab(value)}
+              >
+                {label}{' '}
+                {value === 'candidates'
+                  ? !grouped && data?.candidates.length
+                  : value === 'links'
+                    ? links?.length
+                    : value === 'excluded'
+                      ? data?.hidden.length
+                      : data?.groups.filter(
+                          (g) => (value === 'singles') === (g.members.length === 1)
+                        ).length}
               </button>
-            )}
-            <input
-              className={input}
-              type="search"
-              aria-label="이름 검색"
-              placeholder="이름 검색"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value)
-                clearSelection()
-              }}
-            />
-            {!grouped && (
-              <>
-                <select
-                  className={input}
-                  aria-label="형태 필터"
-                  value={kind}
-                  onChange={(e) => {
-                    setKind(e.target.value)
-                    clearSelection()
-                  }}
-                >
-                  <option value="">모든 형태</option>
-                  {Object.entries(labels).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  className="action-secondary"
-                  onClick={() => {
-                    setKind('')
-                    setQuery('')
-                    setSelected(simpleCandidates(data.candidates))
-                  }}
-                >
-                  복사본 · 같은 공식 전체 선택
+            ))}
+          </div>
+          <span className="ml-auto self-center pb-2 text-app-muted">
+            {version || '버전을 선택하세요.'}
+          </span>
+        </div>
+        {status}
+        {data && (
+          <fieldset disabled={busy} className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <div className={bar}>
+              {focus && (
+                <button className="action-secondary" onClick={() => tab('groups')}>
+                  전체 묶음 보기
                 </button>
-              </>
-            )}
-            <label
-              className={'flex items-center gap-2' + (excludedView || linksView ? ' hidden' : '')}
-            >
+              )}
               <input
-                type="checkbox"
-                checked={showHidden}
+                className={input}
+                type="search"
+                aria-label="이름 검색"
+                placeholder="이름 검색"
+                value={query}
                 onChange={(e) => {
-                  setShowHidden(e.target.checked)
+                  setQuery(e.target.value)
                   clearSelection()
-                  inspect(undefined)
                 }}
               />
-              숨김 항목 보기
-            </label>
-            {!grouped && (
-              <label
-                className="flex items-center gap-2"
-                title={
-                  data?.excludedJobCount
-                    ? '정식 등록 직업의 1~3차 jobID ' +
-                      data.excludedJobCount +
-                      '개를 후보에서 뺍니다'
-                    : undefined
-                }
-              >
-                <input
-                  type="checkbox"
-                  checked={excludeLowStages}
-                  onChange={(e) => {
-                    setExcludeLowStages(e.target.checked)
-                    clearSelection()
-                    inspect(undefined)
-                  }}
-                />
-                1~3차 제외
-              </label>
-            )}
-            {grouped && !excludedView && !linksView && (
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={onlyHidden}
-                  onChange={(e) => {
-                    setOnlyHidden(e.target.checked)
-                    clearSelection()
-                    inspect(undefined)
-                  }}
-                />
-                숨긴 항목만 보기
-              </label>
-            )}
-            <span className="text-app-muted">
-              {linksView ? shownLinks.length : excludedView ? excluded.length : rows.length}개
-            </span>
-            {linksView && (
-              <span className="text-app-muted">
-                본인용: 보유 직업 0차 jobID(접속 시 적용) · 링크용: 80만번대 jobID(넘겨받을 때 적용)
-              </span>
-            )}
-            <fieldset
-              hidden={linksView}
-              className="ml-auto flex items-center gap-2 disabled:[&_button]:cursor-not-allowed disabled:[&_button]:opacity-40"
-              disabled={!count}
-            >
-              <strong>선택 {count}개</strong>
-              {excludedView ? (
-                <button
-                  className="action-secondary"
-                  onClick={() => apply({ changes: { showSkills: released.map((m) => m.skillId) } })}
-                >
-                  제외 해제
-                </button>
-              ) : grouped ? (
+              {!grouped && (
                 <>
-                  <button className="action-secondary" onClick={() => changeVisibility(true)}>
-                    숨기기
-                  </button>
-                  <button className="action-secondary" onClick={() => changeVisibility(false)}>
-                    보이기
-                  </button>
+                  <select
+                    className={input}
+                    aria-label="형태 필터"
+                    value={kind}
+                    onChange={(e) => {
+                      setKind(e.target.value)
+                      clearSelection()
+                    }}
+                  >
+                    <option value="">모든 형태</option>
+                    {Object.entries(labels).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
                   <button
                     className="action-secondary"
                     onClick={() => {
-                      if (
-                        window.confirm(
-                          view === 'singles'
-                            ? count + '개 스킬의 단독 확정을 풀고 후보로 되돌릴까요?'
-                            : count + '개 묶음을 해체할까요?'
-                        )
-                      )
-                        apply({ changes: { delete: picked.map(target) } })
+                      setKind('')
+                      setQuery('')
+                      setSelected(simpleCandidates(data.candidates))
                     }}
                   >
-                    {view === 'singles' ? '단독 해제' : '해체'}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    className="action-primary"
-                    onClick={() => apply(createAction(choices, false))}
-                  >
-                    묶기
-                  </button>
-                  <button
-                    className="action-secondary"
-                    onClick={() => apply(createAction(choices, true))}
-                  >
-                    묶고 숨기기
-                  </button>
-                  <button
-                    className="action-secondary"
-                    title="고른 후보의 스킬을 하나씩 단독으로 확정합니다"
-                    onClick={() => apply(singleAction(choices))}
-                  >
-                    단독
-                  </button>
-                  <button
-                    className="action-secondary"
-                    title="고른 후보의 보이는 스킬을 묶지 않고 숨깁니다"
-                    onClick={() =>
-                      apply(
-                        excludeAction(choices.flatMap((r) => visibleMembers(r, hidden, showHidden)))
-                      )
-                    }
-                  >
-                    제외
+                    복사본 · 같은 공식 전체 선택
                   </button>
                 </>
               )}
-              <button className="action-secondary" onClick={() => clearSelection()}>
-                선택 해제
-              </button>
-            </fieldset>
-          </div>
-          <div
-            ref={split.gridRef}
-            className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]"
-            style={{
-              gridTemplateColumns: selection
-                ? 'minmax(460px,' + split.width + 'px) minmax(280px,1fr)'
-                : 'minmax(0,1fr)'
-            }}
-          >
-            <div className="overflow-auto [scrollbar-gutter:stable]">
-              {linksView ? (
-                <>
-                  {linkError && <p className="py-4 text-app-danger">{linkError}</p>}
-                  <LinkSkillTable links={shownLinks} inspect={inspect} selection={selection} />
-                </>
-              ) : excludedView ? (
-                <table className="w-full min-w-[780px] table-fixed text-left [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-3">
-                  <thead className="sticky top-0 z-10 bg-app-surface-2 text-app-muted">
-                    <tr>
-                      <th className="w-12 align-middle">
-                        <input
-                          type="checkbox"
-                          className="block"
-                          aria-label="제외 전체 선택"
-                          checked={!!excluded.length && count === excluded.length}
-                          onChange={(e) =>
-                            setSelected(e.target.checked ? excluded.map((m) => m.skillId) : [])
-                          }
-                        />
-                      </th>
-                      <th className="w-32">skillID</th>
-                      <th>스킬 이름</th>
-                      <th className="w-32">jobID</th>
-                      <th>사유</th>
-                      <th className="w-32" />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {excluded.map((m) => (
-                      <tr
-                        key={m.skillId}
-                        onPointerEnter={() => {
-                          if (drag.current !== null) setRow(m.skillId, drag.current)
-                        }}
-                        className={
-                          'border-b border-app-border ' +
-                          (ids.has(m.skillId) ? 'bg-app-accent-bg' : 'hover:bg-app-surface-hover')
-                        }
-                      >
-                        <td className="align-middle">
-                          <input
-                            type="checkbox"
-                            className="block"
-                            aria-label={m.skillId + ' 선택'}
-                            checked={ids.has(m.skillId)}
-                            onPointerDown={(e) => {
-                              if (e.button !== 0) return
-                              e.preventDefault()
-                              drag.current = !ids.has(m.skillId)
-                              setRow(m.skillId, drag.current)
-                            }}
-                            onClick={(e) => {
-                              if (e.detail === 0) setRow(m.skillId, !ids.has(m.skillId))
-                              else e.preventDefault()
-                            }}
-                            onChange={() => {}}
-                          />
-                        </td>
-                        <td className="font-mono">{m.skillId}</td>
-                        <td className="font-semibold">{m.skillName}</td>
-                        <td>{m.jobId}</td>
-                        <td className="text-app-muted">{m.reason || '-'}</td>
-                        <td className="text-right">
-                          <button
-                            data-inspect
-                            aria-pressed={selection === m.skillId}
-                            className="whitespace-nowrap px-3 py-1.5 hover:bg-app-surface-hover aria-pressed:bg-app-accent aria-pressed:text-app-accent-contrast"
-                            onClick={() => inspect(m.skillId)}
-                          >
-                            정보 보기
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <>
+              <label
+                className={'flex items-center gap-2' + (excludedView || linksView ? ' hidden' : '')}
+              >
+                <input
+                  type="checkbox"
+                  checked={showHidden}
+                  onChange={(e) => {
+                    setShowHidden(e.target.checked)
+                    clearSelection()
+                    inspect(undefined)
+                  }}
+                />
+                숨김 항목 보기
+              </label>
+              {!grouped && (
+                <label
+                  className="flex items-center gap-2"
+                  title={
+                    data?.excludedJobCount
+                      ? '정식 등록 직업의 1~3차 jobID ' +
+                        data.excludedJobCount +
+                        '개를 후보에서 뺍니다'
+                      : undefined
+                  }
+                >
+                  <input
+                    type="checkbox"
+                    checked={excludeLowStages}
+                    onChange={(e) => {
+                      setExcludeLowStages(e.target.checked)
+                      clearSelection()
+                      inspect(undefined)
+                    }}
+                  />
+                  1~3차 제외
+                </label>
+              )}
+              {grouped && !excludedView && !linksView && (
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={onlyHidden}
+                    onChange={(e) => {
+                      setOnlyHidden(e.target.checked)
+                      clearSelection()
+                      inspect(undefined)
+                    }}
+                  />
+                  숨긴 항목만 보기
+                </label>
+              )}
+              <span className="text-app-muted">
+                {linksView ? shownLinks.length : excludedView ? excluded.length : rows.length}개
+              </span>
+              {linksView && (
+                <span className="text-app-muted">
+                  본인용: 보유 직업 0차 jobID(접속 시 적용) · 링크용: 80만번대 jobID(넘겨받을 때
+                  적용)
+                </span>
+              )}
+              <fieldset
+                hidden={linksView}
+                className="ml-auto flex items-center gap-2 disabled:[&_button]:cursor-not-allowed disabled:[&_button]:opacity-40"
+                disabled={!count}
+              >
+                <strong>선택 {count}개</strong>
+                {excludedView ? (
+                  <button
+                    className="action-secondary"
+                    onClick={() =>
+                      apply({ changes: { showSkills: released.map((m) => m.skillId) } })
+                    }
+                  >
+                    제외 해제
+                  </button>
+                ) : grouped ? (
+                  <>
+                    <button className="action-secondary" onClick={() => changeVisibility(true)}>
+                      숨기기
+                    </button>
+                    <button className="action-secondary" onClick={() => changeVisibility(false)}>
+                      보이기
+                    </button>
+                    <button
+                      className="action-secondary"
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            view === 'singles'
+                              ? count + '개 스킬의 단독 확정을 풀고 후보로 되돌릴까요?'
+                              : count + '개 묶음을 해체할까요?'
+                          )
+                        )
+                          apply({ changes: { delete: picked.map(target) } })
+                      }}
+                    >
+                      {view === 'singles' ? '단독 해제' : '해체'}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      className="action-primary"
+                      onClick={() => apply(createAction(choices, false))}
+                    >
+                      묶기
+                    </button>
+                    <button
+                      className="action-secondary"
+                      onClick={() => apply(createAction(choices, true))}
+                    >
+                      묶고 숨기기
+                    </button>
+                    <button
+                      className="action-secondary"
+                      title="고른 후보의 스킬을 하나씩 단독으로 확정합니다"
+                      onClick={() => apply(singleAction(choices))}
+                    >
+                      단독
+                    </button>
+                    <button
+                      className="action-secondary"
+                      title="고른 후보의 보이는 스킬을 묶지 않고 숨깁니다"
+                      onClick={() =>
+                        apply(
+                          excludeAction(
+                            choices.flatMap((r) => visibleMembers(r, hidden, showHidden))
+                          )
+                        )
+                      }
+                    >
+                      제외
+                    </button>
+                  </>
+                )}
+                <button className="action-secondary" onClick={() => clearSelection()}>
+                  선택 해제
+                </button>
+              </fieldset>
+            </div>
+            <div
+              ref={split.gridRef}
+              className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]"
+              style={{
+                // 손잡이는 표 | 메인 패널 사이 하나. 패널 한 칸 폭은 정보 보기·비교 펼침·접힘에서 같다.
+                gridTemplateColumns: !selection
+                  ? 'minmax(0,1fr)'
+                  : panelColumns(split.width, layout)
+              }}
+            >
+              <div className="overflow-auto [scrollbar-gutter:stable]">
+                {linksView ? (
+                  <>
+                    {linkError && <p className="py-4 text-app-danger">{linkError}</p>}
+                    <LinkSkillTable links={shownLinks} />
+                  </>
+                ) : excludedView ? (
                   <table className="w-full min-w-[780px] table-fixed text-left [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-3">
                     <thead className="sticky top-0 z-10 bg-app-surface-2 text-app-muted">
                       <tr>
@@ -678,176 +610,258 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                           <input
                             type="checkbox"
                             className="block"
-                            aria-label="검색 결과 전체 선택"
-                            checked={!!rows.length && count === rows.length}
+                            aria-label="제외 전체 선택"
+                            checked={!!excluded.length && count === excluded.length}
                             onChange={(e) =>
-                              setSelected(
-                                e.target.checked
-                                  ? rows.map((r) => ('key' in r ? r.key : r.name))
-                                  : []
-                              )
+                              setSelected(e.target.checked ? excluded.map((m) => m.skillId) : [])
                             }
                           />
                         </th>
-                        <th className="w-1/3">{grouped ? '이름' : '스킬 이름'}</th>
-                        {(grouped
-                          ? ['구성 수', '숨김', '수정일']
-                          : ['형태', 'jobID 수', 'invisible 비율']
-                        ).map((h) => (
-                          <th key={h}>{h}</th>
-                        ))}
-                        <th>skillID</th>
+                        <th className="w-32">skillID</th>
+                        <th>스킬 이름</th>
+                        <th className="w-32">jobID</th>
+                        <th>사유</th>
+                        <th className="w-72" />
                       </tr>
                     </thead>
                     <tbody>
-                      {rows.map((row) => {
-                        const id = 'key' in row ? row.key : row.name
-                        const open = focus === id ? !expanded.includes(id) : expanded.includes(id)
-                        return (
-                          <Fragment key={id}>
-                            <tr
-                              onPointerEnter={() => {
-                                if (drag.current !== null) setRow(id, drag.current)
+                      {excluded.map((m) => (
+                        <tr
+                          key={m.skillId}
+                          onPointerEnter={() => {
+                            if (drag.current !== null) setRow(m.skillId, drag.current)
+                          }}
+                          className={
+                            'border-b border-app-border ' +
+                            (ids.has(m.skillId) ? 'bg-app-accent-bg' : 'hover:bg-app-surface-hover')
+                          }
+                        >
+                          <td className="align-middle">
+                            <input
+                              type="checkbox"
+                              className="block"
+                              aria-label={m.skillId + ' 선택'}
+                              checked={ids.has(m.skillId)}
+                              onPointerDown={(e) => {
+                                if (e.button !== 0) return
+                                e.preventDefault()
+                                drag.current = !ids.has(m.skillId)
+                                setRow(m.skillId, drag.current)
                               }}
                               onClick={(e) => {
-                                if (
-                                  !busy &&
-                                  !selectingText() &&
-                                  !(e.target as Element).closest('input,button,a,label')
-                                )
-                                  setExpanded(toggle(expanded, id))
+                                if (e.detail === 0) setRow(m.skillId, !ids.has(m.skillId))
+                                else e.preventDefault()
                               }}
-                              className={
-                                'cursor-pointer border-b border-app-border ' +
-                                (open || ids.has(id)
-                                  ? 'bg-app-accent-bg'
-                                  : 'hover:bg-app-surface-hover')
-                              }
-                            >
-                              <td className="align-middle">
-                                <input
-                                  type="checkbox"
-                                  className="block"
-                                  aria-label={row.name + ' 선택'}
-                                  checked={ids.has(id)}
-                                  onPointerDown={(e) => {
-                                    if (e.button !== 0) return
-                                    e.preventDefault()
-                                    drag.current = !ids.has(id)
-                                    setRow(id, drag.current)
-                                  }}
-                                  onClick={(e) => {
-                                    // 마우스는 pointerdown에서 처리했다. 키보드(Space)만 여기서 바꾼다.
-                                    if (e.detail === 0) setRow(id, !ids.has(id))
-                                    else e.preventDefault()
-                                  }}
-                                  onChange={() => {}}
-                                />
-                              </td>
-                              <td className="font-semibold">{row.name}</td>
-                              {'key' in row ? (
-                                <>
-                                  <td>{row.members.length}</td>
-                                  <td>{row.hidden ? '숨김' : '표시'}</td>
-                                  <td>{new Date(row.updatedAt).toLocaleDateString('ko-KR')}</td>
-                                </>
-                              ) : (
-                                <>
-                                  <td>
-                                    {row.kind === 'diff'
-                                      ? '공식 ' + row.formulaCount + '종'
-                                      : labels[row.kind]}
-                                  </td>
-                                  <td>{row.jobCount}</td>
-                                  <td>
-                                    {Math.round((100 * row.invisibleCount) / row.members.length)}% (
-                                    {row.invisibleCount}/{row.members.length})
-                                  </td>
-                                </>
-                              )}
-                              <td>
-                                <button
-                                  className="text-app-accent"
-                                  aria-expanded={open}
-                                  onClick={() => setExpanded(toggle(expanded, id))}
-                                >
-                                  {open ? '접기' : '펼치기'} · {row.members.length}
-                                </button>
-                              </td>
-                            </tr>
-                            {open && (
-                              <tr>
-                                <td colSpan={6} className="py-0! pr-0! pl-0!">
-                                  {'key' in row ? (
-                                    <GroupEdit key={row.revision} group={row} apply={apply} />
-                                  ) : (
-                                    <Details
-                                      key={
-                                        String(showHidden) +
-                                        row.members.map((m) => m.skillId).join(',')
-                                      }
-                                      row={row}
-                                      hidden={hidden}
-                                      showHidden={showHidden}
-                                      checked={
-                                        ids.has(id)
-                                          ? visibleMembers(row, hidden, showHidden).map(
-                                              (m) => m.skillId
-                                            )
-                                          : (memberChecks[id] ?? [])
-                                      }
-                                      setChecked={(next) => {
-                                        setMemberChecks({ ...memberChecks, [id]: next })
-                                        const all =
-                                          next.length ===
-                                          visibleMembers(row, hidden, showHidden).length
-                                        if (all !== ids.has(id))
-                                          setSelected(
-                                            all
-                                              ? [...selected, id]
-                                              : selected.filter((i) => i !== id)
-                                          )
-                                      }}
-                                      apply={apply}
-                                      inspect={inspect}
-                                      selection={selection}
-                                      memos={memos}
-                                    />
-                                  )}
-                                </td>
-                              </tr>
-                            )}
-                          </Fragment>
-                        )
-                      })}
+                              onChange={() => {}}
+                            />
+                          </td>
+                          <td className="font-mono">{m.skillId}</td>
+                          <td className="font-semibold">{m.skillName}</td>
+                          <td>{m.jobId}</td>
+                          <td className="text-app-muted">{m.reason || '-'}</td>
+                          <td className="text-right">
+                            <InspectButtons skillId={m.skillId} />
+                          </td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
-                  {!rows.length && (
-                    <p className="py-10 text-center text-app-muted">
-                      표시할 {view === 'singles' ? '단독 스킬이' : grouped ? '묶음이' : '후보가'}{' '}
-                      없습니다.
-                    </p>
-                  )}
-                </>
-              )}
-              {excludedView && !excluded.length && (
-                <p className="py-10 text-center text-app-muted">제외한 스킬이 없습니다.</p>
+                ) : (
+                  <>
+                    <table className="w-full min-w-[780px] table-fixed text-left [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-3">
+                      <thead className="sticky top-0 z-10 bg-app-surface-2 text-app-muted">
+                        <tr>
+                          <th className="w-12 align-middle">
+                            <input
+                              type="checkbox"
+                              className="block"
+                              aria-label="검색 결과 전체 선택"
+                              checked={!!rows.length && count === rows.length}
+                              onChange={(e) =>
+                                setSelected(
+                                  e.target.checked
+                                    ? rows.map((r) => ('key' in r ? r.key : r.name))
+                                    : []
+                                )
+                              }
+                            />
+                          </th>
+                          <th className="w-1/3">{grouped ? '이름' : '스킬 이름'}</th>
+                          {(grouped
+                            ? ['구성 수', '숨김', '수정일']
+                            : ['형태', 'jobID 수', 'invisible 비율']
+                          ).map((h) => (
+                            <th key={h}>{h}</th>
+                          ))}
+                          <th>skillID</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((row) => {
+                          const id = 'key' in row ? row.key : row.name
+                          const open = focus === id ? !expanded.includes(id) : expanded.includes(id)
+                          return (
+                            <Fragment key={id}>
+                              <tr
+                                onPointerEnter={() => {
+                                  if (drag.current !== null) setRow(id, drag.current)
+                                }}
+                                onClick={(e) => {
+                                  if (
+                                    !busy &&
+                                    !selectingText() &&
+                                    !(e.target as Element).closest('input,button,a,label')
+                                  )
+                                    setExpanded(toggle(expanded, id))
+                                }}
+                                className={
+                                  'cursor-pointer border-b border-app-border ' +
+                                  (open || ids.has(id)
+                                    ? 'bg-app-accent-bg'
+                                    : 'hover:bg-app-surface-hover')
+                                }
+                              >
+                                <td className="align-middle">
+                                  <input
+                                    type="checkbox"
+                                    className="block"
+                                    aria-label={row.name + ' 선택'}
+                                    checked={ids.has(id)}
+                                    onPointerDown={(e) => {
+                                      if (e.button !== 0) return
+                                      e.preventDefault()
+                                      drag.current = !ids.has(id)
+                                      setRow(id, drag.current)
+                                    }}
+                                    onClick={(e) => {
+                                      // 마우스는 pointerdown에서 처리했다. 키보드(Space)만 여기서 바꾼다.
+                                      if (e.detail === 0) setRow(id, !ids.has(id))
+                                      else e.preventDefault()
+                                    }}
+                                    onChange={() => {}}
+                                  />
+                                </td>
+                                <td className="font-semibold">{row.name}</td>
+                                {'key' in row ? (
+                                  <>
+                                    <td>{row.members.length}</td>
+                                    <td>{row.hidden ? '숨김' : '표시'}</td>
+                                    <td>{new Date(row.updatedAt).toLocaleDateString('ko-KR')}</td>
+                                  </>
+                                ) : (
+                                  <>
+                                    <td>
+                                      {row.kind === 'diff'
+                                        ? '공식 ' + row.formulaCount + '종'
+                                        : labels[row.kind]}
+                                    </td>
+                                    <td>{row.jobCount}</td>
+                                    <td>
+                                      {Math.round((100 * row.invisibleCount) / row.members.length)}%
+                                      ({row.invisibleCount}/{row.members.length})
+                                    </td>
+                                  </>
+                                )}
+                                <td>
+                                  <button
+                                    className="text-app-accent"
+                                    aria-expanded={open}
+                                    onClick={() => setExpanded(toggle(expanded, id))}
+                                  >
+                                    {open ? '접기' : '펼치기'} · {row.members.length}
+                                  </button>
+                                </td>
+                              </tr>
+                              {open && (
+                                <tr>
+                                  <td colSpan={6} className="py-0! pr-0! pl-0!">
+                                    {'key' in row ? (
+                                      <GroupEdit key={row.revision} group={row} apply={apply} />
+                                    ) : (
+                                      <Details
+                                        key={
+                                          String(showHidden) +
+                                          row.members.map((m) => m.skillId).join(',')
+                                        }
+                                        row={row}
+                                        hidden={hidden}
+                                        showHidden={showHidden}
+                                        checked={
+                                          ids.has(id)
+                                            ? visibleMembers(row, hidden, showHidden).map(
+                                                (m) => m.skillId
+                                              )
+                                            : (memberChecks[id] ?? [])
+                                        }
+                                        setChecked={(next) => {
+                                          setMemberChecks({ ...memberChecks, [id]: next })
+                                          const all =
+                                            next.length ===
+                                            visibleMembers(row, hidden, showHidden).length
+                                          if (all !== ids.has(id))
+                                            setSelected(
+                                              all
+                                                ? [...selected, id]
+                                                : selected.filter((i) => i !== id)
+                                            )
+                                        }}
+                                        apply={apply}
+                                        memos={memos}
+                                      />
+                                    )}
+                                  </td>
+                                </tr>
+                              )}
+                            </Fragment>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                    {!rows.length && (
+                      <p className="py-10 text-center text-app-muted">
+                        표시할 {view === 'singles' ? '단독 스킬이' : grouped ? '묶음이' : '후보가'}{' '}
+                        없습니다.
+                      </p>
+                    )}
+                  </>
+                )}
+                {excludedView && !excluded.length && (
+                  <p className="py-10 text-center text-app-muted">제외한 스킬이 없습니다.</p>
+                )}
+              </div>
+              {selection && (
+                <div
+                  className="grid min-h-0 min-w-0"
+                  style={{
+                    gridTemplateColumns: !comparing
+                      ? 'minmax(0,1fr)'
+                      : comparing.collapsed
+                        ? 'minmax(0,1fr) 32px'
+                        : 'repeat(2,minmax(0,1fr))'
+                  }}
+                >
+                  <SkillSourcePanel
+                    key={selection}
+                    version={version}
+                    skillId={selection}
+                    open={openSections}
+                    setOpen={setOpenSections}
+                    split={split}
+                    close={() => inspect(undefined)}
+                  />
+                  <SkillCompareArea
+                    main={selection}
+                    version={version}
+                    compare={compare}
+                    open={openSections}
+                    setOpen={setOpenSections}
+                  />
+                </div>
               )}
             </div>
-            {selection && (
-              <SkillSourcePanel
-                key={selection}
-                version={version}
-                skillId={selection}
-                open={openSections}
-                setOpen={setOpenSections}
-                split={split}
-                close={() => inspect(undefined)}
-              />
-            )}
-          </div>
-        </fieldset>
-      )}
-    </section>
+          </fieldset>
+        )}
+      </section>
+    </SkillInspectContext.Provider>
   )
 }

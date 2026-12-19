@@ -7,7 +7,7 @@ import {
 } from '../../../../../shared/skill-formula'
 import type { SkillDetail } from '../../../../../shared/skill-groups'
 import { getErrorMessage } from '../../../shared/lib/error-message'
-import type { useCompareSplit } from '../../compare/compare-split'
+import type { usePanelSplit } from '../panel-split'
 
 import { parseSkillMarkup } from './skill-markup'
 import { skillSourceSections as sections, type SkillSourceSection as Section } from './skill-markup'
@@ -217,20 +217,27 @@ function Fields({ detail, section }: { detail: SkillDetail; section: Section }):
   )
 }
 
+/**
+ * 한 skillID의 원본 상세. 메인 패널은 표와의 폭 조절 손잡이(`split`)와 닫기를 갖고,
+ * 비교 패널은 둘 다 없이(탭에서 닫는다) 같은 폭으로 붙는다.
+ */
 export function SkillSourcePanel({
   version,
   skillId,
   open,
   setOpen,
   close,
-  split
+  split,
+  label
 }: {
   version: string
   skillId: string
   open: Section[]
   setOpen: (open: Section[]) => void
-  close: () => void
-  split: ReturnType<typeof useCompareSplit>
+  close?: () => void
+  split?: Pick<ReturnType<typeof usePanelSplit>, 'startDrag' | 'onKeyDown' | 'reset'>
+  /** 패널 이름(접근성). 기본은 메인 패널. */
+  label?: string
 }): React.JSX.Element {
   const [detail, setDetail] = useState<SkillDetail>()
   const [error, setError] = useState('')
@@ -249,23 +256,33 @@ export function SkillSourcePanel({
     }
   }, [version, skillId])
   return (
-    <aside className="relative min-w-0 border-l border-app-border bg-app-surface">
-      <div
-        role="separator"
-        aria-label="스킬 원본 패널 폭 조절"
-        aria-orientation="vertical"
-        tabIndex={0}
-        className="absolute inset-y-0 -left-1 z-20 w-2 cursor-col-resize touch-none hover:bg-app-accent"
-        onPointerDown={split.startDrag}
-        onKeyDown={split.onKeyDown}
-        onDoubleClick={split.reset}
-      />
+    <aside
+      aria-label={label ?? '스킬 원본'}
+      className="relative min-h-0 min-w-0 border-l border-app-border bg-app-surface"
+    >
+      {split && (
+        <div
+          role="separator"
+          aria-label="스킬 원본 패널 폭 조절"
+          aria-orientation="vertical"
+          tabIndex={0}
+          className="absolute inset-y-0 -left-1 z-20 w-2 cursor-col-resize touch-none hover:bg-app-accent"
+          onPointerDown={split.startDrag}
+          onKeyDown={split.onKeyDown}
+          onDoubleClick={split.reset}
+        />
+      )}
       <div className="h-full overflow-auto px-4 [scrollbar-gutter:stable]">
         <div className="flex items-center gap-2 py-3">
-          <strong className="font-mono">{skillId}</strong>
-          <button className="ml-auto text-app-accent" onClick={close}>
-            닫기
-          </button>
+          <strong data-selectable className="font-mono">
+            {skillId}
+          </strong>
+          {detail?.skill.skillName && <span data-selectable>{detail.skill.skillName}</span>}
+          {close && (
+            <button className="ml-auto text-app-accent" onClick={close}>
+              닫기
+            </button>
+          )}
         </div>
         {error ? (
           <p role="alert">{error}</p>
