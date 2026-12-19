@@ -11,6 +11,8 @@ export const viewPaths: Record<View, string> = {
   'class-editor': '/class/editor',
   'skill-list': '/skill',
   'skill-groups': '/skill-groups',
+  'skill-fifth': '/skill/fifth',
+  'skill-sixth': '/skill/sixth',
   'skill-editor': '/skill/editor',
   operations: '/operations'
 }

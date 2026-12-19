@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router'
 
+import type { CoreTier } from '../../../shared/skill-cores'
 import { useWorkspace } from '../app/WorkspaceContext'
 import { CompareView } from '../features/compare/CompareView'
 import { VersionPreviewView } from '../features/compare/VersionPreviewView'
@@ -9,6 +10,7 @@ import { JobDataView } from '../features/jobs/JobDataView'
 import { JobEditView } from '../features/jobs/JobEditView'
 import type { View } from '../features/navigation/model'
 import { OperationsView } from '../features/operations/OperationsView'
+import { SkillCoresView } from '../features/skills/SkillCoresView'
 import { SkillGroupsView } from '../features/skills/SkillGroupsView'
 import { SkillListView } from '../features/skills/SkillListView'
 import { UploadView } from '../features/upload/UploadView'
@@ -97,6 +99,17 @@ export function JobEditPage(): React.JSX.Element {
 export function SkillGroupsPage(): React.JSX.Element {
   const { version } = useWorkspace()
   return <SkillGroupsView key={version.currentVersion} version={version.currentVersion} />
+}
+
+export function SkillCoresPage({ tier }: { tier: CoreTier }): React.JSX.Element {
+  const { version } = useWorkspace()
+  return (
+    <SkillCoresView
+      key={tier + version.currentVersion}
+      version={version.currentVersion}
+      tier={tier}
+    />
+  )
 }
 
 export function SkillListPage(): React.JSX.Element {

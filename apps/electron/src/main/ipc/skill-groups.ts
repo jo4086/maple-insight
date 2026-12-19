@@ -1,3 +1,4 @@
+import type { CoreTier } from '../../shared/skill-cores'
 import {
   type GroupAction,
   type SkillDetailRequest,
@@ -5,6 +6,7 @@ import {
   type SkillGroupMember,
   type GroupListOptions
 } from '../../shared/skill-groups'
+import { classifyCores, coreJobs, coreSource } from '../services/skill-cores'
 import { candidates, detailSource, skillSource } from '../services/skill-groups'
 
 import type { MainIpcContext } from './register'
@@ -58,8 +60,11 @@ export function registerSkillGroupHandlers(
   source = skillSource(),
   lowStages: () => Promise<Set<string>> = lowStageJobIds,
   linkSkills = async () => (await import('@maple/db/admin/link-skill')).listLinkSkills(),
-  memos: () => Promise<Pick<typeof import('@maple/db/admin/skill-memo'), 'listSkillMemos' | 'saveSkillMemo'>> = () =>
-    import('@maple/db/admin/skill-memo')
+  memos: () => Promise<
+    Pick<typeof import('@maple/db/admin/skill-memo'), 'listSkillMemos' | 'saveSkillMemo'>
+  > = () => import('@maple/db/admin/skill-memo'),
+  cores = coreSource(),
+  jobClasses = async () => (await import('@maple/db/admin')).listJobClasses()
 ) {
   const list = 'skill-groups:list',
     apply = 'skill-groups:apply'
@@ -163,5 +168,22 @@ export function registerSkillGroupHandlers(
       throw new Error('스킬 메모 DB에 접근하지 못했습니다. 연결과 테이블을 확인하세요.')
     }
   })
-  return [list, apply, detail, links, memoList, memoSave]
+  // 5차·6차 코어 분류(버전 원본 + 직업 DB). 직업 DB를 못 읽으면 직업 이름·6차 jobID 없이 분류한다.
+  const coreList = 'skill-cores:list'
+  context.ipcMain.handle(coreList, async (_, version: unknown, tier: unknown) => {
+    if (typeof version !== 'string' || (tier !== 'fifth' && tier !== 'sixth'))
+      throw new Error('잘못된 코어 목록 요청입니다.')
+    let source
+    try {
+      source = await cores(context.resolveManagedDataRoot(), version, context.resolveVisibleVersion)
+    } catch {
+      throw new Error('선택한 버전의 스킬 원본(ms_skill, ms_skillH)을 읽을 수 없습니다.')
+    }
+    const jobs = await jobClasses().then(coreJobs, () => coreJobs([]))
+    return {
+      sections: classifyCores(source.skills, source.helps, jobs, tier as CoreTier),
+      jobsLoaded: jobs.sixth.length > 0
+    }
+  })
+  return [list, apply, detail, links, memoList, memoSave, coreList]
 }
