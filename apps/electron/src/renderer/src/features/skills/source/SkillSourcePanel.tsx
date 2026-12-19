@@ -352,7 +352,7 @@ export function SkillSourcePanel({
         />
       )}
       {close && (
-        // 메인 패널은 머리 줄을 스크롤 밖에 고정한다. 높이는 비교 탭 줄(PANEL_BAR)과 같다.
+        // 메인 패널은 닫기 줄을 스크롤 밖에 고정한다. 높이는 비교 탭 줄(PANEL_BAR)과 같아서, 아래 skillID·이름부터는 두 패널의 시작 높이가 같다.
         <div
           data-panel-bar
           className={
@@ -360,14 +360,13 @@ export function SkillSourcePanel({
             ' flex shrink-0 items-center gap-2 border-b border-app-border bg-app-surface-2 px-4'
           }
         >
-          {title}
           <button className="ml-auto text-app-accent" onClick={close}>
             닫기
           </button>
         </div>
       )}
       <ScrollJump>
-        {!close && <div className="flex items-center gap-2 py-3">{title}</div>}
+        <div className="flex items-center gap-2 py-3">{title}</div>
         {error ? (
           <p role="alert">{error}</p>
         ) : detail ? (

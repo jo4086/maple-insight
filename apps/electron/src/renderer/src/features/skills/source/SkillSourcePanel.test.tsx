@@ -5,7 +5,7 @@ import { expect, it, vi } from 'vitest'
 
 import { SkillSourcePanel } from './SkillSourcePanel'
 
-it('pins the main header and jumps to the top or bottom when either end is hidden', async () => {
+it('pins the close bar and jumps to the top or bottom when either end is hidden', async () => {
   const host = document.createElement('div')
   document.body.append(host)
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -32,10 +32,11 @@ it('pins the main header and jumps to the top or bottom when either end is hidde
         />
       )
     )
-    // 머리 줄(skillID·이름·닫기)은 스크롤 영역 밖에 있다.
+    // 닫기 줄만 스크롤 영역 밖에 고정하고, skillID·이름은 비교 패널처럼 스크롤 영역 맨 위에 있다.
     const bar = host.querySelector('[data-panel-bar]')!
-    expect(bar.textContent).toContain('테스트')
+    expect(bar.textContent).toBe('닫기')
     expect(bar.closest('.overflow-auto')).toBeNull()
+    expect(host.querySelector('.overflow-auto')!.textContent).toContain('테스트')
 
     const box = host.querySelector<HTMLElement>('.overflow-auto')!
     const size = (scrollTop: number) => {
