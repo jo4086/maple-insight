@@ -23,7 +23,7 @@ export function useSkillGroups(
     setBusy(true)
     setReadError('')
     void window.api
-      .listSkillGroups(includeCandidates ? version : undefined, { excludeLowStages })
+      .listSkillGroups(version, { excludeLowStages, candidates: includeCandidates })
       .then(
         (value) => {
           if (active) setData(value)

@@ -10,7 +10,8 @@ import {
   visibility,
   filterSkills,
   visibilityAction,
-  inverse
+  inverse,
+  memberAction
 } from './group-model'
 
 const members = ['001', '002'].map((skillId, jobId) => ({
@@ -86,4 +87,55 @@ it('filters group and individual visibility separately from helper flags', () =>
     inverse(data, action, { changed: 2, groups: [{ ...group, revision: 3, hidden: false }] })
       .changes
   ).toMatchObject({ hideGroups: [{ key: 'g001', expectedRevision: 3 }], hideSkills: hidden })
+})
+
+it('moves checked members out of a group as candidates, singles, a new group or exclusions', () => {
+  const m = (skillId: string) => ({ skillId, skillName: 'S' + skillId, jobId: '1' })
+  const group = {
+    key: 'g1',
+    name: '잠재 개방',
+    hidden: false,
+    hiddenReason: null,
+    note: null,
+    revision: 3,
+    updatedAt: new Date(0),
+    members: [m('1'), m('2'), m('3')]
+  }
+  const ref = { key: 'g1', expectedRevision: 3 }
+  expect(memberAction(group, [m('1')], 'release').changes).toEqual({
+    update: [{ ...ref, removeMembers: ['1'] }]
+  })
+  expect(memberAction(group, [m('1'), m('2')], 'split').changes.create).toEqual([
+    { name: 'S1', members: [m('1'), m('2')] }
+  ])
+  expect(memberAction(group, [m('2')], 'single').changes.create).toEqual([
+    { name: 'S2', members: [m('2')] }
+  ])
+  // 전부 체크하면 묶음을 해체하고 옮긴다.
+  const all = memberAction(group, group.members, 'exclude').changes
+  expect(all.delete).toEqual([ref])
+  expect(all.hideSkills?.map((h) => [h.skillId, h.reason])).toEqual([
+    ['1', '제외'],
+    ['2', '제외'],
+    ['3', '제외']
+  ])
+
+  // 일부를 제외한 뒤 되돌리면 구성을 다시 넣고 묶음은 보이게 둔다.
+  const action = memberAction(group, [m('3')], 'exclude')
+  const after = { ...group, revision: 4, members: [m('1'), m('2')] }
+  const undo = inverse({ groups: [group], hidden: [], candidates: [] }, action, {
+    groups: [after],
+    changed: 2
+  }).changes
+  expect(undo.update).toEqual([
+    {
+      key: 'g1',
+      expectedRevision: 4,
+      name: '잠재 개방',
+      removeMembers: undefined,
+      addMembers: [m('3')]
+    }
+  ])
+  expect(undo.showSkills).toEqual(['3'])
+  expect(undo.showGroups).toEqual([{ key: 'g1', expectedRevision: 4 }])
 })

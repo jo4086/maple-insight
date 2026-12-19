@@ -7,11 +7,12 @@ import {
   type CandidateMember,
   type LinkSkill,
   type GroupAction,
+  type MemberInfo,
   type SkillGroup
 } from '../../../../shared/skill-groups'
 import { selectingText } from '../../shared/lib/text-selection'
 
-import { createAction, simpleCandidates, singleAction } from './group-model'
+import { createAction, memberAction, simpleCandidates, singleAction } from './group-model'
 import { LinkSkillTable } from './LinkSkillTable'
 import { panelColumns, usePanelSplit } from './panel-split'
 import { useSkillCompare } from './skill-compare'
@@ -49,17 +50,29 @@ const input = 'h-9 rounded-md border border-app-border-strong bg-app-input px-3'
 const bar = 'flex flex-wrap items-center gap-3 border-b border-app-border py-3'
 function GroupEdit({
   group,
-  apply
+  apply,
+  info,
+  hidden,
+  memos
 }: {
   group: SkillGroup
   apply: (action: GroupAction) => void
+  info?: Record<string, MemberInfo>
+  hidden: boolean
+  memos: Memos
 }): React.JSX.Element {
   const [name, setName] = useState(group.name)
   const [id, setId] = useState('')
+  const [checked, setChecked] = useState<string[]>([])
   const ref = target(group)
+  const picked = group.members.filter((m) => checked.includes(m.skillId))
+  const all = picked.length === group.members.length
+  const single = group.members.length === 1
+  const cols =
+    'grid grid-cols-[36px_24px_96px_minmax(120px,1fr)_minmax(120px,1fr)_72px_minmax(40px,1fr)_288px] items-center gap-2'
   return (
-    <>
-      <div className={bar}>
+    <div data-members className="border border-r-0 border-app-border-strong bg-app-bg">
+      <div className={bar + ' px-2'}>
         <input
           className={input}
           aria-label="묶음 이름"
@@ -93,22 +106,98 @@ function GroupEdit({
         >
           구성 넣기
         </button>
-        {group.members.length === 2 && <span>구성이 2개이면 해체만 가능합니다.</span>}
+        <button
+          className="action-secondary ml-auto"
+          onClick={() =>
+            apply({ changes: group.hidden ? { showGroups: [ref] } : { hideGroups: [ref] } })
+          }
+        >
+          {group.hidden ? '묶음 보이기' : '묶음 숨기기'}
+        </button>
       </div>
-      {group.members.map((m) => (
-        <div data-selectable className={bar} key={m.skillId}>
-          <span className="w-28 font-mono">{m.skillId}</span>
-          {m.skillName} · jobID {m.jobId}
+      {memos.error && <p className="px-2 py-1 text-app-danger">{memos.error}</p>}
+      <div className={cols + ' h-8 border-b border-app-border pl-2 text-caption text-app-muted'}>
+        <span>No</span>
+        <input
+          type="checkbox"
+          aria-label={group.name + ' 구성 전체 선택'}
+          checked={all}
+          onChange={(e) => setChecked(e.target.checked ? group.members.map((m) => m.skillId) : [])}
+        />
+        <span>skillID</span>
+        <span>스킬 이름</span>
+        <span>jobID · 직업</span>
+        <span>invisible</span>
+        <span>메모</span>
+        <div
+          data-member-actions
+          className="flex justify-end gap-1 pr-2 [&_button]:whitespace-nowrap [&_button]:border [&_button]:border-app-border [&_button]:px-2 [&_button]:py-0.5 [&_button]:font-bold [&_button]:text-app-accent [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40 [&_button:not(:disabled)]:hover:bg-app-surface-hover"
+        >
           <button
-            className="action-secondary ml-auto"
-            disabled={group.members.length <= 2}
-            onClick={() => apply({ changes: { update: [{ ...ref, removeMembers: [m.skillId] }] } })}
+            disabled={!picked.length}
+            title="체크한 스킬을 묶음에서 빼 후보로 되돌립니다"
+            onClick={() => apply(memberAction(group, picked, 'release'))}
           >
             빼기
           </button>
+          <button
+            disabled={picked.length < 2 || all}
+            title="체크한 스킬을 빼서 새 묶음으로 만듭니다"
+            onClick={() => apply(memberAction(group, picked, 'split'))}
+          >
+            새 묶음
+          </button>
+          <button
+            disabled={!picked.length || single}
+            title="체크한 스킬을 빼서 하나씩 단독으로 확정합니다"
+            onClick={() => apply(memberAction(group, picked, 'single'))}
+          >
+            단독
+          </button>
+          <button
+            disabled={!picked.length}
+            title="체크한 스킬을 빼서 묶지 않고 숨깁니다(제외 탭에서 되돌림)"
+            onClick={() => apply(memberAction(group, picked, 'exclude'))}
+          >
+            제외
+          </button>
         </div>
-      ))}
-    </>
+      </div>
+      {group.members.map((m, i) => {
+        const meta = info?.[m.skillId]
+        return (
+          <div
+            data-selectable
+            key={m.skillId}
+            className={cols + ' h-9 border-b border-app-border pl-2 last:border-0'}
+          >
+            <span className="text-app-muted">{i + 1}</span>
+            <input
+              aria-label={m.skillId + ' 선택'}
+              type="checkbox"
+              checked={checked.includes(m.skillId)}
+              onChange={() => setChecked(toggle(checked, m.skillId))}
+            />
+            <span className="font-mono">{m.skillId}</span>
+            <span className="truncate">{m.skillName}</span>
+            <span className="truncate">
+              {m.jobId} · {meta?.jobName || '직업명 없음'} {hidden && ' (숨김)'}
+            </span>
+            <span className={meta?.invisible ? 'text-app-warning' : 'text-app-muted'}>
+              {meta ? (meta.invisible ? 'True' : 'False') : '-'}
+            </span>
+            <SkillMemoInput
+              key={memos.values[m.skillId] ?? ''}
+              skillId={m.skillId}
+              memo={memos.values[m.skillId] ?? ''}
+              save={memos.save}
+              disabled={!memos.loaded}
+            />
+            <InspectButtons skillId={m.skillId} />
+          </div>
+        )
+      })}
+    </div>
   )
 }
 function toggle(items: string[], key: string) {
@@ -744,7 +833,14 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                                 <tr>
                                   <td colSpan={6} className="py-0! pr-0! pl-0!">
                                     {'key' in row ? (
-                                      <GroupEdit key={row.revision} group={row} apply={apply} />
+                                      <GroupEdit
+                                        key={row.revision}
+                                        group={row}
+                                        apply={apply}
+                                        info={data.memberInfo}
+                                        hidden={row.hidden}
+                                        memos={memos}
+                                      />
                                     ) : (
                                       <Details
                                         key={

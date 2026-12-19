@@ -4,7 +4,8 @@ import {
   type SkillDetailRequest,
   type GroupResult,
   type SkillGroupMember,
-  type GroupListOptions
+  type GroupListOptions,
+  type MemberInfo
 } from '../../shared/skill-groups'
 import { classifyCores, coreJobs, coreSource } from '../services/skill-cores'
 import { candidates, detailSource, skillSource } from '../services/skill-groups'
@@ -88,11 +89,27 @@ export function registerSkillGroupHandlers(
     } catch (error) {
       throw new Error(groupError(error))
     }
+    const wantCandidates = options?.candidates !== false
+    // 묶음 보기는 원본을 못 읽어도 열리게 한다(직업명·invisible만 빠진다).
+    const index =
+      version === undefined
+        ? undefined
+        : wantCandidates
+          ? await load(version)
+          : await load(version).catch(() => undefined)
+    const memberInfo: Record<string, MemberInfo> = {}
+    if (index)
+      for (const g of groups)
+        for (const { skillId } of g.members) {
+          const row = index.get(skillId)
+          if (row) memberInfo[skillId] = { jobName: row.jobName, invisible: row.invisible }
+        }
     return {
       groups,
       hidden,
-      candidates: version === undefined ? [] : candidates(await load(version), groups, exclude),
-      excludedJobCount: exclude.size
+      candidates: index && wantCandidates ? candidates(index, groups, exclude) : [],
+      excludedJobCount: exclude.size,
+      ...(index && { memberInfo })
     }
   })
   context.ipcMain.handle(apply, async (_, version: string, action: GroupAction) => {

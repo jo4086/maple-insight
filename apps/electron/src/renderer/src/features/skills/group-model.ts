@@ -107,6 +107,10 @@ export function inverse(
       else (undo.showGroups ??= []).push(ref)
     }
     const patch = changes.update?.find((p) => p.key === group.key)
+    // 묶음에서 빼서 제외한 스킬을 되돌리면 서버는 숨김에서 옮겨 온 것으로 보고 묶음을 숨긴다. 원래대로 보이게 한다.
+    const excluded = new Set(changes.hideSkills?.map((m) => m.skillId))
+    if (!old.hidden && patch?.removeMembers?.some((id) => excluded.has(id)))
+      (undo.showGroups ??= []).push(ref)
     if (patch) {
       patch.addMembers?.forEach((m) => absorbed.add(m.skillId))
       ;(undo.update ??= []).push({
@@ -119,4 +123,26 @@ export function inverse(
   }
   undo.hideSkills = before.hidden.filter((m) => absorbed.has(m.skillId))
   return { changes: undo, restore: restore.length ? restore : undefined }
+}
+/** 펼친 묶음의 구성 스킬에 할 일. 체크한 구성을 묶음에서 빼고 단독·제외·새 묶음으로 옮긴다. */
+export function memberAction(
+  group: SkillGroup,
+  picked: SkillGroupMember[],
+  to: 'release' | 'single' | 'exclude' | 'split'
+): GroupAction {
+  const ref = target(group)
+  const all = picked.length === group.members.length
+  const members = picked.map(({ skillId, skillName, jobId }) => ({ skillId, skillName, jobId }))
+  return {
+    changes: {
+      ...(all
+        ? { delete: [ref] }
+        : { update: [{ ...ref, removeMembers: members.map((m) => m.skillId) }] }),
+      ...(to === 'single' && {
+        create: members.map((m) => ({ name: m.skillName || group.name, members: [m] }))
+      }),
+      ...(to === 'split' && { create: [{ name: members[0].skillName || group.name, members }] }),
+      ...(to === 'exclude' && { hideSkills: members.map((m) => ({ ...m, reason: '제외' })) })
+    }
+  }
 }
