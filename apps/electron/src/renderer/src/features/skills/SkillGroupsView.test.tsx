@@ -336,7 +336,7 @@ it('shows each link skill with its owner, merged, receiver and dummy skillIDs', 
     expect(members).toContain('링크용')
     await act(async () => host.querySelectorAll<HTMLElement>('[aria-expanded]')[1]!.click())
     const roles = host.querySelectorAll('[data-link-members]')[1].textContent
-    expect(roles).toContain('합산')
+    expect(roles).toContain('링크용')
     expect(roles).toContain('더미')
   } finally {
     await act(async () => root.unmount())

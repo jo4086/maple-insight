@@ -66,28 +66,20 @@ export function SkillMarkup({
 
 const none: ReadonlySet<string> = new Set()
 
-function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
-  const [value, setValue] = useState('1')
-  // h 설명의 #변수를 현재 레벨로 계산해 강조한다. 원문과 문구가 다를 수 있어 원문도 함께 보인다.
-  const template = typeof detail.h?.h === 'string' ? detail.h.h : ''
-  const common = new Map(detail.common.map((row) => [row.name, String(row.value).trim()]))
-  const vars = new Set(common.keys())
-  const max = detail.maxLevel
+/** min < 레벨 > max. 꾹 누르면 0.4초 뒤부터 연속으로 넘긴다. */
+export function LevelStepper({
+  max,
+  value,
+  setValue
+}: {
+  max: number
+  value: string
+  setValue: React.Dispatch<React.SetStateAction<string>>
+}): React.JSX.Element {
   function clamp(n: number) {
     return Math.min(max, Math.max(1, Math.trunc(n) || 1))
   }
   const level = clamp(Number(value))
-  const current = detail.levels.find((row) => row.level === level)
-  // 계산한 설명(원문 표기 그대로)과 원문이 같으면 강조된 계산 설명 하나만 보인다.
-  const plain = template.replace(/#([A-Za-z][A-Za-z0-9_]*)/g, (mark, name: string) => {
-    for (let n = name.length; n > 0; n -= 1) {
-      const key = name.slice(0, n)
-      if (!vars.has(key) && key !== 'x') continue
-      const v = skillVariableValue(key, common, level)
-      return v === undefined ? mark : formatSkillNumber(v) + name.slice(n)
-    }
-    return mark
-  })
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   function step(delta: number) {
     setValue((v) => String(clamp(clamp(Number(v)) + delta)))
@@ -120,29 +112,56 @@ function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
     if (level === 1 || level === max) stop()
   }, [level, max])
   return (
+    <div className="flex flex-wrap items-center justify-center gap-2 py-3 [&_button]:rounded [&_button]:border [&_button]:border-app-border-strong [&_button]:bg-app-input [&_button]:whitespace-nowrap [&_button]:px-2 [&_button]:py-1 [&_button:disabled]:opacity-40">
+      <button onClick={() => setValue('1')}>min</button>
+      <button aria-label="이전 레벨" disabled={level === 1} {...hold(-1)}>
+        &lt;
+      </button>
+      <input
+        className="w-12 [appearance:textfield] rounded border border-app-border-strong bg-app-input p-1 text-center [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        type="number"
+        aria-label="스킬 레벨"
+        min={1}
+        max={max}
+        value={value}
+        onChange={(e) =>
+          setValue(e.target.value === '' ? '' : String(clamp(e.target.valueAsNumber)))
+        }
+        onBlur={() => setValue(String(level))}
+      />
+      <button aria-label="다음 레벨" disabled={level === max} {...hold(1)}>
+        &gt;
+      </button>
+      <button onClick={() => setValue(String(max))}>max</button>
+    </div>
+  )
+}
+
+function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
+  const [value, setValue] = useState('1')
+  // h 설명의 #변수를 현재 레벨로 계산해 강조한다. 원문과 문구가 다를 수 있어 원문도 함께 보인다.
+  const template = typeof detail.h?.h === 'string' ? detail.h.h : ''
+  const common = new Map(detail.common.map((row) => [row.name, String(row.value).trim()]))
+  const vars = new Set(common.keys())
+  const max = detail.maxLevel
+  function clamp(n: number) {
+    return Math.min(max, Math.max(1, Math.trunc(n) || 1))
+  }
+  const level = clamp(Number(value))
+  const current = detail.levels.find((row) => row.level === level)
+  // 계산한 설명(원문 표기 그대로)과 원문이 같으면 강조된 계산 설명 하나만 보인다.
+  const plain = template.replace(/#([A-Za-z][A-Za-z0-9_]*)/g, (mark, name: string) => {
+    for (let n = name.length; n > 0; n -= 1) {
+      const key = name.slice(0, n)
+      if (!vars.has(key) && key !== 'x') continue
+      const v = skillVariableValue(key, common, level)
+      return v === undefined ? mark : formatSkillNumber(v) + name.slice(n)
+    }
+    return mark
+  })
+  return (
     <>
-      <div className="flex flex-wrap items-center justify-center gap-2 py-3 [&_button]:rounded [&_button]:border [&_button]:border-app-border-strong [&_button]:bg-app-input [&_button]:whitespace-nowrap [&_button]:px-2 [&_button]:py-1 [&_button:disabled]:opacity-40">
-        <button onClick={() => setValue('1')}>min</button>
-        <button aria-label="이전 레벨" disabled={level === 1} {...hold(-1)}>
-          &lt;
-        </button>
-        <input
-          className="w-12 [appearance:textfield] rounded border border-app-border-strong bg-app-input p-1 text-center [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-          type="number"
-          aria-label="스킬 레벨"
-          min={1}
-          max={max}
-          value={value}
-          onChange={(e) =>
-            setValue(e.target.value === '' ? '' : String(clamp(e.target.valueAsNumber)))
-          }
-          onBlur={() => setValue(String(level))}
-        />
-        <button aria-label="다음 레벨" disabled={level === max} {...hold(1)}>
-          &gt;
-        </button>
-        <button onClick={() => setValue(String(max))}>max</button>
-      </div>
+      <LevelStepper max={max} value={value} setValue={setValue} />
       <p data-current-level className="pb-2 font-semibold">
         현재 {level}레벨
       </p>

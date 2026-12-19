@@ -5,7 +5,7 @@ import { selectingText } from '../../shared/lib/text-selection'
 
 import { InspectButtons } from './SkillCompareArea'
 
-const roles = { owner: '본인용', merged: '합산', receiver: '링크용', dummy: '더미' }
+const roles = { owner: '본인용', merged: '링크용', receiver: '링크용', dummy: '더미' }
 const roleClass = {
   owner: 'text-app-accent',
   merged: 'font-semibold text-app-info',
