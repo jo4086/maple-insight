@@ -6,7 +6,9 @@ import { getErrorMessage } from '../../shared/lib/error-message'
 
 import { exclusiveEffects, exclusiveRule, linkView, withoutRule, type LinkView } from './link-model'
 import { panelColumns, usePanelSplit } from './panel-split'
+import { levelText } from './source/level-text'
 import { PANEL_BAR } from './source/panel-bar'
+import { CollapsedStrip, PanelSeparator, ScrollJump } from './source/panel-parts'
 import type { SkillSourceSection as Section } from './source/skill-markup'
 import { LevelStepper, LevelText, SkillMarkup, SkillSourcePanel } from './source/SkillSourcePanel'
 
@@ -66,17 +68,30 @@ function LinkSummary({
   const linkDesc = use.skill.skillDesc ?? ''
   const sameDesc = !!holder && withoutRule(ownerDesc) === withoutRule(linkDesc)
   const ownerLevel = holder && Math.min(holder.maxLevel, current)
-  const levelDesc = (d: SkillDetail, lv: number) => d.levels.find((l) => l.level === lv)?.desc ?? ''
-  const sameLevel = !!holder && levelDesc(holder, ownerLevel!) === levelDesc(use, current)
+  // 1레벨 계산 설명이 같으면 소유자·링크는 같은 설명이다: 「레벨 설명」 하나만 둔다.
+  const sameLevel = !holder || levelText(holder, 1).plain === levelText(use, 1).plain
   const row = 'grid grid-cols-[88px_minmax(0,1fr)] gap-3 border-b border-app-border py-2'
-  const label = (title: string, who: string) => (
+  const label = (title: string, who?: string) => (
     <dt className="text-app-muted">
       {title}
-      <br />({who})
+      {who && (
+        <>
+          <br />({who})
+        </>
+      )}
     </dt>
   )
+  // 전용 추가 효과는 소유자 레벨 설명 아래에 한 줄 띄워 주황 글씨로 붙인다.
+  const exclusive = rule && effects.length > 0 && (
+    <div data-exclusive className="mt-4 text-app-warning">
+      <p className="font-semibold">{rule.target} 전용 추가 효과</p>
+      {effects.map((e) => (
+        <p key={e}>{e}</p>
+      ))}
+    </div>
+  )
   return (
-    <div className="px-4 pb-6">
+    <div className="pb-6">
       <div className="flex items-center gap-3 py-3">
         <Icon src={icon} />
         <strong data-selectable className="text-[16px]">
@@ -128,27 +143,32 @@ function LinkSummary({
         현재 {current}레벨
       </p>
       <dl data-selectable>
-        {holder && (
-          <div className={row} data-level="owner">
-            {label('레벨 설명', '소유자')}
+        {sameLevel ? (
+          <div className={row} data-level="same">
+            {label('레벨 설명')}
             <dd>
-              <LevelText detail={holder} level={ownerLevel!} />
+              <LevelText detail={use} level={current} showRaw={false} />
+              {exclusive}
             </dd>
           </div>
+        ) : (
+          <>
+            <div className={row} data-level="owner">
+              {label('레벨 설명', '소유자')}
+              <dd>
+                <LevelText detail={holder!} level={ownerLevel!} showRaw={false} />
+                {exclusive}
+              </dd>
+            </div>
+            <div className={row} data-level="link">
+              {label('레벨 설명', '링크')}
+              <dd>
+                <LevelText detail={use} level={current} showRaw={false} />
+              </dd>
+            </div>
+          </>
         )}
-        <div className={row} data-level="link">
-          {label('레벨 설명', '링크')}
-          <dd>{sameLevel ? '-' : <LevelText detail={use} level={current} />}</dd>
-        </div>
       </dl>
-      {rule && effects.length > 0 && (
-        <div data-exclusive className="mt-3 text-app-warning">
-          <p className="font-semibold">{rule.target} 전용 추가 효과</p>
-          {effects.map((e) => (
-            <p key={e}>{e}</p>
-          ))}
-        </div>
-      )}
     </div>
   )
 }
@@ -325,16 +345,7 @@ export function SkillLinksView({ version }: { version: string }): React.JSX.Elem
             aria-label="링크 스킬 정보"
             className="relative flex min-h-0 min-w-0 flex-col border-l border-app-border bg-app-surface"
           >
-            <div
-              role="separator"
-              aria-label="링크 스킬 패널 폭 조절"
-              aria-orientation="vertical"
-              tabIndex={0}
-              className="absolute inset-y-0 -left-1 z-20 w-2 cursor-col-resize touch-none hover:bg-app-accent"
-              onPointerDown={split.startDrag}
-              onKeyDown={split.onKeyDown}
-              onDoubleClick={split.reset}
-            />
+            <PanelSeparator split={split} label="링크 스킬 패널 폭 조절" />
             <div
               role="tablist"
               aria-label="링크 스킬 탭"
@@ -369,7 +380,7 @@ export function SkillLinksView({ version }: { version: string }): React.JSX.Elem
                 </div>
               ))}
             </div>
-            <div className="min-h-0 flex-1 overflow-auto [scrollbar-gutter:stable]">
+            <ScrollJump>
               {current ? (
                 <LinkSummary
                   key={current.link.name}
@@ -394,7 +405,7 @@ export function SkillLinksView({ version }: { version: string }): React.JSX.Elem
               ) : (
                 <p className="p-6 text-center text-app-muted">왼쪽 표에서 링크 스킬을 고르세요.</p>
               )}
-            </div>
+            </ScrollJump>
           </aside>
           {tabs.length > 0 &&
             (detailOpen && detailId ? (
@@ -424,26 +435,12 @@ export function SkillLinksView({ version }: { version: string }): React.JSX.Elem
                 />
               </div>
             ) : (
-              <button
+              <CollapsedStrip
                 data-detail-expand
                 aria-label="상세 정보 펼치기"
-                className="flex min-h-0 flex-col items-center border-l border-app-border bg-app-surface-2 text-app-muted hover:text-app-text"
-                onClick={() => setDetailOpen(true)}
-              >
-                <span
-                  className={
-                    PANEL_BAR +
-                    ' flex items-center border-b border-app-border self-stretch justify-center'
-                  }
-                >
-                  &lt;
-                </span>
-                <span className="flex flex-col items-center pt-3 leading-5 font-semibold">
-                  {[...'상세정보'].map((c, i) => (
-                    <span key={i}>{c}</span>
-                  ))}
-                </span>
-              </button>
+                label="상세정보"
+                onExpand={() => setDetailOpen(true)}
+              />
             ))}
         </div>
       </div>
