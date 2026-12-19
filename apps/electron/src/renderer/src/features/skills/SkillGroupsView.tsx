@@ -23,6 +23,7 @@ import {
 import { selectingText } from '../../shared/lib/text-selection'
 import { PageTabs, WorkspacePage } from '../../shared/ui/page'
 import { panelColumns, usePanelSplit } from '../../shared/ui/panel'
+import { useVirtualRows, VirtualPad } from '../../shared/ui/table'
 
 import { createAction, memberAction, simpleCandidates, singleAction } from './group-model'
 import { LinkSkillTable } from './LinkSkillTable'
@@ -458,6 +459,8 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
         (focus ? g.key === focus : (view === 'singles') === (g.members.length === 1))
     ) ?? []
   const rows = grouped ? groups : candidates
+  // 제외 탭(1000행 이상)은 보이는 행만 그린다. 스크롤 영역은 모든 탭이 같이 쓴다.
+  const virtualExcluded = useVirtualRows(excludedView ? excluded : [])
   const ids = new Set(selected)
   const picked = groups.filter((g) => ids.has(g.key))
   const choices = candidates.filter((r) => ids.has(r.name))
@@ -710,7 +713,10 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                   : panelColumns(split.width, layout)
               }}
             >
-              <div className="overflow-auto [scrollbar-gutter:stable]">
+              <div
+                ref={virtualExcluded.scrollRef}
+                className="overflow-auto [scrollbar-gutter:stable]"
+              >
                 {linksView ? (
                   <>
                     {linkError && <p className="py-4 text-app-danger">{linkError}</p>}
@@ -739,7 +745,8 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                       </tr>
                     </thead>
                     <tbody>
-                      {excluded.map((m) => (
+                      <VirtualPad height={virtualExcluded.padTop} colSpan={6} />
+                      {virtualExcluded.items.map((m) => (
                         <ExcludedRow
                           key={m.skillId}
                           skill={m}
@@ -748,6 +755,7 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                           setRow={setRow}
                         />
                       ))}
+                      <VirtualPad height={virtualExcluded.padBottom} colSpan={6} />
                     </tbody>
                   </table>
                 ) : (

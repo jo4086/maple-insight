@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router'
 import type { CoreList, CoreRow, CoreTier } from '../../../../shared/skill-cores'
 import { PageTabs, WorkspacePage } from '../../shared/ui/page'
 import { panelColumns, usePanelSplit } from '../../shared/ui/panel'
+import { useVirtualRows, VirtualPad } from '../../shared/ui/table'
 
 import { useSkillCompare } from './skill-compare'
 import { SkillInspectContext } from './skill-inspect'
@@ -138,6 +139,8 @@ export function SkillCoresView({
             (v) => v.toLowerCase().includes(q)
           ))
     ) ?? []
+  // 1000행 넘는 표: 보이는 행만 그린다.
+  const virtual = useVirtualRows(rows)
 
   function tab(id: string) {
     setParams(id === sections[0]?.id ? {} : { section: id })
@@ -200,7 +203,7 @@ export function SkillCoresView({
                   : panelColumns(split.width, layout)
               }}
             >
-              <div className="overflow-auto [scrollbar-gutter:stable]">
+              <div ref={virtual.scrollRef} className="overflow-auto [scrollbar-gutter:stable]">
                 <table className="data-table min-w-[1392px]">
                   <thead>
                     <tr>
@@ -216,7 +219,8 @@ export function SkillCoresView({
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map((r) => (
+                    <VirtualPad height={virtual.padTop} colSpan={9} />
+                    {virtual.items.map((r) => (
                       <CoreTableRow
                         key={r.skillId}
                         row={r}
@@ -227,6 +231,7 @@ export function SkillCoresView({
                         loaded={memos.loaded}
                       />
                     ))}
+                    <VirtualPad height={virtual.padBottom} colSpan={9} />
                   </tbody>
                 </table>
                 {!rows.length && (

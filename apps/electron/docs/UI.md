@@ -11,6 +11,7 @@
 
 - 표 위 도구 줄은 `.toolbar`, 검색·선택 입력은 `.field-input`.
 - 목록 표는 `.data-table`(고정 열 폭, 칸 여백, 머리 줄 고정, 행 구분선). 폭은 `min-w-[…]`로 더한다.
+- 행이 수백 개 넘고 행 높이가 일정한 표는 `shared/ui/table`의 `useVirtualRows`로 보이는 행만 그린다. 스크롤 요소에 `scrollRef`를 붙이고 tbody 앞뒤에 `VirtualPad`를 둔다(스킬 묶음 제외 탭, 5차·6차). 펼치면 높이가 바뀌는 표(묶음·후보·단독)는 아직 전부 그린다.
 
 ## 표 옆 패널 — `shared/ui/panel`
 
