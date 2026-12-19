@@ -3,6 +3,7 @@ import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { SkillCompare } from './skill-compare'
 import { SkillInspectContext } from './skill-inspect'
 import { PANEL_BAR } from './source/panel-bar'
+import { CollapsedStrip } from './source/panel-parts'
 import type { SkillSourceSection as Section } from './source/skill-markup'
 import { SkillSourcePanel } from './source/SkillSourcePanel'
 
@@ -107,22 +108,13 @@ export function SkillCompareArea({
   if (!entry) return null
   if (entry.collapsed)
     return (
-      <button
+      <CollapsedStrip
         data-compare-expand
         aria-label={'비교 ' + entry.tabs.length + '개 펼치기'}
-        className="flex min-h-0 flex-col items-center gap-2 border-l border-app-border bg-app-surface-2 py-3 text-app-accent hover:bg-app-surface-hover"
-        onClick={() => compare.collapse(main, false)}
-      >
-        <span aria-hidden>‹</span>
-        {/* writing-mode 세로쓰기는 글꼴에 따라 한글이 눕거나 겹쳐서 한 자씩 쌓는다. */}
-        <span className="flex flex-col items-center text-caption font-semibold leading-tight">
-          <span>비</span>
-          <span>교</span>
-        </span>
-        <span className="rounded-full bg-app-accent-bg px-1.5 text-caption font-semibold leading-5 text-app-accent">
-          {entry.tabs.length}
-        </span>
-      </button>
+        label="비교"
+        count={entry.tabs.length}
+        onExpand={() => compare.collapse(main, false)}
+      />
     )
   const scroll = (dx: number) => strip.current?.scrollBy?.({ left: dx, behavior: 'smooth' })
   return (

@@ -18,10 +18,10 @@ import { panelColumns, usePanelSplit } from './panel-split'
 import { useSkillCompare } from './skill-compare'
 import { SkillInspectContext } from './skill-inspect'
 import { useSkillMemos, type Memos } from './skill-memos'
-import { InspectButtons, SkillCompareArea } from './SkillCompareArea'
+import { InspectButtons } from './SkillCompareArea'
+import { SkillInspectPanels } from './SkillInspectPanels'
 import { SkillMemoInput } from './SkillMemoInput'
 import type { SkillSourceSection as Section } from './source/skill-markup'
-import { SkillSourcePanel } from './source/SkillSourcePanel'
 import { useSkillGroups } from './useSkillGroups'
 
 type View = 'candidates' | 'groups' | 'singles' | 'excluded' | 'links'
@@ -894,33 +894,15 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
                 )}
               </div>
               {selection && (
-                <div
-                  className="grid min-h-0 min-w-0"
-                  style={{
-                    gridTemplateColumns: !comparing
-                      ? 'minmax(0,1fr)'
-                      : comparing.collapsed
-                        ? 'minmax(0,1fr) 32px'
-                        : 'repeat(2,minmax(0,1fr))'
-                  }}
-                >
-                  <SkillSourcePanel
-                    key={selection}
-                    version={version}
-                    skillId={selection}
-                    open={openSections}
-                    setOpen={setOpenSections}
-                    split={split}
-                    close={() => inspect(undefined)}
-                  />
-                  <SkillCompareArea
-                    main={selection}
-                    version={version}
-                    compare={compare}
-                    open={openSections}
-                    setOpen={setOpenSections}
-                  />
-                </div>
+                <SkillInspectPanels
+                  version={version}
+                  selection={selection}
+                  close={() => inspect(undefined)}
+                  compare={compare}
+                  split={split}
+                  open={openSections}
+                  setOpen={setOpenSections}
+                />
               )}
             </div>
           </fieldset>

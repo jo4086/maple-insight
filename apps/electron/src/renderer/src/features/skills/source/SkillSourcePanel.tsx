@@ -1,5 +1,4 @@
-import { ArrowDown, ArrowUp } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import {
   formatSkillNumber,
@@ -10,7 +9,9 @@ import type { SkillDetail } from '../../../../../shared/skill-groups'
 import { getErrorMessage } from '../../../shared/lib/error-message'
 import type { usePanelSplit } from '../panel-split'
 
+import { levelText } from './level-text'
 import { PANEL_BAR } from './panel-bar'
+import { PanelSeparator, ScrollJump } from './panel-parts'
 import { parseSkillMarkup } from './skill-markup'
 import { skillSourceSections as sections, type SkillSourceSection as Section } from './skill-markup'
 
@@ -140,25 +141,15 @@ export function LevelStepper({
 /** 한 레벨의 설명. h 설명의 #변수를 그 레벨 값으로 계산해 색으로 강조하고, 원문과 다르면 원문도 보인다. */
 export function LevelText({
   detail,
-  level
+  level,
+  showRaw = true
 }: {
   detail: SkillDetail
   level: number
+  /** false면 계산 설명과 원문이 달라도 원문 안내를 보이지 않는다. */
+  showRaw?: boolean
 }): React.JSX.Element {
-  const template = typeof detail.h?.h === 'string' ? detail.h.h : ''
-  const common = new Map(detail.common.map((row) => [row.name, String(row.value).trim()]))
-  const vars = new Set(common.keys())
-  const current = detail.levels.find((row) => row.level === level)
-  // 계산한 설명(원문 표기 그대로)과 원문이 같으면 강조된 계산 설명 하나만 보인다.
-  const plain = template.replace(/#([A-Za-z][A-Za-z0-9_]*)/g, (mark, name: string) => {
-    for (let n = name.length; n > 0; n -= 1) {
-      const key = name.slice(0, n)
-      if (!vars.has(key) && key !== 'x') continue
-      const v = skillVariableValue(key, common, level)
-      return v === undefined ? mark : formatSkillNumber(v) + name.slice(n)
-    }
-    return mark
-  })
+  const { template, common, vars, raw, plain } = levelText(detail, level)
   return (
     <>
       {template && (
@@ -174,7 +165,7 @@ export function LevelText({
           />
         </p>
       )}
-      {(!template || plain !== current?.desc) && (
+      {(!template || (showRaw && plain !== raw)) && (
         <>
           {template && (
             <p className="mt-3 text-caption text-app-muted">
@@ -182,11 +173,7 @@ export function LevelText({
             </p>
           )}
           <p className="whitespace-pre-wrap break-words leading-6">
-            {current?.desc ? (
-              <SkillMarkup text={current.desc} vars={none} />
-            ) : (
-              '레벨 설명이 없습니다.'
-            )}
+            {raw ? <SkillMarkup text={raw} vars={none} /> : '레벨 설명이 없습니다.'}
           </p>
         </>
       )}
@@ -250,71 +237,6 @@ function Fields({ detail, section }: { detail: SkillDetail; section: Section }):
 }
 
 /**
- * 스크롤 영역. 맨 위가 가려지면 위쪽 가운데에 위 화살표, 맨 아래가 가려지면 아래쪽 가운데에 아래 화살표 버튼을 띄워
- * 누르면 바로 맨 위·맨 아래로 간다.
- */
-function ScrollJump({ children }: { children: React.ReactNode }): React.JSX.Element {
-  const box = useRef<HTMLDivElement>(null)
-  const content = useRef<HTMLDivElement>(null)
-  const [edge, setEdge] = useState({ top: true, bottom: true })
-  const measure = useCallback(() => {
-    const el = box.current
-    if (!el) return
-    const top = el.scrollTop <= 1
-    const bottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1
-    setEdge((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }))
-  }, [])
-  useEffect(() => {
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(measure)
-    if (box.current) observer.observe(box.current)
-    if (content.current) observer.observe(content.current)
-    return () => observer.disconnect()
-  }, [measure])
-  const jump = (to: 'top' | 'bottom') => {
-    const el = box.current
-    if (!el) return
-    el.scrollTo?.({ top: to === 'top' ? 0 : el.scrollHeight })
-    if (!el.scrollTo) el.scrollTop = to === 'top' ? 0 : el.scrollHeight
-    measure()
-  }
-  const button =
-    'absolute left-1/2 z-10 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full border border-app-border-strong bg-app-surface text-app-accent shadow hover:bg-app-surface-hover'
-  return (
-    <div className="relative min-h-0 flex-1">
-      <div
-        ref={box}
-        className="h-full overflow-auto px-4 [scrollbar-gutter:stable]"
-        onScroll={measure}
-      >
-        <div ref={content}>{children}</div>
-      </div>
-      {!edge.top && (
-        <button
-          data-jump-top
-          aria-label="맨 위로"
-          className={button + ' top-2'}
-          onClick={() => jump('top')}
-        >
-          <ArrowUp aria-hidden size={18} strokeWidth={3} />
-        </button>
-      )}
-      {!edge.bottom && (
-        <button
-          data-jump-bottom
-          aria-label="맨 아래로"
-          className={button + ' bottom-2'}
-          onClick={() => jump('bottom')}
-        >
-          <ArrowDown aria-hidden size={18} strokeWidth={3} />
-        </button>
-      )}
-    </div>
-  )
-}
-
-/**
  * 한 skillID의 원본 상세. 메인 패널은 표와의 폭 조절 손잡이(`split`)와 닫기를 갖고,
  * 비교 패널은 둘 다 없이(탭에서 닫는다) 같은 폭으로 붙는다.
  */
@@ -369,18 +291,7 @@ export function SkillSourcePanel({
       aria-label={label ?? '스킬 원본'}
       className="relative flex min-h-0 min-w-0 flex-col border-l border-app-border bg-app-surface"
     >
-      {split && (
-        <div
-          role="separator"
-          aria-label="스킬 원본 패널 폭 조절"
-          aria-orientation="vertical"
-          tabIndex={0}
-          className="absolute inset-y-0 -left-1 z-20 w-2 cursor-col-resize touch-none hover:bg-app-accent"
-          onPointerDown={split.startDrag}
-          onKeyDown={split.onKeyDown}
-          onDoubleClick={split.reset}
-        />
-      )}
+      {split && <PanelSeparator split={split} label="스킬 원본 패널 폭 조절" />}
       {close && (
         // 메인 패널은 닫기 줄을 스크롤 밖에 고정한다. 높이는 비교 탭 줄(PANEL_BAR)과 같아서, 아래 skillID·이름부터는 두 패널의 시작 높이가 같다.
         <div
