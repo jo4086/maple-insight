@@ -32,13 +32,15 @@ const group = {
 const hidden = [{ ...members[0], skillId: '003', reason: null }]
 const data = { groups: [group], hidden, candidates: [] }
 
-it('places groups and the 5th/6th-job cores after the skill list', () => {
+it('places groups, cores, links and common skills after the skill list', () => {
   const item = navigation.find((i) => i.label === '스킬 데이터')
   expect(item && 'children' in item && item.children.map((i) => i.id)).toEqual([
     'skill-list',
     'skill-groups',
     'skill-fifth',
     'skill-sixth',
+    'skill-links',
+    'skill-common',
     'skill-editor'
   ])
 })

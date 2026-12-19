@@ -10,8 +10,10 @@ import { JobDataView } from '../features/jobs/JobDataView'
 import { JobEditView } from '../features/jobs/JobEditView'
 import type { View } from '../features/navigation/model'
 import { OperationsView } from '../features/operations/OperationsView'
+import { SkillCommonView } from '../features/skills/SkillCommonView'
 import { SkillCoresView } from '../features/skills/SkillCoresView'
 import { SkillGroupsView } from '../features/skills/SkillGroupsView'
+import { SkillLinksView } from '../features/skills/SkillLinksView'
 import { SkillListView } from '../features/skills/SkillListView'
 import { UploadView } from '../features/upload/UploadView'
 import { VersionListView } from '../features/version/VersionListView'
@@ -110,6 +112,15 @@ export function SkillCoresPage({ tier }: { tier: CoreTier }): React.JSX.Element 
       tier={tier}
     />
   )
+}
+
+export function SkillLinksPage(): React.JSX.Element {
+  const { version } = useWorkspace()
+  return <SkillLinksView key={version.currentVersion} version={version.currentVersion} />
+}
+
+export function SkillCommonPage(): React.JSX.Element {
+  return <SkillCommonView />
 }
 
 export function SkillListPage(): React.JSX.Element {

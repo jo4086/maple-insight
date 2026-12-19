@@ -9,6 +9,8 @@ import {
   SkillListPage,
   SkillGroupsPage,
   SkillCoresPage,
+  SkillLinksPage,
+  SkillCommonPage,
   UploadPage,
   VersionedDataPage,
   VersionPreviewPage,
@@ -33,6 +35,8 @@ const routes: RouteObject[] = [
       { path: 'skill-groups', element: <SkillGroupsPage /> },
       { path: 'skill/fifth', element: <SkillCoresPage tier="fifth" /> },
       { path: 'skill/sixth', element: <SkillCoresPage tier="sixth" /> },
+      { path: 'skill/links', element: <SkillLinksPage /> },
+      { path: 'skill/common', element: <SkillCommonPage /> },
       { path: 'skill/editor', element: null },
       { path: 'operations', element: <OperationsPage /> },
       { path: '*', element: <DashboardPage /> }

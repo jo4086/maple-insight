@@ -11,6 +11,8 @@ export type View =
   | 'skill-groups'
   | 'skill-fifth'
   | 'skill-sixth'
+  | 'skill-links'
+  | 'skill-common'
   | 'skill-editor'
   | 'operations'
 
@@ -47,6 +49,8 @@ export const navigation: NavigationItem[] = [
       { id: 'skill-groups', label: '스킬 묶음' },
       { id: 'skill-fifth', label: '5차 스킬' },
       { id: 'skill-sixth', label: '6차 스킬' },
+      { id: 'skill-links', label: '링크 스킬' },
+      { id: 'skill-common', label: '공용 스킬' },
       { id: 'skill-editor', label: '스킬 에디터' }
     ]
   },
