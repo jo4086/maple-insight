@@ -2,9 +2,19 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
-import { expect, it, vi } from 'vitest'
+import { beforeEach, expect, it, vi } from 'vitest'
 
 import { SkillGroupsView } from './SkillGroupsView'
+
+// jsdom은 표와 스크롤 영역의 실제 높이를 계산하지 않는다.
+beforeEach(() => {
+  const viewport = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(450)
+  const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(45)
+  return () => {
+    viewport.mockRestore()
+    height.mockRestore()
+  }
+})
 
 it('renders details on demand, groups selected candidates and reverses the saved revision', async () => {
   const host = document.createElement('div')
@@ -524,6 +534,84 @@ it('keeps compare tabs per main skill, restores them and remembers them across r
     await act(async () => root.unmount())
     host.remove()
     localStorage.clear()
+    vi.unstubAllGlobals()
+  }
+})
+
+it('keeps expanded single skills and member checks when scrolling out of view and back', async () => {
+  const host = document.createElement('div')
+  const root = createRoot(host)
+  document.body.append(host)
+  // 실제 브라우저에서 상세 행이 추가·제거될 때 발생하는 tbody 크기 변경을 전달한다.
+  let resizeFirst: (height: number) => void
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(private notify: (entries: Partial<ResizeObserverEntry>[]) => void) {}
+      observe(target: HTMLElement) {
+        if (target.matches('tbody[data-index="0"]')) {
+          resizeFirst = (height) =>
+            this.notify([{ target, borderBoxSize: [{ blockSize: height, inlineSize: 780 }] }])
+        }
+      }
+      unobserve() {}
+      disconnect() {}
+    }
+  )
+  const groups = Array.from({ length: 790 }, (_, i) => ({
+    key: 'g' + i,
+    name: '스킬' + i,
+    revision: 1,
+    updatedAt: new Date(0),
+    hidden: false,
+    members: [{ skillId: String(i), jobId: '1', skillName: '스킬' + i }]
+  }))
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('api', {
+    listLinkSkills: vi.fn().mockResolvedValue([]),
+    listSkillMemos: vi.fn().mockResolvedValue([]),
+    listSkillGroups: vi.fn().mockResolvedValue({ groups, hidden: [], candidates: [] })
+  })
+  try {
+    await act(async () =>
+      root.render(
+        <MemoryRouter initialEntries={['/?view=singles']}>
+          <SkillGroupsView version="1.2.421" />
+        </MemoryRouter>
+      )
+    )
+    const table = host.querySelector('table')!
+    const viewport = table.parentElement!
+    const scroll = (top: number) =>
+      act(async () => {
+        viewport.scrollTop = top
+        viewport.dispatchEvent(new Event('scroll'))
+      })
+    expect(table.rows.length).toBeLessThan(40)
+    await act(async () => table.querySelector<HTMLButtonElement>('button[aria-expanded]')!.click())
+    const member = () => table.querySelector<HTMLInputElement>('input[aria-label="0 선택"]')
+    await act(async () => member()!.click())
+    const checkPadding = (extra: number) => {
+      const first = table.querySelector<HTMLElement>('tbody[data-index]')!
+      const pad = table.querySelector<HTMLElement>('[data-virtual-pad]')!
+      expect(pad.style.height).toBe(Number(first.dataset.index) * 45 + extra + 'px')
+    }
+    await act(async () => resizeFirst(225))
+    await scroll(4500)
+    checkPadding(180)
+    expect(member()).toBeNull()
+    expect(table.textContent).toContain('스킬100')
+    expect(table.rows.length).toBeLessThan(40)
+    await scroll(0)
+    expect(member()?.checked).toBe(true)
+    await act(async () => table.querySelector<HTMLButtonElement>('button[aria-expanded]')!.click())
+    expect(member()).toBeNull()
+    await act(async () => resizeFirst(45))
+    await scroll(4500)
+    checkPadding(0)
+  } finally {
+    await act(async () => root.unmount())
+    host.remove()
     vi.unstubAllGlobals()
   }
 })
