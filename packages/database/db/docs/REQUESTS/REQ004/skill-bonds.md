@@ -1,6 +1,6 @@
-# 스킬 결합 DB 구조 (초안)
+# 스킬 결합 DB 구조
 
-상태: **초안 — 사용자 검토 대기 (2026-12-21)**. 마이그레이션·seed는 승인 후 만든다.
+상태: **확정 (2026-12-23, 사용자)**. 다음 단계에서 마이그레이션·seed를 만든다. 흐름: [새 버전 스킬 반영](../../../../../../apps/electron/docs/REQUESTS/version-intake.md).
 
 요청과 추론 결과: [apps/electron/docs/REQUESTS/skill-bonds.md](../../../../../../apps/electron/docs/REQUESTS/skill-bonds.md)
 
@@ -96,8 +96,12 @@ model SkillBondMember {
 
 DB 승인 전 띠 확인용으로 Electron이 추론 결과 JSON(`apps/electron/src/main/services/skill-bonds/inferred-bonds.json`)을 읽는다. 테이블이 생기면 같은 IPC(`listSkillBonds`)가 DB를 읽도록 바꾸고 JSON은 지운다.
 
-## 결정 필요
+## 결정 (2026-12-23, 사용자 확정)
 
-1. 위 구조(대표 = position 0, skillID 중복 허용, 직업 FK 없음)로 할지.
-2. `status` 3가지로 충분한지.
-3. 입력에서 빠진 결합을 seed가 지울지(링크 스킬 seed는 지우지 않는다), 아니면 「지울 key 목록」을 따로 받을지.
+1. 위 구조(대표 = position 0, skillID 중복 허용, 직업 FK 없음)로 한다.
+2. `status`는 `confirmed` · `inferred` · `rep_pending` 3가지.
+3. 입력에서 빠진 결합은 링크 스킬 seed처럼 지우지 않는다(지울 때는 따로 정한다).
+
+## 후속 결정 필요
+
+- 조건부 부속(invisible이지만 인게임에 보이는 스킬, 예: 히어로 파이널 블레이드 · 섀도어 암살 : 멸)의 저장 위치. 후보: `skill_bond_members`에 역할 열(`member` · `part`)을 더하거나 별도 테이블. 6차 스킬 코어의 부속은 결합이 아니라 부모 → 부속 관계다.
