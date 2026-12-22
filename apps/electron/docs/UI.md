@@ -2,6 +2,10 @@
 
 새 작업 화면은 아래 부품과 CSS 클래스를 쓴다. 같은 일을 하는 UI를 화면마다 다시 만들지 않는다(2026-12-19 사용자 결정).
 
+패널 부품은 `shared/ui/panel`, 페이지 틀은 `shared/ui/page`, 스타일은 `styles/components/*.css`에 둔다.
+
+2026-12-19 · skill-links 요청 4에서 옮김
+
 ## 페이지 틀 — `shared/ui/page`
 
 | 부품            | 쓰임                                                              | 스타일                                          |
