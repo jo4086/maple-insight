@@ -1,0 +1,6031 @@
+{
+ "source": "infer-skill-bonds.ts 1.2.422 + fifth/md/enhancement-core.md, DB 전 임시",
+ "bonds": [
+  {
+   "key": "fifth:hero:400004006",
+   "tier": "fifth",
+   "job": "hero",
+   "jobName": "히어로",
+   "status": "inferred",
+   "core": "발할라 /인사이징 /파이널 어택 강화",
+   "members": [
+    {
+     "skillId": "400004006",
+     "skillName": "발할라 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004009",
+     "skillName": "인사이징 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004000",
+     "skillName": "파이널 어택 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:hero:1141006",
+   "tier": "sixth",
+   "job": "hero",
+   "jobName": "히어로",
+   "status": "inferred",
+   "core": "발할라 /인사이징 /파이널 어택 강화",
+   "members": [
+    {
+     "skillId": "1141006",
+     "skillName": "발할라 VI",
+     "jobId": "114"
+    },
+    {
+     "skillId": "1141008",
+     "skillName": "인사이징 VI",
+     "jobId": "114"
+    },
+    {
+     "skillId": "1140009",
+     "skillName": "파이널 어택 VI",
+     "jobId": "114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:hero:400004004",
+   "tier": "fifth",
+   "job": "hero",
+   "jobName": "히어로",
+   "status": "inferred",
+   "core": "리프 어택 /플래시 슬래시 강화",
+   "members": [
+    {
+     "skillId": "400004004",
+     "skillName": "리프 어택 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004002",
+     "skillName": "플래시 슬래시 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:hero:400004001",
+   "tier": "fifth",
+   "job": "hero",
+   "jobName": "히어로",
+   "status": "inferred",
+   "core": "브랜디쉬 /브레이브 슬래시 강화",
+   "members": [
+    {
+     "skillId": "400004001",
+     "skillName": "브랜디쉬 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004003",
+     "skillName": "브레이브 슬래시 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:paladin:400004019",
+   "tier": "fifth",
+   "job": "paladin",
+   "jobName": "팔라딘",
+   "status": "inferred",
+   "core": "블래스트 /디바인 저지먼트 강화",
+   "members": [
+    {
+     "skillId": "400004019",
+     "skillName": "블래스트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004014",
+     "skillName": "디바인 저지먼트 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:paladin:1241000",
+   "tier": "sixth",
+   "job": "paladin",
+   "jobName": "팔라딘",
+   "status": "inferred",
+   "core": "블래스트 /디바인 저지먼트 강화",
+   "members": [
+    {
+     "skillId": "1241000",
+     "skillName": "블래스트 VI",
+     "jobId": "124"
+    },
+    {
+     "skillId": "1240001",
+     "skillName": "디바인 저지먼트 VI",
+     "jobId": "124"
+    }
+   ]
+  },
+  {
+   "key": "fifth:paladin:400004018",
+   "tier": "fifth",
+   "job": "paladin",
+   "jobName": "팔라딘",
+   "status": "inferred",
+   "core": "디바인 차지 /디바인 스티그마 강화",
+   "members": [
+    {
+     "skillId": "400004018",
+     "skillName": "디바인 차지 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004015",
+     "skillName": "디바인 스티그마 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:paladin:1241003",
+   "tier": "sixth",
+   "job": "paladin",
+   "jobName": "팔라딘",
+   "status": "inferred",
+   "core": "디바인 차지 /디바인 스티그마 강화",
+   "members": [
+    {
+     "skillId": "1241003",
+     "skillName": "디바인 차지 VI",
+     "jobId": "124"
+    },
+    {
+     "skillId": "1241004",
+     "skillName": "디바인 스티그마 VI",
+     "jobId": "124"
+    }
+   ]
+  },
+  {
+   "key": "fifth:paladin:400004011",
+   "tier": "fifth",
+   "job": "paladin",
+   "jobName": "팔라딘",
+   "status": "inferred",
+   "core": "파이널 어택 /스마이트 강화",
+   "members": [
+    {
+     "skillId": "400004011",
+     "skillName": "파이널 어택 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004021",
+     "skillName": "스마이트 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:paladin:400004012",
+   "tier": "fifth",
+   "job": "paladin",
+   "jobName": "팔라딘",
+   "status": "inferred",
+   "core": "디바인 스윙 /페이지 오더 강화",
+   "members": [
+    {
+     "skillId": "400004012",
+     "skillName": "디바인 스윙 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004013",
+     "skillName": "페이지 오더 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:dark-knight:400004034",
+   "tier": "fifth",
+   "job": "dark-knight",
+   "jobName": "다크나이트",
+   "status": "inferred",
+   "core": "다크 신서시스 /파이널 어택 강화",
+   "members": [
+    {
+     "skillId": "400004034",
+     "skillName": "다크 신서시스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004022",
+     "skillName": "파이널 어택 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:dark-knight:1341003",
+   "tier": "sixth",
+   "job": "dark-knight",
+   "jobName": "다크나이트",
+   "status": "inferred",
+   "core": "다크 신서시스 /파이널 어택 강화",
+   "members": [
+    {
+     "skillId": "1341003",
+     "skillName": "다크 신서시스 VI",
+     "jobId": "134"
+    },
+    {
+     "skillId": "1340007",
+     "skillName": "파이널 어택 VI",
+     "jobId": "134"
+    }
+   ]
+  },
+  {
+   "key": "fifth:dark-knight:400004024",
+   "tier": "fifth",
+   "job": "dark-knight",
+   "jobName": "다크나이트",
+   "status": "inferred",
+   "core": "라만차 스피어 /스피어 풀링 강화",
+   "members": [
+    {
+     "skillId": "400004024",
+     "skillName": "라만차 스피어 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004023",
+     "skillName": "스피어 풀링 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:arch-mage-fire-poison:400004184",
+   "tier": "fifth",
+   "job": "arch-mage-fire-poison",
+   "jobName": "아크메이지(불,독)",
+   "status": "inferred",
+   "core": "플레임 헤이즈 /미스트 이럽션 강화",
+   "members": [
+    {
+     "skillId": "400004184",
+     "skillName": "플레임 헤이즈 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004185",
+     "skillName": "미스트 이럽션 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:arch-mage-fire-poison:2141003",
+   "tier": "sixth",
+   "job": "arch-mage-fire-poison",
+   "jobName": "아크메이지(불,독)",
+   "status": "inferred",
+   "core": "플레임 헤이즈 /미스트 이럽션 강화",
+   "members": [
+    {
+     "skillId": "2141003",
+     "skillName": "플레임 헤이즈 VI",
+     "jobId": "214"
+    },
+    {
+     "skillId": "2141005",
+     "skillName": "미스트 이럽션 VI",
+     "jobId": "214"
+    }
+   ]
+  },
+  {
+   "key": "fifth:arch-mage-fire-poison:400004179",
+   "tier": "fifth",
+   "job": "arch-mage-fire-poison",
+   "jobName": "아크메이지(불,독)",
+   "status": "inferred",
+   "core": "이그나이트 /이프리트 /파이어 오라 강화",
+   "members": [
+    {
+     "skillId": "400004179",
+     "skillName": "이그나이트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004186",
+     "skillName": "이프리트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004189",
+     "skillName": "파이어 오라 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:arch-mage-fire-poison:2141007",
+   "tier": "sixth",
+   "job": "arch-mage-fire-poison",
+   "jobName": "아크메이지(불,독)",
+   "status": "inferred",
+   "core": "이그나이트 /이프리트 /파이어 오라 강화",
+   "members": [
+    {
+     "skillId": "2141007",
+     "skillName": "이그나이트 VI",
+     "jobId": "214"
+    },
+    {
+     "skillId": "2141009",
+     "skillName": "이프리트 VI",
+     "jobId": "214"
+    },
+    {
+     "skillId": "2141006",
+     "skillName": "파이어 오라 VI",
+     "jobId": "214"
+    }
+   ]
+  },
+  {
+   "key": "fifth:arch-mage-fire-poison:400004183",
+   "tier": "fifth",
+   "job": "arch-mage-fire-poison",
+   "jobName": "아크메이지(불,독)",
+   "status": "inferred",
+   "core": "포이즌 리젼 /메테오 /메기도 플레임 /포이즌 플레어 강화",
+   "members": [
+    {
+     "skillId": "400004183",
+     "skillName": "포이즌 리젼 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004188",
+     "skillName": "메테오 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004190",
+     "skillName": "메기도 플레임 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004182",
+     "skillName": "포이즌 플레어 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:arch-mage-fire-poison:2141014",
+   "tier": "sixth",
+   "job": "arch-mage-fire-poison",
+   "jobName": "아크메이지(불,독)",
+   "status": "inferred",
+   "core": "포이즌 리젼 /메테오 /메기도 플레임 /포이즌 플레어 강화",
+   "members": [
+    {
+     "skillId": "2141014",
+     "skillName": "포이즌 리젼 VI",
+     "jobId": "214"
+    },
+    {
+     "skillId": "2141012",
+     "skillName": "메테오 VI",
+     "jobId": "214"
+    },
+    {
+     "skillId": "2141010",
+     "skillName": "메기도 플레임 VI",
+     "jobId": "214"
+    },
+    {
+     "skillId": "2141017",
+     "skillName": "포이즌 플레어 VI",
+     "jobId": "214"
+    }
+   ]
+  },
+  {
+   "key": "fifth:arch-mage-fire-poison:400004180",
+   "tier": "fifth",
+   "job": "arch-mage-fire-poison",
+   "jobName": "아크메이지(불,독)",
+   "status": "inferred",
+   "core": "익스플로젼 /포이즌 미스트 강화",
+   "members": [
+    {
+     "skillId": "400004180",
+     "skillName": "익스플로젼 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004181",
+     "skillName": "포이즌 미스트 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:arch-mage-fire-poison:400004177",
+   "tier": "fifth",
+   "job": "arch-mage-fire-poison",
+   "jobName": "아크메이지(불,독)",
+   "status": "inferred",
+   "core": "플레임 오브 /포이즌 브레스 강화",
+   "members": [
+    {
+     "skillId": "400004177",
+     "skillName": "플레임 오브 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004178",
+     "skillName": "포이즌 브레스 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:arch-mage-ice-lightning:400004199",
+   "tier": "fifth",
+   "job": "arch-mage-ice-lightning",
+   "jobName": "아크메이지(썬,콜)",
+   "status": "inferred",
+   "core": "프로즌 오브/블리자드 강화",
+   "members": [
+    {
+     "skillId": "400004199",
+     "skillName": "프로즌 오브 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004198",
+     "skillName": "블리자드 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:arch-mage-ice-lightning:2241002",
+   "tier": "sixth",
+   "job": "arch-mage-ice-lightning",
+   "jobName": "아크메이지(썬,콜)",
+   "status": "inferred",
+   "core": "프로즌 오브/블리자드 강화",
+   "members": [
+    {
+     "skillId": "2241002",
+     "skillName": "프로즌 오브 VI",
+     "jobId": "224"
+    },
+    {
+     "skillId": "2241003",
+     "skillName": "블리자드 VI",
+     "jobId": "224"
+    }
+   ]
+  },
+  {
+   "key": "fifth:arch-mage-ice-lightning:400004195",
+   "tier": "fifth",
+   "job": "arch-mage-ice-lightning",
+   "jobName": "아크메이지(썬,콜)",
+   "status": "inferred",
+   "core": "썬더 스피어 /엘퀴네스 강화",
+   "members": [
+    {
+     "skillId": "400004195",
+     "skillName": "썬더 스피어 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004196",
+     "skillName": "엘퀴네스 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:arch-mage-ice-lightning:2241008",
+   "tier": "sixth",
+   "job": "arch-mage-ice-lightning",
+   "jobName": "아크메이지(썬,콜)",
+   "status": "inferred",
+   "core": "썬더 스피어 /엘퀴네스 강화",
+   "members": [
+    {
+     "skillId": "2241008",
+     "skillName": "썬더 스피어 VI",
+     "jobId": "224"
+    },
+    {
+     "skillId": "2241009",
+     "skillName": "엘퀴네스 VI",
+     "jobId": "224"
+    }
+   ]
+  },
+  {
+   "key": "fifth:arch-mage-ice-lightning:400004194",
+   "tier": "fifth",
+   "job": "arch-mage-ice-lightning",
+   "jobName": "아크메이지(썬,콜)",
+   "status": "inferred",
+   "core": "글레이셜 월 /아이스 스트라이크 강화",
+   "members": [
+    {
+     "skillId": "400004194",
+     "skillName": "글레이셜 월 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004193",
+     "skillName": "아이스 스트라이크 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:arch-mage-ice-lightning:400004192",
+   "tier": "fifth",
+   "job": "arch-mage-ice-lightning",
+   "jobName": "아크메이지(썬,콜)",
+   "status": "inferred",
+   "core": "콜드 빔 /썬더 볼트 강화",
+   "members": [
+    {
+     "skillId": "400004192",
+     "skillName": "콜드 빔 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004191",
+     "skillName": "썬더 볼트 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:bishop:400004205",
+   "tier": "fifth",
+   "job": "bishop",
+   "jobName": "비숍",
+   "status": "inferred",
+   "core": "빅뱅 /트라이엄프 페더 강화",
+   "members": [
+    {
+     "skillId": "400004205",
+     "skillName": "빅뱅 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004209",
+     "skillName": "트라이엄프 페더 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:bishop:2341002",
+   "tier": "sixth",
+   "job": "bishop",
+   "jobName": "비숍",
+   "status": "inferred",
+   "core": "빅뱅 /트라이엄프 페더 강화",
+   "members": [
+    {
+     "skillId": "2341002",
+     "skillName": "빅뱅 VI",
+     "jobId": "234"
+    },
+    {
+     "skillId": "2341004",
+     "skillName": "트라이엄프 페더 VI",
+     "jobId": "234"
+    }
+   ]
+  },
+  {
+   "key": "fifth:bishop:400004202",
+   "tier": "fifth",
+   "job": "bishop",
+   "jobName": "비숍",
+   "status": "inferred",
+   "core": "엔젤릭 터치 /파운틴 포 엔젤 /바하뮤트 강화",
+   "members": [
+    {
+     "skillId": "400004202",
+     "skillName": "엔젤릭 터치 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004211",
+     "skillName": "파운틴 포 엔젤 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004206",
+     "skillName": "바하뮤트 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:bishop:2341007",
+   "tier": "sixth",
+   "job": "bishop",
+   "jobName": "비숍",
+   "status": "inferred",
+   "core": "엔젤릭 터치 /파운틴 포 엔젤 /바하뮤트 강화",
+   "members": [
+    {
+     "skillId": "2341007",
+     "skillName": "엔젤릭 터치 VI",
+     "jobId": "234"
+    },
+    {
+     "skillId": "2341006",
+     "skillName": "파운틴 포 엔젤 VI",
+     "jobId": "234"
+    },
+    {
+     "skillId": "2341013",
+     "skillName": "바하뮤트 VI",
+     "jobId": "234"
+    }
+   ]
+  },
+  {
+   "key": "fifth:bishop:400004208",
+   "tier": "fifth",
+   "job": "bishop",
+   "jobName": "비숍",
+   "status": "inferred",
+   "core": "제네시스 /헤븐즈 도어 강화",
+   "members": [
+    {
+     "skillId": "400004208",
+     "skillName": "제네시스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004210",
+     "skillName": "헤븐즈 도어 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:bishop:2341009",
+   "tier": "sixth",
+   "job": "bishop",
+   "jobName": "비숍",
+   "status": "inferred",
+   "core": "제네시스 /헤븐즈 도어 강화",
+   "members": [
+    {
+     "skillId": "2341009",
+     "skillName": "제네시스 VI",
+     "jobId": "234"
+    },
+    {
+     "skillId": "2341011",
+     "skillName": "헤븐즈 도어 VI",
+     "jobId": "234"
+    }
+   ]
+  },
+  {
+   "key": "fifth:bishop:400004203",
+   "tier": "fifth",
+   "job": "bishop",
+   "jobName": "비숍",
+   "status": "inferred",
+   "core": "홀리 애로우 /힐 강화",
+   "members": [
+    {
+     "skillId": "400004203",
+     "skillName": "홀리 애로우 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004201",
+     "skillName": "힐 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:bow-master:400004309",
+   "tier": "fifth",
+   "job": "bow-master",
+   "jobName": "보우마스터",
+   "status": "inferred",
+   "core": "폭풍의 시 /파이널 어택 : 활 강화",
+   "members": [
+    {
+     "skillId": "400004309",
+     "skillName": "폭풍의 시 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004302",
+     "skillName": "파이널 어택 : 활 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:bow-master:400004303",
+   "tier": "fifth",
+   "job": "bow-master",
+   "jobName": "보우마스터",
+   "status": "inferred",
+   "core": "애로우 플래터 /언카운터블 애로우 강화",
+   "members": [
+    {
+     "skillId": "400004303",
+     "skillName": "애로우 플래터 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004310",
+     "skillName": "언카운터블 애로우 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:bow-master:3141004",
+   "tier": "sixth",
+   "job": "bow-master",
+   "jobName": "보우마스터",
+   "status": "inferred",
+   "core": "애로우 플래터 /언카운터블 애로우 강화",
+   "members": [
+    {
+     "skillId": "3141004",
+     "skillName": "애로우 플래터 VI",
+     "jobId": "314"
+    },
+    {
+     "skillId": "3141002",
+     "skillName": "언카운터블 애로우 VI",
+     "jobId": "314"
+    }
+   ]
+  },
+  {
+   "key": "fifth:bow-master:400004305",
+   "tier": "fifth",
+   "job": "bow-master",
+   "jobName": "보우마스터",
+   "status": "inferred",
+   "core": "퀴버 카트리지 /피닉스 강화",
+   "members": [
+    {
+     "skillId": "400004305",
+     "skillName": "퀴버 카트리지 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004308",
+     "skillName": "피닉스 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:bow-master:3141005",
+   "tier": "sixth",
+   "job": "bow-master",
+   "jobName": "보우마스터",
+   "status": "inferred",
+   "core": "퀴버 카트리지 /피닉스 강화",
+   "members": [
+    {
+     "skillId": "3141005",
+     "skillName": "퀴버 카트리지 VI",
+     "jobId": "314"
+    },
+    {
+     "skillId": "3141012",
+     "skillName": "피닉스 VI",
+     "jobId": "314"
+    }
+   ]
+  },
+  {
+   "key": "fifth:bow-master:400004311",
+   "tier": "fifth",
+   "job": "bow-master",
+   "jobName": "보우마스터",
+   "status": "inferred",
+   "core": "윈드 오브 프레이 /플레시 미라주 강화",
+   "members": [
+    {
+     "skillId": "400004311",
+     "skillName": "윈드 오브 프레이 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004304",
+     "skillName": "플레시 미라주 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:bow-master:3141015",
+   "tier": "sixth",
+   "job": "bow-master",
+   "jobName": "보우마스터",
+   "status": "inferred",
+   "core": "윈드 오브 프레이 /플레시 미라주 강화",
+   "members": [
+    {
+     "skillId": "3141015",
+     "skillName": "윈드 오브 프레이 VI",
+     "jobId": "314"
+    },
+    {
+     "skillId": "3141013",
+     "skillName": "플레시 미라주 VI",
+     "jobId": "314"
+    }
+   ]
+  },
+  {
+   "key": "fifth:bow-master:400004301",
+   "tier": "fifth",
+   "job": "bow-master",
+   "jobName": "보우마스터",
+   "status": "inferred",
+   "core": "바람의 시 /애로우 블로우 강화",
+   "members": [
+    {
+     "skillId": "400004301",
+     "skillName": "바람의 시 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004300",
+     "skillName": "애로우 블로우 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:marksman:3241000",
+   "tier": "sixth",
+   "job": "marksman",
+   "jobName": "신궁",
+   "status": "rep_pending",
+   "core": "스나이핑 /인핸스 스나이핑 강화",
+   "members": [
+    {
+     "skillId": "3241000",
+     "skillName": "스나이핑 VI",
+     "jobId": "324"
+    },
+    {
+     "skillId": "3241001",
+     "skillName": "인핸스 스나이핑 VI",
+     "jobId": "324"
+    }
+   ]
+  },
+  {
+   "key": "sixth:marksman:3241005",
+   "tier": "sixth",
+   "job": "marksman",
+   "jobName": "신궁",
+   "status": "rep_pending",
+   "core": "피어싱 /인핸스 피어싱 강화",
+   "members": [
+    {
+     "skillId": "3241005",
+     "skillName": "피어싱 VI",
+     "jobId": "324"
+    },
+    {
+     "skillId": "3241006",
+     "skillName": "인핸스 피어싱 VI",
+     "jobId": "324"
+    }
+   ]
+  },
+  {
+   "key": "fifth:marksman:400004316",
+   "tier": "fifth",
+   "job": "marksman",
+   "jobName": "신궁",
+   "status": "inferred",
+   "core": "볼트 스위프트 /프리져 강화",
+   "members": [
+    {
+     "skillId": "400004316",
+     "skillName": "볼트 스위프트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004317",
+     "skillName": "프리져 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:marksman:3241013",
+   "tier": "sixth",
+   "job": "marksman",
+   "jobName": "신궁",
+   "status": "inferred",
+   "core": "볼트 스위프트 /프리져 강화",
+   "members": [
+    {
+     "skillId": "3241013",
+     "skillName": "볼트 스위프트 VI",
+     "jobId": "324"
+    },
+    {
+     "skillId": "3241012",
+     "skillName": "프리져 VI",
+     "jobId": "324"
+    }
+   ]
+  },
+  {
+   "key": "fifth:marksman:400004315",
+   "tier": "fifth",
+   "job": "marksman",
+   "jobName": "신궁",
+   "status": "inferred",
+   "core": "파이널 어택 : 석궁 /롱 레인지 트루샷 강화",
+   "members": [
+    {
+     "skillId": "400004315",
+     "skillName": "파이널 어택 : 석궁 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004322",
+     "skillName": "롱 레인지 트루샷 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:pathfinder:3341000",
+   "tier": "sixth",
+   "job": "pathfinder",
+   "jobName": "패스파인더",
+   "status": "rep_pending",
+   "core": "카디널 블래스트 /에디셔널 블래스트 강화",
+   "members": [
+    {
+     "skillId": "3341000",
+     "skillName": "카디널 블래스트 VI",
+     "jobId": "334"
+    },
+    {
+     "skillId": "3341002",
+     "skillName": "에디셔널 블래스트 VI",
+     "jobId": "334"
+    }
+   ]
+  },
+  {
+   "key": "sixth:pathfinder:3341004",
+   "tier": "sixth",
+   "job": "pathfinder",
+   "jobName": "패스파인더",
+   "status": "rep_pending",
+   "core": "카디널 디스차지 /에디셔널 디스차지 강화",
+   "members": [
+    {
+     "skillId": "3341004",
+     "skillName": "카디널 디스차지 VI",
+     "jobId": "334"
+    },
+    {
+     "skillId": "3341005",
+     "skillName": "에디셔널 디스차지 VI",
+     "jobId": "334"
+    }
+   ]
+  },
+  {
+   "key": "fifth:pathfinder:400004332",
+   "tier": "fifth",
+   "job": "pathfinder",
+   "jobName": "패스파인더",
+   "status": "inferred",
+   "core": "엣지 오브 레조넌스 /카디널 트랜지션 /에인션트 아스트라 강화",
+   "members": [
+    {
+     "skillId": "400004332",
+     "skillName": "엣지 오브 레조넌스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004328",
+     "skillName": "카디널 트랜지션 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004334",
+     "skillName": "에인션트 아스트라 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:pathfinder:3341006",
+   "tier": "sixth",
+   "job": "pathfinder",
+   "jobName": "패스파인더",
+   "status": "inferred",
+   "core": "엣지 오브 레조넌스 /카디널 트랜지션 /에인션트 아스트라 강화",
+   "members": [
+    {
+     "skillId": "3341006",
+     "skillName": "엣지 오브 레조넌스 VI",
+     "jobId": "334"
+    },
+    {
+     "skillId": "3341008",
+     "skillName": "카디널 트랜지션 VI",
+     "jobId": "334"
+    },
+    {
+     "skillId": "3341010",
+     "skillName": "에인션트 아스트라 VI",
+     "jobId": "334"
+    }
+   ]
+  },
+  {
+   "key": "fifth:pathfinder:400004333",
+   "tier": "fifth",
+   "job": "pathfinder",
+   "jobName": "패스파인더",
+   "status": "inferred",
+   "core": "콤보 어썰트 /레이븐 강화",
+   "members": [
+    {
+     "skillId": "400004333",
+     "skillName": "콤보 어썰트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004329",
+     "skillName": "레이븐 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:pathfinder:3341016",
+   "tier": "sixth",
+   "job": "pathfinder",
+   "jobName": "패스파인더",
+   "status": "inferred",
+   "core": "콤보 어썰트 /레이븐 강화",
+   "members": [
+    {
+     "skillId": "3341016",
+     "skillName": "콤보 어썰트 VI",
+     "jobId": "334"
+    },
+    {
+     "skillId": "3341024",
+     "skillName": "레이븐 VI",
+     "jobId": "334"
+    }
+   ]
+  },
+  {
+   "key": "fifth:night-lord:400004659",
+   "tier": "fifth",
+   "job": "night-lord",
+   "jobName": "나이트로드",
+   "status": "inferred",
+   "core": "쇼다운 챌린지 /다크 플레어 강화",
+   "members": [
+    {
+     "skillId": "400004659",
+     "skillName": "쇼다운 챌린지 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004654",
+     "skillName": "다크 플레어 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:night-lord:4141005",
+   "tier": "sixth",
+   "job": "night-lord",
+   "jobName": "나이트로드",
+   "status": "inferred",
+   "core": "쇼다운 챌린지 /다크 플레어 강화",
+   "members": [
+    {
+     "skillId": "4141005",
+     "skillName": "쇼다운 챌린지 VI",
+     "jobId": "414"
+    },
+    {
+     "skillId": "4141007",
+     "skillName": "다크 플레어 VI",
+     "jobId": "414"
+    }
+   ]
+  },
+  {
+   "key": "fifth:night-lord:400004660",
+   "tier": "fifth",
+   "job": "night-lord",
+   "jobName": "나이트로드",
+   "status": "inferred",
+   "core": "포 시즌 /써든레이드 강화",
+   "members": [
+    {
+     "skillId": "400004660",
+     "skillName": "포 시즌 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004658",
+     "skillName": "써든레이드 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:night-lord:4141009",
+   "tier": "sixth",
+   "job": "night-lord",
+   "jobName": "나이트로드",
+   "status": "inferred",
+   "core": "포 시즌 /써든레이드 강화",
+   "members": [
+    {
+     "skillId": "4141009",
+     "skillName": "포 시즌 VI",
+     "jobId": "414"
+    },
+    {
+     "skillId": "4141008",
+     "skillName": "써든레이드 VI",
+     "jobId": "414"
+    }
+   ]
+  },
+  {
+   "key": "fifth:night-lord:400004655",
+   "tier": "fifth",
+   "job": "night-lord",
+   "jobName": "나이트로드",
+   "status": "inferred",
+   "core": "트리플 스로우 /슈리켄 챌린지 강화",
+   "members": [
+    {
+     "skillId": "400004655",
+     "skillName": "트리플 스로우 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004656",
+     "skillName": "슈리켄 챌린지 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:night-lord:400004653",
+   "tier": "fifth",
+   "job": "night-lord",
+   "jobName": "나이트로드",
+   "status": "inferred",
+   "core": "윈드 탈리스만 /슈리켄 버스트 강화",
+   "members": [
+    {
+     "skillId": "400004653",
+     "skillName": "윈드 탈리스만 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004652",
+     "skillName": "슈리켄 버스트 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:shadower:400004665",
+   "tier": "fifth",
+   "job": "shadower",
+   "jobName": "섀도어",
+   "status": "inferred",
+   "core": "다크 플레어 /크루얼 스탭 강화",
+   "members": [
+    {
+     "skillId": "400004665",
+     "skillName": "다크 플레어 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004667",
+     "skillName": "크루얼 스탭 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:shadower:4241012",
+   "tier": "sixth",
+   "job": "shadower",
+   "jobName": "섀도어",
+   "status": "inferred",
+   "core": "다크 플레어 /크루얼 스탭 강화",
+   "members": [
+    {
+     "skillId": "4241012",
+     "skillName": "다크 플레어 VI",
+     "jobId": "424"
+    },
+    {
+     "skillId": "4241011",
+     "skillName": "크루얼 스탭 VI",
+     "jobId": "424"
+    }
+   ]
+  },
+  {
+   "key": "fifth:shadower:400004668",
+   "tier": "fifth",
+   "job": "shadower",
+   "jobName": "섀도어",
+   "status": "inferred",
+   "core": "써든레이드 /베일 오브 섀도우 강화",
+   "members": [
+    {
+     "skillId": "400004668",
+     "skillName": "써든레이드 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004669",
+     "skillName": "베일 오브 섀도우 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:shadower:4241015",
+   "tier": "sixth",
+   "job": "shadower",
+   "jobName": "섀도어",
+   "status": "inferred",
+   "core": "써든레이드 /베일 오브 섀도우 강화",
+   "members": [
+    {
+     "skillId": "4241015",
+     "skillName": "써든레이드 VI",
+     "jobId": "424"
+    },
+    {
+     "skillId": "4241013",
+     "skillName": "베일 오브 섀도우 VI",
+     "jobId": "424"
+    }
+   ]
+  },
+  {
+   "key": "fifth:dual-blader:400004680",
+   "tier": "fifth",
+   "job": "dual-blader",
+   "jobName": "듀얼블레이더",
+   "status": "inferred",
+   "core": "팬텀 블로우 /파이널 컷 강화",
+   "members": [
+    {
+     "skillId": "400004680",
+     "skillName": "팬텀 블로우 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004678",
+     "skillName": "파이널 컷 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:dual-blader:400004679",
+   "tier": "fifth",
+   "job": "dual-blader",
+   "jobName": "듀얼블레이더",
+   "status": "inferred",
+   "core": "블레이드 퓨리 /써든레이드 강화",
+   "members": [
+    {
+     "skillId": "400004679",
+     "skillName": "블레이드 퓨리 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004681",
+     "skillName": "써든레이드 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:dual-blader:4361003",
+   "tier": "sixth",
+   "job": "dual-blader",
+   "jobName": "듀얼블레이더",
+   "status": "inferred",
+   "core": "블레이드 퓨리 /써든레이드 강화",
+   "members": [
+    {
+     "skillId": "4361003",
+     "skillName": "블레이드 퓨리 VI",
+     "jobId": "436"
+    },
+    {
+     "skillId": "4361005",
+     "skillName": "써든레이드 VI",
+     "jobId": "436"
+    }
+   ]
+  },
+  {
+   "key": "fifth:dual-blader:400004675",
+   "tier": "fifth",
+   "job": "dual-blader",
+   "jobName": "듀얼블레이더",
+   "status": "inferred",
+   "core": "플라잉 어썰터 /블러디 스톰 /사슬지옥 /블레이드 어센션 강화",
+   "members": [
+    {
+     "skillId": "400004675",
+     "skillName": "플라잉 어썰터 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004676",
+     "skillName": "블러디 스톰 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004677",
+     "skillName": "사슬지옥 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004674",
+     "skillName": "블레이드 어센션 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:dual-blader:400004670",
+   "tier": "fifth",
+   "job": "dual-blader",
+   "jobName": "듀얼블레이더",
+   "status": "inferred",
+   "core": "샤프 슬래시 /페이탈 블로우 /슬래시 스톰 강화",
+   "members": [
+    {
+     "skillId": "400004670",
+     "skillName": "샤프 슬래시 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004672",
+     "skillName": "페이탈 블로우 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004673",
+     "skillName": "슬래시 스톰 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:viper:5141008",
+   "tier": "sixth",
+   "job": "viper",
+   "jobName": "바이퍼",
+   "status": "rep_pending",
+   "core": "씨 서펜트 버스트 /서펜트 어썰트 강화",
+   "members": [
+    {
+     "skillId": "5141008",
+     "skillName": "씨 서펜트 버스트 VI",
+     "jobId": "514"
+    },
+    {
+     "skillId": "5141013",
+     "skillName": "서펜트 어썰트 VI",
+     "jobId": "514"
+    }
+   ]
+  },
+  {
+   "key": "fifth:viper:400004779",
+   "tier": "fifth",
+   "job": "viper",
+   "jobName": "바이퍼",
+   "status": "inferred",
+   "core": "씨 서펜트 인레이지 /서펜트 어썰트 인레이지 /전함 노틸러스 강화",
+   "members": [
+    {
+     "skillId": "400004779",
+     "skillName": "씨 서펜트 인레이지/서펜트 어썰트 인레이지 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004782",
+     "skillName": "전함 노틸러스 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:viper:5141006",
+   "tier": "sixth",
+   "job": "viper",
+   "jobName": "바이퍼",
+   "status": "inferred",
+   "core": "씨 서펜트 인레이지 /서펜트 어썰트 인레이지 /전함 노틸러스 강화",
+   "members": [
+    {
+     "skillId": "5141006",
+     "skillName": "씨 서펜트 인레이지 VI",
+     "jobId": "514"
+    },
+    {
+     "skillId": "5141014",
+     "skillName": "서펜트 어썰트 인레이지 VI",
+     "jobId": "514"
+    },
+    {
+     "skillId": "5141009",
+     "skillName": "전함 노틸러스 VI",
+     "jobId": "514"
+    }
+   ]
+  },
+  {
+   "key": "fifth:viper:400004778",
+   "tier": "fifth",
+   "job": "viper",
+   "jobName": "바이퍼",
+   "status": "inferred",
+   "core": "스크류 펀치 /터닝 킥 강화",
+   "members": [
+    {
+     "skillId": "400004778",
+     "skillName": "스크류 펀치 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004777",
+     "skillName": "터닝 킥 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:captain:400004792",
+   "tier": "fifth",
+   "job": "captain",
+   "jobName": "캡틴",
+   "status": "inferred",
+   "core": "래피드 파이어 /캡틴 디그니티 강화",
+   "members": [
+    {
+     "skillId": "400004792",
+     "skillName": "래피드 파이어 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004796",
+     "skillName": "캡틴 디그니티 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:captain:400004797",
+   "tier": "fifth",
+   "job": "captain",
+   "jobName": "캡틴",
+   "status": "inferred",
+   "core": "배틀쉽 봄버 /시즈 봄버 /봄바드 템페스트 강화",
+   "members": [
+    {
+     "skillId": "400004797",
+     "skillName": "배틀쉽 봄버 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004791",
+     "skillName": "시즈 봄버 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004798",
+     "skillName": "봄바드 템페스트 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:captain:5241002",
+   "tier": "sixth",
+   "job": "captain",
+   "jobName": "캡틴",
+   "status": "inferred",
+   "core": "배틀쉽 봄버 /시즈 봄버 /봄바드 템페스트 강화",
+   "members": [
+    {
+     "skillId": "5241002",
+     "skillName": "배틀쉽 봄버 VI",
+     "jobId": "524"
+    },
+    {
+     "skillId": "5241015",
+     "skillName": "시즈 봄버 VI",
+     "jobId": "524"
+    },
+    {
+     "skillId": "5241009",
+     "skillName": "봄바드 템페스트 VI",
+     "jobId": "524"
+    }
+   ]
+  },
+  {
+   "key": "fifth:captain:400004794",
+   "tier": "fifth",
+   "job": "captain",
+   "jobName": "캡틴",
+   "status": "inferred",
+   "core": "헤드 샷 /퍼실레이드 강화",
+   "members": [
+    {
+     "skillId": "400004794",
+     "skillName": "헤드 샷 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004795",
+     "skillName": "퍼실레이드 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:captain:5241005",
+   "tier": "sixth",
+   "job": "captain",
+   "jobName": "캡틴",
+   "status": "inferred",
+   "core": "헤드 샷 /퍼실레이드 강화",
+   "members": [
+    {
+     "skillId": "5241005",
+     "skillName": "헤드 샷 VI",
+     "jobId": "524"
+    },
+    {
+     "skillId": "5241007",
+     "skillName": "퍼실레이드 VI",
+     "jobId": "524"
+    }
+   ]
+  },
+  {
+   "key": "fifth:captain:400004786",
+   "tier": "fifth",
+   "job": "captain",
+   "jobName": "캡틴",
+   "status": "inferred",
+   "core": "서먼 크루 /스트레인지 봄 /전함 노틸러스 강화",
+   "members": [
+    {
+     "skillId": "400004786",
+     "skillName": "서먼 크루 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004800",
+     "skillName": "스트레인지 봄 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004793",
+     "skillName": "전함 노틸러스 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:captain:5241010",
+   "tier": "sixth",
+   "job": "captain",
+   "jobName": "캡틴",
+   "status": "inferred",
+   "core": "서먼 크루 /스트레인지 봄 /전함 노틸러스 강화",
+   "members": [
+    {
+     "skillId": "5241010",
+     "skillName": "서먼 크루 VI",
+     "jobId": "524"
+    },
+    {
+     "skillId": "5241017",
+     "skillName": "스트레인지 봄 VI",
+     "jobId": "524"
+    },
+    {
+     "skillId": "5241018",
+     "skillName": "전함 노틸러스 VI",
+     "jobId": "524"
+    }
+   ]
+  },
+  {
+   "key": "fifth:captain:400004785",
+   "tier": "fifth",
+   "job": "captain",
+   "jobName": "캡틴",
+   "status": "inferred",
+   "core": "백스텝샷 /더블 배럴 샷 강화",
+   "members": [
+    {
+     "skillId": "400004785",
+     "skillName": "백스텝샷 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004788",
+     "skillName": "더블 배럴 샷 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:captain:400004799",
+   "tier": "fifth",
+   "job": "captain",
+   "jobName": "캡틴",
+   "status": "inferred",
+   "core": "컨티뉴얼 에이밍 /불릿 스매시 /매그넘 샷 강화",
+   "members": [
+    {
+     "skillId": "400004799",
+     "skillName": "컨티뉴얼 에이밍 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004790",
+     "skillName": "불릿 스매시 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004784",
+     "skillName": "매그넘 샷 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:cannon-master:400004811",
+   "tier": "fifth",
+   "job": "cannon-master",
+   "jobName": "캐논마스터",
+   "status": "inferred",
+   "core": "캐논 바주카 /마그네틱 앵커 /전함 노틸러스 /미니 캐논볼 강화",
+   "members": [
+    {
+     "skillId": "400004811",
+     "skillName": "캐논 바주카 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004813",
+     "skillName": "마그네틱 앵커 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004812",
+     "skillName": "전함 노틸러스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004810",
+     "skillName": "미니 캐논볼 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:cannon-master:5341001",
+   "tier": "sixth",
+   "job": "cannon-master",
+   "jobName": "캐논마스터",
+   "status": "inferred",
+   "core": "캐논 바주카 /마그네틱 앵커 /전함 노틸러스 /미니 캐논볼 강화",
+   "members": [
+    {
+     "skillId": "5341001",
+     "skillName": "캐논 바주카 VI",
+     "jobId": "534"
+    },
+    {
+     "skillId": "5341005",
+     "skillName": "마그네틱 앵커 VI",
+     "jobId": "534"
+    },
+    {
+     "skillId": "5341006",
+     "skillName": "전함 노틸러스 VI",
+     "jobId": "534"
+    },
+    {
+     "skillId": "5341002",
+     "skillName": "미니 캐논볼 VI",
+     "jobId": "534"
+    }
+   ]
+  },
+  {
+   "key": "fifth:cannon-master:400004809",
+   "tier": "fifth",
+   "job": "cannon-master",
+   "jobName": "캐논마스터",
+   "status": "inferred",
+   "core": "몽키 퓨리어스 /서포트 몽키 강화",
+   "members": [
+    {
+     "skillId": "400004809",
+     "skillName": "몽키 퓨리어스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004814",
+     "skillName": "서포트 몽키 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:cannon-master:5341012",
+   "tier": "sixth",
+   "job": "cannon-master",
+   "jobName": "캐논마스터",
+   "status": "inferred",
+   "core": "몽키 퓨리어스 /서포트 몽키 강화",
+   "members": [
+    {
+     "skillId": "5341012",
+     "skillName": "몽키 퓨리어스 VI",
+     "jobId": "534"
+    },
+    {
+     "skillId": "5341009",
+     "skillName": "서포트 몽키 VI",
+     "jobId": "534"
+    }
+   ]
+  },
+  {
+   "key": "fifth:cannon-master:400004806",
+   "tier": "fifth",
+   "job": "cannon-master",
+   "jobName": "캐논마스터",
+   "status": "inferred",
+   "core": "몽키 러쉬붐 /슬러그 샷 /캐논 스파이크 강화",
+   "members": [
+    {
+     "skillId": "400004806",
+     "skillName": "몽키 러쉬붐 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004805",
+     "skillName": "슬러그 샷 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004808",
+     "skillName": "캐논 스파이크 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:cannon-master:400004801",
+   "tier": "fifth",
+   "job": "cannon-master",
+   "jobName": "캐논마스터",
+   "status": "inferred",
+   "core": "캐논 스플래셔 /기간틱 백스텝 /펀칭 캐논 강화",
+   "members": [
+    {
+     "skillId": "400004801",
+     "skillName": "캐논 스플래셔 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004803",
+     "skillName": "기간틱 백스텝 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004802",
+     "skillName": "펀칭 캐논 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:soul-master:11141200",
+   "tier": "sixth",
+   "job": "soul-master",
+   "jobName": "소울마스터",
+   "status": "rep_pending",
+   "core": "솔라 슬래시 /루나 디바이드 강화",
+   "members": [
+    {
+     "skillId": "11141200",
+     "skillName": "솔라 슬래시 VI",
+     "jobId": "1114"
+    },
+    {
+     "skillId": "11141100",
+     "skillName": "루나 디바이드 VI",
+     "jobId": "1114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:soul-master:400004043",
+   "tier": "fifth",
+   "job": "soul-master",
+   "jobName": "소울마스터",
+   "status": "inferred",
+   "core": "소울 페네트레이션 /코스믹 매터 강화",
+   "members": [
+    {
+     "skillId": "400004043",
+     "skillName": "소울 페네트레이션 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004037",
+     "skillName": "코스믹 매터 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:flame-wizard:400004215",
+   "tier": "fifth",
+   "job": "flame-wizard",
+   "jobName": "플레임위자드",
+   "status": "inferred",
+   "core": "오비탈 익스플로젼 /피닉스 드라이브 강화",
+   "members": [
+    {
+     "skillId": "400004215",
+     "skillName": "오비탈 익스플로젼 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004222",
+     "skillName": "피닉스 드라이브 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:flame-wizard:12140015",
+   "tier": "sixth",
+   "job": "flame-wizard",
+   "jobName": "플레임위자드",
+   "status": "inferred",
+   "core": "오비탈 익스플로젼 /피닉스 드라이브 강화",
+   "members": [
+    {
+     "skillId": "12140015",
+     "skillName": "오비탈 익스플로젼 VI",
+     "jobId": "1214"
+    },
+    {
+     "skillId": "12141010",
+     "skillName": "피닉스 드라이브 VI",
+     "jobId": "1214"
+    }
+   ]
+  },
+  {
+   "key": "fifth:flame-wizard:400004220",
+   "tier": "fifth",
+   "job": "flame-wizard",
+   "jobName": "플레임위자드",
+   "status": "inferred",
+   "core": "인페르노라이즈 /카타클리즘 강화",
+   "members": [
+    {
+     "skillId": "400004220",
+     "skillName": "인페르노라이즈 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004221",
+     "skillName": "카타클리즘 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:flame-wizard:400004216",
+   "tier": "fifth",
+   "job": "flame-wizard",
+   "jobName": "플레임위자드",
+   "status": "inferred",
+   "core": "플레임 템페스타 /마엘스트롬 강화",
+   "members": [
+    {
+     "skillId": "400004216",
+     "skillName": "플레임 템페스타 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004218",
+     "skillName": "마엘스트롬 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:flame-wizard:400004213",
+   "tier": "fifth",
+   "job": "flame-wizard",
+   "jobName": "플레임위자드",
+   "status": "inferred",
+   "core": "플레임 바이트 /플레임 볼텍스 강화",
+   "members": [
+    {
+     "skillId": "400004213",
+     "skillName": "플레임 바이트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004214",
+     "skillName": "플레임 볼텍스 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:wind-breaker:400004336",
+   "tier": "fifth",
+   "job": "wind-breaker",
+   "jobName": "윈드브레이커",
+   "status": "inferred",
+   "core": "페어리 턴 /스톰 브링어 /몬순 강화",
+   "members": [
+    {
+     "skillId": "400004336",
+     "skillName": "페어리 턴 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004345",
+     "skillName": "스톰 브링어 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004344",
+     "skillName": "몬순 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:wind-breaker:13141004",
+   "tier": "sixth",
+   "job": "wind-breaker",
+   "jobName": "윈드브레이커",
+   "status": "inferred",
+   "core": "페어리 턴 /스톰 브링어 /몬순 강화",
+   "members": [
+    {
+     "skillId": "13141004",
+     "skillName": "페어리 턴 VI",
+     "jobId": "1314"
+    },
+    {
+     "skillId": "13141003",
+     "skillName": "스톰 브링어 VI",
+     "jobId": "1314"
+    },
+    {
+     "skillId": "13141005",
+     "skillName": "몬순 VI",
+     "jobId": "1314"
+    }
+   ]
+  },
+  {
+   "key": "fifth:wind-breaker:400004341",
+   "tier": "fifth",
+   "job": "wind-breaker",
+   "jobName": "윈드브레이커",
+   "status": "inferred",
+   "core": "핀포인트 피어스 /서리바람의 군무 강화",
+   "members": [
+    {
+     "skillId": "400004341",
+     "skillName": "핀포인트 피어스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004340",
+     "skillName": "서리바람의 군무 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:wind-breaker:400004337",
+   "tier": "fifth",
+   "job": "wind-breaker",
+   "jobName": "윈드브레이커",
+   "status": "inferred",
+   "core": "거스트 샷 /스파이럴 볼텍스 /브리즈 애로우 강화",
+   "members": [
+    {
+     "skillId": "400004337",
+     "skillName": "거스트 샷 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004343",
+     "skillName": "스파이럴 볼텍스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004335",
+     "skillName": "브리즈 애로우 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:night-walker:400004686",
+   "tier": "fifth",
+   "job": "night-walker",
+   "jobName": "나이트워커",
+   "status": "inferred",
+   "core": "쉐도우 배트 /래버너스 배트 강화",
+   "members": [
+    {
+     "skillId": "400004686",
+     "skillName": "쉐도우 배트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004687",
+     "skillName": "래버너스 배트 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:night-walker:14141004",
+   "tier": "sixth",
+   "job": "night-walker",
+   "jobName": "나이트워커",
+   "status": "inferred",
+   "core": "쉐도우 배트 /래버너스 배트 강화",
+   "members": [
+    {
+     "skillId": "14141004",
+     "skillName": "쉐도우 배트 VI",
+     "jobId": "1414"
+    },
+    {
+     "skillId": "14141012",
+     "skillName": "래버너스 배트 VI",
+     "jobId": "1414"
+    }
+   ]
+  },
+  {
+   "key": "fifth:night-walker:400004692",
+   "tier": "fifth",
+   "job": "night-walker",
+   "jobName": "나이트워커",
+   "status": "inferred",
+   "core": "다크니스 오멘 /쉐도우 스티치 강화",
+   "members": [
+    {
+     "skillId": "400004692",
+     "skillName": "다크니스 오멘 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004693",
+     "skillName": "쉐도우 스티치 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:night-walker:400004688",
+   "tier": "fifth",
+   "job": "night-walker",
+   "jobName": "나이트워커",
+   "status": "inferred",
+   "core": "트리플 스로우 /스타더스트 /쿼드러플 스로우 강화",
+   "members": [
+    {
+     "skillId": "400004688",
+     "skillName": "트리플 스로우 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004690",
+     "skillName": "스타더스트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004689",
+     "skillName": "쿼드러플 스로우 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:striker:400004824",
+   "tier": "fifth",
+   "job": "striker",
+   "jobName": "스트라이커",
+   "status": "inferred",
+   "core": "질풍 /해신강림 강화",
+   "members": [
+    {
+     "skillId": "400004824",
+     "skillName": "질풍 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004828",
+     "skillName": "해신강림 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:striker:400004820",
+   "tier": "fifth",
+   "job": "striker",
+   "jobName": "스트라이커",
+   "status": "inferred",
+   "core": "파도 /해파 /회축 강화",
+   "members": [
+    {
+     "skillId": "400004820",
+     "skillName": "파도 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004821",
+     "skillName": "해파 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004819",
+     "skillName": "회축 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:striker:400004822",
+   "tier": "fifth",
+   "job": "striker",
+   "jobName": "스트라이커",
+   "status": "inferred",
+   "core": "승천 /뇌성 강화",
+   "members": [
+    {
+     "skillId": "400004822",
+     "skillName": "승천 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004823",
+     "skillName": "뇌성 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:striker:400004818",
+   "tier": "fifth",
+   "job": "striker",
+   "jobName": "스트라이커",
+   "status": "inferred",
+   "core": "섬광 /충아 강화",
+   "members": [
+    {
+     "skillId": "400004818",
+     "skillName": "섬광 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004817",
+     "skillName": "충아 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:mikhail:400004048",
+   "tier": "fifth",
+   "job": "mikhail",
+   "jobName": "미하일",
+   "status": "inferred",
+   "core": "오펜시브 디펜스 /소울 마제스티 강화",
+   "members": [
+    {
+     "skillId": "400004048",
+     "skillName": "오펜시브 디펜스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004053",
+     "skillName": "소울 마제스티 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:mikhail:51141016",
+   "tier": "sixth",
+   "job": "mikhail",
+   "jobName": "미하일",
+   "status": "inferred",
+   "core": "오펜시브 디펜스 /소울 마제스티 강화",
+   "members": [
+    {
+     "skillId": "51141016",
+     "skillName": "오펜시브 디펜스 VI",
+     "jobId": "5114"
+    },
+    {
+     "skillId": "51141019",
+     "skillName": "소울 마제스티 VI",
+     "jobId": "5114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:mikhail:400004056",
+   "tier": "fifth",
+   "job": "mikhail",
+   "jobName": "미하일",
+   "status": "inferred",
+   "core": "데들리 차지 /인스톨 실드 강화",
+   "members": [
+    {
+     "skillId": "400004056",
+     "skillName": "데들리 차지 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004052",
+     "skillName": "인스톨 실드 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:mikhail:51141013",
+   "tier": "sixth",
+   "job": "mikhail",
+   "jobName": "미하일",
+   "status": "inferred",
+   "core": "데들리 차지 /인스톨 실드 강화",
+   "members": [
+    {
+     "skillId": "51141013",
+     "skillName": "데들리 차지 VI",
+     "jobId": "5114"
+    },
+    {
+     "skillId": "51141015",
+     "skillName": "인스톨 실드 VI",
+     "jobId": "5114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:mikhail:400004049",
+   "tier": "fifth",
+   "job": "mikhail",
+   "jobName": "미하일",
+   "status": "inferred",
+   "core": "소울 어썰트 /소울 릴리즈 강화",
+   "members": [
+    {
+     "skillId": "400004049",
+     "skillName": "소울 어썰트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004051",
+     "skillName": "소울 릴리즈 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:aran:400004061",
+   "tier": "fifth",
+   "job": "aran",
+   "jobName": "아란",
+   "status": "inferred",
+   "core": "파이널 어택 /아드레날린 부스트 /아드레날린 맥시멈 /프로즌 그라운드 강화",
+   "members": [
+    {
+     "skillId": "400004061",
+     "skillName": "파이널 어택 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004064",
+     "skillName": "아드레날린 부스트/아드레날린 맥시멈 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004059",
+     "skillName": "프로즌 그라운드 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:aran:21140012",
+   "tier": "sixth",
+   "job": "aran",
+   "jobName": "아란",
+   "status": "inferred",
+   "core": "파이널 어택 /아드레날린 부스트 /아드레날린 맥시멈 /프로즌 그라운드 강화",
+   "members": [
+    {
+     "skillId": "21140012",
+     "skillName": "파이널 어택 VI",
+     "jobId": "2114"
+    },
+    {
+     "skillId": "21141014",
+     "skillName": "아드레날린 맥시멈 VI",
+     "jobId": "2114"
+    },
+    {
+     "skillId": "21141013",
+     "skillName": "프로즌 그라운드 VI",
+     "jobId": "2114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:aran:400004063",
+   "tier": "fifth",
+   "job": "aran",
+   "jobName": "아란",
+   "status": "inferred",
+   "core": "저지먼트 /글레이셜 프리즌 /스매시 스윙 강화",
+   "members": [
+    {
+     "skillId": "400004063",
+     "skillName": "저지먼트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004068",
+     "skillName": "글레이셜 프리즌 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004058",
+     "skillName": "스매쉬 스윙 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:evan:400004229",
+   "tier": "fifth",
+   "job": "evan",
+   "jobName": "에반",
+   "status": "inferred",
+   "core": "드래곤 브레스 /드래곤 스위프트 /드래곤 다이브 /드래곤 마스터 강화",
+   "members": [
+    {
+     "skillId": "400004229",
+     "skillName": "드래곤 브레스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004227",
+     "skillName": "드래곤 스위프트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004228",
+     "skillName": "드래곤 다이브 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004241",
+     "skillName": "드래곤 마스터 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:evan:22201011",
+   "tier": "sixth",
+   "job": "evan",
+   "jobName": "에반",
+   "status": "inferred",
+   "core": "드래곤 브레스 /드래곤 스위프트 /드래곤 다이브 /드래곤 마스터 강화",
+   "members": [
+    {
+     "skillId": "22201011",
+     "skillName": "드래곤 브레스 VI",
+     "jobId": "2220"
+    },
+    {
+     "skillId": "22201003",
+     "skillName": "드래곤 스위프트 VI",
+     "jobId": "2220"
+    },
+    {
+     "skillId": "22201007",
+     "skillName": "드래곤 다이브 VI",
+     "jobId": "2220"
+    }
+   ]
+  },
+  {
+   "key": "fifth:evan:400004240",
+   "tier": "fifth",
+   "job": "evan",
+   "jobName": "에반",
+   "status": "inferred",
+   "core": "다크 포그 /마법 잔해 /드래곤 스파킹 강화",
+   "members": [
+    {
+     "skillId": "400004240",
+     "skillName": "다크 포그 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004226",
+     "skillName": "마법 잔해 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004225",
+     "skillName": "드래곤 스파킹 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:evan:22201015",
+   "tier": "sixth",
+   "job": "evan",
+   "jobName": "에반",
+   "status": "inferred",
+   "core": "다크 포그 /마법 잔해 /드래곤 스파킹 강화",
+   "members": [
+    {
+     "skillId": "22201015",
+     "skillName": "마법 잔해 VI",
+     "jobId": "2220"
+    },
+    {
+     "skillId": "22200016",
+     "skillName": "드래곤 스파킹 VI",
+     "jobId": "2220"
+    }
+   ]
+  },
+  {
+   "key": "fifth:luminous:400004254",
+   "tier": "fifth",
+   "job": "luminous",
+   "jobName": "루미너스",
+   "status": "inferred",
+   "core": "앱솔루트 킬 /데스 사이드 /메모라이즈 강화",
+   "members": [
+    {
+     "skillId": "400004254",
+     "skillName": "앱솔루트 킬 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004250",
+     "skillName": "데스 사이드 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004005",
+     "skillName": "메모라이즈 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:luminous:400004252",
+   "tier": "fifth",
+   "job": "luminous",
+   "jobName": "루미너스",
+   "status": "inferred",
+   "core": "트와일라잇 노바 /샤인 리뎀션 /아마겟돈 강화",
+   "members": [
+    {
+     "skillId": "400004252",
+     "skillName": "트와일라잇 노바 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004248",
+     "skillName": "샤인 리뎀션 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004255",
+     "skillName": "아마겟돈 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:luminous:400004243",
+   "tier": "fifth",
+   "job": "luminous",
+   "jobName": "루미너스",
+   "status": "inferred",
+   "core": "트윙클 플래시 /다크 폴링 /스펙트럴 라이트 /녹스피어 강화",
+   "members": [
+    {
+     "skillId": "400004243",
+     "skillName": "트윙클 플래쉬 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004244",
+     "skillName": "다크 폴링 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004247",
+     "skillName": "스펙트럴 라이트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004249",
+     "skillName": "녹스피어 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:luminous:400004246",
+   "tier": "fifth",
+   "job": "luminous",
+   "jobName": "루미너스",
+   "status": "inferred",
+   "core": "보이드 프레셔 /실피드 랜서 강화",
+   "members": [
+    {
+     "skillId": "400004246",
+     "skillName": "보이드 프레셔 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004245",
+     "skillName": "실피드 랜서 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:mercedes:400004354",
+   "tier": "fifth",
+   "job": "mercedes",
+   "jobName": "메르세데스",
+   "status": "inferred",
+   "core": "리프 토네이도 /레전드리 스피어 /래쓰 오브 엔릴 강화",
+   "members": [
+    {
+     "skillId": "400004354",
+     "skillName": "리프 토네이도 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004359",
+     "skillName": "레전드리 스피어 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004361",
+     "skillName": "래쓰 오브 엔릴 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:mercedes:23141007",
+   "tier": "sixth",
+   "job": "mercedes",
+   "jobName": "메르세데스",
+   "status": "inferred",
+   "core": "리프 토네이도 /레전드리 스피어 /래쓰 오브 엔릴 강화",
+   "members": [
+    {
+     "skillId": "23141007",
+     "skillName": "리프 토네이도 VI",
+     "jobId": "2314"
+    },
+    {
+     "skillId": "23141005",
+     "skillName": "레전드리 스피어 VI",
+     "jobId": "2314"
+    },
+    {
+     "skillId": "23141003",
+     "skillName": "래쓰 오브 엔릴 VI",
+     "jobId": "2314"
+    }
+   ]
+  },
+  {
+   "key": "fifth:mercedes:400004352",
+   "tier": "fifth",
+   "job": "mercedes",
+   "jobName": "메르세데스",
+   "status": "inferred",
+   "core": "스트라이크 듀얼샷 /유니콘 스파이크 /거스트 다이브 강화",
+   "members": [
+    {
+     "skillId": "400004352",
+     "skillName": "스트라이크 듀얼샷 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004356",
+     "skillName": "유니콘 스파이크 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004355",
+     "skillName": "거스트 다이브 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:mercedes:23141010",
+   "tier": "sixth",
+   "job": "mercedes",
+   "jobName": "메르세데스",
+   "status": "inferred",
+   "core": "스트라이크 듀얼샷 /유니콘 스파이크 /거스트 다이브 강화",
+   "members": [
+    {
+     "skillId": "23141010",
+     "skillName": "스트라이크 듀얼샷 VI",
+     "jobId": "2314"
+    },
+    {
+     "skillId": "23141011",
+     "skillName": "유니콘 스파이크 VI",
+     "jobId": "2314"
+    },
+    {
+     "skillId": "23141012",
+     "skillName": "거스트 다이브 VI",
+     "jobId": "2314"
+    }
+   ]
+  },
+  {
+   "key": "fifth:mercedes:400004357",
+   "tier": "fifth",
+   "job": "mercedes",
+   "jobName": "메르세데스",
+   "status": "inferred",
+   "core": "엘리멘탈 나이트 /파이널 어택 : 듀얼보우건 강화",
+   "members": [
+    {
+     "skillId": "400004357",
+     "skillName": "엘리멘탈 나이트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004353",
+     "skillName": "파이널 어택 : 듀얼 보우건 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:mercedes:400004346",
+   "tier": "fifth",
+   "job": "mercedes",
+   "jobName": "메르세데스",
+   "status": "inferred",
+   "core": "스피드 듀얼샷 /크로스 피어싱 강화",
+   "members": [
+    {
+     "skillId": "400004346",
+     "skillName": "스피드 듀얼샷 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004347",
+     "skillName": "크로스 피어싱 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:mercedes:400004348",
+   "tier": "fifth",
+   "job": "mercedes",
+   "jobName": "메르세데스",
+   "status": "inferred",
+   "core": "차지 드라이브 /파이널 샷 /하이킥 데몰리션 /롤링 문썰트 강화",
+   "members": [
+    {
+     "skillId": "400004348",
+     "skillName": "차지 드라이브 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004349",
+     "skillName": "파이널 샷 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004350",
+     "skillName": "하이킥 데몰리션 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004351",
+     "skillName": "롤링 문썰트 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:phantom:400004702",
+   "tier": "fifth",
+   "job": "phantom",
+   "jobName": "팬텀",
+   "status": "inferred",
+   "core": "얼티밋 드라이브 /코트 오브 암즈 /더블 피어싱 강화",
+   "members": [
+    {
+     "skillId": "400004702",
+     "skillName": "얼티밋 드라이브 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004700",
+     "skillName": "코트 오브 암즈 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004695",
+     "skillName": "더블 피어싱 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:phantom:400004705",
+   "tier": "fifth",
+   "job": "phantom",
+   "jobName": "팬텀",
+   "status": "inferred",
+   "core": "로즈 카르트 피날레 /트와일라이트 강화",
+   "members": [
+    {
+     "skillId": "400004705",
+     "skillName": "로즈 카르트 피날레 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004703",
+     "skillName": "트와일라이트 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:phantom:400004697",
+   "tier": "fifth",
+   "job": "phantom",
+   "jobName": "팬텀",
+   "status": "inferred",
+   "core": "브리즈 카르트 /콜 오브 페이트 강화",
+   "members": [
+    {
+     "skillId": "400004697",
+     "skillName": "브리즈 카르트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004696",
+     "skillName": "콜 오브 페이트 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:phantom:400004706",
+   "tier": "fifth",
+   "job": "phantom",
+   "jobName": "팬텀",
+   "status": "inferred",
+   "core": "탤런트 오브 팬텀 시프 I~IV 강화",
+   "members": [
+    {
+     "skillId": "400004706",
+     "skillName": "탤런트 오브 팬텀시프 I 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004707",
+     "skillName": "탤런트 오브 팬텀시프 II 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004708",
+     "skillName": "탤런트 오브 팬텀시프 III 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004709",
+     "skillName": "탤런트 오브 팬텀시프 IV 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:eunwol:400004838",
+   "tier": "fifth",
+   "job": "eunwol",
+   "jobName": "은월",
+   "status": "inferred",
+   "core": "폭류권 /사혼 각인 강화",
+   "members": [
+    {
+     "skillId": "400004838",
+     "skillName": "폭류권 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004840",
+     "skillName": "사혼 각인 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:eunwol:25141003",
+   "tier": "sixth",
+   "job": "eunwol",
+   "jobName": "은월",
+   "status": "inferred",
+   "core": "폭류권 /사혼 각인 강화",
+   "members": [
+    {
+     "skillId": "25141003",
+     "skillName": "폭류권 VI",
+     "jobId": "2514"
+    },
+    {
+     "skillId": "25141006",
+     "skillName": "사혼 각인 VI",
+     "jobId": "2514"
+    }
+   ]
+  },
+  {
+   "key": "fifth:eunwol:400004835",
+   "tier": "fifth",
+   "job": "eunwol",
+   "jobName": "은월",
+   "status": "inferred",
+   "core": "소혼장막 /속박술 강화",
+   "members": [
+    {
+     "skillId": "400004835",
+     "skillName": "소혼 장막 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004836",
+     "skillName": "속박술 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:eunwol:400004841",
+   "tier": "fifth",
+   "job": "eunwol",
+   "jobName": "은월",
+   "status": "inferred",
+   "core": "정령의 화신 /파쇄철조 /환령 강신 강화",
+   "members": [
+    {
+     "skillId": "400004841",
+     "skillName": "정령의 화신 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004831",
+     "skillName": "파쇄철조 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004837",
+     "skillName": "환령 강신 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:eunwol:400004829",
+   "tier": "fifth",
+   "job": "eunwol",
+   "jobName": "은월",
+   "status": "inferred",
+   "core": "섬권 /파력권 /통백권 강화",
+   "members": [
+    {
+     "skillId": "400004829",
+     "skillName": "섬권 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004830",
+     "skillName": "파력권 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004834",
+     "skillName": "통백권 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:blaster:400004098",
+   "tier": "fifth",
+   "job": "blaster",
+   "jobName": "블래스터",
+   "status": "inferred",
+   "core": "매그넘 펀치 /더블 팡 강화",
+   "members": [
+    {
+     "skillId": "400004098",
+     "skillName": "매그넘 펀치 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004103",
+     "skillName": "더블 팡 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:blaster:37141000",
+   "tier": "sixth",
+   "job": "blaster",
+   "jobName": "블래스터",
+   "status": "inferred",
+   "core": "매그넘 펀치 /더블 팡 강화",
+   "members": [
+    {
+     "skillId": "37141000",
+     "skillName": "매그넘 펀치 VI",
+     "jobId": "3714"
+    },
+    {
+     "skillId": "37141001",
+     "skillName": "더블 팡 VI",
+     "jobId": "3714"
+    }
+   ]
+  },
+  {
+   "key": "fifth:blaster:400004107",
+   "tier": "fifth",
+   "job": "blaster",
+   "jobName": "블래스터",
+   "status": "inferred",
+   "core": "쇼크 웨이브 펀치 /블래스트 해머 스매시 /리볼빙 캐논 마스터리 강화",
+   "members": [
+    {
+     "skillId": "400004107",
+     "skillName": "쇼크 웨이브 펀치 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004104",
+     "skillName": "블래스트 해머 스매시 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004100",
+     "skillName": "리볼빙 캐논 마스터리 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:blaster:37141011",
+   "tier": "sixth",
+   "job": "blaster",
+   "jobName": "블래스터",
+   "status": "inferred",
+   "core": "쇼크 웨이브 펀치 /블래스트 해머 스매시 /리볼빙 캐논 마스터리 강화",
+   "members": [
+    {
+     "skillId": "37141011",
+     "skillName": "쇼크 웨이브 펀치 VI",
+     "jobId": "3714"
+    },
+    {
+     "skillId": "37141010",
+     "skillName": "블래스트 해머 스매시 VI",
+     "jobId": "3714"
+    },
+    {
+     "skillId": "37141008",
+     "skillName": "리볼빙 캐논 마스터리 VI",
+     "jobId": "3714"
+    }
+   ]
+  },
+  {
+   "key": "fifth:blaster:400004099",
+   "tier": "fifth",
+   "job": "blaster",
+   "jobName": "블래스터",
+   "status": "inferred",
+   "core": "리볼빙 캐논 /허리케인 믹서 강화",
+   "members": [
+    {
+     "skillId": "400004099",
+     "skillName": "리볼빙 캐논 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004109",
+     "skillName": "허리케인 믹서 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:blaster:37141012",
+   "tier": "sixth",
+   "job": "blaster",
+   "jobName": "블래스터",
+   "status": "inferred",
+   "core": "리볼빙 캐논 /허리케인 믹서 강화",
+   "members": [
+    {
+     "skillId": "37141012",
+     "skillName": "리볼빙 캐논 VI",
+     "jobId": "3714"
+    },
+    {
+     "skillId": "37141015",
+     "skillName": "허리케인 믹서 VI",
+     "jobId": "3714"
+    }
+   ]
+  },
+  {
+   "key": "fifth:blaster:400004111",
+   "tier": "fifth",
+   "job": "blaster",
+   "jobName": "블래스터",
+   "status": "inferred",
+   "core": "하이퍼 매그넘 펀치 /플래시 무브 강화",
+   "members": [
+    {
+     "skillId": "400004111",
+     "skillName": "하이퍼 매그넘 펀치 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004108",
+     "skillName": "플래시 무브 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:blaster:400004110",
+   "tier": "fifth",
+   "job": "blaster",
+   "jobName": "블래스터",
+   "status": "inferred",
+   "core": "리볼빙 벙커 /리프트 프레스 /매그넘 캐논 강화",
+   "members": [
+    {
+     "skillId": "400004110",
+     "skillName": "리볼빙 벙커 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004105",
+     "skillName": "리프트 프레스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004106",
+     "skillName": "매그넘 캐논 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:battle-mage:400004263",
+   "tier": "fifth",
+   "job": "battle-mage",
+   "jobName": "배틀메이지",
+   "status": "inferred",
+   "core": "피니쉬 블로우 /배틀킹 바 강화",
+   "members": [
+    {
+     "skillId": "400004263",
+     "skillName": "피니쉬 블로우 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004265",
+     "skillName": "배틀킹 바 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:battle-mage:32141001",
+   "tier": "sixth",
+   "job": "battle-mage",
+   "jobName": "배틀메이지",
+   "status": "inferred",
+   "core": "피니쉬 블로우 /배틀킹 바 강화",
+   "members": [
+    {
+     "skillId": "32141001",
+     "skillName": "피니쉬 블로우 VI",
+     "jobId": "3214"
+    },
+    {
+     "skillId": "32141002",
+     "skillName": "배틀킹 바 VI",
+     "jobId": "3214"
+    }
+   ]
+  },
+  {
+   "key": "fifth:battle-mage:400004259",
+   "tier": "fifth",
+   "job": "battle-mage",
+   "jobName": "배틀메이지",
+   "status": "inferred",
+   "core": "다크 체인 /배틀 스퍼트 강화",
+   "members": [
+    {
+     "skillId": "400004259",
+     "skillName": "다크 체인 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004261",
+     "skillName": "배틀 스퍼트 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:battle-mage:400004256",
+   "tier": "fifth",
+   "job": "battle-mage",
+   "jobName": "배틀메이지",
+   "status": "inferred",
+   "core": "트리플 블로우 /쿼드 블로우 /데스 블로우 강화",
+   "members": [
+    {
+     "skillId": "400004256",
+     "skillName": "트리플 블로우 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004258",
+     "skillName": "쿼드 블로우 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004260",
+     "skillName": "데스 블로우 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:wild-hunter:400004365",
+   "tier": "fifth",
+   "job": "wild-hunter",
+   "jobName": "와일드헌터",
+   "status": "inferred",
+   "core": "어시스트 : 렌드 클로우 /어시스트 : 팽 스냅 /어시스트 : 스컬 배쉬 강화",
+   "members": [
+    {
+     "skillId": "400004365",
+     "skillName": "어시스트 : 렌드 클로우 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004366",
+     "skillName": "어시스트 : 팽 스냅 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004370",
+     "skillName": "어시스트 : 스컬 배쉬 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:wild-hunter:33140003",
+   "tier": "sixth",
+   "job": "wild-hunter",
+   "jobName": "와일드헌터",
+   "status": "inferred",
+   "core": "어시스트 : 렌드 클로우 /어시스트 : 팽 스냅 /어시스트 : 스컬 배쉬 강화",
+   "members": [
+    {
+     "skillId": "33140003",
+     "skillName": "어시스트 : 렌드 클로우 VI",
+     "jobId": "3314"
+    },
+    {
+     "skillId": "33140004",
+     "skillName": "어시스트 : 팽 스냅 VI",
+     "jobId": "3314"
+    },
+    {
+     "skillId": "33140005",
+     "skillName": "어시스트 : 스컬 배쉬 VI",
+     "jobId": "3314"
+    }
+   ]
+  },
+  {
+   "key": "fifth:wild-hunter:400004374",
+   "tier": "fifth",
+   "job": "wild-hunter",
+   "jobName": "와일드헌터",
+   "status": "inferred",
+   "core": "커맨드 : 알파 서지 /커맨드 : 타이탄 파운스 강화",
+   "members": [
+    {
+     "skillId": "400004374",
+     "skillName": "커맨드 : 알파 서지 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004375",
+     "skillName": "커맨드 : 타이탄 파운스 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:wild-hunter:33141007",
+   "tier": "sixth",
+   "job": "wild-hunter",
+   "jobName": "와일드헌터",
+   "status": "inferred",
+   "core": "커맨드 : 알파 서지 /커맨드 : 타이탄 파운스 강화",
+   "members": [
+    {
+     "skillId": "33141007",
+     "skillName": "커맨드 : 알파 서지 VI",
+     "jobId": "3314"
+    },
+    {
+     "skillId": "33141008",
+     "skillName": "커맨드 : 타이탄 파운스 VI",
+     "jobId": "3314"
+    }
+   ]
+  },
+  {
+   "key": "fifth:wild-hunter:400004367",
+   "tier": "fifth",
+   "job": "wild-hunter",
+   "jobName": "와일드헌터",
+   "status": "inferred",
+   "core": "파이널 어택/트랩 시더 /어시스트 : 어나더 바이트 강화",
+   "members": [
+    {
+     "skillId": "400004367",
+     "skillName": "파이널 어택 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004371",
+     "skillName": "트랩 시더 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004368",
+     "skillName": "어나더 바이트 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:wild-hunter:33140006",
+   "tier": "sixth",
+   "job": "wild-hunter",
+   "jobName": "와일드헌터",
+   "status": "inferred",
+   "core": "파이널 어택/트랩 시더 /어시스트 : 어나더 바이트 강화",
+   "members": [
+    {
+     "skillId": "33140006",
+     "skillName": "파이널 어택 VI",
+     "jobId": "3314"
+    },
+    {
+     "skillId": "33141009",
+     "skillName": "트랩 시더 VI",
+     "jobId": "3314"
+    },
+    {
+     "skillId": "33140011",
+     "skillName": "어나더 바이트 VI",
+     "jobId": "3314"
+    }
+   ]
+  },
+  {
+   "key": "fifth:wild-hunter:400004362",
+   "tier": "fifth",
+   "job": "wild-hunter",
+   "jobName": "와일드헌터",
+   "status": "inferred",
+   "core": "와일드 발칸 : 프로토 /와일드 발칸 : 이그나이트 /와일드 발칸 : 셰터라인 강화",
+   "members": [
+    {
+     "skillId": "400004362",
+     "skillName": "와일드 발칸 : 프로토 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004363",
+     "skillName": "와일드 발칸 : 이그나이트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004364",
+     "skillName": "와일드 발칸 : 셰터라인 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:xenon:400004722",
+   "tier": "fifth",
+   "job": "xenon",
+   "jobName": "제논",
+   "status": "inferred",
+   "core": "트라이앵글 포메이션 /홀로그램 그래피티 : 역장 /컨파인 인탱글 강화",
+   "members": [
+    {
+     "skillId": "400004722",
+     "skillName": "트라이앵글 포메이션 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004727",
+     "skillName": "홀로그램 그래피티 : 역장 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004729",
+     "skillName": "컨파인 인탱글 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:xenon:36141007",
+   "tier": "sixth",
+   "job": "xenon",
+   "jobName": "제논",
+   "status": "inferred",
+   "core": "트라이앵글 포메이션 /홀로그램 그래피티 : 역장 /컨파인 인탱글 강화",
+   "members": [
+    {
+     "skillId": "36141007",
+     "skillName": "트라이앵글 포메이션 VI",
+     "jobId": "3614"
+    },
+    {
+     "skillId": "36141005",
+     "skillName": "홀로그램 그래피티 : 역장 VI",
+     "jobId": "3614"
+    }
+   ]
+  },
+  {
+   "key": "fifth:xenon:400004710",
+   "tier": "fifth",
+   "job": "xenon",
+   "jobName": "제논",
+   "status": "inferred",
+   "core": "로켓 시스템 /멜트다운 익스플로젼 /필라 스크램블 강화",
+   "members": [
+    {
+     "skillId": "400004710",
+     "skillName": "로켓 시스템 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004730",
+     "skillName": "멜트다운 익스플로젼 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004721",
+     "skillName": "필라 스크램블 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:xenon:36141009",
+   "tier": "sixth",
+   "job": "xenon",
+   "jobName": "제논",
+   "status": "inferred",
+   "core": "로켓 시스템 /멜트다운 익스플로젼 /필라 스크램블 강화",
+   "members": [
+    {
+     "skillId": "36141009",
+     "skillName": "로켓 시스템 VI",
+     "jobId": "3614"
+    },
+    {
+     "skillId": "36141012",
+     "skillName": "멜트다운 익스플로젼 VI",
+     "jobId": "3614"
+    }
+   ]
+  },
+  {
+   "key": "fifth:xenon:400004723",
+   "tier": "fifth",
+   "job": "xenon",
+   "jobName": "제논",
+   "status": "inferred",
+   "core": "블레이드 댄싱 /컴뱃 스위칭 강화",
+   "members": [
+    {
+     "skillId": "400004723",
+     "skillName": "블레이드 댄싱 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004716",
+     "skillName": "컴뱃 스위칭 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:xenon:400004711",
+   "tier": "fifth",
+   "job": "xenon",
+   "jobName": "제논",
+   "status": "inferred",
+   "core": "에너지 스플라인 /퀵실버 소드 강화",
+   "members": [
+    {
+     "skillId": "400004711",
+     "skillName": "에너지 스플라인 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004712",
+     "skillName": "퀵실버 소드 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:mechanic:400004850",
+   "tier": "fifth",
+   "job": "mechanic",
+   "jobName": "메카닉",
+   "status": "inferred",
+   "core": "인센디어리 샷 /매시브 파이어 : IRON-B 강화",
+   "members": [
+    {
+     "skillId": "400004850",
+     "skillName": "인센디어리 샷 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004855",
+     "skillName": "매시브 파이어 : IRON-B 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:mechanic:400004857",
+   "tier": "fifth",
+   "job": "mechanic",
+   "jobName": "메카닉",
+   "status": "inferred",
+   "core": "디스토션 필드 /멀티플 옵션 : 풀 디플로이 강화",
+   "members": [
+    {
+     "skillId": "400004857",
+     "skillName": "디스토션 필드 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004853",
+     "skillName": "멀티플 옵션 : 풀 디플로이 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:mechanic:35141006",
+   "tier": "sixth",
+   "job": "mechanic",
+   "jobName": "메카닉",
+   "status": "inferred",
+   "core": "디스토션 필드 /멀티플 옵션 : 풀 디플로이 강화",
+   "members": [
+    {
+     "skillId": "35141006",
+     "skillName": "디스토션 필드 VI",
+     "jobId": "3514"
+    },
+    {
+     "skillId": "35141009",
+     "skillName": "멀티플 옵션 : 풀 디플로이 VI",
+     "jobId": "3514"
+    }
+   ]
+  },
+  {
+   "key": "fifth:mechanic:400004847",
+   "tier": "fifth",
+   "job": "mechanic",
+   "jobName": "메카닉",
+   "status": "inferred",
+   "core": "멀티플 옵션 : M-FL /플랭커 : B-27 /로봇 팩토리 : RM1 강화",
+   "members": [
+    {
+     "skillId": "400004847",
+     "skillName": "멀티플 옵션 : M-FL 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004849",
+     "skillName": "플랭커 : B-27 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004854",
+     "skillName": "로봇 팩토리 : RM1 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:mechanic:35141008",
+   "tier": "sixth",
+   "job": "mechanic",
+   "jobName": "메카닉",
+   "status": "inferred",
+   "core": "멀티플 옵션 : M-FL /플랭커 : B-27 /로봇 팩토리 : RM1 강화",
+   "members": [
+    {
+     "skillId": "35141008",
+     "skillName": "멀티플 옵션 : M-FL VI",
+     "jobId": "3514"
+    },
+    {
+     "skillId": "35140005",
+     "skillName": "플랭커 : B-27 VI",
+     "jobId": "3514"
+    },
+    {
+     "skillId": "35141003",
+     "skillName": "로봇 팩토리 : RM1 VI",
+     "jobId": "3514"
+    }
+   ]
+  },
+  {
+   "key": "fifth:demon-slayer:400004081",
+   "tier": "fifth",
+   "job": "demon-slayer",
+   "jobName": "데몬슬레이어",
+   "status": "inferred",
+   "core": "데몬 임팩트 /데빌 사이더 강화",
+   "members": [
+    {
+     "skillId": "400004081",
+     "skillName": "데몬 임팩트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004071",
+     "skillName": "데빌 사이더 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:demon-slayer:400004072",
+   "tier": "fifth",
+   "job": "demon-slayer",
+   "jobName": "데몬슬레이어",
+   "status": "inferred",
+   "core": "데몬 슬래시 /데몬 익스플로젼 /데스 드로우 강화",
+   "members": [
+    {
+     "skillId": "400004072",
+     "skillName": "데몬 슬래시 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004080",
+     "skillName": "데몬 익스플로젼 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004077",
+     "skillName": "데스 드로우 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:demon-slayer:31141002",
+   "tier": "sixth",
+   "job": "demon-slayer",
+   "jobName": "데몬슬레이어",
+   "status": "inferred",
+   "core": "데몬 슬래시 /데몬 익스플로젼 /데스 드로우 강화",
+   "members": [
+    {
+     "skillId": "31141002",
+     "skillName": "데몬 슬래시 VI",
+     "jobId": "3114"
+    },
+    {
+     "skillId": "31141008",
+     "skillName": "데몬 익스플로젼 VI",
+     "jobId": "3114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:demon-slayer:400004083",
+   "tier": "fifth",
+   "job": "demon-slayer",
+   "jobName": "데몬슬레이어",
+   "status": "inferred",
+   "core": "메타모포시스 /데빌 크라이 강화",
+   "members": [
+    {
+     "skillId": "400004083",
+     "skillName": "메타모포시스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004082",
+     "skillName": "데빌 크라이 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:demon-slayer:31141009",
+   "tier": "sixth",
+   "job": "demon-slayer",
+   "jobName": "데몬슬레이어",
+   "status": "inferred",
+   "core": "메타모포시스 /데빌 크라이 강화",
+   "members": [
+    {
+     "skillId": "31141009",
+     "skillName": "메타모포시스 VI",
+     "jobId": "3114"
+    },
+    {
+     "skillId": "31141012",
+     "skillName": "데빌 크라이 VI",
+     "jobId": "3114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:demon-slayer:400004085",
+   "tier": "fifth",
+   "job": "demon-slayer",
+   "jobName": "데몬슬레이어",
+   "status": "inferred",
+   "core": "서버러스 /다크 바인드 강화",
+   "members": [
+    {
+     "skillId": "400004085",
+     "skillName": "서버러스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004084",
+     "skillName": "다크 바인드 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:demon-slayer:400004076",
+   "tier": "fifth",
+   "job": "demon-slayer",
+   "jobName": "데몬슬레이어",
+   "status": "inferred",
+   "core": "다크 저지먼트 /블러디 레이븐 /데모닉 브레스 강화",
+   "members": [
+    {
+     "skillId": "400004076",
+     "skillName": "다크 저지먼트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004078",
+     "skillName": "블러디 레이븐 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004079",
+     "skillName": "데모닉 브레스 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:demon-slayer:400004075",
+   "tier": "fifth",
+   "job": "demon-slayer",
+   "jobName": "데몬슬레이어",
+   "status": "inferred",
+   "core": "데몬 트레이스 /소울 이터 강화",
+   "members": [
+    {
+     "skillId": "400004075",
+     "skillName": "데몬 트레이스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004073",
+     "skillName": "소울 이터 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:demon-avenger:400004093",
+   "tier": "fifth",
+   "job": "demon-avenger",
+   "jobName": "데몬어벤져",
+   "status": "inferred",
+   "core": "실드 체이싱 /배츠 스웜 강화",
+   "members": [
+    {
+     "skillId": "400004093",
+     "skillName": "실드 체이싱 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004088",
+     "skillName": "배츠 스웜 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:demon-avenger:400004092",
+   "tier": "fifth",
+   "job": "demon-avenger",
+   "jobName": "데몬어벤져",
+   "status": "inferred",
+   "core": "익시드 : 엑스큐션 /익시드 : 더블 슬래시 강화",
+   "members": [
+    {
+     "skillId": "400004092",
+     "skillName": "익시드 : 엑스큐션 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004086",
+     "skillName": "익시드 : 더블 슬래시 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:demon-avenger:400004089",
+   "tier": "fifth",
+   "job": "demon-avenger",
+   "jobName": "데몬어벤져",
+   "status": "inferred",
+   "core": "익시드 : 문라이트 슬래시 /익시드 : 데몬 스트라이크 강화",
+   "members": [
+    {
+     "skillId": "400004089",
+     "skillName": "익시드 : 문라이트 슬래시 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004087",
+     "skillName": "익시드 : 데몬 스트라이크 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:demon-avenger:400004096",
+   "tier": "fifth",
+   "job": "demon-avenger",
+   "jobName": "데몬어벤져",
+   "status": "inferred",
+   "core": "사우전드 소드 /인핸스드 익시드 강화",
+   "members": [
+    {
+     "skillId": "400004096",
+     "skillName": "사우전드 소드 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004097",
+     "skillName": "인핸스드 익시드 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:demon-avenger:31241012",
+   "tier": "sixth",
+   "job": "demon-avenger",
+   "jobName": "데몬어벤져",
+   "status": "inferred",
+   "core": "사우전드 소드 /인핸스드 익시드 강화",
+   "members": [
+    {
+     "skillId": "31241012",
+     "skillName": "사우전드 소드 VI",
+     "jobId": "3124"
+    },
+    {
+     "skillId": "31240013",
+     "skillName": "인핸스드 익시드 VI",
+     "jobId": "3124"
+    }
+   ]
+  },
+  {
+   "key": "fifth:demon-avenger:400004095",
+   "tier": "fifth",
+   "job": "demon-avenger",
+   "jobName": "데몬어벤져",
+   "status": "inferred",
+   "core": "블러디 임프리즌 /아머 브레이크 강화",
+   "members": [
+    {
+     "skillId": "400004095",
+     "skillName": "블러디 임프리즌 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004094",
+     "skillName": "아머 브레이크 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:kaiser:400004120",
+   "tier": "fifth",
+   "job": "kaiser",
+   "jobName": "카이저",
+   "status": "inferred",
+   "core": "기가 슬래셔 /드래곤슬래시 강화",
+   "members": [
+    {
+     "skillId": "400004120",
+     "skillName": "기가 슬래셔 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004112",
+     "skillName": "드래곤슬래시 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:kaiser:400004123",
+   "tier": "fifth",
+   "job": "kaiser",
+   "jobName": "카이저",
+   "status": "inferred",
+   "core": "소드 스트라이크 /윌 오브 소드 강화",
+   "members": [
+    {
+     "skillId": "400004123",
+     "skillName": "소드 스트라이크 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004116",
+     "skillName": "윌 오브 소드 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:kaiser:61141002",
+   "tier": "sixth",
+   "job": "kaiser",
+   "jobName": "카이저",
+   "status": "inferred",
+   "core": "소드 스트라이크 /윌 오브 소드 강화",
+   "members": [
+    {
+     "skillId": "61141002",
+     "skillName": "소드 스트라이크 VI",
+     "jobId": "6114"
+    },
+    {
+     "skillId": "61141006",
+     "skillName": "윌 오브 소드 VI",
+     "jobId": "6114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:kaiser:400004119",
+   "tier": "fifth",
+   "job": "kaiser",
+   "jobName": "카이저",
+   "status": "inferred",
+   "core": "페트리파이드 /윙비트 /체인풀링 강화",
+   "members": [
+    {
+     "skillId": "400004119",
+     "skillName": "페트리파이드 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004117",
+     "skillName": "윙비트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004118",
+     "skillName": "체인풀링 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:kaiser:61141013",
+   "tier": "sixth",
+   "job": "kaiser",
+   "jobName": "카이저",
+   "status": "inferred",
+   "core": "페트리파이드 /윙비트 /체인풀링 강화",
+   "members": [
+    {
+     "skillId": "61141013",
+     "skillName": "페트리파이드 VI",
+     "jobId": "6114"
+    },
+    {
+     "skillId": "61140018",
+     "skillName": "윙비트 VI",
+     "jobId": "6114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:kaiser:400004113",
+   "tier": "fifth",
+   "job": "kaiser",
+   "jobName": "카이저",
+   "status": "inferred",
+   "core": "플레임 샷 /임팩트 웨이브 강화",
+   "members": [
+    {
+     "skillId": "400004113",
+     "skillName": "플레임 샷 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004114",
+     "skillName": "임팩트 웨이브 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:kaiser:400004125",
+   "tier": "fifth",
+   "job": "kaiser",
+   "jobName": "카이저",
+   "status": "inferred",
+   "core": "프로미넌스 /블루 스트릭 강화",
+   "members": [
+    {
+     "skillId": "400004125",
+     "skillName": "프로미넌스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004122",
+     "skillName": "블루 스트릭 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:kain:400004387",
+   "tier": "fifth",
+   "job": "kain",
+   "jobName": "카인",
+   "status": "inferred",
+   "core": "폴링 더스트 /포이즌 니들 강화",
+   "members": [
+    {
+     "skillId": "400004387",
+     "skillName": "폴링 더스트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004389",
+     "skillName": "포이즌 니들 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:kain:400004376",
+   "tier": "fifth",
+   "job": "kain",
+   "jobName": "카인",
+   "status": "inferred",
+   "core": "스트라이크 애로우 /스캐터링 샷 강화",
+   "members": [
+    {
+     "skillId": "400004376",
+     "skillName": "스트라이크 애로우 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004378",
+     "skillName": "스캐터링 샷 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:kain:63141007",
+   "tier": "sixth",
+   "job": "kain",
+   "jobName": "카인",
+   "status": "inferred",
+   "core": "스트라이크 애로우 /스캐터링 샷 강화",
+   "members": [
+    {
+     "skillId": "63141007",
+     "skillName": "스트라이크 애로우 VI",
+     "jobId": "6314"
+    },
+    {
+     "skillId": "63141009",
+     "skillName": "스캐터링 샷 VI",
+     "jobId": "6314"
+    }
+   ]
+  },
+  {
+   "key": "fifth:kain:400004384",
+   "tier": "fifth",
+   "job": "kain",
+   "jobName": "카인",
+   "status": "inferred",
+   "core": "테어링 나이프 /체인 시클 강화",
+   "members": [
+    {
+     "skillId": "400004384",
+     "skillName": "테어링 나이프 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004388",
+     "skillName": "체인 시클 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:kain:400004382",
+   "tier": "fifth",
+   "job": "kain",
+   "jobName": "카인",
+   "status": "inferred",
+   "core": "샤프트 브레이크 /팬텀 블레이드 /드래곤 팡 /리메인 인센스 강화",
+   "members": [
+    {
+     "skillId": "400004382",
+     "skillName": "샤프트 브레이크 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004383",
+     "skillName": "팬텀 블레이드 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004380",
+     "skillName": "드래곤 팡 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004381",
+     "skillName": "리메인 인센스 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:kain:63141018",
+   "tier": "sixth",
+   "job": "kain",
+   "jobName": "카인",
+   "status": "inferred",
+   "core": "샤프트 브레이크 /팬텀 블레이드 /드래곤 팡 /리메인 인센스 강화",
+   "members": [
+    {
+     "skillId": "63141018",
+     "skillName": "샤프트 브레이크 VI",
+     "jobId": "6314"
+    },
+    {
+     "skillId": "63141013",
+     "skillName": "드래곤 팡 VI",
+     "jobId": "6314"
+    },
+    {
+     "skillId": "63141022",
+     "skillName": "리메인 인센스 VI",
+     "jobId": "6314"
+    }
+   ]
+  },
+  {
+   "key": "fifth:kain:400004385",
+   "tier": "fifth",
+   "job": "kain",
+   "jobName": "카인",
+   "status": "inferred",
+   "core": "데스 블레싱 /스니키 스나이핑 강화",
+   "members": [
+    {
+     "skillId": "400004385",
+     "skillName": "데스 블레싱 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004386",
+     "skillName": "스니키 스나이핑 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:kain:63141015",
+   "tier": "sixth",
+   "job": "kain",
+   "jobName": "카인",
+   "status": "inferred",
+   "core": "데스 블레싱 /스니키 스나이핑 강화",
+   "members": [
+    {
+     "skillId": "63141015",
+     "skillName": "데스 블레싱 VI",
+     "jobId": "6314"
+    },
+    {
+     "skillId": "63141026",
+     "skillName": "스니키 스나이핑 VI",
+     "jobId": "6314"
+    }
+   ]
+  },
+  {
+   "key": "fifth:cadena:400004743",
+   "tier": "fifth",
+   "job": "cadena",
+   "jobName": "카데나",
+   "status": "inferred",
+   "core": "서먼 비팅 니들배트 /서먼 커팅 시미터 /서먼 스로잉 윙대거 /서먼 스크래칭 클로 강화",
+   "members": [
+    {
+     "skillId": "400004743",
+     "skillName": "서먼 비팅 니들배트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004734",
+     "skillName": "서먼 커팅 시미터 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004738",
+     "skillName": "서먼 스로잉 윙대거 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004735",
+     "skillName": "서먼 스크래칭 클로 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:cadena:64141008",
+   "tier": "sixth",
+   "job": "cadena",
+   "jobName": "카데나",
+   "status": "inferred",
+   "core": "서먼 비팅 니들배트 /서먼 커팅 시미터 /서먼 스로잉 윙대거 /서먼 스크래칭 클로 강화",
+   "members": [
+    {
+     "skillId": "64141008",
+     "skillName": "서먼 비팅 니들배트 VI",
+     "jobId": "6414"
+    },
+    {
+     "skillId": "64141030",
+     "skillName": "서먼 커팅 시미터 VI",
+     "jobId": "6414"
+    },
+    {
+     "skillId": "64141032",
+     "skillName": "서먼 스로잉 윙대거 VI",
+     "jobId": "6414"
+    },
+    {
+     "skillId": "64141034",
+     "skillName": "서먼 스크래칭 클로 VI",
+     "jobId": "6414"
+    }
+   ]
+  },
+  {
+   "key": "fifth:cadena:400004745",
+   "tier": "fifth",
+   "job": "cadena",
+   "jobName": "카데나",
+   "status": "inferred",
+   "core": "프로페셔널 에이전트 /웨폰 버라이어티 강화",
+   "members": [
+    {
+     "skillId": "400004745",
+     "skillName": "프로페셔널 에이전트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004732",
+     "skillName": "웨폰 버라이어티 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:cadena:64141011",
+   "tier": "sixth",
+   "job": "cadena",
+   "jobName": "카데나",
+   "status": "inferred",
+   "core": "프로페셔널 에이전트 /웨폰 버라이어티 강화",
+   "members": [
+    {
+     "skillId": "64141011",
+     "skillName": "프로페셔널 에이전트 VI",
+     "jobId": "6414"
+    },
+    {
+     "skillId": "64141004",
+     "skillName": "웨폰 버라이어티 VI",
+     "jobId": "6414"
+    }
+   ]
+  },
+  {
+   "key": "fifth:cadena:400004739",
+   "tier": "fifth",
+   "job": "cadena",
+   "jobName": "카데나",
+   "status": "inferred",
+   "core": "서먼 슈팅 샷건 /서먼 스트라이킹 브릭 /서먼 슬래싱 나이프 /서먼 릴리싱 봄 강화",
+   "members": [
+    {
+     "skillId": "400004739",
+     "skillName": "서먼 슈팅 샷건 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004741",
+     "skillName": "서먼 스트라이킹 브릭 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004737",
+     "skillName": "서먼 슬래싱 나이프 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004740",
+     "skillName": "서먼 릴리싱 봄 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:cadena:64141022",
+   "tier": "sixth",
+   "job": "cadena",
+   "jobName": "카데나",
+   "status": "inferred",
+   "core": "서먼 슈팅 샷건 /서먼 스트라이킹 브릭 /서먼 슬래싱 나이프 /서먼 릴리싱 봄 강화",
+   "members": [
+    {
+     "skillId": "64141022",
+     "skillName": "서먼 슈팅 샷건 VI",
+     "jobId": "6414"
+    },
+    {
+     "skillId": "64141023",
+     "skillName": "서먼 스트라이킹 브릭 VI",
+     "jobId": "6414"
+    },
+    {
+     "skillId": "64141027",
+     "skillName": "서먼 슬래싱 나이프 VI",
+     "jobId": "6414"
+    },
+    {
+     "skillId": "64141028",
+     "skillName": "서먼 릴리싱 봄 VI",
+     "jobId": "6414"
+    }
+   ]
+  },
+  {
+   "key": "fifth:cadena:400004731",
+   "tier": "fifth",
+   "job": "cadena",
+   "jobName": "카데나",
+   "status": "inferred",
+   "core": "체인아츠:스트로크 /체인아츠:터프 허슬 강화",
+   "members": [
+    {
+     "skillId": "400004731",
+     "skillName": "체인아츠:스트로크 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004733",
+     "skillName": "체인아츠:터프 허슬 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:angelic-buster:400004862",
+   "tier": "fifth",
+   "job": "angelic-buster",
+   "jobName": "엔젤릭버스터",
+   "status": "inferred",
+   "core": "소울 시커 /스타 크래시 강화",
+   "members": [
+    {
+     "skillId": "400004862",
+     "skillName": "소울 시커 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004863",
+     "skillName": "스타 크래시 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:angelic-buster:400004867",
+   "tier": "fifth",
+   "job": "angelic-buster",
+   "jobName": "엔젤릭버스터",
+   "status": "inferred",
+   "core": "피니투라 페투치아 /소울 레조넌스 강화",
+   "members": [
+    {
+     "skillId": "400004867",
+     "skillName": "피니투라 페투치아 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004868",
+     "skillName": "소울 레조넌스 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:angelic-buster:400004858",
+   "tier": "fifth",
+   "job": "angelic-buster",
+   "jobName": "엔젤릭버스터",
+   "status": "inferred",
+   "core": "석세서 /버블 스타 /스팅 익스플로젼 강화",
+   "members": [
+    {
+     "skillId": "400004858",
+     "skillName": "석세서 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004859",
+     "skillName": "버블 스타 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004860",
+     "skillName": "스팅 익스플로젼 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:zero:101141006",
+   "tier": "sixth",
+   "job": "zero",
+   "jobName": "제로",
+   "status": "rep_pending",
+   "core": "윈드 커터 /윈드 스트라이크 /스톰 브레이크 강화",
+   "members": [
+    {
+     "skillId": "101141006",
+     "skillName": "윈드 커터 VI",
+     "jobId": "10114"
+    },
+    {
+     "skillId": "101141008",
+     "skillName": "윈드 스트라이크 VI",
+     "jobId": "10114"
+    },
+    {
+     "skillId": "101141009",
+     "skillName": "스톰 브레이크 VI",
+     "jobId": "10114"
+    }
+   ]
+  },
+  {
+   "key": "sixth:zero:101141000",
+   "tier": "sixth",
+   "job": "zero",
+   "jobName": "제로",
+   "status": "rep_pending",
+   "core": "기가 크래시 /점핑 크래시 /어스 브레이크 강화",
+   "members": [
+    {
+     "skillId": "101141000",
+     "skillName": "기가 크래시 VI",
+     "jobId": "10114"
+    },
+    {
+     "skillId": "101141001",
+     "skillName": "점핑 크래시 VI",
+     "jobId": "10114"
+    },
+    {
+     "skillId": "101141003",
+     "skillName": "어스 브레이크 VI",
+     "jobId": "10114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:zero:400004136",
+   "tier": "fifth",
+   "job": "zero",
+   "jobName": "제로",
+   "status": "inferred",
+   "core": "터닝 드라이브 /휠 윈드 /롤링 커브 /롤링 어썰터 강화",
+   "members": [
+    {
+     "skillId": "400004136",
+     "skillName": "터닝 드라이브/휠 윈드 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004135",
+     "skillName": "롤링 커브/롤링 어썰터 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:zero:101141014",
+   "tier": "sixth",
+   "job": "zero",
+   "jobName": "제로",
+   "status": "inferred",
+   "core": "터닝 드라이브 /휠 윈드 /롤링 커브 /롤링 어썰터 강화",
+   "members": [
+    {
+     "skillId": "101141014",
+     "skillName": "터닝 드라이브 VI",
+     "jobId": "10114"
+    },
+    {
+     "skillId": "101141015",
+     "skillName": "휠 윈드 VI",
+     "jobId": "10114"
+    },
+    {
+     "skillId": "101141017",
+     "skillName": "롤링 커브 VI",
+     "jobId": "10114"
+    },
+    {
+     "skillId": "101141019",
+     "skillName": "롤링 어썰터 VI",
+     "jobId": "10114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:zero:400004132",
+   "tier": "fifth",
+   "job": "zero",
+   "jobName": "제로",
+   "status": "inferred",
+   "core": "프론트 슬래시 /스로잉 웨폰 /플래시 어썰터 /스핀 커터 강화",
+   "members": [
+    {
+     "skillId": "400004132",
+     "skillName": "프론트 슬래시/스로잉 웨폰 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004131",
+     "skillName": "플래시 어썰터/스핀 커터 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:zero:101141021",
+   "tier": "sixth",
+   "job": "zero",
+   "jobName": "제로",
+   "status": "inferred",
+   "core": "프론트 슬래시 /스로잉 웨폰 /플래시 어썰터 /스핀 커터 강화",
+   "members": [
+    {
+     "skillId": "101141021",
+     "skillName": "프론트 슬래시 VI",
+     "jobId": "10114"
+    },
+    {
+     "skillId": "101141022",
+     "skillName": "스로잉 웨폰 VI",
+     "jobId": "10114"
+    },
+    {
+     "skillId": "101141023",
+     "skillName": "플래시 어썰터 VI",
+     "jobId": "10114"
+    },
+    {
+     "skillId": "101141024",
+     "skillName": "스핀 커터 VI",
+     "jobId": "10114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:zero:400004128",
+   "tier": "fifth",
+   "job": "zero",
+   "jobName": "제로",
+   "status": "inferred",
+   "core": "어퍼 슬래시 /파워 스텀프 /문 스트라이크 /피어스 쓰러스트 /쉐도우 스트라이크 강화",
+   "members": [
+    {
+     "skillId": "400004128",
+     "skillName": "어퍼 슬래시/파워 스텀프 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004126",
+     "skillName": "문 스트라이크/피어스 쓰러스트/쉐도우 스트라이크 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:zero:101141026",
+   "tier": "sixth",
+   "job": "zero",
+   "jobName": "제로",
+   "status": "inferred",
+   "core": "어퍼 슬래시 /파워 스텀프 /문 스트라이크 /피어스 쓰러스트 /쉐도우 스트라이크 강화",
+   "members": [
+    {
+     "skillId": "101141026",
+     "skillName": "어퍼 슬래시 VI",
+     "jobId": "10114"
+    },
+    {
+     "skillId": "101141027",
+     "skillName": "파워 스텀프 VI",
+     "jobId": "10114"
+    },
+    {
+     "skillId": "101141029",
+     "skillName": "문 스트라이크 VI",
+     "jobId": "10114"
+    },
+    {
+     "skillId": "101141030",
+     "skillName": "피어스 쓰러스트 VI",
+     "jobId": "10114"
+    },
+    {
+     "skillId": "101141031",
+     "skillName": "쉐도우 스트라이크 VI",
+     "jobId": "10114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:kinesis:400004266",
+   "tier": "fifth",
+   "job": "kinesis",
+   "jobName": "키네시스",
+   "status": "inferred",
+   "core": "얼티메이트 : 프레셔 /얼티메이트 : 갬빗 강화",
+   "members": [
+    {
+     "skillId": "400004266",
+     "skillName": "얼티메이트 : 프레셔 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004267",
+     "skillName": "얼티메이트 : 갬빗 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:kinesis:142140001",
+   "tier": "sixth",
+   "job": "kinesis",
+   "jobName": "키네시스",
+   "status": "inferred",
+   "core": "얼티메이트 : 프레셔 /얼티메이트 : 갬빗 강화",
+   "members": [
+    {
+     "skillId": "142140001",
+     "skillName": "얼티메이트 : 프레셔 VI",
+     "jobId": "14214"
+    },
+    {
+     "skillId": "142141007",
+     "skillName": "얼티메이트 : 갬빗 VI",
+     "jobId": "14214"
+    }
+   ]
+  },
+  {
+   "key": "fifth:kinesis:400004269",
+   "tier": "fifth",
+   "job": "kinesis",
+   "jobName": "키네시스",
+   "status": "inferred",
+   "core": "얼티메이트 : 체크 /얼티메이트 : 오프닝 강화",
+   "members": [
+    {
+     "skillId": "400004269",
+     "skillName": "얼티메이트 : 체크 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004270",
+     "skillName": "얼티메이트 : 오프닝 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:kinesis:142141002",
+   "tier": "sixth",
+   "job": "kinesis",
+   "jobName": "키네시스",
+   "status": "inferred",
+   "core": "얼티메이트 : 체크 /얼티메이트 : 오프닝 강화",
+   "members": [
+    {
+     "skillId": "142141002",
+     "skillName": "얼티메이트 : 체크 VI",
+     "jobId": "14214"
+    },
+    {
+     "skillId": "142141003",
+     "skillName": "얼티메이트 : 오프닝 VI",
+     "jobId": "14214"
+    }
+   ]
+  },
+  {
+   "key": "fifth:kinesis:400004273",
+   "tier": "fifth",
+   "job": "kinesis",
+   "jobName": "키네시스",
+   "status": "inferred",
+   "core": "싸이킥 포스 /싸이킥 리프트 /싸이킥 크래시 강화",
+   "members": [
+    {
+     "skillId": "400004273",
+     "skillName": "싸이킥 포스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004274",
+     "skillName": "싸이킥 리프트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004275",
+     "skillName": "싸이킥 크래시 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:adele:400004159",
+   "tier": "fifth",
+   "job": "adele",
+   "jobName": "아델",
+   "status": "inferred",
+   "core": "디바이드 /샤드 /원더 강화",
+   "members": [
+    {
+     "skillId": "400004159",
+     "skillName": "디바이드 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004148",
+     "skillName": "샤드/원더 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:adele:151141000",
+   "tier": "sixth",
+   "job": "adele",
+   "jobName": "아델",
+   "status": "inferred",
+   "core": "디바이드 /샤드 /원더 강화",
+   "members": [
+    {
+     "skillId": "151141000",
+     "skillName": "디바이드 VI",
+     "jobId": "15114"
+    },
+    {
+     "skillId": "151141002",
+     "skillName": "샤드 VI",
+     "jobId": "15114"
+    },
+    {
+     "skillId": "151140003",
+     "skillName": "원더 VI",
+     "jobId": "15114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:adele:400004160",
+   "tier": "fifth",
+   "job": "adele",
+   "jobName": "아델",
+   "status": "inferred",
+   "core": "오더 /트레드 /그레이브 강화",
+   "members": [
+    {
+     "skillId": "400004160",
+     "skillName": "오더 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004158",
+     "skillName": "트레드 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004161",
+     "skillName": "그레이브 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:adele:151141004",
+   "tier": "sixth",
+   "job": "adele",
+   "jobName": "아델",
+   "status": "inferred",
+   "core": "오더 /트레드 /그레이브 강화",
+   "members": [
+    {
+     "skillId": "151141004",
+     "skillName": "오더 VI",
+     "jobId": "15114"
+    },
+    {
+     "skillId": "151141005",
+     "skillName": "트레드 VI",
+     "jobId": "15114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:adele:400004152",
+   "tier": "fifth",
+   "job": "adele",
+   "jobName": "아델",
+   "status": "inferred",
+   "core": "임페일 /레조넌스 /게더링 /블로섬 강화",
+   "members": [
+    {
+     "skillId": "400004152",
+     "skillName": "임페일 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004153",
+     "skillName": "레조넌스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004156",
+     "skillName": "게더링 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004162",
+     "skillName": "블로섬 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:adele:151141010",
+   "tier": "sixth",
+   "job": "adele",
+   "jobName": "아델",
+   "status": "inferred",
+   "core": "임페일 /레조넌스 /게더링 /블로섬 강화",
+   "members": [
+    {
+     "skillId": "151141010",
+     "skillName": "임페일 VI",
+     "jobId": "15114"
+    },
+    {
+     "skillId": "151141011",
+     "skillName": "레조넌스 VI",
+     "jobId": "15114"
+    },
+    {
+     "skillId": "151141014",
+     "skillName": "게더링 VI",
+     "jobId": "15114"
+    },
+    {
+     "skillId": "151141016",
+     "skillName": "블로섬 VI",
+     "jobId": "15114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:adele:400004155",
+   "tier": "fifth",
+   "job": "adele",
+   "jobName": "아델",
+   "status": "inferred",
+   "core": "크리에이션 /테리토리 /마커 /스콜 강화",
+   "members": [
+    {
+     "skillId": "400004155",
+     "skillName": "크리에이션 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004157",
+     "skillName": "테리토리 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004154",
+     "skillName": "마커 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004163",
+     "skillName": "스콜 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:adele:151140006",
+   "tier": "sixth",
+   "job": "adele",
+   "jobName": "아델",
+   "status": "inferred",
+   "core": "크리에이션 /테리토리 /마커 /스콜 강화",
+   "members": [
+    {
+     "skillId": "151140006",
+     "skillName": "크리에이션 VI",
+     "jobId": "15114"
+    },
+    {
+     "skillId": "151141015",
+     "skillName": "테리토리 VI",
+     "jobId": "15114"
+    },
+    {
+     "skillId": "151141017",
+     "skillName": "마커 VI",
+     "jobId": "15114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:adele:400004150",
+   "tier": "fifth",
+   "job": "adele",
+   "jobName": "아델",
+   "status": "inferred",
+   "core": "펀토 /크로스 강화",
+   "members": [
+    {
+     "skillId": "400004150",
+     "skillName": "펀토 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004151",
+     "skillName": "크로스 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:illium:400004277",
+   "tier": "fifth",
+   "job": "illium",
+   "jobName": "일리움",
+   "status": "inferred",
+   "core": "리액션:도미네이션Ⅱ /리액션:디스트럭션Ⅱ 강화",
+   "members": [
+    {
+     "skillId": "400004277",
+     "skillName": "리액션:도미네이션Ⅱ 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004281",
+     "skillName": "리액션:디스트럭션Ⅱ 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:illium:400004282",
+   "tier": "fifth",
+   "job": "illium",
+   "jobName": "일리움",
+   "status": "inferred",
+   "core": "글로리 윙:모탈 윙비트 /크리스탈 스킬:모탈스윙 /글로리 윙:제니스 윙비트 강화",
+   "members": [
+    {
+     "skillId": "400004282",
+     "skillName": "글로리 윙:모탈 윙비트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004283",
+     "skillName": "크리스탈 스킬:모탈스윙 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004147",
+     "skillName": "글로리 윙:제니스 윙비트 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:illium:400004286",
+   "tier": "fifth",
+   "job": "illium",
+   "jobName": "일리움",
+   "status": "inferred",
+   "core": "데우스 /리요 강화",
+   "members": [
+    {
+     "skillId": "400004286",
+     "skillName": "데우스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004287",
+     "skillName": "리요 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:illium:152141012",
+   "tier": "sixth",
+   "job": "illium",
+   "jobName": "일리움",
+   "status": "inferred",
+   "core": "데우스 /리요 강화",
+   "members": [
+    {
+     "skillId": "152141012",
+     "skillName": "데우스 VI",
+     "jobId": "15214"
+    },
+    {
+     "skillId": "152141010",
+     "skillName": "리요 VI",
+     "jobId": "15214"
+    }
+   ]
+  },
+  {
+   "key": "fifth:illium:400004276",
+   "tier": "fifth",
+   "job": "illium",
+   "jobName": "일리움",
+   "status": "inferred",
+   "core": "마키나 /커스 마크 완성 강화",
+   "members": [
+    {
+     "skillId": "400004276",
+     "skillName": "마키나 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004280",
+     "skillName": "커스 마크 완성 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:illium:152141011",
+   "tier": "sixth",
+   "job": "illium",
+   "jobName": "일리움",
+   "status": "inferred",
+   "core": "마키나 /커스 마크 완성 강화",
+   "members": [
+    {
+     "skillId": "152141011",
+     "skillName": "마키나 VI",
+     "jobId": "15214"
+    },
+    {
+     "skillId": "152140016",
+     "skillName": "커스 마크 완성 VI",
+     "jobId": "15214"
+    }
+   ]
+  },
+  {
+   "key": "fifth:illium:400004284",
+   "tier": "fifth",
+   "job": "illium",
+   "jobName": "일리움",
+   "status": "inferred",
+   "core": "크래프트:롱기누스 /롱기누스 존 강화",
+   "members": [
+    {
+     "skillId": "400004284",
+     "skillName": "크래프트:롱기누스 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004285",
+     "skillName": "롱기누스 존 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:illium:152141014",
+   "tier": "sixth",
+   "job": "illium",
+   "jobName": "일리움",
+   "status": "inferred",
+   "core": "크래프트:롱기누스 /롱기누스 존 강화",
+   "members": [
+    {
+     "skillId": "152141014",
+     "skillName": "크래프트:롱기누스 VI",
+     "jobId": "15214"
+    },
+    {
+     "skillId": "152141015",
+     "skillName": "롱기누스 존 VI",
+     "jobId": "15214"
+    }
+   ]
+  },
+  {
+   "key": "fifth:khali:400004755",
+   "tier": "fifth",
+   "job": "khali",
+   "jobName": "칼리",
+   "status": "inferred",
+   "core": "아츠 : 플러리 /아츠 : 크레센텀 강화",
+   "members": [
+    {
+     "skillId": "400004755",
+     "skillName": "아츠 : 플러리 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004756",
+     "skillName": "아츠 : 크레센텀 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:khali:154141000",
+   "tier": "sixth",
+   "job": "khali",
+   "jobName": "칼리",
+   "status": "inferred",
+   "core": "아츠 : 플러리 /아츠 : 크레센텀 강화",
+   "members": [
+    {
+     "skillId": "154141000",
+     "skillName": "아츠 : 플러리 VI",
+     "jobId": "15414"
+    },
+    {
+     "skillId": "154141001",
+     "skillName": "아츠 : 크레센텀 VI",
+     "jobId": "15414"
+    }
+   ]
+  },
+  {
+   "key": "fifth:khali:400004748",
+   "tier": "fifth",
+   "job": "khali",
+   "jobName": "칼리",
+   "status": "inferred",
+   "core": "보이드 러쉬 /보이드 블리츠 /헥스 : 차크람 스플릿 강화",
+   "members": [
+    {
+     "skillId": "400004748",
+     "skillName": "보이드 러쉬 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004757",
+     "skillName": "보이드 블리츠 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004753",
+     "skillName": "헥스 : 차크람 스플릿 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:khali:154141003",
+   "tier": "sixth",
+   "job": "khali",
+   "jobName": "칼리",
+   "status": "inferred",
+   "core": "보이드 러쉬 /보이드 블리츠 /헥스 : 차크람 스플릿 강화",
+   "members": [
+    {
+     "skillId": "154141003",
+     "skillName": "보이드 러쉬 VI",
+     "jobId": "15414"
+    },
+    {
+     "skillId": "154141007",
+     "skillName": "보이드 블리츠 VI",
+     "jobId": "15414"
+    },
+    {
+     "skillId": "154141009",
+     "skillName": "헥스 : 차크람 스플릿 VI",
+     "jobId": "15414"
+    }
+   ]
+  },
+  {
+   "key": "fifth:khali:400004754",
+   "tier": "fifth",
+   "job": "khali",
+   "jobName": "칼리",
+   "status": "inferred",
+   "core": "헥스 : 차크람 퓨리 /헥스 : 차크람 스윕 /데스 블로섬 강화",
+   "members": [
+    {
+     "skillId": "400004754",
+     "skillName": "헥스 : 차크람 퓨리 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004752",
+     "skillName": "헥스 : 차크람 스윕 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004758",
+     "skillName": "데스 블로섬 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:khali:154141010",
+   "tier": "sixth",
+   "job": "khali",
+   "jobName": "칼리",
+   "status": "inferred",
+   "core": "헥스 : 차크람 퓨리 /헥스 : 차크람 스윕 /데스 블로섬 강화",
+   "members": [
+    {
+     "skillId": "154141010",
+     "skillName": "헥스 : 차크람 퓨리 VI",
+     "jobId": "15414"
+    },
+    {
+     "skillId": "154141011",
+     "skillName": "헥스 : 차크람 스윕 VI",
+     "jobId": "15414"
+    },
+    {
+     "skillId": "154141012",
+     "skillName": "데스 블로섬 VI",
+     "jobId": "15414"
+    }
+   ]
+  },
+  {
+   "key": "fifth:khali:400004750",
+   "tier": "fifth",
+   "job": "khali",
+   "jobName": "칼리",
+   "status": "inferred",
+   "core": "레조네이트 /디시빙 블레이드 강화",
+   "members": [
+    {
+     "skillId": "400004750",
+     "skillName": "레조네이트 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004751",
+     "skillName": "디시빙 블레이드 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:khali:154141013",
+   "tier": "sixth",
+   "job": "khali",
+   "jobName": "칼리",
+   "status": "inferred",
+   "core": "레조네이트 /디시빙 블레이드 강화",
+   "members": [
+    {
+     "skillId": "154141013",
+     "skillName": "레조네이트 VI",
+     "jobId": "15414"
+    },
+    {
+     "skillId": "154141014",
+     "skillName": "디시빙 블레이드 VI",
+     "jobId": "15414"
+    }
+   ]
+  },
+  {
+   "key": "fifth:khali:400004746",
+   "tier": "fifth",
+   "job": "khali",
+   "jobName": "칼리",
+   "status": "inferred",
+   "core": "아츠 : 크로스 컷 /아츠 : 듀얼 엣지 강화",
+   "members": [
+    {
+     "skillId": "400004746",
+     "skillName": "아츠 : 크로스 컷 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004747",
+     "skillName": "아츠 : 듀얼 엣지 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:ark:155141016",
+   "tier": "sixth",
+   "job": "ark",
+   "jobName": "아크",
+   "status": "rep_pending",
+   "core": "어비스 차지드라이브 /걷잡을 수 없는 혼돈 강화",
+   "members": [
+    {
+     "skillId": "155141016",
+     "skillName": "어비스 차지드라이브 VI",
+     "jobId": "15514"
+    },
+    {
+     "skillId": "155141027",
+     "skillName": "걷잡을 수 없는 혼돈 VI",
+     "jobId": "15514"
+    }
+   ]
+  },
+  {
+   "key": "sixth:ark:155141011",
+   "tier": "sixth",
+   "job": "ark",
+   "jobName": "아크",
+   "status": "rep_pending",
+   "core": "거스트 차지드라이브 /채워지지 않는 굶주림 강화",
+   "members": [
+    {
+     "skillId": "155141011",
+     "skillName": "거스트 차지드라이브 VI",
+     "jobId": "15514"
+    },
+    {
+     "skillId": "155141024",
+     "skillName": "채워지지 않는 굶주림 VI",
+     "jobId": "15514"
+    }
+   ]
+  },
+  {
+   "key": "sixth:ark:155141004",
+   "tier": "sixth",
+   "job": "ark",
+   "jobName": "아크",
+   "status": "rep_pending",
+   "core": "스칼렛 차지드라이브 /지워지지 않는 상처 강화",
+   "members": [
+    {
+     "skillId": "155141004",
+     "skillName": "스칼렛 차지드라이브 VI",
+     "jobId": "15514"
+    },
+    {
+     "skillId": "155141021",
+     "skillName": "지워지지 않는 상처 VI",
+     "jobId": "15514"
+    }
+   ]
+  },
+  {
+   "key": "fifth:ark:400004870",
+   "tier": "fifth",
+   "job": "ark",
+   "jobName": "아크",
+   "status": "inferred",
+   "core": "플레인 차지드라이브 /기어 다니는 공포 /황홀한 구속 /끝없는 고통 강화",
+   "members": [
+    {
+     "skillId": "400004870",
+     "skillName": "플레인 차지드라이브 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004883",
+     "skillName": "기어 다니는 공포 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004884",
+     "skillName": "황홀한 구속 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004885",
+     "skillName": "끝없는 고통 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:ark:155141000",
+   "tier": "sixth",
+   "job": "ark",
+   "jobName": "아크",
+   "status": "inferred",
+   "core": "플레인 차지드라이브 /기어 다니는 공포 /황홀한 구속 /끝없는 고통 강화",
+   "members": [
+    {
+     "skillId": "155141000",
+     "skillName": "플레인 차지드라이브 VI",
+     "jobId": "15514"
+    },
+    {
+     "skillId": "155141031",
+     "skillName": "황홀한 구속 VI",
+     "jobId": "15514"
+    },
+    {
+     "skillId": "155141029",
+     "skillName": "끝없는 고통 VI",
+     "jobId": "15514"
+    }
+   ]
+  },
+  {
+   "key": "fifth:ark:400004871",
+   "tier": "fifth",
+   "job": "ark",
+   "jobName": "아크",
+   "status": "inferred",
+   "core": "잊혀지지 않는 악몽/흉몽 /다가오는 죽음 /돌아오는 증오 강화",
+   "members": [
+    {
+     "skillId": "400004871",
+     "skillName": "잊혀지지 않는 악몽/잊혀지지 않는 흉몽 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004877",
+     "skillName": "다가오는 죽음 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004878",
+     "skillName": "돌아오는 증오 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:ark:155141035",
+   "tier": "sixth",
+   "job": "ark",
+   "jobName": "아크",
+   "status": "inferred",
+   "core": "잊혀지지 않는 악몽/흉몽 /다가오는 죽음 /돌아오는 증오 강화",
+   "members": [
+    {
+     "skillId": "155141035",
+     "skillName": "잊혀지지 않는 악몽 VI",
+     "jobId": "15514"
+    },
+    {
+     "skillId": "155141034",
+     "skillName": "돌아오는 증오 VI",
+     "jobId": "15514"
+    },
+    {
+     "skillId": "155141036",
+     "skillName": "잊혀지지 않는 흉몽 VI",
+     "jobId": "15514"
+    }
+   ]
+  },
+  {
+   "key": "fifth:len:400004172",
+   "tier": "fifth",
+   "job": "len",
+   "jobName": "렌",
+   "status": "inferred",
+   "core": "매화검 본초 : 선참 /매화검 5초식 : 천매지박 강화",
+   "members": [
+    {
+     "skillId": "400004172",
+     "skillName": "매화검 본초 : 선참 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004403",
+     "skillName": "매화검 5초식 : 천매지박 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:len:400004166",
+   "tier": "fifth",
+   "job": "len",
+   "jobName": "렌",
+   "status": "inferred",
+   "core": "망혼검 본초 : 영격 /망혼검 2초식 : 연참 강화",
+   "members": [
+    {
+     "skillId": "400004166",
+     "skillName": "망혼검 본초 : 영격 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004175",
+     "skillName": "망혼검 2초식 : 연참 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:len:161141001",
+   "tier": "sixth",
+   "job": "len",
+   "jobName": "렌",
+   "status": "inferred",
+   "core": "망혼검 본초 : 영격 /망혼검 2초식 : 연참 강화",
+   "members": [
+    {
+     "skillId": "161141001",
+     "skillName": "망혼검 본초 : 영격 VI",
+     "jobId": "16114"
+    },
+    {
+     "skillId": "161140010",
+     "skillName": "망혼검 2초식 : 연참 VI",
+     "jobId": "16114"
+    }
+   ]
+  },
+  {
+   "key": "sixth:len:161141002",
+   "tier": "sixth",
+   "job": "len",
+   "jobName": "렌",
+   "status": "rep_pending",
+   "core": "망혼검 절기 : 열지 /망혼검 절기 : 망탄 /망혼검 절기 : 무량겁 강화",
+   "members": [
+    {
+     "skillId": "161141002",
+     "skillName": "망혼검 절기 : 열지 VI",
+     "jobId": "16114"
+    },
+    {
+     "skillId": "161141003",
+     "skillName": "망혼검 절기 : 망탄 VI",
+     "jobId": "16114"
+    },
+    {
+     "skillId": "161141004",
+     "skillName": "망혼검 절기 : 무량겁 VI",
+     "jobId": "16114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:len:400004168",
+   "tier": "fifth",
+   "job": "len",
+   "jobName": "렌",
+   "status": "inferred",
+   "core": "매화검 2초식 : 쇄매 /매화검 3초식 : 예인 /매화검 4초식 : 영인 강화",
+   "members": [
+    {
+     "skillId": "400004168",
+     "skillName": "매화검 2초식 : 쇄매 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004173",
+     "skillName": "매화검 3초식 : 예인 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004176",
+     "skillName": "매화검 4초식 : 영인 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:len:161140007",
+   "tier": "sixth",
+   "job": "len",
+   "jobName": "렌",
+   "status": "inferred",
+   "core": "매화검 2초식 : 쇄매 /매화검 3초식 : 예인 /매화검 4초식 : 영인 강화",
+   "members": [
+    {
+     "skillId": "161140007",
+     "skillName": "매화검 2초식 : 쇄매 VI",
+     "jobId": "16114"
+    },
+    {
+     "skillId": "161141009",
+     "skillName": "매화검 3초식 : 예인 VI",
+     "jobId": "16114"
+    }
+   ]
+  },
+  {
+   "key": "fifth:len:400004164",
+   "tier": "fifth",
+   "job": "len",
+   "jobName": "렌",
+   "status": "inferred",
+   "core": "매화검 본초 : 참 /매화검 본초 : 자",
+   "members": [
+    {
+     "skillId": "400004164",
+     "skillName": "매화검 본초 : 참 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004165",
+     "skillName": "매화검 본초 : 자 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:lara:400004290",
+   "tier": "fifth",
+   "job": "lara",
+   "jobName": "라라",
+   "status": "inferred",
+   "core": "산 꼬마 /산의 씨앗 강화",
+   "members": [
+    {
+     "skillId": "400004290",
+     "skillName": "산 꼬마 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004291",
+     "skillName": "산의 씨앗 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:lara:400004299",
+   "tier": "fifth",
+   "job": "lara",
+   "jobName": "라라",
+   "status": "inferred",
+   "core": "용맥의 자취 /넝쿨 타래 강화",
+   "members": [
+    {
+     "skillId": "400004299",
+     "skillName": "용맥의 자취 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004298",
+     "skillName": "넝쿨 타래 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:hoyoung:400004764",
+   "tier": "fifth",
+   "job": "hoyoung",
+   "jobName": "호영",
+   "status": "inferred",
+   "core": "멸화염 : 천 /지진쇄 : 지 /금고봉 : 인 강화",
+   "members": [
+    {
+     "skillId": "400004764",
+     "skillName": "멸화염 : 천 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004762",
+     "skillName": "지진쇄 : 지 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004760",
+     "skillName": "금고봉 : 인 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:hoyoung:164141000",
+   "tier": "sixth",
+   "job": "hoyoung",
+   "jobName": "호영",
+   "status": "inferred",
+   "core": "멸화염 : 천 /지진쇄 : 지 /금고봉 : 인 강화",
+   "members": [
+    {
+     "skillId": "164141000",
+     "skillName": "멸화염 : 천 VI",
+     "jobId": "16414"
+    },
+    {
+     "skillId": "164141005",
+     "skillName": "지진쇄 : 지 VI",
+     "jobId": "16414"
+    },
+    {
+     "skillId": "164141011",
+     "skillName": "금고봉 : 인 VI",
+     "jobId": "16414"
+    }
+   ]
+  },
+  {
+   "key": "fifth:hoyoung:400004763",
+   "tier": "fifth",
+   "job": "hoyoung",
+   "jobName": "호영",
+   "status": "inferred",
+   "core": "파초풍 : 천 /토파류 : 지 /여의선 : 인 강화",
+   "members": [
+    {
+     "skillId": "400004763",
+     "skillName": "파초풍 : 천 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004761",
+     "skillName": "토파류 : 지 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004759",
+     "skillName": "여의선 : 인 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:hoyoung:164141035",
+   "tier": "sixth",
+   "job": "hoyoung",
+   "jobName": "호영",
+   "status": "inferred",
+   "core": "파초풍 : 천 /토파류 : 지 /여의선 : 인 강화",
+   "members": [
+    {
+     "skillId": "164141035",
+     "skillName": "파초풍 : 천 VI",
+     "jobId": "16414"
+    },
+    {
+     "skillId": "164141031",
+     "skillName": "토파류 : 지 VI",
+     "jobId": "16414"
+    },
+    {
+     "skillId": "164141030",
+     "skillName": "여의선 : 인 VI",
+     "jobId": "16414"
+    }
+   ]
+  },
+  {
+   "key": "fifth:hoyoung:400004772",
+   "tier": "fifth",
+   "job": "hoyoung",
+   "jobName": "호영",
+   "status": "inferred",
+   "core": "환영 분신부 /추적 귀화부 강화",
+   "members": [
+    {
+     "skillId": "400004772",
+     "skillName": "환영 분신부 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004768",
+     "skillName": "추적 귀화부 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:hoyoung:164141054",
+   "tier": "sixth",
+   "job": "hoyoung",
+   "jobName": "호영",
+   "status": "inferred",
+   "core": "환영 분신부 /추적 귀화부 강화",
+   "members": [
+    {
+     "skillId": "164141054",
+     "skillName": "환영 분신부 VI",
+     "jobId": "16414"
+    },
+    {
+     "skillId": "164141056",
+     "skillName": "추적 귀화부 VI",
+     "jobId": "16414"
+    }
+   ]
+  },
+  {
+   "key": "fifth:hoyoung:400004771",
+   "tier": "fifth",
+   "job": "hoyoung",
+   "jobName": "호영",
+   "status": "inferred",
+   "core": "흡성와류 /권술 : 호접지몽 강화",
+   "members": [
+    {
+     "skillId": "400004771",
+     "skillName": "흡성와류 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004770",
+     "skillName": "권술 : 호접지몽 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "sixth:hoyoung:164141059",
+   "tier": "sixth",
+   "job": "hoyoung",
+   "jobName": "호영",
+   "status": "inferred",
+   "core": "흡성와류 /권술 : 호접지몽 강화",
+   "members": [
+    {
+     "skillId": "164141059",
+     "skillName": "흡성와류 VI",
+     "jobId": "16414"
+    },
+    {
+     "skillId": "164141057",
+     "skillName": "권술 : 호접지몽 VI",
+     "jobId": "16414"
+    }
+   ]
+  },
+  {
+   "key": "fifth:hoyoung:400004773",
+   "tier": "fifth",
+   "job": "hoyoung",
+   "jobName": "호영",
+   "status": "inferred",
+   "core": "선기 : 분신 둔갑 태을선인 /권술 : 미생강변 강화",
+   "members": [
+    {
+     "skillId": "400004773",
+     "skillName": "선기 : 분신 둔갑 태을선인 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004769",
+     "skillName": "권술 : 미생강변 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:hoyoung:400004765",
+   "tier": "fifth",
+   "job": "hoyoung",
+   "jobName": "호영",
+   "status": "inferred",
+   "core": "마봉 호로부 /둔갑 천근석 강화",
+   "members": [
+    {
+     "skillId": "400004765",
+     "skillName": "마봉 호로부 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004767",
+     "skillName": "둔갑 천근석 강화",
+     "jobId": "40000"
+    }
+   ]
+  }
+ ],
+ "problems": []
+}

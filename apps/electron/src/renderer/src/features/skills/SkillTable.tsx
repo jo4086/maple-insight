@@ -5,12 +5,16 @@ import type { SkillSummary } from '../../../../shared/skill-data'
 import type { SkillImageData } from '../../../../shared/skill-images'
 import { selectingText } from '../../shared/lib/text-selection'
 
+import { bondTitle, type BondMark } from './bond-model'
+import { BondStripe } from './BondStripe'
 import type { visibility } from './group-model'
 import { stageLabel } from './skill-stage'
 import { SkillIcon } from './SkillIcon'
 
 type SkillTableProps = {
   state: ReturnType<typeof visibility>
+  /** skillID → 결합 띠 */
+  bonds?: Map<string, BondMark>
   checked: string[]
   onCheck: (ids: string[], value: boolean) => void
   skills: SkillSummary[]
@@ -24,6 +28,7 @@ type SkillTableProps = {
 
 export function SkillTable({
   state,
+  bonds,
   checked,
   onCheck,
   skills,
@@ -78,6 +83,7 @@ export function SkillTable({
           {skills.map((skill) => {
             const hidden = state.hidden.has(skill.skillId)
             const owner = state.owners.get(skill.skillId)
+            const bond = bonds?.get(skill.skillId)
             const job = selectedGroup?.advancements.find(({ jobId }) => jobId === skill.jobId)
             return (
               <tr
@@ -96,7 +102,11 @@ export function SkillTable({
                   }
                 }}
               >
-                <td className="pl-3 align-middle">
+                <td
+                  className="relative pl-3 align-middle"
+                  title={bond ? bondTitle(bond) : undefined}
+                >
+                  <BondStripe mark={bond} />
                   <input
                     type="checkbox"
                     className="block"

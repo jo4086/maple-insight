@@ -7,6 +7,7 @@ import {
   type GroupListOptions,
   type MemberInfo
 } from '../../shared/skill-groups'
+import { listSkillBonds } from '../services/skill-bonds'
 import { classifyCores, coreJobs, coreSource } from '../services/skill-cores'
 import { candidates, detailSource, skillSource } from '../services/skill-groups'
 
@@ -177,6 +178,8 @@ export function registerSkillGroupHandlers(
       throw new Error('링크 스킬 DB에 접근하지 못했습니다. 연결과 테이블을 확인하세요.')
     }
   })
+  // 스킬 결합(DB 전: 추론 결과 JSON)
+  context.ipcMain.handle('skill-bonds:list', () => listSkillBonds())
   // skillID별 사용자 메모
   const memoList = 'skill-groups:memos',
     memoSave = 'skill-groups:save-memo'

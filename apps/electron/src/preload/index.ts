@@ -52,6 +52,7 @@ import type {
 } from '../shared/raw-data-diff'
 import type { ListPreviewFiles, ReadPreview } from '../shared/raw-data-preview'
 import type { ScreenshotCaptureEvent, ScreenshotCaptureResult } from '../shared/screenshot'
+import type { SkillBond } from '../shared/skill-bonds'
 import type { CoreList, CoreTier } from '../shared/skill-cores'
 import type {
   ListSkillDataRequest,
@@ -156,6 +157,7 @@ const api = {
     ipcRenderer.invoke('skill-groups:detail', request),
   listLinkSkills: (): Promise<LinkSkill[]> => ipcRenderer.invoke('skill-groups:links'),
   listSkillMemos: (): Promise<SkillMemo[]> => ipcRenderer.invoke('skill-groups:memos'),
+  listSkillBonds: (): Promise<SkillBond[]> => ipcRenderer.invoke('skill-bonds:list'),
   saveSkillMemo: (skillId: string, memo: string): Promise<SkillMemo | null> =>
     ipcRenderer.invoke('skill-groups:save-memo', skillId, memo),
   listSkillCores: (version: string, tier: CoreTier): Promise<CoreList> =>

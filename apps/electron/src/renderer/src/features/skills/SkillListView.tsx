@@ -12,6 +12,7 @@ import type {
 } from '../../../../shared/skill-images'
 import { getErrorMessage } from '../../shared/lib/error-message'
 
+import { orderByBonds, useSkillBonds } from './bond-model'
 import { filterSkills, listVisibilityAction, visibility } from './group-model'
 import { stageLabel, stages } from './skill-stage'
 import { SkillDetailPanel } from './SkillDetailPanel'
@@ -136,6 +137,13 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     () => filterSkills(data ? matches : [], state.hidden, showHidden, hideInvisible, onlyEmpty),
     [data, matches, state, showHidden, hideInvisible, onlyEmpty]
   )
+  // 6차 결합: 대표 아래 구성이 연달아 오게 놓는다(쪽 나누기 전).
+  const allBonds = useSkillBonds()
+  const sixthBonds = useMemo(() => allBonds.filter((b) => b.tier === 'sixth'), [allBonds])
+  const bonded = useMemo(
+    () => orderByBonds(filteredSkills, (s) => s.skillId, sixthBonds),
+    [filteredSkills, sixthBonds]
+  )
   const picked = filteredSkills.filter((s) => checked.includes(s.skillId))
   function changeVisibility(rows: SkillSummary[], hide: boolean) {
     const action = listVisibilityAction(rows, saved.owners, excluded, hide)
@@ -155,11 +163,11 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   }
   const pageCount = Math.max(1, Math.ceil(filteredSkills.length / pageSize))
   const visibleSkills = useMemo(
-    () => filteredSkills.slice((page - 1) * pageSize, page * pageSize),
-    [filteredSkills, page]
+    () => bonded.rows.slice((page - 1) * pageSize, page * pageSize),
+    [bonded, page]
   )
   const selectedSkill =
-    filteredSkills.find((skill) => skill.skillId === selectedSkillId) ?? filteredSkills[0] ?? null
+    filteredSkills.find((skill) => skill.skillId === selectedSkillId) ?? bonded.rows[0] ?? null
 
   useEffect(() => {
     let active = true
@@ -500,6 +508,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
         {data && !loadingSkills && !skillError && (
           <SkillTable
             state={state}
+            bonds={bonded.marks}
             checked={checked}
             onCheck={(ids, value) =>
               setChecked((current) =>
