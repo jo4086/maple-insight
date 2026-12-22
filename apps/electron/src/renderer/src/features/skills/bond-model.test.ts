@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { SkillBond } from '../../../../shared/skill-bonds'
 
-import { orderByBonds } from './bond-model'
+import { orderByBonds, partPinned, withParts } from './bond-model'
 
 const bond = (key: string, ids: string[], status: SkillBond['status'] = 'inferred'): SkillBond => ({
   key,
@@ -40,5 +40,52 @@ describe('orderByBonds', () => {
     expect(rows).toEqual(['a', 's', 'b'])
     expect(marks.get('s')?.bond.key).toBe('A')
     expect(marks.get('b')).toMatchObject({ rep: true, first: true, last: true })
+  })
+})
+
+describe('withParts · partPinned', () => {
+  const parts = [
+    {
+      job: 'shadower',
+      jobName: '섀도어',
+      parent: '4241507',
+      parentName: '무아지경',
+      members: [
+        { skillId: '4241508', skillName: '암살 : 멸', show: true },
+        { skillId: '4241510', skillName: '분쇄 : 멸', show: false }
+      ]
+    },
+    {
+      job: 'hero',
+      jobName: '히어로',
+      parent: 'r',
+      parentName: '오라 블레이드 VI',
+      members: [{ skillId: 'p', skillName: '파이널 블레이드', show: true }]
+    },
+    {
+      job: 'ark',
+      jobName: '아크',
+      parent: '155141508',
+      parentName: '원초의 격류',
+      promoted: true,
+      members: []
+    }
+  ]
+  it('부모가 결합에 있으면 그 결합에 부속으로 붙이고, 없으면 부속 결합을 만든다', () => {
+    const bonds = withParts([bond('b', ['r', 'm1'])], parts)
+    expect(bonds.map((b) => b.key)).toEqual(['b', 'part:4241507'])
+    expect(bonds[0].members.map((m) => [m.skillId, !!m.part])).toEqual([
+      ['r', false],
+      ['m1', false],
+      ['p', true]
+    ])
+    expect(bonds[1]).toMatchObject({ kind: 'part' })
+    expect(bonds[1].members.map((m) => m.skillId)).toEqual(['4241507', '4241508'])
+    const { marks } = orderByBonds(['r', 'm1', 'p'], id, bonds)
+    expect(marks.get('p')).toMatchObject({ part: true, last: true })
+    expect(marks.get('m1')?.part).toBe(false)
+  })
+  it('보이는 부속과 올린 부모를 고정한다', () => {
+    expect(partPinned(parts)).toEqual(['4241508', 'p', '155141508'])
   })
 })

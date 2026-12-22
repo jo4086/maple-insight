@@ -12,16 +12,19 @@ import type {
 } from '../../../../shared/skill-images'
 import { getErrorMessage } from '../../shared/lib/error-message'
 
-import { orderByBonds, useSkillBonds } from './bond-model'
+import { orderByBonds, partPinned, useSkillBondData, withParts } from './bond-model'
+import { CORE_TABS, coreTab, coreTabRows } from './core-tabs'
 import { filterSkills, listVisibilityAction, visibility } from './group-model'
 import { stageLabel, stages } from './skill-stage'
 import { SkillDetailPanel } from './SkillDetailPanel'
 import { SkillJobSidebar } from './SkillJobSidebar'
 import { SkillTable } from './SkillTable'
 import { useSkillGroups } from './useSkillGroups'
-import { zeroStageHidden, zeroStageRule } from './zero-stage'
+import { ZERO_ALWAYS, ZERO_SHARED, zeroStageHidden, zeroStageRule } from './zero-stage'
 
 const pageSize = 30
+/** 코어 스킬 jobID: 5차 공용·강화(40000), 5차 직업군(40001~40005), 6차 공용·강화(50000) */
+const CORE_JOB_IDS = ['40000', '40001', '40002', '40003', '40004', '40005', '50000']
 
 /**
  * 화면을 옮겼다 돌아와도 바로 보이도록 마지막 조회 결과를 기억한다.
@@ -60,6 +63,9 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   const clientLabel = clientVersion?.status === 'detected' ? clientVersionLabel(clientVersion) : ''
   const [skillSearch, setSkillSearch] = useState(params.get('skillId') ?? '')
   const [selectedSkillId, setSelectedSkillId] = useState('')
+  // 5차 강화 코어(jobID 40000)는 직업 jobID에 없어서 따로 읽고, 직업의 코어 6개만 5차에 붙인다.
+  const [coreSkills, setCoreSkills] = useState<SkillSummary[]>([])
+  const bondData = useSkillBondData()
   const [page, setPage] = useState(1)
 
   const selectedGroup = useMemo(() => {
@@ -69,11 +75,11 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
       jobs.jobGroups.find((group) =>
         group.advancements.some((row) => row.jobId === params.get('jobId'))
       ) ??
-      jobs.jobGroups[0] ??
       null
     )
   }, [jobs, params])
   const selectedStage = params.get('stage') ?? 'all'
+  const selectedCoreTab = coreTab(selectedStage, params.get('core'))
   const availableStages = selectedGroup ? stages(selectedGroup) : []
   const { data, busy, status, run } = useSkillGroups(version)
   const [showHidden, setShowHidden] = useState(false)
@@ -107,6 +113,31 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     () => ({ ...saved, hidden: zeroStageHidden(excluded, skills, zero) }),
     [saved, excluded, skills, zero]
   )
+  // 0차의 공용 스킬(정령의 축복·여제의 축복·인빈서블 빌리프)은 공용 스킬 페이지로 가는 링크로 보인다.
+  const sharedLinks = useMemo(
+    () =>
+      new Map(
+        [...skills, ...coreSkills].flatMap((s) => {
+          const target = ZERO_SHARED[s.skillName.trim()]
+          return target ? [[s.skillId, target] as const] : []
+        })
+      ),
+    [skills, coreSkills]
+  )
+  const jobCores = useMemo(() => {
+    if (!selectedGroup || !selectedCoreTab) return null
+    return coreTabRows(
+      selectedStage,
+      selectedCoreTab,
+      skills,
+      coreSkills,
+      bondData.fifthCores.filter((c) => c.job === selectedGroup.classKey),
+      bondData.jobCores[selectedGroup.classKey ?? ''],
+      new Set(
+        selectedGroup.advancements.filter(({ stage }) => String(stage) === '6').map((a) => a.jobId)
+      )
+    )
+  }, [bondData, coreSkills, skills, selectedGroup, selectedStage, selectedCoreTab])
   const matches = useMemo(() => {
     if (!selectedGroup) return []
     const matchingJobIds = new Set(
@@ -117,12 +148,15 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
             .map(({ jobId }) => jobId)
     )
     const query = skillSearch.trim().toLocaleLowerCase()
+    // 5차·6차는 하위 탭(core-tabs)의 행.
+    const all = jobCores ? jobCores.rows : skills
+    if (jobCores) for (const s of all) matchingJobIds.add(s.jobId)
     const named = zero
-      ? skills.map((skill) => {
+      ? all.map((skill) => {
           const name = zero.jobIds.has(skill.jobId) && zero.names.get(skill.skillId)
           return name ? { ...skill, skillName: name } : skill
         })
-      : skills
+      : all
     return named.filter(
       (skill) =>
         matchingJobIds.has(skill.jobId) &&
@@ -132,17 +166,46 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
           skill.skillId.includes(query) ||
           skill.skillName.toLocaleLowerCase().includes(query))
     )
-  }, [selectedGroup, selectedStage, skillSearch, skills, zero])
-  const { filteredSkills, hiddenCount, invisibleCount } = useMemo(
-    () => filterSkills(data ? matches : [], state.hidden, showHidden, hideInvisible, onlyEmpty),
-    [data, matches, state, showHidden, hideInvisible, onlyEmpty]
+  }, [selectedGroup, selectedStage, skillSearch, skills, jobCores, zero])
+  // 이 직업의 6차 부속(조건부로 인게임에 보이는 invisible 스킬)
+  const jobParts = useMemo(
+    () => bondData.sixthParts.filter((p) => p.job === selectedGroup?.classKey),
+    [bondData, selectedGroup]
   )
-  // 6차 결합: 대표 아래 구성이 연달아 오게 놓는다(쪽 나누기 전).
-  const allBonds = useSkillBonds()
-  const sixthBonds = useMemo(() => allBonds.filter((b) => b.tier === 'sixth'), [allBonds])
+  // 0차 고정 스킬(늘 가진 초보자 스킬·공용 스킬 링크)과 6차 보이는 부속은 invisible이어도 늘 보인다.
+  const pinned = useMemo(
+    () =>
+      new Set([
+        ...partPinned(jobParts),
+        ...matches
+          .filter(
+            (s) =>
+              zero?.jobIds.has(s.jobId) &&
+              (zero.visible.has(s.skillId) ||
+                ZERO_ALWAYS.has(s.skillName.trim()) ||
+                s.skillName.trim() in ZERO_SHARED)
+          )
+          .map((s) => s.skillId)
+      ]),
+    [matches, zero, jobParts]
+  )
+  const { filteredSkills, hiddenCount, invisibleCount } = useMemo(
+    () =>
+      filterSkills(data ? matches : [], state.hidden, showHidden, hideInvisible, onlyEmpty, pinned),
+    [data, matches, state, showHidden, hideInvisible, onlyEmpty, pinned]
+  )
+  // 결합(6차, 이 직업의 5차 강화 코어)과 6차 부속(주황 띠): 대표 아래 구성이 연달아 오게 놓는다(쪽 나누기 전).
+  const jobBonds = useMemo(
+    () =>
+      withParts(
+        bondData.bonds.filter((b) => b.tier === 'sixth' || b.job === selectedGroup?.classKey),
+        jobParts
+      ),
+    [bondData, selectedGroup, jobParts]
+  )
   const bonded = useMemo(
-    () => orderByBonds(filteredSkills, (s) => s.skillId, sixthBonds),
-    [filteredSkills, sixthBonds]
+    () => orderByBonds(filteredSkills, (s) => s.skillId, jobBonds),
+    [filteredSkills, jobBonds]
   )
   const picked = filteredSkills.filter((s) => checked.includes(s.skillId))
   function changeVisibility(rows: SkillSummary[], hide: boolean) {
@@ -218,6 +281,23 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
       active = false
     }
   }, [selectedGroup, version])
+
+  useEffect(() => {
+    let active = true
+    const cacheKey = skillCacheKey(version, CORE_JOB_IDS)
+    setCoreSkills(skillDataCache.get(cacheKey) ?? [])
+    if (!version) return
+    void window.api.listSkillData({ version, jobIds: CORE_JOB_IDS }).then(
+      (result) => {
+        skillDataCache.set(cacheKey, result)
+        if (active) setCoreSkills(result)
+      },
+      () => undefined
+    )
+    return () => {
+      active = false
+    }
+  }, [version])
 
   useEffect(() => {
     setChecked([])
@@ -334,223 +414,260 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   }
 
   return (
-    <div className="grid min-h-[calc(100vh-65px)] grid-cols-[220px_minmax(360px,1fr)_310px] border-t border-app-border max-[1199px]:grid-cols-[190px_minmax(0,1fr)] max-[767px]:grid-cols-1">
+    <div className="grid min-h-[calc(100vh-65px)] grid-cols-[250px_minmax(360px,1fr)_310px] border-t border-app-border max-[1199px]:grid-cols-[220px_minmax(0,1fr)] max-[767px]:grid-cols-1">
       <SkillJobSidebar
         jobError={jobError}
         jobs={jobs}
-        onSelectGroup={selectGroup}
+        onSelectGroup={(group) => selectGroup(group, stages(group)[0])}
         selectedGroup={selectedGroup}
-        selectedStage={selectedStage}
       />
 
       <section aria-label="스킬 목록" className="relative min-w-0 p-4 max-[1199px]:border-r-0">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-app-border pb-4">
-          <div className="flex items-center gap-2">
-            <strong className="mr-2 text-[18px] text-app-text">
-              {selectedGroup?.representativeName ?? '스킬 목록'}
-            </strong>
-            <span className="text-caption text-app-muted">{version || '버전 미선택'}</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              className="action-secondary inline-flex items-center gap-2"
-              disabled={!version || isExtracting}
-              type="button"
-              onClick={() => void extractAll()}
-            >
-              <Layers aria-hidden="true" size={15} />
-              {extractingAll ? '전체 추출 중…' : '전체 이미지 추출'}
-            </button>
-            <button
-              className="action-primary inline-flex items-center gap-2"
-              disabled={!selectedGroup || isExtracting}
-              type="button"
-              onClick={() => void extractSelectedGroup()}
-            >
-              <Download aria-hidden="true" size={15} />
-              {extractingJobId ? '이미지 추출 중…' : '선택 직업 이미지 추출'}
-            </button>
-          </div>
-        </div>
-        <ClientVersionStatus clientVersion={clientVersion} mismatch={clientVersionMismatch} />
-        {extractingAll && <SkillExtractionProgress progress={allProgress} />}
-        {allNotice && !extractingAll && (
-          <p
-            className={`mt-3 text-small ${allNotice.error ? 'text-app-danger' : 'text-app-muted'}`}
-            role="status"
-          >
-            {allNotice.message}
+        {!selectedGroup ? (
+          <p className="py-24 text-center text-small text-app-muted">
+            {jobs ? '왼쪽에서 직업을 선택하세요.' : jobError || '직업을 불러오는 중입니다.'}
           </p>
-        )}
-        {extractNotice && extractNotice.jobId === selectedGroup?.representativeJobId && (
-          <p
-            className={`mt-3 text-small ${extractNotice.error ? 'text-app-danger' : 'text-app-muted'}`}
-            role="status"
-          >
-            {extractNotice.message}
-          </p>
-        )}
-        {imageError && (
-          <p className="mt-3 text-small text-app-danger" role="alert">
-            {imageError}
-          </p>
-        )}
-        <div
-          aria-label="차수 필터"
-          className="flex flex-wrap gap-1 border-b border-app-border py-4"
-        >
-          {['all', ...availableStages].map((stage) => (
-            <button
-              aria-pressed={selectedStage === stage}
-              className={`rounded-md border px-3 py-1.5 text-small font-semibold ${selectedStage === stage ? 'border-app-accent bg-app-accent text-app-accent-contrast' : 'border-app-border-strong bg-app-input text-app-muted hover:text-app-text'}`}
-              key={stage}
-              type="button"
-              onClick={() => selectedGroup && selectGroup(selectedGroup, stage)}
-            >
-              {stage === 'all' ? '전체' : stageLabel(stage)}
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-          <strong className="text-body">
-            스킬 목록 <span className="text-app-muted">총 {filteredSkills.length}개</span>
-          </strong>
-          <label className="relative block min-w-[200px] flex-1 max-w-[280px]">
-            <span className="sr-only">스킬명 또는 스킬 ID 검색</span>
-            <input
-              className="h-9 w-full rounded-lg border border-app-border-strong bg-app-input pr-9 pl-3 text-small"
-              placeholder="스킬명 / 스킬ID 검색..."
-              value={skillSearch}
-              onChange={(event) => setSkillSearch(event.target.value)}
-            />
-            <Search
-              aria-hidden="true"
-              className="absolute top-2.5 right-3 text-app-muted"
-              size={15}
-            />
-          </label>
-        </div>
-        {status}
-        {data && (
+        ) : (
           <>
-            {/* 필터와 선택 동작을 한 줄에 두어 스킬을 고를 때 표가 밀리지 않는다. */}
-            <div className="flex min-h-11 flex-wrap items-center gap-3 pb-3 text-small text-app-muted">
-              <span>숨김 {hiddenCount}개</span>
-              <span>invisible {invisibleCount}개</span>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={showHidden}
-                  onChange={(e) => setShowHidden(e.target.checked)}
-                />{' '}
-                숨김 항목 보기
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={hideInvisible}
-                  onChange={(e) => setHideInvisible(e.target.checked)}
-                />{' '}
-                invisible 숨기기
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={onlyEmpty}
-                  onChange={(e) => setOnlyEmpty(e.target.checked)}
-                />{' '}
-                설명 없음만
-              </label>
-              <div
-                data-selection-actions
-                className="ml-auto flex items-center gap-2 [&_button]:h-8 [&_button]:px-3 [&_button]:py-0"
-              >
-                <span
-                  aria-live="polite"
-                  className={picked.length ? 'font-semibold text-app-text' : ''}
-                >
-                  선택 {picked.length}개
-                </span>
+            {/* 위 줄: 차수 필터 | 버전 경고 아이콘 · 이미지 추출. 직업 이름·버전은 사이드바와 상단 바에 있어 따로 두지 않는다. */}
+            <div className="flex flex-wrap items-end gap-2 border-b border-app-border">
+              {/* 차수 탭(직각). 「전체」는 숨겨 두었다(URL stage 없이 들어오면 전체가 보인다). */}
+              <div aria-label="차수 필터" className="flex flex-wrap items-end gap-1" role="tablist">
+                {availableStages.map((stage) => (
+                  <button
+                    aria-selected={selectedStage === stage}
+                    className={`-mb-px min-w-16 border px-3 text-small ${selectedStage === stage ? 'h-10 border-app-border-strong border-t-2 border-t-app-text border-b-app-bg bg-app-bg font-bold text-app-text' : 'h-9 border-app-border-strong bg-app-surface-2 text-app-muted hover:text-app-text'}`}
+                    key={stage}
+                    role="tab"
+                    type="button"
+                    onClick={() => selectedGroup && selectGroup(selectedGroup, stage)}
+                  >
+                    {stageLabel(stage)}
+                  </button>
+                ))}
+              </div>
+              <div className="mb-1.5 ml-auto flex items-center gap-2 [&_button]:h-8 [&_button]:py-0">
+                <ClientVersionStatus
+                  clientVersion={clientVersion}
+                  mismatch={clientVersionMismatch}
+                />
                 <button
-                  className="action-secondary"
-                  disabled={busy || !picked.length}
+                  className="action-secondary inline-flex items-center gap-2"
+                  disabled={!version || isExtracting}
                   type="button"
-                  onClick={() => changeVisibility(picked, true)}
+                  onClick={() => void extractAll()}
                 >
-                  숨기기
+                  <Layers aria-hidden="true" size={14} />
+                  {extractingAll ? '전체 추출 중…' : '전체 이미지 추출'}
                 </button>
                 <button
-                  className="action-secondary"
-                  disabled={busy || !picked.length}
+                  className="action-secondary inline-flex items-center gap-2"
+                  disabled={!selectedGroup || isExtracting}
                   type="button"
-                  onClick={() => changeVisibility(picked, false)}
+                  onClick={() => void extractSelectedGroup()}
                 >
-                  보이기
-                </button>
-                <button
-                  className="action-secondary"
-                  disabled={!picked.length}
-                  type="button"
-                  onClick={() => setChecked([])}
-                >
-                  선택 해제
+                  <Download aria-hidden="true" size={14} />
+                  {extractingJobId ? '이미지 추출 중…' : '선택 직업 이미지 추출'}
                 </button>
               </div>
             </div>
+            {extractingAll && <SkillExtractionProgress progress={allProgress} />}
+            {allNotice && !extractingAll && (
+              <p
+                className={`mt-3 text-small ${allNotice.error ? 'text-app-danger' : 'text-app-muted'}`}
+                role="status"
+              >
+                {allNotice.message}
+              </p>
+            )}
+            {extractNotice && extractNotice.jobId === selectedGroup?.representativeJobId && (
+              <p
+                className={`mt-3 text-small ${extractNotice.error ? 'text-app-danger' : 'text-app-muted'}`}
+                role="status"
+              >
+                {extractNotice.message}
+              </p>
+            )}
+            {imageError && (
+              <p className="mt-3 text-small text-app-danger" role="alert">
+                {imageError}
+              </p>
+            )}
+            {status}
+            {/* 가운데 줄: 개수와 보기 필터 */}
+            <div className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 border-b border-app-border py-3 text-small text-app-muted">
+              <strong className="text-body text-app-text">
+                스킬 목록 <span className="text-app-muted">총 {filteredSkills.length}개</span>
+              </strong>
+              {data && (
+                <>
+                  <span>숨김 {hiddenCount}개</span>
+                  <span>invisible {invisibleCount}개</span>
+                  <label className="inline-flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={showHidden}
+                      onChange={(e) => setShowHidden(e.target.checked)}
+                    />
+                    숨김 항목 보기
+                  </label>
+                  <label className="inline-flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={hideInvisible}
+                      onChange={(e) => setHideInvisible(e.target.checked)}
+                    />
+                    invisible 숨기기
+                  </label>
+                  <label className="inline-flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={onlyEmpty}
+                      onChange={(e) => setOnlyEmpty(e.target.checked)}
+                    />
+                    설명 없음만
+                  </label>
+                </>
+              )}
+            </div>
+            {/* 아래 줄: 선택 동작 · 검색. 스킬을 골라도 표가 밀리지 않는다. */}
+            <div className="flex flex-wrap items-center justify-end gap-2 py-3 text-small text-app-muted">
+              {selectedCoreTab && (
+                <div
+                  aria-label="코어 구분"
+                  className="mr-auto flex border border-app-border-strong"
+                  role="tablist"
+                >
+                  {CORE_TABS[selectedStage].map(([id, label]) => (
+                    <button
+                      aria-selected={selectedCoreTab === id}
+                      className={`h-9 border-0 border-r border-app-border-strong px-4 last:border-r-0 ${selectedCoreTab === id ? 'bg-app-border font-bold text-app-text' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
+                      key={id}
+                      role="tab"
+                      type="button"
+                      onClick={() => {
+                        const next = new URLSearchParams(params)
+                        next.set('core', id)
+                        next.delete('skillId')
+                        setParams(next)
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {data && (
+                <div
+                  data-selection-actions
+                  className="flex items-center gap-2 [&_button]:h-9 [&_button]:px-3 [&_button]:py-0"
+                >
+                  <span
+                    aria-live="polite"
+                    className={picked.length ? 'font-semibold text-app-text' : ''}
+                  >
+                    선택 {picked.length}개
+                  </span>
+                  <button
+                    className="action-secondary"
+                    disabled={busy || !picked.length}
+                    type="button"
+                    onClick={() => changeVisibility(picked, true)}
+                  >
+                    숨기기
+                  </button>
+                  <button
+                    className="action-secondary"
+                    disabled={busy || !picked.length}
+                    type="button"
+                    onClick={() => changeVisibility(picked, false)}
+                  >
+                    보이기
+                  </button>
+                  <button
+                    className="action-secondary"
+                    disabled={!picked.length}
+                    type="button"
+                    onClick={() => setChecked([])}
+                  >
+                    선택 해제
+                  </button>
+                </div>
+              )}
+              <label className="relative block w-[280px] min-w-[200px]">
+                <span className="sr-only">스킬명 또는 스킬 ID 검색</span>
+                <input
+                  className="h-9 w-full rounded-lg border border-app-border-strong bg-app-input pr-9 pl-3 text-small"
+                  placeholder="스킬명 / 스킬ID 검색..."
+                  value={skillSearch}
+                  onChange={(event) => setSkillSearch(event.target.value)}
+                />
+                <Search
+                  aria-hidden="true"
+                  className="absolute top-2.5 right-3 text-app-muted"
+                  size={15}
+                />
+              </label>
+            </div>
+            {skillError && (
+              <p className="text-small text-app-danger" role="alert">
+                {skillError}
+              </p>
+            )}
+            {loadingSkills && (
+              <p className="text-small text-app-muted">스킬을 불러오는 중입니다.</p>
+            )}
+            {data && !loadingSkills && !skillError && (
+              <SkillTable
+                state={state}
+                bonds={bonded.marks}
+                stageLabels={jobCores?.labels}
+                stageTitles={jobCores?.titles}
+                sharedLinks={sharedLinks}
+                checked={checked}
+                onCheck={(ids, value) =>
+                  setChecked((current) =>
+                    value
+                      ? [...new Set([...current, ...ids])]
+                      : current.filter((id) => !ids.includes(id))
+                  )
+                }
+                hasFilteredSkills={filteredSkills.length > 0}
+                images={images}
+                onSelectSkill={setSelectedSkillId}
+                selectedGroup={selectedGroup}
+                selectedSkillId={selectedSkill?.skillId}
+                selectedStage={selectedStage}
+                skills={visibleSkills}
+              />
+            )}
+            {pageCount > 1 && (
+              <nav
+                aria-label="스킬 페이지"
+                className="mt-5 flex items-center justify-end gap-2 text-small"
+              >
+                <button
+                  className="action-secondary"
+                  disabled={page === 1}
+                  type="button"
+                  onClick={() => setPage(page - 1)}
+                >
+                  이전
+                </button>
+                <span>
+                  {page} / {pageCount}
+                </span>
+                <button
+                  className="action-secondary"
+                  disabled={page === pageCount}
+                  type="button"
+                  onClick={() => setPage(page + 1)}
+                >
+                  다음
+                </button>
+              </nav>
+            )}
           </>
-        )}
-        {skillError && (
-          <p className="text-small text-app-danger" role="alert">
-            {skillError}
-          </p>
-        )}
-        {loadingSkills && <p className="text-small text-app-muted">스킬을 불러오는 중입니다.</p>}
-        {data && !loadingSkills && !skillError && (
-          <SkillTable
-            state={state}
-            bonds={bonded.marks}
-            checked={checked}
-            onCheck={(ids, value) =>
-              setChecked((current) =>
-                value
-                  ? [...new Set([...current, ...ids])]
-                  : current.filter((id) => !ids.includes(id))
-              )
-            }
-            hasFilteredSkills={filteredSkills.length > 0}
-            images={images}
-            onSelectSkill={setSelectedSkillId}
-            selectedGroup={selectedGroup}
-            selectedSkillId={selectedSkill?.skillId}
-            selectedStage={selectedStage}
-            skills={visibleSkills}
-          />
-        )}
-        {pageCount > 1 && (
-          <nav
-            aria-label="스킬 페이지"
-            className="mt-5 flex items-center justify-end gap-2 text-small"
-          >
-            <button
-              className="action-secondary"
-              disabled={page === 1}
-              type="button"
-              onClick={() => setPage(page - 1)}
-            >
-              이전
-            </button>
-            <span>
-              {page} / {pageCount}
-            </span>
-            <button
-              className="action-secondary"
-              disabled={page === pageCount}
-              type="button"
-              onClick={() => setPage(page + 1)}
-            >
-              다음
-            </button>
-          </nav>
         )}
       </section>
 
@@ -584,6 +701,7 @@ function clientVersionLabel(
     : clientVersion.version
 }
 
+/** 이미지 추출 버튼 옆 아이콘. 선택 버전과 설치 클라이언트가 다르거나 확인하지 못했을 때만 보인다(문구는 툴팁). */
 function ClientVersionStatus({
   clientVersion,
   mismatch
@@ -591,32 +709,21 @@ function ClientVersionStatus({
   clientVersion: InstalledClientVersion | null
   mismatch: boolean
 }): React.JSX.Element | null {
-  if (!clientVersion) return null
-  if (clientVersion.status === 'unknown')
-    return (
-      <p className="mt-3 text-small text-app-muted" role="status">
-        설치된 클라이언트 버전을 확인하지 못했습니다: {clientVersion.reason}
-      </p>
-    )
-  const loggedAt = new Date(clientVersion.loggedAt).toLocaleString('ko-KR')
-  if (!mismatch)
-    return (
-      <p className="mt-3 text-small text-app-muted" role="status">
-        설치된 클라이언트 {clientVersionLabel(clientVersion)} · 패처 기록 {loggedAt}
-      </p>
-    )
+  if (!clientVersion || (clientVersion.status === 'detected' && !mismatch)) return null
+  const message =
+    clientVersion.status === 'unknown'
+      ? `설치된 클라이언트 버전을 확인하지 못했습니다: ${clientVersion.reason}`
+      : `설치된 클라이언트는 ${clientVersionLabel(clientVersion)}입니다(패처 기록 ${new Date(clientVersion.loggedAt).toLocaleString('ko-KR')}). ` +
+        '이미지 추출은 설치된 클라이언트를 읽으므로, 선택한 버전과 다르면 다른 버전 이미지가 이 버전 폴더에 섞입니다.'
   return (
-    <p
-      className="mt-3 flex items-start gap-2 rounded-lg border border-app-warning-border bg-app-warning-bg px-3 py-2 text-small text-app-warning"
-      role="alert"
+    <span
+      aria-label={message}
+      className={`inline-flex h-8 w-8 items-center justify-center rounded-md ${mismatch ? 'bg-app-warning-bg text-app-warning' : 'text-app-muted'}`}
+      role={mismatch ? 'alert' : 'status'}
+      title={message}
     >
-      <AlertTriangle aria-hidden="true" className="mt-0.5 shrink-0" size={15} />
-      <span>
-        설치된 클라이언트는 {clientVersionLabel(clientVersion)}입니다(패처 기록 {loggedAt}). 이미지
-        추출은 설치된 클라이언트를 읽으므로, 선택한 버전과 다르면 다른 버전 이미지가 이 버전 폴더에
-        섞입니다.
-      </span>
-    </p>
+      <AlertTriangle aria-hidden="true" size={15} />
+    </span>
   )
 }
 

@@ -1,3 +1,4 @@
+import { Link2 } from 'lucide-react'
 import { Link } from 'react-router'
 
 import type { JobGroup } from '../../../../shared/job-data'
@@ -15,6 +16,12 @@ type SkillTableProps = {
   state: ReturnType<typeof visibility>
   /** skillID → 결합 띠 */
   bonds?: Map<string, BondMark>
+  /** skillID → 「차수 · 직업」 칸 문구(5차·6차 코어 하위 탭) */
+  stageLabels?: Map<string, string>
+  /** skillID → 「차수 · 직업」 칸에 마우스를 올리면 보일 코어 이름 */
+  stageTitles?: Map<string, string>
+  /** skillID → 공용 스킬 페이지의 대표 skillID(정령의 축복 등). 이름이 링크로 보인다. */
+  sharedLinks?: Map<string, string>
   checked: string[]
   onCheck: (ids: string[], value: boolean) => void
   skills: SkillSummary[]
@@ -29,6 +36,9 @@ type SkillTableProps = {
 export function SkillTable({
   state,
   bonds,
+  stageLabels,
+  stageTitles,
+  sharedLinks,
   checked,
   onCheck,
   skills,
@@ -40,7 +50,7 @@ export function SkillTable({
   onSelectSkill
 }: SkillTableProps): React.JSX.Element {
   return (
-    <div className="-mr-4 overflow-x-auto">
+    <div className="overflow-x-auto">
       <table className="w-full min-w-[900px] table-fixed border-collapse text-left text-small">
         <colgroup>
           <col className="w-10" />
@@ -53,7 +63,7 @@ export function SkillTable({
           <col className="w-[50px]" />
           <col className="w-[64px]" />
         </colgroup>
-        <thead className="bg-app-surface-2 text-app-muted">
+        <thead className="bg-app-border text-app-text">
           <tr>
             <th className="pl-3 align-middle">
               <input
@@ -88,7 +98,7 @@ export function SkillTable({
             return (
               <tr
                 aria-selected={selectedSkillId === skill.skillId}
-                className={`${hidden ? 'opacity-55' : ''} cursor-pointer border-b border-app-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-app-accent ${selectedSkillId === skill.skillId ? 'bg-app-accent-bg' : 'hover:bg-app-surface-hover'}`}
+                className={`${hidden ? 'opacity-55' : ''} cursor-pointer border-b border-app-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-app-accent ${selectedSkillId === skill.skillId ? 'bg-app-border/60' : 'hover:bg-app-surface-hover'}`}
                 key={skill.skillId}
                 tabIndex={0}
                 onClick={() => {
@@ -124,9 +134,25 @@ export function SkillTable({
                 </td>
                 <td className="px-3 py-3">
                   <span className="flex min-w-0 items-center gap-2">
-                    <span className="truncate font-semibold" title={skill.skillName}>
-                      {skill.skillName}
-                    </span>
+                    {sharedLinks?.has(skill.skillId) ? (
+                      <Link
+                        className="flex min-w-0 items-center gap-1 font-semibold text-app-text underline decoration-app-muted underline-offset-2"
+                        title={skill.skillName + ' · 공용 스킬에서 보기'}
+                        to={'/skill/common?skillId=' + sharedLinks.get(skill.skillId)}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <span className="truncate">{skill.skillName}</span>
+                        <Link2
+                          aria-label="공용 스킬 링크"
+                          className="shrink-0 text-app-muted"
+                          size={14}
+                        />
+                      </Link>
+                    ) : (
+                      <span className="truncate font-semibold" title={skill.skillName}>
+                        {skill.skillName}
+                      </span>
+                    )}
                     {hidden && <span className="shrink-0 text-caption text-app-muted">숨김</span>}
                   </span>
                 </td>
@@ -147,10 +173,16 @@ export function SkillTable({
                     </Link>
                   )}
                 </td>
-                <td className="truncate px-3 py-3 text-app-muted">
-                  {job
-                    ? `${skill.hyper === 1 ? '하이퍼' : stageLabel(String(job.stage))} · ${job.displayName || job.jobName || selectedGroup?.representativeName}`
-                    : skill.jobId}
+                <td
+                  className="truncate px-3 py-3 text-app-muted"
+                  title={stageTitles?.get(skill.skillId)}
+                >
+                  {stageLabels?.get(skill.skillId) ??
+                    (sharedLinks?.has(skill.skillId)
+                      ? '공용'
+                      : job
+                        ? `${skill.hyper === 1 ? '하이퍼' : stageLabel(String(job.stage))} · ${job.displayName || job.jobName || selectedGroup?.representativeName}`
+                        : skill.jobId)}
                 </td>
                 <td
                   className={
@@ -173,8 +205,8 @@ export function SkillTable({
       </table>
       {!hasFilteredSkills && (
         <p className="py-10 text-center text-small text-app-muted">
-          {selectedStage === '5'
-            ? '현재 직업 데이터에는 5차 전용 jobID 연결이 없어 분류된 스킬이 없습니다.'
+          {selectedStage === '5' || selectedStage === '6'
+            ? '이 구분의 코어 스킬을 찾지 못했습니다.'
             : '표시할 스킬이 없습니다.'}
         </p>
       )}

@@ -120,7 +120,8 @@ export function SkillLinksPage(): React.JSX.Element {
 }
 
 export function SkillCommonPage(): React.JSX.Element {
-  return <SkillCommonView />
+  const { version } = useWorkspace()
+  return <SkillCommonView key={version.currentVersion} version={version.currentVersion} />
 }
 
 export function SkillListPage(): React.JSX.Element {

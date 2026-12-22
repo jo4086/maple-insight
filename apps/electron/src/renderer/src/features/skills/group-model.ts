@@ -56,13 +56,17 @@ export function filterSkills<T extends Pick<SkillSummary, 'skillId' | 'skillDesc
   hidden: Set<string>,
   show: boolean,
   hideInvisible: boolean,
-  empty: boolean
+  empty: boolean,
+  /** 인게임에서 늘 가진 고정 스킬(0차 초보자·공용 스킬): 숨김·invisible 거르기와 상관없이 보인다. */
+  pinned: Set<string> = new Set()
 ) {
   const matches = skills.filter((s) => !empty || !s.skillDesc?.trim())
-  const visible = matches.filter((s) => !hidden.has(s.skillId))
+  const visible = matches.filter((s) => pinned.has(s.skillId) || !hidden.has(s.skillId))
   const shown = show ? matches : visible
   return {
-    filteredSkills: hideInvisible ? shown.filter((s) => !s.invisible) : shown,
+    filteredSkills: hideInvisible
+      ? shown.filter((s) => pinned.has(s.skillId) || !s.invisible)
+      : shown,
     hiddenCount: matches.length - visible.length,
     invisibleCount: shown.filter((s) => s.invisible).length
   }

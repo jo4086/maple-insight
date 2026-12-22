@@ -6,6 +6,9 @@ import type { LinkSkill } from '../../../../shared/skill-groups'
  * 0차 jobID는 여러 직업이 같이 쓰므로(모험가 000, 노블레스 1000 등) 0차 스킬은 그 직업의 것만 보인다.
  * - 자기 링크 스킬(owner)만 보인다. 이름 뒤 직업 괄호는 떼고 링크 이름으로 보인다.
  * - 시그너스 엘리멘탈 하모니는 직업 주스탯에 맞는 것 하나만 보인다.
+ * - 모든 직업이 늘 가진 초보자 스킬(ZERO_ALWAYS)은 보인다(2026-12-22). 연합의 의지는 배워야 생겨 숨긴다.
+ * - 자기 링크 스킬·늘 가진 스킬은 invisible이어도 고정으로 보인다(인빈서블 빌리프 = 전사 모험가 링크).
+ * - 모든 직업이 같은 툴팁으로 가진 스킬(ZERO_SHARED)은 보이되 공용 스킬 페이지로 가는 링크로 보인다.
  * - 나머지 0차 스킬은 숨김으로 센다(숨김 항목 보기로 볼 수 있다).
  */
 export type ZeroStageRule = {
@@ -23,6 +26,21 @@ export const ELEMENTAL_HARMONY: Record<string, string> = {
   '10000247': 'DEX',
   '10000248': 'INT',
   '10000249': 'LUK'
+}
+
+/** 인게임에서 늘 가진 0차 스킬(사용자 확인: 히어로 스킬창, 2026-12-22) */
+export const ZERO_ALWAYS = new Set([
+  '리턴 투 메이플',
+  '영웅의 메아리',
+  '달팽이 세마리',
+  '회복',
+  '민첩한 몸놀림'
+])
+
+/** 모든 직업 공용 스킬 이름 → 공용 스킬 페이지의 대표 skillID */
+export const ZERO_SHARED: Record<string, string> = {
+  '정령의 축복': '0000012',
+  '여제의 축복': '0000073'
 }
 
 /** 링크 변형 이름과 직업 이름이 다른 경우 */
@@ -83,14 +101,16 @@ export function zeroStageRule(group: JobGroup, links: LinkSkill[]): ZeroStageRul
 /** 0차 규칙을 반영한 숨김 집합: 0차 스킬은 규칙이 보이게 한 것만 보이고 나머지는 숨긴다. */
 export function zeroStageHidden(
   hidden: Set<string>,
-  skills: { skillId: string; jobId: string }[],
+  skills: { skillId: string; jobId: string; skillName?: string }[],
   rule: ZeroStageRule | null
 ): Set<string> {
   if (!rule) return hidden
   const next = new Set(hidden)
-  for (const { skillId, jobId } of skills) {
+  for (const { skillId, jobId, skillName = '' } of skills) {
     if (!rule.jobIds.has(jobId)) continue
-    if (rule.visible.has(skillId)) next.delete(skillId)
+    const name = skillName.trim()
+    if (rule.visible.has(skillId) || ZERO_ALWAYS.has(name) || name in ZERO_SHARED)
+      next.delete(skillId)
     else next.add(skillId)
   }
   return next

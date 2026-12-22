@@ -1,4 +1,4 @@
-import type { SkillBond } from '../../../shared/skill-bonds'
+import type { SkillBondData } from '../../../shared/skill-bonds'
 
 import inferred from './inferred-bonds.json'
 
@@ -7,6 +7,11 @@ import inferred from './inferred-bonds.json'
  * 추론 스크립트(data-admin/src/infer-skill-bonds.ts: 사용자 문서 fifth/md/enhancement-core.md + 1.2.422) 결과 JSON을 돌려준다.
  * 테이블이 생기면 DB를 읽게 바꾸고 JSON은 지운다.
  */
-export function listSkillBonds(): SkillBond[] {
-  return inferred.bonds as SkillBond[]
+export function listSkillBonds(): SkillBondData {
+  return {
+    bonds: inferred.bonds,
+    fifthCores: inferred.fifthCores,
+    jobCores: inferred.jobCores,
+    sixthParts: inferred.sixthParts
+  } as SkillBondData
 }
