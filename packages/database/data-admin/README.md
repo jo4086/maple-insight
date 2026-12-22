@@ -18,19 +18,21 @@ Prisma Schema, 트랜잭션, 저장 순서, 버전 상태와 중복 처리의 �
 
 ## Structure
 
-| 경로                                                                                 | 역할                                               |
-| ------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| [`src/game-data-path.ts`](./src/game-data-path.ts)                                   | 버전에서 `test` 또는 `production` 데이터 경로 계산 |
-| [`src/seed-boss.ts`](./src/seed-boss.ts)                                             | 보스 스펙 Seed 실행                                |
-| [`src/seed-equipment.ts`](./src/seed-equipment.ts)                                   | 장비 JSON Seed 실행                                |
-| [`src/seed-equipment-potential-option.ts`](./src/seed-equipment-potential-option.ts) | 잠재능력 옵션 문구 조합 생성과 Seed 실행           |
-| [`src/seed-game-data-raw.ts`](./src/seed-game-data-raw.ts)                           | 디렉터리의 원본 JSON 전체 보존                     |
-| [`src/seed-game-data.ts`](./src/seed-game-data.ts)                                   | 직업·스킬 JSON 정규화 Seed 실행                    |
-| [`src/seed-game-data-bundle.ts`](./src/seed-game-data-bundle.ts)                     | raw, 정규화 게임 데이터, 장비를 순서대로 등록      |
-| [`src/seed-weapon-types-loader.ts`](./src/seed-weapon-types-loader.ts)               | 현재 77행(주무기 36·보조무기 41) 타입 JSON 입력 로드 |
-| [`src/seed-weapon-types.ts`](./src/seed-weapon-types.ts)                             | 무기 타입 Seed 실행                                |
-| [`src/export-game-skills-by-raw-job.ts`](./src/export-game-skills-by-raw-job.ts)     | DB 스킬을 raw 직업 기준 JSON으로 export            |
-| [`tsup.config.ts`](./tsup.config.ts)                                                 | CommonJS 빌드 진입점 설정                          |
+| 경로                                                                                 | 역할                                                                           |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| [`src/game-data-path.ts`](./src/game-data-path.ts)                                   | 버전에서 `test` 또는 `production` 데이터 경로 계산                             |
+| [`src/seed-boss.ts`](./src/seed-boss.ts)                                             | 보스 스펙 Seed 실행                                                            |
+| [`src/seed-equipment.ts`](./src/seed-equipment.ts)                                   | 장비 JSON Seed 실행                                                            |
+| [`src/seed-equipment-potential-option.ts`](./src/seed-equipment-potential-option.ts) | 잠재능력 옵션 문구 조합 생성과 Seed 실행                                       |
+| [`src/seed-game-data-raw.ts`](./src/seed-game-data-raw.ts)                           | 디렉터리의 원본 JSON 전체 보존                                                 |
+| [`src/seed-game-data.ts`](./src/seed-game-data.ts)                                   | 직업·스킬 JSON 정규화 Seed 실행                                                |
+| [`src/seed-game-data-bundle.ts`](./src/seed-game-data-bundle.ts)                     | raw, 정규화 게임 데이터, 장비를 순서대로 등록                                  |
+| [`src/seed-weapon-types-loader.ts`](./src/seed-weapon-types-loader.ts)               | 현재 77행(주무기 36·보조무기 41) 타입 JSON 입력 로드                           |
+| [`src/seed-weapon-types.ts`](./src/seed-weapon-types.ts)                             | 무기 타입 Seed 실행                                                            |
+| [`src/export-game-skills-by-raw-job.ts`](./src/export-game-skills-by-raw-job.ts)     | DB 스킬을 raw 직업 기준 JSON으로 export                                        |
+| [`src/infer-skill-bonds.ts`](./src/infer-skill-bonds.ts)                             | 스킬 결합·코어 추론 파이프라인(`infer:skill-bonds`, DB에 쓰지 않음)            |
+| [`src/skill-signals.ts`](./src/skill-signals.ts)                                     | 스킬 관계 추론 신호(invisible·설명·레벨 설명·아이콘)와 6차 스킬 코어 부속 추론 |
+| [`tsup.config.ts`](./tsup.config.ts)                                                 | CommonJS 빌드 진입점 설정                                                      |
 
 ## Architecture
 
@@ -78,7 +80,7 @@ DB 연결에는 Prisma Schema가 요구하는 `DATABASE_URL`이 필요하다. �
 | `seed:game-data-raw`              | 입력 디렉터리의 `.json` 파일을 이름순으로 저장                                                                          | 버전, 파일 수, 레코드 수, 파일별 건수 |
 | `seed:game-data`                  | `ms_job.json`, `ms_skill.json`, `ms_skillCommon.json`, `ms_skillH.json`, `ms_skillLevel.json`, `ms_skillPVPCommon.json` | 버전과 파일 종류별 행 수              |
 | `seed:game-data-bundle`           | raw, 정규화 게임 데이터, 장비 Seed 연속 실행                                                                            | 세 Seed 결과를 포함한 객체            |
-| `seed:weapon-types`              | 현재 주무기 36행·보조무기 41행인 `weapon-types.json`; 버전 입력 없음                                                     | inserted·skipped 건수                 |
+| `seed:weapon-types`               | 현재 주무기 36행·보조무기 41행인 `weapon-types.json`; 버전 입력 없음                                                    | inserted·skipped 건수                 |
 | `export:game-skills-by-raw-job`   | 버전별 스킬 조회 후 raw 직업 ID 그룹 JSON 작성                                                                          | 버전, 직업 수, 스킬 수, 출력 경로     |
 
 패키지 루트 export `@maple/data-admin`은 [`src/index.ts`](./src/index.ts)에 export가 없어 현재 공개 심벌이 없다. `bin` 진입점도 없다. `build:js`의 tsup 진입점에는 `seed-game-data-bundle.ts`가 포함되지 않지만, `seed:game-data-bundle` 스크립트는 `tsx`로 원본 TypeScript를 직접 실행한다.
