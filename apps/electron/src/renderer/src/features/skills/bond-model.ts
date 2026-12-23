@@ -3,13 +3,84 @@ import { useEffect, useState } from 'react'
 import type { SixthPart, SkillBond, SkillBondData } from '../../../../shared/skill-bonds'
 
 /** 한 행의 결합 띠. first·last는 정렬 뒤 이어진 결합 구간의 처음·끝(띠 위아래 여백). */
-/** part: 조건부 부속 행(주황 띠) */
+/** part: 조건부 부속 행(주황 띠). tone: 첫째 띠 색(대표 녹색 → 부속 주황 → 구성 연두). copyOf: 같은 이름 invisible 사본이면 원본 skillID */
 export type BondMark = {
   bond: SkillBond
   rep: boolean
   first: boolean
   last: boolean
   part: boolean
+  tone?: 'rep' | 'part' | 'member'
+  copyOf?: string
+}
+
+/** 같은 이름 묶음: visible = 사본을 가진 원본, invisible = 원본 바로 아래 들여 쓴 invisible 사본 행 */
+export type CopyMark = { kind: 'visible' | 'invisible'; first: boolean; last: boolean }
+
+export type OrderOptions<T> = { nameOf: (row: T) => string; invisibleOf: (row: T) => boolean }
+
+const sameName = (name: string) => name.replace(/\s+/g, '')
+
+const toneOf = (m: BondMark): BondMark['tone'] => (m.part ? 'part' : m.rep ? 'rep' : 'member')
+
+/**
+ * 같은 이름의 invisible True 행을 invisible False 원본 바로 아래로 옮긴다(invisible 숨기기로 사라지는 행이 무엇의 사본인지 보이게).
+ * 사본은 원본의 띠를 잇고(대표의 사본은 구성 색), 표에서 스킬명을 들여 쓴다(CopyMark). 띠의 처음·끝은 옮긴 뒤 다시 정한다.
+ */
+function groupCopies<T>(
+  rows: T[],
+  idOf: (row: T) => string,
+  marks: Map<string, BondMark>,
+  { nameOf, invisibleOf }: OrderOptions<T>
+): { rows: T[]; marks: Map<string, BondMark>; copies: Map<string, CopyMark> } {
+  const byName = new Map<string, T[]>()
+  for (const r of rows) {
+    const n = sameName(nameOf(r))
+    byName.set(n, [...(byName.get(n) ?? []), r])
+  }
+  const placed = new Set<string>()
+  const out: T[] = []
+  const copies = new Map<string, CopyMark>()
+  for (const row of rows) {
+    const id = idOf(row)
+    if (placed.has(id)) continue
+    const same = byName.get(sameName(nameOf(row))) ?? []
+    // 원본: invisible False 행, 없으면 조건부 부속(invisible True여도 보이는 행, 신궁 인핸스 스나이핑 VI).
+    const isOwner = (r: T) => !invisibleOf(r) || !!marks.get(idOf(r))?.part
+    const owner = same.find((r) => !invisibleOf(r)) ?? same.find(isOwner)
+    // 원본이 따로 있는 사본은 원본 자리에서 놓는다.
+    if (owner && owner !== row && !placed.has(idOf(owner))) continue
+    placed.add(id)
+    out.push(row)
+    if (owner !== row) continue
+    const kin = same.filter((r) => r !== row && invisibleOf(r) && !placed.has(idOf(r)))
+    if (!kin.length) continue
+    copies.set(id, { kind: 'visible', first: true, last: false })
+    const ownerMark = marks.get(id)
+    kin.forEach((r, i) => {
+      const rid = idOf(r)
+      placed.add(rid)
+      out.push(r)
+      copies.set(rid, { kind: 'invisible', first: false, last: i === kin.length - 1 })
+      // 사본은 대표의 사본이어도 대표가 아니므로 구성 색(옅은 녹색), 부속의 사본은 주황을 잇는다.
+      if (ownerMark)
+        marks.set(rid, {
+          ...ownerMark,
+          rep: false,
+          part: false,
+          tone: ownerMark.tone === 'part' ? 'part' : 'member',
+          copyOf: id
+        })
+    })
+  }
+  out.forEach((r, i) => {
+    const m = marks.get(idOf(r))
+    if (!m) return
+    const prev = i > 0 ? marks.get(idOf(out[i - 1])) : undefined
+    const next = i < out.length - 1 ? marks.get(idOf(out[i + 1])) : undefined
+    marks.set(idOf(r), { ...m, first: prev?.bond !== m.bond, last: next?.bond !== m.bond })
+  })
+  return { rows: out, marks, copies }
 }
 
 /**
@@ -21,8 +92,9 @@ export type BondMark = {
 export function orderByBonds<T>(
   rows: readonly T[],
   idOf: (row: T) => string,
-  bonds: readonly SkillBond[]
-): { rows: T[]; marks: Map<string, BondMark> } {
+  bonds: readonly SkillBond[],
+  options?: OrderOptions<T>
+): { rows: T[]; marks: Map<string, BondMark>; copies: Map<string, CopyMark> } {
   const byId = new Map(rows.map((r) => [idOf(r), r]))
   const bondOf = new Map<string, SkillBond>()
   for (const b of bonds)
@@ -43,7 +115,8 @@ export function orderByBonds<T>(
         placed.add(s)
         out.push(byId.get(s) as T)
         const part = bond.kind === 'part' || !!bond.members.find((m) => m.skillId === s)?.part
-        marks.set(s, { bond, rep: i === 0, first: i === 0, last: i === run.length - 1, part })
+        const m = { bond, rep: i === 0, first: i === 0, last: i === run.length - 1, part }
+        marks.set(s, { ...m, tone: toneOf(m) })
       })
       continue
     }
@@ -51,20 +124,27 @@ export function orderByBonds<T>(
     if (bond && rep && byId.has(rep)) continue
     placed.add(id)
     out.push(row)
-    if (bond)
+    if (bond) {
+      const part = bond.kind === 'part' || !!bond.members.find((m) => m.skillId === id)?.part
       marks.set(id, {
         bond,
         rep: false,
         first: true,
         last: true,
-        part: bond.kind === 'part' || !!bond.members.find((m) => m.skillId === id)?.part
+        part,
+        tone: part ? 'part' : 'member'
       })
+    }
   }
-  return { rows: out, marks }
+  return options ? groupCopies(out, idOf, marks, options) : { rows: out, marks, copies: new Map() }
 }
 
 /** 띠 툴팁: 「결합 · 대표 발할라 VI · 구성 2개 · 추론」 */
-export function bondTitle({ bond, rep, part }: BondMark): string {
+export function bondTitle({ bond, rep, part, copyOf }: BondMark): string {
+  if (copyOf) {
+    const owner = bond.members.find((m) => m.skillId === copyOf)
+    return `${owner?.skillName ?? copyOf}의 invisible 사본 · invisible 숨기기로 숨겨짐`
+  }
   if (part && bond.kind !== 'part')
     return `${bond.members[0].skillName}의 부속 · invisible이지만 조건부로 인게임에 보임`
   if (bond.kind === 'part')
@@ -120,8 +200,12 @@ export function withParts(bonds: SkillBond[], parts: SixthPart[]): SkillBond[] {
       .map((m) => ({ skillId: m.skillId, skillName: m.skillName, jobId: '', part: true }))
     if (!shown.length) continue
     const host = out.find((b) => b.members.some((m) => m.skillId === p.parent))
-    if (host) host.members.push(...shown)
-    else
+    if (host) {
+      // 부속은 부모 바로 아래(부모의 앞선 부속 뒤)에 놓는다: 오라 블레이드 VI → 파이널 블레이드 → 퓨리어스 엣지.
+      let at = host.members.findIndex((m) => m.skillId === p.parent) + 1
+      while (at < host.members.length && host.members[at].part) at++
+      host.members.splice(at, 0, ...shown)
+    } else
       out.push({
         key: 'part:' + p.parent,
         tier: 'sixth',

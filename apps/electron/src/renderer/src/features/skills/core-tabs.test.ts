@@ -61,6 +61,21 @@ describe('coreTabRows', () => {
     expect(run('5', 'common').rows.map((s) => s.skillId)).toEqual(['400001008'])
   })
 
+  it('6차: 1500 아래라도 스킬 코어 예외면 스킬 코어 탭', () => {
+    const rows = (tab: string) =>
+      coreTabRows(
+        '6',
+        tab,
+        job,
+        cores,
+        [],
+        { ...lists, sixthSkillExtra: ['1141499'] },
+        new Set(['114'])
+      ).rows.map((s) => s.skillId)
+    expect(rows('mastery')).toEqual(['1141000'])
+    expect(rows('skill')).toEqual(['1141499', '1141500'])
+  })
+
   it('6차: <jobID>1500 미만은 마스터리, 이상은 스킬 코어, 강화는 50000', () => {
     expect(run('6', 'mastery').rows.map((s) => s.skillId)).toEqual(['1141000', '1141499'])
     expect(run('6', 'skill').rows.map((s) => s.skillId)).toEqual(['1141500'])

@@ -6,16 +6,18 @@ import type { SkillSummary } from '../../../../shared/skill-data'
 import type { SkillImageData } from '../../../../shared/skill-images'
 import { selectingText } from '../../shared/lib/text-selection'
 
-import { bondTitle, type BondMark } from './bond-model'
+import { bondTitle, type BondMark, type CopyMark } from './bond-model'
 import { BondStripe } from './BondStripe'
 import type { visibility } from './group-model'
-import { stageLabel } from './skill-stage'
+import { stageLabel, transcendentOf } from './skill-stage'
 import { SkillIcon } from './SkillIcon'
 
 type SkillTableProps = {
   state: ReturnType<typeof visibility>
   /** skillID → 결합 띠 */
   bonds?: Map<string, BondMark>
+  /** 같은 이름 묶음 둘째 띠 */
+  copies?: Map<string, CopyMark>
   /** skillID → 「차수 · 직업」 칸 문구(5차·6차 코어 하위 탭) */
   stageLabels?: Map<string, string>
   /** skillID → 「차수 · 직업」 칸에 마우스를 올리면 보일 코어 이름 */
@@ -36,6 +38,7 @@ type SkillTableProps = {
 export function SkillTable({
   state,
   bonds,
+  copies,
   stageLabels,
   stageTitles,
   sharedLinks,
@@ -148,6 +151,17 @@ export function SkillTable({
                           size={14}
                         />
                       </Link>
+                    ) : copies?.get(skill.skillId)?.kind === 'invisible' ? (
+                      // 같은 이름 invisible 사본: 원본 바로 아래 들여 쓴 하위 행
+                      <span
+                        className="flex min-w-0 items-center gap-1.5 pl-3 text-app-muted"
+                        title={skill.skillName + ' · 위 스킬의 invisible 사본'}
+                      >
+                        <span aria-hidden="true" className="shrink-0">
+                          └
+                        </span>
+                        <span className="truncate">{skill.skillName}</span>
+                      </span>
                     ) : (
                       <span className="truncate font-semibold" title={skill.skillName}>
                         {skill.skillName}
@@ -180,9 +194,11 @@ export function SkillTable({
                   {stageLabels?.get(skill.skillId) ??
                     (sharedLinks?.has(skill.skillId)
                       ? '공용'
-                      : job
-                        ? `${skill.hyper === 1 ? '하이퍼' : stageLabel(String(job.stage))} · ${job.displayName || job.jobName || selectedGroup?.representativeName}`
-                        : skill.jobId)}
+                      : transcendentOf(selectedGroup)?.includes(skill.skillName.trim())
+                        ? '초월자 · ' + selectedGroup?.representativeName
+                        : job
+                          ? `${skill.hyper === 1 ? '하이퍼' : stageLabel(String(job.stage))} · ${job.displayName || job.jobName || selectedGroup?.representativeName}`
+                          : skill.jobId)}
                 </td>
                 <td
                   className={

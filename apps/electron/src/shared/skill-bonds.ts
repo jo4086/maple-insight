@@ -35,6 +35,8 @@ export type JobCoreLists = {
   fifthCommon: string[]
   /** 6차 강화 코어(jobID 50000, 5차 스킬 코어 이름 + 강화) */
   sixthEnhance: string[]
+  /** 6차 스킬 코어인데 skillID가 <jobID>1500 아래인 것(마스터리 문서에 없는 보이는 스킬, 예: 듀얼블레이더 암영난참) */
+  sixthSkillExtra?: string[]
 }
 
 /**

@@ -1,5 +1,5 @@
 import { AlertTriangle, Download, Layers, Search } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import type { JobDataSnapshot, JobGroup } from '../../../../shared/job-data'
@@ -15,7 +15,7 @@ import { getErrorMessage } from '../../shared/lib/error-message'
 import { orderByBonds, partPinned, useSkillBondData, withParts } from './bond-model'
 import { CORE_TABS, coreTab, coreTabRows } from './core-tabs'
 import { filterSkills, listVisibilityAction, visibility } from './group-model'
-import { stageLabel, stages } from './skill-stage'
+import { stageLabel, stages, transcendentOf } from './skill-stage'
 import { SkillDetailPanel } from './SkillDetailPanel'
 import { SkillJobSidebar } from './SkillJobSidebar'
 import { SkillTable } from './SkillTable'
@@ -23,6 +23,20 @@ import { useSkillGroups } from './useSkillGroups'
 import { ZERO_ALWAYS, ZERO_SHARED, zeroStageHidden, zeroStageRule } from './zero-stage'
 
 const pageSize = 30
+
+const LIST_FILTERS_KEY = 'maple.skill-list.filters'
+type ListFilters = { showHidden: boolean; hideInvisible: boolean; onlyEmpty: boolean }
+function readListFilters(): ListFilters {
+  const base = { showHidden: false, hideInvisible: false, onlyEmpty: false }
+  try {
+    return {
+      ...base,
+      ...(JSON.parse(localStorage.getItem(LIST_FILTERS_KEY) ?? '{}') as Partial<ListFilters>)
+    }
+  } catch {
+    return base
+  }
+}
 /** 코어 스킬 jobID: 5차 공용·강화(40000), 5차 직업군(40001~40005), 6차 공용·강화(50000) */
 const CORE_JOB_IDS = ['40000', '40001', '40002', '40003', '40004', '40005', '50000']
 
@@ -82,9 +96,19 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   const selectedCoreTab = coreTab(selectedStage, params.get('core'))
   const availableStages = selectedGroup ? stages(selectedGroup) : []
   const { data, busy, status, run } = useSkillGroups(version)
-  const [showHidden, setShowHidden] = useState(false)
-  const [hideInvisible, setHideInvisible] = useState(false)
-  const [onlyEmpty, setOnlyEmpty] = useState(false)
+  // 보기 체크박스는 앱을 다시 켜거나 다른 화면에 다녀와도 유지한다.
+  const [filters, setFilters] = useState(readListFilters)
+  const { showHidden, hideInvisible, onlyEmpty } = filters
+  // 보기 체크박스를 바꿀 때는 고른 스킬을 그대로 둔다(그 스킬이 목록에서 빠지면 첫 행).
+  const keepSelection = useRef(false)
+  const setFilter = (key: keyof ListFilters, value: boolean) => {
+    keepSelection.current = true
+    setFilters((current) => {
+      const next = { ...current, [key]: value }
+      localStorage.setItem(LIST_FILTERS_KEY, JSON.stringify(next))
+      return next
+    })
+  }
   const [checked, setChecked] = useState<string[]>([])
   const [links, setLinks] = useState<LinkSkill[] | null>(null)
   useEffect(() => {
@@ -138,6 +162,8 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
       )
     )
   }, [bondData, coreSkills, skills, selectedGroup, selectedStage, selectedCoreTab])
+  // 하이퍼 대신 초월자 스킬(제로): 하이퍼 탭 이름이 「초월자」, 0차 jobID에 있어도 숨기지 않는다.
+  const transcendent = transcendentOf(selectedGroup)
   const matches = useMemo(() => {
     if (!selectedGroup) return []
     const matchingJobIds = new Set(
@@ -161,12 +187,16 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
       (skill) =>
         matchingJobIds.has(skill.jobId) &&
         (selectedStage === 'all' ||
-          (selectedStage === 'hyper' ? skill.hyper === 1 : skill.hyper !== 1)) &&
+          (selectedStage === 'hyper'
+            ? transcendent
+              ? transcendent.includes(skill.skillName.trim())
+              : skill.hyper === 1
+            : skill.hyper !== 1)) &&
         (!query ||
           skill.skillId.includes(query) ||
           skill.skillName.toLocaleLowerCase().includes(query))
     )
-  }, [selectedGroup, selectedStage, skillSearch, skills, jobCores, zero])
+  }, [selectedGroup, selectedStage, skillSearch, skills, jobCores, zero, transcendent])
   // 이 직업의 6차 부속(조건부로 인게임에 보이는 invisible 스킬)
   const jobParts = useMemo(
     () => bondData.sixthParts.filter((p) => p.job === selectedGroup?.classKey),
@@ -177,22 +207,33 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     () =>
       new Set([
         ...partPinned(jobParts),
+        ...(selectedStage === 'hyper' && transcendent
+          ? matches
+              .filter((s) => !s.invisible && transcendent.includes(s.skillName.trim()))
+              .map((s) => s.skillId)
+          : []),
         ...matches
           .filter(
             (s) =>
               zero?.jobIds.has(s.jobId) &&
               (zero.visible.has(s.skillId) ||
                 ZERO_ALWAYS.has(s.skillName.trim()) ||
+                (zero.own.has(s.skillName.trim()) && !s.invisible) ||
                 s.skillName.trim() in ZERO_SHARED)
           )
           .map((s) => s.skillId)
       ]),
-    [matches, zero, jobParts]
+    [matches, zero, jobParts, selectedStage, transcendent]
   )
   const { filteredSkills, hiddenCount, invisibleCount } = useMemo(
     () =>
       filterSkills(data ? matches : [], state.hidden, showHidden, hideInvisible, onlyEmpty, pinned),
     [data, matches, state, showHidden, hideInvisible, onlyEmpty, pinned]
+  )
+  // 고정 스킬은 0차 규칙의 「숨김」 표시를 떼고 보인다.
+  const tableState = useMemo(
+    () => ({ ...state, hidden: new Set([...state.hidden].filter((id) => !pinned.has(id))) }),
+    [state, pinned]
   )
   // 결합(6차, 이 직업의 5차 강화 코어)과 6차 부속(주황 띠): 대표 아래 구성이 연달아 오게 놓는다(쪽 나누기 전).
   const jobBonds = useMemo(
@@ -203,10 +244,20 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
       ),
     [bondData, selectedGroup, jobParts]
   )
-  const bonded = useMemo(
-    () => orderByBonds(filteredSkills, (s) => s.skillId, jobBonds),
-    [filteredSkills, jobBonds]
-  )
+  const bonded = useMemo(() => {
+    // 초월자 탭은 사용자 목록 순서(래피드 타임 → 인탠시브 타임)
+    const rows =
+      selectedStage === 'hyper' && transcendent
+        ? [...filteredSkills].sort(
+            (a, b) =>
+              transcendent.indexOf(a.skillName.trim()) - transcendent.indexOf(b.skillName.trim())
+          )
+        : filteredSkills
+    return orderByBonds(rows, (s) => s.skillId, jobBonds, {
+      nameOf: (s) => s.skillName,
+      invisibleOf: (s) => !!s.invisible
+    })
+  }, [filteredSkills, jobBonds, selectedStage, transcendent])
   const picked = filteredSkills.filter((s) => checked.includes(s.skillId))
   function changeVisibility(rows: SkillSummary[], hide: boolean) {
     const action = listVisibilityAction(rows, saved.owners, excluded, hide)
@@ -300,19 +351,18 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   }, [version])
 
   useEffect(() => {
+    if (keepSelection.current) return
     setChecked([])
     setPage(1)
     setSelectedSkillId(params.get('skillId') ?? '')
-  }, [
-    params,
-    selectedGroup,
-    selectedStage,
-    skillSearch,
-    showHidden,
-    hideInvisible,
-    onlyEmpty,
-    data
-  ])
+  }, [params, selectedGroup, selectedStage, skillSearch, filters, data])
+  // 보기 체크박스를 바꾼 뒤: 고른 스킬이 남아 있으면 그 쪽으로 넘긴다.
+  useEffect(() => {
+    if (!keepSelection.current) return
+    keepSelection.current = false
+    const index = bonded.rows.findIndex((s) => s.skillId === selectedSkill?.skillId)
+    setPage(index < 0 ? 1 : Math.floor(index / pageSize) + 1)
+  }, [bonded, selectedSkill])
 
   useEffect(() => {
     let active = true
@@ -405,12 +455,19 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     }
   }
 
-  const selectGroup = (group: JobGroup, stage = 'all'): void => {
+  const selectGroup = (group: JobGroup, stage = 'all', core?: string | null): void => {
     if (params.has('skillId')) setSkillSearch('')
     const next = new URLSearchParams()
     next.set('jobId', group.representativeJobId)
     if (stage !== 'all') next.set('stage', stage)
+    if (core) next.set('core', core)
     setParams(next)
+  }
+  // 다른 직업을 고르면 보고 있던 차수·코어 하위 탭을 그대로 둔다(그 직업에 없는 차수면 첫 차수).
+  const switchGroup = (group: JobGroup): void => {
+    const available = stages(group)
+    const keep = available.includes(selectedStage)
+    selectGroup(group, keep ? selectedStage : available[0], keep ? selectedCoreTab : null)
   }
 
   return (
@@ -418,7 +475,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
       <SkillJobSidebar
         jobError={jobError}
         jobs={jobs}
-        onSelectGroup={(group) => selectGroup(group, stages(group)[0])}
+        onSelectGroup={switchGroup}
         selectedGroup={selectedGroup}
       />
 
@@ -442,7 +499,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
                     type="button"
                     onClick={() => selectedGroup && selectGroup(selectedGroup, stage)}
                   >
-                    {stageLabel(stage)}
+                    {stageLabel(stage, selectedGroup)}
                   </button>
                 ))}
               </div>
@@ -507,7 +564,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
                     <input
                       type="checkbox"
                       checked={showHidden}
-                      onChange={(e) => setShowHidden(e.target.checked)}
+                      onChange={(e) => setFilter('showHidden', e.target.checked)}
                     />
                     숨김 항목 보기
                   </label>
@@ -515,7 +572,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
                     <input
                       type="checkbox"
                       checked={hideInvisible}
-                      onChange={(e) => setHideInvisible(e.target.checked)}
+                      onChange={(e) => setFilter('hideInvisible', e.target.checked)}
                     />
                     invisible 숨기기
                   </label>
@@ -523,7 +580,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
                     <input
                       type="checkbox"
                       checked={onlyEmpty}
-                      onChange={(e) => setOnlyEmpty(e.target.checked)}
+                      onChange={(e) => setFilter('onlyEmpty', e.target.checked)}
                     />
                     설명 없음만
                   </label>
@@ -619,8 +676,9 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
             )}
             {data && !loadingSkills && !skillError && (
               <SkillTable
-                state={state}
+                state={tableState}
                 bonds={bonded.marks}
+                copies={bonded.copies}
                 stageLabels={jobCores?.labels}
                 stageTitles={jobCores?.titles}
                 sharedLinks={sharedLinks}

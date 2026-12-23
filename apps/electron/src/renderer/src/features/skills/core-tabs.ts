@@ -6,6 +6,7 @@ import type { SkillSummary } from '../../../../shared/skill-data'
  * - 5차: 강화 코어(문서 fifth/md/enhancement-core.md의 6개) · 스킬 코어 · 공용 코어
  * - 6차: 마스터리 코어 · 스킬 코어 · 강화 코어. 공용 코어는 직업마다 계수가 달라 보류.
  * 6차 직업 jobID 안에서 skillID가 `<jobID>1500` 이상이면 스킬 코어, 미만이면 마스터리 코어.
+ * 예외: 마스터리 문서에 없는 1500 아래 보이는 스킬은 스킬 코어(lists.sixthSkillExtra).
  * 6차 강화 코어는 5차 스킬 코어 이름 + 「강화」(jobID 50000).
  */
 export const CORE_TABS: Record<string, readonly (readonly [string, string])[]> = {
@@ -83,9 +84,10 @@ export function coreTabRows(
     }
   }
   if (tab === 'enhance') return { rows: pick(lists?.sixthEnhance, '6차 · ' + name), labels, titles }
+  const extra = new Set(lists?.sixthSkillExtra)
   const rows = jobSkills.filter((s) => {
     if (!sixthJobIds.has(s.jobId)) return false
-    const skill = Number(s.skillId) >= sixthSkillCoreStart(s.jobId)
+    const skill = extra.has(s.skillId) || Number(s.skillId) >= sixthSkillCoreStart(s.jobId)
     return tab === 'skill' ? skill : !skill
   })
   for (const s of rows) labels.set(s.skillId, '6차 · ' + name)

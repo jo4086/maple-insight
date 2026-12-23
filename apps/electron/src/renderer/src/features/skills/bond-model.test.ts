@@ -71,21 +71,70 @@ describe('withParts · partPinned', () => {
       members: []
     }
   ]
-  it('부모가 결합에 있으면 그 결합에 부속으로 붙이고, 없으면 부속 결합을 만든다', () => {
+  it('부모가 결합에 있으면 그 결합의 부모 바로 아래에 부속으로 붙이고, 없으면 부속 결합을 만든다', () => {
     const bonds = withParts([bond('b', ['r', 'm1'])], parts)
     expect(bonds.map((b) => b.key)).toEqual(['b', 'part:4241507'])
     expect(bonds[0].members.map((m) => [m.skillId, !!m.part])).toEqual([
       ['r', false],
-      ['m1', false],
-      ['p', true]
+      ['p', true],
+      ['m1', false]
     ])
     expect(bonds[1]).toMatchObject({ kind: 'part' })
     expect(bonds[1].members.map((m) => m.skillId)).toEqual(['4241507', '4241508'])
     const { marks } = orderByBonds(['r', 'm1', 'p'], id, bonds)
-    expect(marks.get('p')).toMatchObject({ part: true, last: true })
-    expect(marks.get('m1')?.part).toBe(false)
+    expect(marks.get('p')).toMatchObject({ part: true, tone: 'part' })
+    expect(marks.get('m1')).toMatchObject({ part: false, tone: 'member', last: true })
   })
   it('보이는 부속과 올린 부모를 고정한다', () => {
     expect(partPinned(parts)).toEqual(['4241508', 'p', '155141508'])
+  })
+})
+
+describe('같은 이름 사본과 띠 색', () => {
+  type R = { id: string; name: string; inv: boolean }
+  const r = (id: string, name: string, inv = false): R => ({ id, name, inv })
+  const opts = { nameOf: (x: R) => x.name, invisibleOf: (x: R) => x.inv }
+  it('히어로: 대표 녹 → 부속 주황 → 구성 연두, invisible 사본은 원본 아래 하위 행', () => {
+    const rows = [
+      r('1003', '오라 블레이드 VI'),
+      r('1004', '파이널 블레이드', true),
+      r('1005', '퓨리어스 엣지', true),
+      r('1006', '퓨리어스 엣지')
+    ]
+    const bonds = withParts(
+      [
+        {
+          key: 'b',
+          tier: 'sixth',
+          job: 'hero',
+          jobName: '히어로',
+          status: 'confirmed',
+          members: [
+            { skillId: '1003', skillName: '오라 블레이드 VI', jobId: '' },
+            { skillId: '1006', skillName: '퓨리어스 엣지', jobId: '' }
+          ]
+        }
+      ],
+      [
+        {
+          job: 'hero',
+          jobName: '히어로',
+          parent: '1003',
+          parentName: '오라 블레이드 VI',
+          members: [{ skillId: '1004', skillName: '파이널 블레이드', show: true }]
+        }
+      ]
+    )
+    const { rows: out, marks, copies } = orderByBonds(rows, (x) => x.id, bonds, opts)
+    expect(out.map((x) => x.id)).toEqual(['1003', '1004', '1006', '1005'])
+    expect(out.map((x) => marks.get(x.id)?.tone)).toEqual(['rep', 'part', 'member', 'member'])
+    expect(marks.get('1005')?.tone).toBe('member')
+    expect(marks.get('1005')?.copyOf).toBe('1006')
+    expect(copies.get('1006')).toEqual({ kind: 'visible', first: true, last: false })
+    expect(copies.get('1005')).toEqual({ kind: 'invisible', first: false, last: true })
+    expect(copies.has('1003')).toBe(false)
+    expect(marks.get('1003')?.first && marks.get('1005')?.last && !marks.get('1006')?.last).toBe(
+      true
+    )
   })
 })

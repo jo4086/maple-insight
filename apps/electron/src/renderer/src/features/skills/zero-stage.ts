@@ -18,6 +18,8 @@ export type ZeroStageRule = {
   visible: Set<string>
   /** 표시 이름(링크 변형의 직업 괄호 뗀 이름) */
   names: Map<string, string>
+  /** 이 직업만 0차에 가진 스킬 이름(ZERO_OWN) */
+  own: Set<string>
 }
 
 /** 엘리멘탈 하모니(jobID 1000) 4종이 올리는 스탯. ms_skillCommon의 lv2str·lv2dex·lv2int·lv2luk로 확인(1.2.421). */
@@ -36,6 +38,24 @@ export const ZERO_ALWAYS = new Set([
   '회복',
   '민첩한 몸놀림'
 ])
+
+/**
+ * 0차 jobID에 자기 스킬이 있는 직업(사용자 확인 2026-12-23). 링크 스킬은 링크 규칙으로 따로 보인다.
+ * 제로: jobID 10000. 초월자 스킬은 하이퍼 자리(skill-stage.ts TRANSCENDENT_SKILLS)라 여기 없다.
+ */
+export const ZERO_OWN: Record<string, readonly string[]> = {
+  zero: [
+    '리트레이스 템플',
+    '듀얼 컴뱃',
+    '디바인 포스',
+    '버스트 점프',
+    '버스트 스텝',
+    '버스트 스텝 리미터',
+    '륀느의 가호',
+    '리졸브 타임',
+    '초월자의 의지'
+  ]
+}
 
 /** 모든 직업 공용 스킬 이름 → 공용 스킬 페이지의 대표 skillID */
 export const ZERO_SHARED: Record<string, string> = {
@@ -95,7 +115,7 @@ export function zeroStageRule(group: JobGroup, links: LinkSkill[]): ZeroStageRul
   if (jobIds.has('1000'))
     for (const [skillId, stat] of Object.entries(ELEMENTAL_HARMONY))
       if (stats.includes(stat)) visible.add(skillId)
-  return { jobIds, visible, names: labels }
+  return { jobIds, visible, names: labels, own: new Set(ZERO_OWN[group.classKey ?? ''] ?? []) }
 }
 
 /** 0차 규칙을 반영한 숨김 집합: 0차 스킬은 규칙이 보이게 한 것만 보이고 나머지는 숨긴다. */
@@ -109,7 +129,12 @@ export function zeroStageHidden(
   for (const { skillId, jobId, skillName = '' } of skills) {
     if (!rule.jobIds.has(jobId)) continue
     const name = skillName.trim()
-    if (rule.visible.has(skillId) || ZERO_ALWAYS.has(name) || name in ZERO_SHARED)
+    if (
+      rule.visible.has(skillId) ||
+      ZERO_ALWAYS.has(name) ||
+      rule.own.has(name) ||
+      name in ZERO_SHARED
+    )
       next.delete(skillId)
     else next.add(skillId)
   }
