@@ -15,9 +15,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { fifthAdventurerClassGroupSkillMap, fifthClassGroupSkillMap, fifthClassSkillCoreMap, fifthCommonSkills, fifthLineageBlessingSkillMap, fifthLineageCommonSkillMap } from '@maple/data-skill/fifth';
-import { sixthClassMasteryCoreMap } from '@maple/data-skill/sixth';
 import { listJobClasses } from '@maple/db/admin';
 
+import { type MasteryResult, parseMasteryDoc, resolveMastery } from './mastery-doc';
 import { inferParts, inferSixthParts, loadSkillSignals, type SixthPart, type SkillSignal, sixthSkillCoreStart } from './skill-signals';
 
 const arg = (name: string) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : undefined; };
@@ -44,9 +44,10 @@ const problems: string[] = [];
 // ── 문서 읽기: `## 직업` 아래 표 `| 코어 | 차수 | 스킬 | …`. [n]은 각주 표시라 지운다.
 const clean = (s: string) => s.replace(/\[\d+\]/g, '').trim();
 type Core = { core: string; skills: string[] };
-const doc: { name: string; cores: Core[] }[] = [];
+const doc: { name: string; cores: Core[]; skip?: boolean }[] = [];
 for (const line of md.split('\n')) {
-  if (line.startsWith('## ')) doc.push({ name: line.slice(3).trim(), cores: [] });
+  // 「리마스터 이전」 같은 지난 버전 절은 건너뛴다(다음 ## 까지 버리는 자리).
+  if (line.startsWith('## ')) doc.push({ name: line.slice(3).trim(), cores: [], ...(/이전/.test(line) ? { skip: true } : {}) });
   else if (line.startsWith('|') && doc.length && !/^\|\s*:?-/.test(line)) {
     const c = line.trim().replace(/^\||\|$/g, '').split('|').map(clean);
     if (c[0] === '코어') continue;
@@ -89,7 +90,7 @@ const jobOf = (name: string) => {
 type Req = { job: Job; core: string; target: string; seg: [number, number]; cands: Enh[] };
 const reqs: Req[] = [];
 const plan: { job: Job; cores: { core: string; targets: string[] }[] }[] = [];
-for (const d of doc) {
+for (const d of doc.filter((x) => !x.skip)) {
   const job = jobOf(d.name);
   if (!job) {
     problems.push(`직업 DB에 없음: ${d.name}`);
@@ -164,7 +165,8 @@ for (const { job, cores } of plan) {
     // 5차: 코어 이름 순서대로(첫 번째가 대표)
     const fifth = fifthOf(job, core).sort((a, b) => at(a) - at(b));
     fifthCores.push({ job: job.key, core, skillIds: fifth.map((x) => String(x.skillID)) });
-    if (fifth.length > 1) bonds.push({ key: `fifth:${job.key}:${fifth[0].skillID}`, tier: 'fifth', job: job.key, jobName: job.displayName, status: 'inferred', core, members: fifth.map(member) });
+    // 구성이 하나인 코어도 결합으로 둔다(띠 하나, 사용자 결정 2026-12-23).
+    if (fifth.length >= 1) bonds.push({ key: `fifth:${job.key}:${fifth[0].skillID}`, tier: 'fifth', job: job.key, jobName: job.displayName, status: 'inferred', core, members: fifth.map(member) });
     // 6차: 대상 이름 + ' VI'. 5차 강화가 하나뿐인데 대상이 여럿이면(「A/B 강화」 한 스킬) 대표 미정.
     if (!sixthJob) continue;
     // 대상 이름: 원본 5차 강화 이름(게임 표기) 다음에 문서 이름. 코어 이름 순서대로.
@@ -177,7 +179,7 @@ for (const { job, cores } of plan) {
 }
 
 // ── 직업별 5차 스킬 코어 · 5차 공용 · 6차 강화 코어(@maple/data-skill/fifth의 사용자 정리 목록 → skillID)
-type CoreLists = { fifthSkill: string[]; fifthCommon: string[]; sixthEnhance: string[] };
+type CoreLists = { fifthSkill: string[]; fifthCommon: string[]; sixthEnhance: string[]; sixthSkillExtra?: string[] };
 const jobCores: Record<string, CoreLists> = {};
 const ids = (jobRe: RegExp, name: string) => skills.filter((r) => jobRe.test(String(r.jobID)) && r.skillName.trim() === name).map((r) => String(r.skillID));
 const CORE5 = /^4000[0-5]$/;
@@ -219,72 +221,81 @@ for (const job of jobs) {
   jobCores[job.key] = lists;
 }
 
-// ── 6차 스킬 코어의 부속(skill-signals.ts의 inferSixthParts)
+// ── 6차 마스터리 코어: 사용자 문서 sixth/md/mastery-core.md(mastery-doc.ts). 직업마다 정확히 4개.
 const { signals } = loadSkillSignals(dataRoot, ICON_VERSIONS.map((v) => join(repo, 'tools/maple-skill-extractor/output/skills', v)));
 const signalList = [...signals.values()];
-const sixthParts: (SixthPart & { job: string; jobName: string })[] = [];
-const sixthTable: { job: string; rows: { signal: SkillSignal; role: string }[] }[] = [];
+const masteryDoc = parseMasteryDoc(readFileSync(join(repo, 'packages/game-data/skill/src/sixth/md/mastery-core.md'), 'utf8'));
+const mastery = new Map<string, MasteryResult>();
+const masteryPending: string[] = [];
 for (const job of jobs) {
   const sixthJob = String(job.advancements.find((a) => String(a.stage) === '6')?.jobId ?? '');
   if (!sixthJob) continue;
-  const { parents, parts } = inferSixthParts(signalList, sixthJob);
+  const docJob = masteryDoc.find((d) => jobOf(d.name)?.key === job.key);
+  if (!docJob) {
+    masteryPending.push(job.displayName);
+    continue;
+  }
+  const result = resolveMastery(docJob, signalList, sixthJob);
+  problems.push(...result.problems.map((x) => x.replace(docJob.name, job.displayName)));
+  uncertain.push(...result.guessed.map((x) => x.replace(docJob.name, job.displayName)));
+  mastery.set(job.key, result);
+  (jobCores[job.key] ??= { fifthSkill: [], fifthCommon: [], sixthEnhance: [] }).sixthSkillExtra = result.skillCoreExtras.map((x) => x.skillId);
+}
+for (const d of masteryDoc) if (!jobOf(d.name)) problems.push(`마스터리 문서 「${d.name}」: 직업 DB에 없는 이름`);
+if (masteryPending.length) problems.push(`6차 마스터리 문서에 없는 직업: ${masteryPending.join(', ')}`);
+
+// ── 6차 스킬 코어(skillID ≥ <jobID>1500, 예외는 마스터리 문서에 없는 보이는 스킬)와 부속
+const sixthParts: (SixthPart & { job: string; jobName: string })[] = [];
+const sixthTable: { job: string; rows: { signal: SkillSignal; role: string }[] }[] = [];
+const masteryTable: string[] = [];
+for (const job of jobs) {
+  const sixthJob = String(job.advancements.find((a) => String(a.stage) === '6')?.jobId ?? '');
+  if (!sixthJob) continue;
+  const m = mastery.get(job.key);
+  const extras = m?.skillCoreExtras ?? [];
+  const { parents, parts } = inferSixthParts(signalList, sixthJob, extras);
   if (parents.length !== 3) problems.push(`${job.displayName} 6차 스킬 코어: ${parents.length}개(${parents.map((p) => p.name).join(', ')})`);
   for (const p of parts) {
     sixthParts.push({ job: job.key, jobName: job.displayName, ...p });
-    for (const m of p.members) if (m.note) uncertain.push(`${job.displayName} ${p.parentName} → ${m.skillId} ${m.skillName}: ${m.note}`);
+    for (const x of p.members) if (x.note) uncertain.push(`${job.displayName} ${p.parentName} → ${x.skillId} ${x.skillName}: ${x.note}`);
   }
   const role = new Map<string, string>();
-  for (const p of parents) role.set(p.skillId, p.invisible ? '코어(올림)' : '코어');
-  for (const p of parts) for (const m of p.members) role.set(m.skillId, (m.show ? '부속·보임' : '내부') + ' ← ' + p.parentName);
+  for (const p of parents) role.set(p.skillId, extras.includes(p) ? '코어(1500 아래 예외)' : p.invisible ? '코어(올림)' : '코어');
+  for (const p of parts) for (const x of p.members) role.set(x.skillId, (x.show ? '부속·보임' : '내부') + ' ← ' + p.parentName);
   const start = sixthSkillCoreStart(sixthJob);
   sixthTable.push({
     job: `${job.displayName} (${sixthJob})`,
-    rows: signalList.filter((x) => x.jobId === sixthJob && Number(x.skillId) >= start).sort((x, y) => Number(x.skillId) - Number(y.skillId)).map((signal) => ({ signal, role: role.get(signal.skillId) ?? '' })),
+    rows: [...extras.map((signal) => ({ signal, role: role.get(signal.skillId) ?? '' })), ...signalList.filter((x) => x.jobId === sixthJob && Number(x.skillId) >= start).sort((x, y) => Number(x.skillId) - Number(y.skillId)).map((signal) => ({ signal, role: role.get(signal.skillId) ?? '' }))],
   });
+
+  // 마스터리: 문서 결합(확정)이 이 직업의 자동 6차 결합(5차 강화 문서 기반)을 대신한다.
+  if (!m) continue;
+  for (let i = bonds.length - 1; i >= 0; i--) if (bonds[i].tier === 'sixth' && bonds[i].job === job.key) bonds.splice(i, 1);
+  const taken = new Set<string>();
+  for (const core of m.cores) {
+    core.members.forEach((x) => taken.add(x.skillId));
+    core.parts.forEach((x) => taken.add(x.part.skillId));
+    if (core.members.length >= 1)
+      bonds.push({ key: `sixth:${job.key}:${core.members[0].skillId}`, tier: 'sixth', job: job.key, jobName: job.displayName, status: 'confirmed', core: '마스터리 · ' + core.title, members: core.members.map((x) => ({ skillId: x.skillId, skillName: x.name, jobId: sixthJob })) });
+    const byParent = new Map<string, SkillSignal[]>();
+    for (const { parent, part } of core.parts) byParent.set(parent.skillId, [...(byParent.get(parent.skillId) ?? []), part]);
+    for (const [parent, list] of byParent) {
+      const ps = signals.get(parent)!;
+      sixthParts.push({ job: job.key, jobName: job.displayName, parent, parentName: ps.name, members: list.map((x) => ({ skillId: x.skillId, skillName: x.name, show: true })) });
+    }
+    masteryTable.push(`| ${job.displayName} | ${core.title.replace(/\|/g, '\\|')} | ${core.members.map((x) => x.name).join(' · ')} | ${core.parts.map((x) => `${x.part.name}(← ${x.parent.name})`).join(' · ')} |`);
+  }
+  if (extras.length) masteryTable.push(`| ${job.displayName} | (스킬 코어 예외) | ${extras.map((x) => `${x.name} ${x.skillId}`).join(' · ')} | |`);
+  // 문서에 없는 조건부 부속(히어로 파이널 블레이드): 설명에 나오고 아이콘이 따로 있음
+  for (const p of inferParts(signalList, sixthJob, 'mastery').parts) {
+    const members = p.members.filter((x) => x.show && !taken.has(x.skillId));
+    if (!members.length) continue;
+    sixthParts.push({ job: job.key, jobName: job.displayName, ...p, members });
+    for (const x of members) if (x.note) uncertain.push(`${job.displayName} ${p.parentName} → ${x.skillId} ${x.skillName}: ${x.note}`);
+  }
 }
 
-// ── 6차 마스터리 코어(사용자 규칙 2026-12-23): 직업마다 정확히 4개. 묶음은 추론하지 않고 사용자 데이터(sixthClassMasteryCoreMap)로만 정한다.
-// - 묶음 구성은 invisible False끼리여도 된다(히어로 발할라 VI·인사이징 VI·파이널 어택 VI).
-// - 조건부 부속(설명에 나오고 아이콘이 따로 있음, 히어로 파이널 블레이드)은 inferParts('mastery')로 찾는다.
-const masteryPending: string[] = [];
-type MasteryData = { skills: readonly string[]; linkedGroups?: readonly { source: string; linkedSkills: readonly string[] }[] };
-for (const job of jobs) {
-  const sixthJob = String(job.advancements.find((a) => String(a.stage) === '6')?.jobId ?? '');
-  if (!sixthJob) continue;
-  const { parts } = inferParts(signalList, sixthJob, 'mastery');
-  for (const p of parts) {
-    if (!p.members.some((m) => m.show)) continue;
-    sixthParts.push({ job: job.key, jobName: job.displayName, ...p, members: p.members.filter((m) => m.show) });
-    for (const m of p.members) if (m.show && m.note) uncertain.push(`${job.displayName} ${p.parentName} → ${m.skillId} ${m.skillName}: ${m.note}`);
-  }
-  const data = (sixthClassMasteryCoreMap as Record<string, MasteryData>)[job.key];
-  const start = sixthSkillCoreStart(sixthJob);
-  const visible = signalList.filter((x) => x.jobId === sixthJob && Number(x.skillId) < start && !x.invisible).sort((x, y) => Number(x.skillId) - Number(y.skillId));
-  if (!data) {
-    masteryPending.push(`${job.displayName}(보이는 스킬 ${new Set(visible.map((x) => x.name)).size}개)`);
-    continue;
-  }
-  const byName = (n: string) => visible.find((x) => x.name === n);
-  const unit = new Map(visible.map((x) => [x.name, x.name]));
-  for (const g of data.linkedGroups ?? []) {
-    const names = [g.source, ...g.linkedSkills.filter((n) => n !== g.source)];
-    const members = names.map(byName);
-    const missing = names.filter((_, i) => !members[i]);
-    if (missing.length) problems.push(`${job.displayName} 마스터리 묶음 「${g.source}」: 보이는 스킬에 없음 ${missing.join(', ')}`);
-    const found = members.filter((m): m is SkillSignal => !!m);
-    for (const m of found) unit.set(m.name, g.source);
-    if (found.length < 2) continue;
-    // 사용자 데이터가 이 직업의 자동 6차 결합(5차 강화 문서 기반)과 겹치면 사용자 데이터를 쓴다.
-    const ids = new Set(found.map((m) => m.skillId));
-    for (let i = bonds.length - 1; i >= 0; i--) if (bonds[i].tier === 'sixth' && bonds[i].job === job.key && bonds[i].members.some((m) => ids.has(m.skillId))) bonds.splice(i, 1);
-    bonds.push({ key: `sixth:${job.key}:${found[0].skillId}`, tier: 'sixth', job: job.key, jobName: job.displayName, status: 'confirmed', core: '마스터리 · ' + g.source, members: found.map((m) => ({ skillId: m.skillId, skillName: m.name, jobId: sixthJob })) });
-  }
-  const units = new Set(unit.values());
-  if (units.size !== 4) problems.push(`${job.displayName} 6차 마스터리 코어: ${units.size}개(${[...units].join(', ')}), 4개여야 한다`);
-}
-if (masteryPending.length) uncertain.push(`6차 마스터리 코어 묶음 미입력 ${masteryPending.length}개 직업(sixth/mastery-core.ts): ${masteryPending.join(', ')}`);
-
-writeFileSync(output, JSON.stringify({ source: `infer-skill-bonds.ts ${VERSION} + fifth/md/enhancement-core.md, DB 전 임시`, bonds, fifthCores, jobCores, sixthParts, problems, uncertain }, null, 1) + '\n');
+writeFileSync(output, JSON.stringify({ source: `infer-skill-bonds.ts ${VERSION} + fifth/md/enhancement-core.md + sixth/md/mastery-core.md, DB 전 임시`, bonds, fifthCores, jobCores, sixthParts, problems, uncertain }, null, 1) + '\n');
 
 // ── 검증 보고서(사람이 읽는 판단 근거). 버전이 바뀌면 다시 만들어 비교한다.
 const yn = (v: boolean) => (v ? 'O' : '·');
@@ -302,6 +313,12 @@ const report = [
   `## 확인 필요 (${uncertain.length})`,
   '',
   ...(uncertain.length ? uncertain.map((p) => '- ' + p) : ['- 없음']),
+  '',
+  '## 6차 마스터리 코어 (문서 → 원본)',
+  '',
+  '| 직업 | 코어 | 결합 구성(첫째 대표) | 조건부 부속 |',
+  '| --- | --- | --- | --- |',
+  ...masteryTable,
   '',
   '## 6차 스킬 코어 신호',
   '',
