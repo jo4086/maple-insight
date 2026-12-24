@@ -104,3 +104,35 @@ test('재실행과 차이 보고는 이력을 만들지 않고 승인한 변경�
     prisma.$transaction = original;
   }
 });
+
+test('화면 배정: 맨 뒤 순서로 넣고 이력을 남기며, 다시 넣으면 그대로, 취소하면 지운다', async (t) => {
+  const original = prisma.$transaction;
+  t.after(() => {
+    prisma.$transaction = original;
+  });
+  type Row = { jobClassKey: string; skillId: string; skillName: string; position: number; sinceVersion: null; untilVersion: null };
+  const rows = new Map<string, Row>([['lete|1', { jobClassKey: 'lete', skillId: '1', skillName: 'A', position: 0, sinceVersion: null, untilVersion: null }]]);
+  const revisions: { action: string }[] = [];
+  const id = ({ jobClassKey, skillId }: { jobClassKey: string; skillId: string }) => jobClassKey + '|' + skillId;
+  const tx = {
+    jobFifthSkillCore: {
+      findUnique: ({ where }: { where: { jobClassKey_skillId: Row } }) => rows.get(id(where.jobClassKey_skillId)) ?? null,
+      aggregate: () => ({ _max: { position: Math.max(...[...rows.values()].map((r) => r.position)) } }),
+      create: ({ data }: { data: Row }) => rows.set(id(data), data),
+      delete: ({ where }: { where: { jobClassKey_skillId: Row } }) => rows.delete(id(where.jobClassKey_skillId)),
+    },
+    skillBondRevision: { create: ({ data }: { data: { action: string } }) => revisions.push(data) },
+  };
+  prisma.$transaction = (async (run: (client: typeof tx) => unknown) => run(tx)) as typeof original;
+  const { assignJobFifthSkillCore, unassignJobFifthSkillCore } = await import('./skill-bond.repo');
+  assert.deepEqual(await assignJobFifthSkillCore({ jobClassKey: 'lete', skillId: '2', skillName: 'B' }), { created: true });
+  assert.equal(rows.get('lete|2')?.position, 1);
+  assert.deepEqual(await assignJobFifthSkillCore({ jobClassKey: 'lete', skillId: '2', skillName: 'B' }), { created: false });
+  assert.deepEqual(await unassignJobFifthSkillCore({ jobClassKey: 'lete', skillId: '2' }), { deleted: true });
+  assert.equal(rows.has('lete|2'), false);
+  assert.deepEqual(
+    revisions.map((r) => r.action),
+    ['create', 'delete'],
+  );
+  await assert.rejects(assignJobFifthSkillCore({ jobClassKey: 'lete', skillId: 'x', skillName: 'B' }));
+});

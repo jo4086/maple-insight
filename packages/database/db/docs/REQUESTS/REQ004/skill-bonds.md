@@ -144,4 +144,7 @@ DB 승인 전 띠 확인용으로 Electron이 추론 결과 JSON(`apps/electron/
 1. 이 개정안 승인 → Prisma 모델 · migration 파일 · repository · 멱등 seed(입력: 생성 JSON의 결합 + `fifth/skill-core.ts` + 문서 부속) · 테스트. 개발 DB 적용 전까지 앱은 지금 JSON을 읽는다.
 2. 별도 승인 후 개발 DB에 migration 적용 · seed.
 3. 앱 `listSkillBonds`를 DB + 생성 JSON(더미 · 추론 부속) 합치기로 바꾸고, 5차 스킬 페이지에 미배정 후보 배정을 붙인다.
+   - 구현(2026-12-24): repository `assignJobFifthSkillCore` · `unassignJobFifthSkillCore`(revision `create`/`delete`), subpath `@maple/db/admin/skill-bond`.
+     앱은 결합 · 문서 부속 · 5차 스킬 코어 배정을 DB에서, 더미 · 추론 부속 · 5차 강화 · 5차 공용 · 6차 강화를 생성 JSON에서 읽는다. DB를 못 읽으면 JSON만 쓴다.
+     화면은 5차 · 6차 스킬 페이지를 합친 「코어 점검」(electron [skill-core-tabs](../../../../../../apps/electron/docs/REQUESTS/skill-core-tabs.md)).
 4. 동등성 확인 뒤 `fifth/skill-core.ts` · 문서는 seed 입력으로만 남긴다(바로 지우지 않는다).

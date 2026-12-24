@@ -53,6 +53,11 @@
       "import": "./dist/admin/link-skill.repo.cjs",
       "require": "./dist/admin/link-skill.repo.cjs"
     },
+    "./admin/skill-bond": {
+      "types": "./dist/admin/skill-bond.repo.d.ts",
+      "import": "./dist/admin/skill-bond.repo.cjs",
+      "require": "./dist/admin/skill-bond.repo.cjs"
+    },
     "./admin/skill-memo": {
       "types": "./dist/admin/skill-memo.repo.d.ts",
       "import": "./dist/admin/skill-memo.repo.cjs",
