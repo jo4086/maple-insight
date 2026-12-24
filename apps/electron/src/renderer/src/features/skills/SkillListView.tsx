@@ -22,7 +22,13 @@ import { SkillDetailPanel } from './SkillDetailPanel'
 import { SkillJobSidebar } from './SkillJobSidebar'
 import { SkillTable } from './SkillTable'
 import { useSkillGroups } from './useSkillGroups'
-import { ZERO_ALWAYS, ZERO_SHARED, zeroStageHidden, zeroStageRule } from './zero-stage'
+import {
+  sharedSkillPath,
+  ZERO_ALWAYS,
+  ZERO_SHARED,
+  zeroStageHidden,
+  zeroStageRule
+} from './zero-stage'
 
 const pageSize = 30
 
@@ -169,13 +175,13 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     }),
     [saved, excluded, skills, zero, bondData]
   )
-  // 0차의 공용 스킬(정령의 축복·여제의 축복·인빈서블 빌리프)은 공용 스킬 페이지로 가는 링크로 보인다.
+  // 공용 스킬(0차 정령의 축복 · 여제의 축복, 5차 공용 코어의 에르다 노바 등)은 공용 스킬 페이지로 가는 링크로 보인다.
   const sharedLinks = useMemo(
     () =>
       new Map(
         [...skills, ...coreSkills].flatMap((s) => {
-          const target = ZERO_SHARED[s.skillName.trim()]
-          return target ? [[s.skillId, target] as const] : []
+          const path = sharedSkillPath(s)
+          return path ? [[s.skillId, path] as const] : []
         })
       ),
     [skills, coreSkills]

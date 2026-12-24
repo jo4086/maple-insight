@@ -63,6 +63,41 @@ export const ZERO_SHARED: Record<string, string> = {
   '여제의 축복': '0000073'
 }
 
+/**
+ * 5차 모든 직업 공용(jobID 40000, 사용자 결정 2026-12-24). 스킬 목록 5차 공용 코어에서는 공용 스킬 > 5차 공용으로 가는 링크로 보인다.
+ * 에르다 샤워 · 스파이더 인 미러 · 크레스트 오브 더 솔라는 직업마다 계수가 달라 링크로 두지 않는다(직업 행 그대로).
+ * 에르다 퍼미에이션은 1.2.419부터 있다.
+ */
+export const FIFTH_SHARED = new Set([
+  '에르다 노바',
+  '에르다의 의지',
+  '블링크',
+  '로프 커넥트',
+  '쓸만한 홀리 심볼',
+  '쓸만한 홀리 파운틴',
+  '쓸만한 윈드 부스터',
+  '쓸만한 어드밴스드 블레스',
+  '쓸만한 컴뱃 오더스',
+  '쓸만한 하이퍼 바디',
+  '쓸만한 샤프 아이즈',
+  '쓸만한 미스틱 도어',
+  '에르다 퍼미에이션'
+])
+export const FIFTH_SHARED_JOB_ID = '40000'
+
+/** 공용 스킬 페이지로 가는 경로(전체 공용 · 5차 공용). 공용이 아니면 undefined */
+export function sharedSkillPath(skill: {
+  skillId: string
+  skillName: string
+  jobId: string
+}): string | undefined {
+  const name = skill.skillName.trim()
+  if (ZERO_SHARED[name]) return '/skill/common?skillId=' + ZERO_SHARED[name]
+  if (skill.jobId === FIFTH_SHARED_JOB_ID && FIFTH_SHARED.has(name))
+    return '/skill/common?tab=fifth&skillId=' + skill.skillId
+  return undefined
+}
+
 /** 링크 변형 이름과 직업 이름이 다른 경우 */
 const VARIANT_ALIAS: Record<string, string> = {
   듀얼블레이드: '듀얼블레이더',

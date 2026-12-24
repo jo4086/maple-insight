@@ -8,7 +8,7 @@ import { PageTabs, WorkspacePage } from '../../shared/ui/page'
 import { visibility } from './group-model'
 import { SkillDetailPanel } from './SkillDetailPanel'
 import { SkillTable } from './SkillTable'
-import { ZERO_SHARED } from './zero-stage'
+import { FIFTH_SHARED, FIFTH_SHARED_JOB_ID, ZERO_SHARED } from './zero-stage'
 
 const TABS = [
   ['all', '전체 공용'],
@@ -17,14 +17,31 @@ const TABS = [
   ['sixth', '6차 공용']
 ] as const
 
-/** 전체 공용 스킬이 든 jobID: 모험가 0차(000, 정령의 축복·여제의 축복 대표) */
-const SHARED_JOB_IDS = ['000']
+/** 탭마다 읽을 jobID와 고를 행. 전체 공용: 모험가 0차(000, 정령의 축복·여제의 축복 대표). 5차 공용: 40000 */
+const SOURCES: Partial<
+  Record<
+    (typeof TABS)[number][0],
+    { jobIds: string[]; pick: (s: SkillSummary) => boolean; note: string }
+  >
+> = {
+  all: {
+    jobIds: ['000'],
+    pick: (s) => Object.values(ZERO_SHARED).includes(s.skillId),
+    note: '모든 직업이 같은 툴팁으로 가진 스킬입니다. 스킬 목록 0차에서는 이곳으로 가는 링크로 보입니다.'
+  },
+  fifth: {
+    jobIds: [FIFTH_SHARED_JOB_ID],
+    pick: (s) => !s.invisible && FIFTH_SHARED.has(s.skillName.trim()),
+    note: '5차 모든 직업 공용 코어입니다. 스킬 목록 5차 공용 코어에서는 이곳으로 가는 링크로 보입니다. 에르다 샤워 · 스파이더 인 미러 · 크레스트 오브 더 솔라는 직업마다 계수가 달라 직업 행으로 둡니다.'
+  }
+}
 const noState = visibility({ groups: [], hidden: [], candidates: [] })
 
 /**
  * 스킬 데이터 > 공용 스킬.
  * 전체 공용: 모든 직업이 같은 툴팁으로 가진 스킬(zero-stage의 ZERO_SHARED). 스킬 목록 0차에서는 이 행으로 가는 링크로 보인다.
- * 4차·5차·6차 공용은 아직 비어 있다.
+ * 5차 공용: jobID 40000에서 모든 직업이 같은 계수로 쓰는 코어(zero-stage의 FIFTH_SHARED).
+ * 4차·6차 공용은 아직 비어 있다.
  */
 export function SkillCommonView({ version }: { version: string }): React.JSX.Element {
   const [params, setParams] = useSearchParams()
@@ -35,12 +52,25 @@ export function SkillCommonView({ version }: { version: string }): React.JSX.Ele
 
   useEffect(() => {
     let active = true
-    if (!version) return
-    const ids = new Set(Object.values(ZERO_SHARED))
-    void window.api.listSkillData({ version, jobIds: SHARED_JOB_IDS }).then(
+    const source = SOURCES[current]
+    setSkills([])
+    setImages({})
+    if (!version || !source) return
+    void window.api.listSkillData({ version, jobIds: source.jobIds }).then(
       (result) => {
         if (!active) return
-        const rows = result.filter((s) => ids.has(s.skillId))
+        // 같은 이름은 첫 행만(5차 공용의 invisible 사본 제외)
+        const seen = new Set<string>()
+        const rows = result.filter((s) => {
+          const name = s.skillName.trim()
+          if (!source.pick(s) || seen.has(name)) return false
+          seen.add(name)
+          return true
+        })
+        // 5차 공용은 스킬 목록 공용 코어와 같은 순서(FIFTH_SHARED 순서)
+        const order = [...FIFTH_SHARED]
+        if (current === 'fifth')
+          rows.sort((x, y) => order.indexOf(x.skillName.trim()) - order.indexOf(y.skillName.trim()))
         setSkills(rows)
         void window.api
           .listSkillImages({
@@ -57,7 +87,7 @@ export function SkillCommonView({ version }: { version: string }): React.JSX.Ele
     return () => {
       active = false
     }
-  }, [version])
+  }, [version, current])
 
   const selected = useMemo(
     () => skills.find((s) => s.skillId === params.get('skillId')) ?? skills[0] ?? null,
@@ -76,13 +106,13 @@ export function SkillCommonView({ version }: { version: string }): React.JSX.Ele
         />
       }
     >
-      {current === 'all' ? (
+      {SOURCES[current] ? (
         <div className="grid grid-cols-[minmax(0,1fr)_310px] max-[1199px]:grid-cols-1">
-          <section aria-label="전체 공용 스킬" className="min-w-0 p-4">
-            <p className="m-0 pb-3 text-small text-app-muted">
-              모든 직업이 같은 툴팁으로 가진 스킬입니다. 스킬 목록 0차에서는 이곳으로 가는 링크로
-              보입니다.
-            </p>
+          <section
+            aria-label={TABS.find(([id]) => id === current)?.[1] + ' 스킬'}
+            className="min-w-0 p-4"
+          >
+            <p className="m-0 pb-3 text-small text-app-muted">{SOURCES[current]?.note}</p>
             {error && <p className="text-small text-app-danger">{error}</p>}
             <SkillTable
               state={noState}
@@ -94,8 +124,12 @@ export function SkillCommonView({ version }: { version: string }): React.JSX.Ele
               selectedGroup={null}
               selectedSkillId={selected?.skillId}
               images={images}
-              stageLabels={new Map(skills.map((s) => [s.skillId, '전체 공용']))}
-              onSelectSkill={(skillId) => setParams({ skillId })}
+              stageLabels={
+                new Map(skills.map((s) => [s.skillId, TABS.find(([id]) => id === current)![1]]))
+              }
+              onSelectSkill={(skillId) =>
+                setParams(current === 'all' ? { skillId } : { tab: current, skillId })
+              }
             />
           </section>
           <SkillDetailPanel
