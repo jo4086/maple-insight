@@ -32,6 +32,7 @@ import type {
   CopySelectedJobDraftRecoveryRequest,
   CopySelectedJobDraftRecoveryResult,
   JobDataSnapshot,
+  SkillJobList,
   JobDraft,
   JobDraftRecoveryPreview,
   NewWeaponType,
@@ -130,6 +131,8 @@ const api = {
   listDataVersions: (): Promise<string[]> => ipcRenderer.invoke('data-version:list'),
   listJobData: (version: string): Promise<JobDataSnapshot> =>
     ipcRenderer.invoke('job-data:list', version),
+  listSkillJobs: (version: string): Promise<SkillJobList> =>
+    ipcRenderer.invoke('skill-jobs:list', version),
   previewJobDb: (): Promise<JobDbPreview> => ipcRenderer.invoke('job-db:preview'),
   applyJobDb: (hash: string): Promise<JobDbApplyResult> => ipcRenderer.invoke('job-db:apply', hash),
   acknowledgeJobChange: (version: string, jobId: string): Promise<JobCatalog> =>

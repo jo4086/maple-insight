@@ -145,6 +145,9 @@ export type JobDataSnapshot = {
   taxonomy?: Record<'affiliation' | 'race', TaxonomyOption[]>
 }
 
+/** 스킬 페이지용 직업 목록: 직업 그룹과 소속 · 종족만(버전별 로컬 캐시, main skill-job-cache.ts) */
+export type SkillJobList = Pick<JobDataSnapshot, 'jobGroups' | 'taxonomy'>
+
 export type SaveJobDraftRequest = {
   version: string
   classKey: string
