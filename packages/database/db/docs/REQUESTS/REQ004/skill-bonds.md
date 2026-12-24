@@ -94,7 +94,7 @@ model SkillBondMember {
 
 ## 지금 화면은 (DB 전)
 
-DB 승인 전 띠 확인용으로 Electron이 추론 결과 JSON(`apps/electron/src/main/services/skill-bonds/inferred-bonds.json`)을 읽는다. 테이블이 생기면 같은 IPC(`listSkillBonds`)가 DB를 읽도록 바꾸고 JSON은 지운다.
+DB 승인 전 띠 확인용으로 Electron이 추론 결과 JSON(`apps/electron/src/main/services/skill-bonds/versions/<버전>.json`, 버전별)을 읽는다. 테이블이 생기면 같은 IPC(`listSkillBonds`)가 DB를 읽도록 바꾸고 JSON은 지운다.
 
 ## 결정 (2026-12-23, 사용자 확정)
 
@@ -105,3 +105,41 @@ DB 승인 전 띠 확인용으로 Electron이 추론 결과 JSON(`apps/electron/
 ## 후속 결정 필요
 
 - 조건부 부속(invisible이지만 인게임에 보이는 스킬, 예: 히어로 파이널 블레이드 · 섀도어 암살 : 멸)의 저장 위치. 후보: `skill_bond_members`에 역할 열(`member` · `part`)을 더하거나 별도 테이블. 6차 스킬 코어의 부속은 결합이 아니라 부모 → 부속 관계다.
+
+## 개정안 (2026-12-24, 사용자 승인 대기)
+
+확정 구조(2026-12-23) 뒤 화면 작업에서 확정 구조에 없는 것이 생겼다. 마이그레이션 전에 구조를 고친다.
+
+| 생긴 것                      | 예                                                                                                          | 확정 구조의 빈 곳 |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------- |
+| 버전마다 다른 결합           | 메카닉 1.2.422 리마스터(5차 스킬 코어 4종 교체), 엔젤 오브 리브라 → 제미니(같은 skillID 400021032, 1.2.419) | 「버전과 무관」   |
+| 코어 종류                    | 5차 강화 · 5차 스킬 코어 묶음(일리움) · 6차 마스터리 · 6차 스킬 코어 묶음(에반 · 카인)                      | `tier` 2가지뿐    |
+| 표시 이름 · 합성 아이콘 순서 | 「멸화염 : 천 VI / … / 천지만물」, mastery-icon.md 순서                                                     | 없음              |
+| 부속(부모 → 부속)            | 문서 「(부속)」 줄(호영 천지만물), 조건부 부속, 같은 이름 변형(소드 오브 버닝 소울)                         | 후속 결정         |
+| 직업별 5차 스킬 코어 목록    | `game-data/skill/src/fifth/skill-core.ts`(레테 없음)                                                        | 없음              |
+
+### 원칙: 사람의 결정만 DB, 원본에서 다시 계산되는 것은 생성 파일
+
+- DB: 결합(확정 · 수정), 문서로 지정한 부속, 직업별 5차 스킬 코어 배정.
+- 생성(`infer:skill-bonds` 버전별 JSON 유지): 더미(설명 빈 같은 이름 행), 같은 이름 변형 · 조건부 부속 추론, 지속 공격 파생 제외. 원본이 바뀌면 다시 계산되므로 저장하지 않는다.
+
+### 바뀌는 테이블
+
+- `skill_bonds`에 열 추가
+  - `kind` text: `enhance`(5차 강화) · `fifth_skill`(5차 스킬 코어 묶음) · `mastery`(6차) · `sixth_skill`(6차 스킬 코어 묶음). `tier`는 유지.
+  - `title` text?: 표시 이름(없으면 구성 이름을 /로 잇는다).
+  - `icon_skill_ids` text[]: 합성 아이콘 순서(최대 6, 부속도 가능).
+  - `since_version` · `until_version` text?: 적용 버전 범위(없으면 모든 버전). `key`는 범위가 있으면 `@<since>`를 붙인다(`fifth:mechanic:<대표 skillID>@1.2.422`).
+- 새 `skill_parts`: 부모 → 부속(결합과 독립, 6차 스킬 코어 부속도 쓴다)
+  - `parent_skill_id`, `skill_id`, `job_class_key`, `source`(`doc` 문서 지정 · `manual` 화면 지정), `since_version` · `until_version`, `position`. PK `(job_class_key, parent_skill_id, skill_id)`.
+- 새 `job_fifth_skill_cores`: 직업별 5차 스킬 코어 배정(화면의 「미배정 후보」 → 추가)
+  - `job_class_key`, `skill_id`(4000x), `skill_name`(넣을 당시), `since_version` · `until_version`, `position`. PK `(job_class_key, skill_id)`.
+  - skillID로 저장하므로 이름이 바뀌어도(리브라 → 제미니) 끊기지 않는다.
+- 새 `skill_bond_revisions`: 화면 편집 이력(스킬 묶음 `skill_group_revisions`와 같은 방식). 확정 구조의 「화면 편집은 범위 밖」을 바꾼다.
+
+### 순서
+
+1. 이 개정안 승인 → Prisma 모델 · migration 파일 · repository · 멱등 seed(입력: 생성 JSON의 결합 + `fifth/skill-core.ts` + 문서 부속) · 테스트. 개발 DB 적용 전까지 앱은 지금 JSON을 읽는다.
+2. 별도 승인 후 개발 DB에 migration 적용 · seed.
+3. 앱 `listSkillBonds`를 DB + 생성 JSON(더미 · 추론 부속) 합치기로 바꾸고, 5차 스킬 페이지에 미배정 후보 배정을 붙인다.
+4. 동등성 확인 뒤 `fifth/skill-core.ts` · 문서는 seed 입력으로만 남긴다(바로 지우지 않는다).
