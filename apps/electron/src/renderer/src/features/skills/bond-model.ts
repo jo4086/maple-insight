@@ -49,11 +49,14 @@ function groupCopies<T>(
     const isOwner = (r: T) => !invisibleOf(r) || !!marks.get(idOf(r))?.part
     const owner = same.find((r) => !invisibleOf(r)) ?? same.find(isOwner)
     // 원본이 따로 있는 사본은 원본 자리에서 놓는다.
-    if (owner && owner !== row && !placed.has(idOf(owner))) continue
+    if (owner && owner !== row && !placed.has(idOf(owner)) && !marks.get(id)?.part) continue
     placed.add(id)
     out.push(row)
     if (owner !== row) continue
-    const kin = same.filter((r) => r !== row && invisibleOf(r) && !placed.has(idOf(r)))
+    // 같은 이름 부속(변형: 소드 오브 버닝 소울 고정 상태)은 사본으로 모으지 않는다.
+    const kin = same.filter(
+      (r) => r !== row && invisibleOf(r) && !placed.has(idOf(r)) && !marks.get(idOf(r))?.part
+    )
     if (!kin.length) continue
     copies.set(id, { kind: 'visible', first: true, last: false })
     const ownerMark = marks.get(id)
@@ -164,27 +167,27 @@ export function bondTitle({ bond, rep, part, copyOf }: BondMark): string {
   )
 }
 
-let cache: SkillBondData | null = null
+const cache = new Map<string, SkillBondData>()
 const empty: SkillBondData = { bonds: [], fifthCores: [], jobCores: {}, sixthParts: [] }
 
-/** 결합과 직업별 5차 강화 코어(앱 실행 중 한 번 읽는다). 못 읽으면 비어 있다. */
-export function useSkillBondData(): SkillBondData {
-  const [data, setData] = useState<SkillBondData>(cache ?? empty)
+/** 버전의 결합과 직업별 코어(버전마다 앱 실행 중 한 번 읽는다, 메카닉 리마스터처럼 버전마다 다르다). 못 읽으면 비어 있다. */
+export function useSkillBondData(version: string): SkillBondData {
+  const [loaded, setLoaded] = useState<{ version: string; data: SkillBondData } | null>(null)
   useEffect(() => {
-    if (cache) return
+    if (!version || cache.has(version)) return
     let active = true
-    void window.api.listSkillBonds().then(
+    void window.api.listSkillBonds(version).then(
       (result) => {
-        cache = result
-        if (active) setData(result)
+        cache.set(version, result)
+        if (active) setLoaded({ version, data: result })
       },
       () => undefined
     )
     return () => {
       active = false
     }
-  }, [])
-  return data
+  }, [version])
+  return cache.get(version) ?? (loaded?.version === version ? loaded.data : empty)
 }
 
 /**
@@ -219,15 +222,20 @@ export function withParts(bonds: SkillBond[], parts: SixthPart[]): SkillBond[] {
   return out
 }
 
-/** invisible이어도 늘 보일 6차 skillID: 보이는 부속, 스킬 코어로 올린 부모 */
+/**
+ * invisible이어도 늘 보일 6차 skillID: 보이는 부속, 스킬 코어로 올린 부모.
+ * 부모와 이름이 같은 부속은 같은 이름 사본(「└」 행)이라 고정하지 않는다: invisible 숨기기로 숨는다.
+ */
 export function partPinned(parts: SixthPart[]): string[] {
   return parts.flatMap((p) => [
     ...(p.promoted ? [p.parent] : []),
-    ...p.members.filter((m) => m.show).map((m) => m.skillId)
+    ...p.members
+      .filter((m) => m.show && (m.variant || sameName(m.skillName) !== sameName(p.parentName)))
+      .map((m) => m.skillId)
   ])
 }
 
 /** 결합 목록. 못 읽으면 띠 없이 보인다. */
-export function useSkillBonds(): SkillBond[] {
-  return useSkillBondData().bonds
+export function useSkillBonds(version: string): SkillBond[] {
+  return useSkillBondData(version).bonds
 }

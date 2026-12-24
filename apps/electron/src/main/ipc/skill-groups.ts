@@ -179,7 +179,9 @@ export function registerSkillGroupHandlers(
     }
   })
   // 스킬 결합(DB 전: 추론 결과 JSON)
-  context.ipcMain.handle('skill-bonds:list', () => listSkillBonds())
+  context.ipcMain.handle('skill-bonds:list', (_, version: unknown) =>
+    listSkillBonds(typeof version === 'string' && /^\d+(\.\d+)+$/.test(version) ? version : '')
+  )
   // skillID별 사용자 메모
   const memoList = 'skill-groups:memos',
     memoSave = 'skill-groups:save-memo'

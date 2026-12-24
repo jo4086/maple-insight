@@ -12,8 +12,8 @@
 | ----------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 스킬 목록   | `/skill`        | 소속군 → 직업 선택 후 차수 탭(처음엔 빈 화면), 스킬 표(30개씩), 이미지 추출, 개별 숨기기/보이기, 상세 패널. 5차(강화·스킬·공용 코어)·6차(마스터리·스킬·강화 코어) 하위 탭, 0차 공용 스킬은 공용 스킬 페이지 링크, 5차·6차 결합 띠 | [skill-groups](./REQUESTS/skill-groups.md), [skill-list-zero-stage](./REQUESTS/skill-list-zero-stage.md)                                                       |
 | 스킬 묶음   | `/skill-groups` | 탭: 후보 · 묶음 · 단독 · 제외 · 링크. 묶기, 구성 편집, 정보 보기·비교 보기, 메모                                                                                                                                                  | [skill-groups](./REQUESTS/skill-groups.md), [skill-group-members](./REQUESTS/skill-group-members.md), [skill-compare-panel](./REQUESTS/skill-compare-panel.md) |
-| 5차 스킬    | `/skill/fifth`  | 탭: 공용 액티브·패시브 · 강화 코어 · 특수 코어 · 직업군 코어. 보기·정보 보기·비교·메모. 강화 코어에 5차 결합 띠                                                                                                                   | [skill-core-tabs](./REQUESTS/skill-core-tabs.md)                                                                                                               |
-| 6차 스킬    | `/skill/sixth`  | 탭: 직업별 6차 · 공용 코어 · 강화 코어 · 병합 사본. 직업별 6차에 6차 결합 띠                                                                                                                                                      | [skill-core-tabs](./REQUESTS/skill-core-tabs.md), [skill-bonds](./REQUESTS/skill-bonds.md)                                                                     |
+| 5차 스킬    | `/skill/fifth`  | 탭: 공용 액티브·패시브 · 강화 코어 · 특수 코어 · 직업군 코어. 보기·정보 보기·비교·메모. 직업에 매이지 않은 코어 전체 표(결합은 스킬 목록). 미배정 후보 배정과 함께 「코어 점검」 한 페이지로 합칠 예정                            | [skill-core-tabs](./REQUESTS/skill-core-tabs.md)                                                                                                               |
+| 6차 스킬    | `/skill/sixth`  | 탭: 공용 코어 · 강화 코어 · 병합 사본(직업별 6차는 스킬 목록 6차 탭으로, 2026-12-24)                                                                                                                                              | [skill-core-tabs](./REQUESTS/skill-core-tabs.md), [skill-bonds](./REQUESTS/skill-bonds.md)                                                                     |
 | 링크 스킬   | `/skill/links`  | 링크 스킬 표와 탭 패널, 레벨별 링크용 설명과 전용 추가 효과                                                                                                                                                                       | [skill-links](./REQUESTS/skill-links.md)                                                                                                                       |
 | 공용 스킬   | `/skill/common` | 틀만 있음(전체·4차·5차·6차 공용 탭, 내용 없음)                                                                                                                                                                                    | —                                                                                                                                                              |
 | 스킬 에디터 | `/skill/editor` | 아직 빈 화면                                                                                                                                                                                                                      | —                                                                                                                                                              |
@@ -62,10 +62,10 @@
 함께 레벨이 오르는 스킬 관계. 대표 1개 + 구성. 지금은 **관계만** 보이고 레벨 연동 계산은 하지 않는다.
 
 - 화면: 대표 아래 구성이 연달아 오고, 체크박스(5차·6차 화면은 skillID) 칸 왼쪽에 띠가 붙는다. 대표는 진한 띠, 구성은 옅은 띠, 대표 미정은 노란 띠. 띠에 마우스를 올리면 결합 정보가 나온다.
-  - 6차: 스킬 목록(직업 6차 행)과 6차 스킬 > 직업별 6차.
+  - 6차: 스킬 목록(직업 6차 행).
   - 5차: 스킬 목록(직업 5차 = 강화 코어 6개)
-  - 5차: 5차 스킬 > 강화 코어(jobID 40000).
-- 데이터: **임시로 추론 결과 JSON**을 읽는다(`src/main/services/skill-bonds/inferred-bonds.json`, 5차 174 · 6차 98). 5차 결합은 사용자 문서 `fifth/md/enhancement-core.md`의 코어 하나 = 결합 하나로 만든다. 모든 직업은 코어가 6개다(2026-12-22). DB 구조는 [초안](../../../packages/database/db/docs/REQUESTS/REQ004/skill-bonds.md)으로 검토 대기.
+  - 5차: 스킬 목록 5차 탭(jobID 40000 강화 코어).
+- 데이터: **임시로 추론 결과 JSON**을 읽는다(`src/main/services/skill-bonds/versions/<버전>.json`, 1.2.419 · 1.2.421 · 1.2.422. 고른 버전 파일이 없으면 앞선 가장 가까운 버전). 5차 결합은 사용자 문서 `fifth/md/enhancement-core.md`의 코어 하나 = 결합 하나로 만든다. 모든 직업은 코어가 6개다(2026-12-22). DB 구조는 [초안](../../../packages/database/db/docs/REQUESTS/REQ004/skill-bonds.md)으로 검토 대기.
 - 6차 대표 규칙과 렌 [쇄매 VI, 예인 VI]는 사용자가 데이터를 줄 때까지 보류.
 - 상세·추론 방법: [skill-bonds](./REQUESTS/skill-bonds.md).
 

@@ -1,5 +1,5 @@
 {
- "source": "infer-skill-bonds.ts 1.2.422 + fifth/md/enhancement-core.md + sixth/md/mastery-core.md, DB 전 임시",
+ "source": "infer-skill-bonds.ts 1.2.419 + fifth/md/enhancement-core.md + sixth/md/mastery-core.md, DB 전 임시",
  "bonds": [
   {
    "key": "fifth:hero:400004008",
@@ -3562,116 +3562,6 @@
    ]
   },
   {
-   "key": "fifth:mechanic:400004850",
-   "tier": "fifth",
-   "job": "mechanic",
-   "jobName": "메카닉",
-   "status": "inferred",
-   "core": "인센디어리 샷 /매시브 파이어 : IRON-B 강화",
-   "members": [
-    {
-     "skillId": "400004850",
-     "skillName": "인센디어리 샷 강화",
-     "jobId": "40000"
-    },
-    {
-     "skillId": "400004855",
-     "skillName": "매시브 파이어 : IRON-B 강화",
-     "jobId": "40000"
-    }
-   ]
-  },
-  {
-   "key": "fifth:mechanic:400004846",
-   "tier": "fifth",
-   "job": "mechanic",
-   "jobName": "메카닉",
-   "status": "inferred",
-   "core": "호밍 미사일 강화",
-   "members": [
-    {
-     "skillId": "400004846",
-     "skillName": "호밍 미사일 강화",
-     "jobId": "40000"
-    }
-   ]
-  },
-  {
-   "key": "fifth:mechanic:400004857",
-   "tier": "fifth",
-   "job": "mechanic",
-   "jobName": "메카닉",
-   "status": "inferred",
-   "core": "디스토션 필드 /멀티플 옵션 : 풀 디플로이 강화",
-   "members": [
-    {
-     "skillId": "400004857",
-     "skillName": "디스토션 필드 강화",
-     "jobId": "40000"
-    },
-    {
-     "skillId": "400004853",
-     "skillName": "멀티플 옵션 : 풀 디플로이 강화",
-     "jobId": "40000"
-    }
-   ]
-  },
-  {
-   "key": "fifth:mechanic:400004847",
-   "tier": "fifth",
-   "job": "mechanic",
-   "jobName": "메카닉",
-   "status": "inferred",
-   "core": "멀티플 옵션 : M-FL /플랭커 : B-27 /로봇 팩토리 : RM1 강화",
-   "members": [
-    {
-     "skillId": "400004847",
-     "skillName": "멀티플 옵션 : M-FL 강화",
-     "jobId": "40000"
-    },
-    {
-     "skillId": "400004849",
-     "skillName": "플랭커 : B-27 강화",
-     "jobId": "40000"
-    },
-    {
-     "skillId": "400004854",
-     "skillName": "로봇 팩토리 : RM1 강화",
-     "jobId": "40000"
-    }
-   ]
-  },
-  {
-   "key": "fifth:mechanic:400004845",
-   "tier": "fifth",
-   "job": "mechanic",
-   "jobName": "메카닉",
-   "status": "inferred",
-   "core": "어드밴스드 개틀링 샷 강화",
-   "members": [
-    {
-     "skillId": "400004845",
-     "skillName": "어드밴스드 개틀링 샷 강화",
-     "jobId": "40000"
-    }
-   ]
-  },
-  {
-   "key": "fifth:mechanic:400004843",
-   "tier": "fifth",
-   "job": "mechanic",
-   "jobName": "메카닉",
-   "status": "inferred",
-   "core": "개틀링 샷 강화",
-   "members": [
-    {
-     "skillId": "400004843",
-     "skillName": "개틀링 샷 강화",
-     "jobId": "40000"
-    }
-   ]
-  },
-  {
    "key": "fifth:demon-slayer:400004081",
    "tier": "fifth",
    "job": "demon-slayer",
@@ -5552,12 +5442,347 @@
    ]
   },
   {
+   "key": "fifth:mechanic:400004855",
+   "tier": "fifth",
+   "job": "mechanic",
+   "jobName": "메카닉",
+   "status": "inferred",
+   "core": "매시브 파이어 : SPLASH-F/IRON-B /매시브 파이어 : SPLASH/IRON 강화",
+   "members": [
+    {
+     "skillId": "400004855",
+     "skillName": "매시브 파이어 : SPLASH-F/IRON-B 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004850",
+     "skillName": "매시브 파이어 : SPLASH/IRON 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:mechanic:400004846",
+   "tier": "fifth",
+   "job": "mechanic",
+   "jobName": "메카닉",
+   "status": "inferred",
+   "core": "호밍 미사일 강화",
+   "members": [
+    {
+     "skillId": "400004846",
+     "skillName": "호밍 미사일 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:mechanic:400004857",
+   "tier": "fifth",
+   "job": "mechanic",
+   "jobName": "메카닉",
+   "status": "inferred",
+   "core": "디스토션 필드 /워머신 : 타이탄 강화",
+   "members": [
+    {
+     "skillId": "400004857",
+     "skillName": "디스토션 필드 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004853",
+     "skillName": "워머신 : 타이탄 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:mechanic:400004847",
+   "tier": "fifth",
+   "job": "mechanic",
+   "jobName": "메카닉",
+   "status": "inferred",
+   "core": "로봇 런처 : RM7 /마그네틱 필드 /로봇 팩토리 : RM1 강화",
+   "members": [
+    {
+     "skillId": "400004847",
+     "skillName": "로봇 런처 : RM7 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004849",
+     "skillName": "마그네틱 필드 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004854",
+     "skillName": "로봇 팩토리 : RM1 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:mechanic:400004845",
+   "tier": "fifth",
+   "job": "mechanic",
+   "jobName": "메카닉",
+   "status": "inferred",
+   "core": "어드밴스드 개틀링 샷 /로켓 펀치 강화",
+   "members": [
+    {
+     "skillId": "400004845",
+     "skillName": "어드밴스드 개틀링 샷 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004848",
+     "skillName": "로켓 펀치 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth:mechanic:400004843",
+   "tier": "fifth",
+   "job": "mechanic",
+   "jobName": "메카닉",
+   "status": "inferred",
+   "core": "개틀링 샷 /로켓 부스터 강화",
+   "members": [
+    {
+     "skillId": "400004843",
+     "skillName": "개틀링 샷 강화",
+     "jobId": "40000"
+    },
+    {
+     "skillId": "400004844",
+     "skillName": "로켓 부스터 강화",
+     "jobId": "40000"
+    }
+   ]
+  },
+  {
+   "key": "fifth-core:ark:400051047",
+   "tier": "fifth",
+   "job": "ark",
+   "jobName": "아크",
+   "status": "confirmed",
+   "core": "스킬 코어 · 새어 나오는 악몽/새어 나오는 흉몽",
+   "members": [
+    {
+     "skillId": "400051047",
+     "skillName": "새어 나오는 악몽",
+     "jobId": "40005"
+    },
+    {
+     "skillId": "400051048",
+     "skillName": "새어 나오는 흉몽",
+     "jobId": "40005"
+    }
+   ]
+  },
+  {
+   "key": "fifth-core:demon-avenger:400011010",
+   "tier": "fifth",
+   "job": "demon-avenger",
+   "jobName": "데몬어벤져",
+   "status": "confirmed",
+   "core": "스킬 코어 · 데몬 프렌지/프렌지 브레이크",
+   "members": [
+    {
+     "skillId": "400011010",
+     "skillName": "데몬 프렌지",
+     "jobId": "40001"
+    },
+    {
+     "skillId": "400011163",
+     "skillName": "프렌지 브레이크",
+     "jobId": "40001"
+    }
+   ]
+  },
+  {
+   "key": "fifth-core:evan:400021046",
+   "tier": "fifth",
+   "job": "evan",
+   "jobName": "에반",
+   "status": "confirmed",
+   "core": "스킬 코어 · 드래곤 브레이크/임페리얼 브레스",
+   "members": [
+    {
+     "skillId": "400021046",
+     "skillName": "드래곤 브레이크",
+     "jobId": "40002"
+    },
+    {
+     "skillId": "400020046",
+     "skillName": "임페리얼 브레스",
+     "jobId": "40002"
+    }
+   ]
+  },
+  {
+   "key": "fifth-core:illium:400021061",
+   "tier": "fifth",
+   "job": "illium",
+   "jobName": "일리움",
+   "status": "confirmed",
+   "core": "스킬 코어 · 크리스탈 이그니션/리액션:스펙트럼",
+   "members": [
+    {
+     "skillId": "400021061",
+     "skillName": "크리스탈 이그니션",
+     "jobId": "40002"
+    },
+    {
+     "skillId": "400021062",
+     "skillName": "리액션:스펙트럼",
+     "jobId": "40002"
+    }
+   ]
+  },
+  {
+   "key": "fifth-core:illium:400021068",
+   "tier": "fifth",
+   "job": "illium",
+   "jobName": "일리움",
+   "status": "confirmed",
+   "core": "스킬 코어 · 소울 오브 크리스탈/크리스탈 트랜스폼/소울 오브 크리스탈:에센스",
+   "members": [
+    {
+     "skillId": "400021068",
+     "skillName": "소울 오브 크리스탈",
+     "jobId": "40002"
+    },
+    {
+     "skillId": "400021150",
+     "skillName": "크리스탈 트랜스폼",
+     "jobId": "40002"
+    },
+    {
+     "skillId": "400021151",
+     "skillName": "소울 오브 크리스탈:에센스",
+     "jobId": "40002"
+    }
+   ]
+  },
+  {
+   "key": "fifth-core:night-walker:400041028",
+   "tier": "fifth",
+   "job": "night-walker",
+   "jobName": "나이트워커",
+   "status": "confirmed",
+   "core": "스킬 코어 · 쉐도우 서번트 익스텐드/쉐도우 쉬프트",
+   "members": [
+    {
+     "skillId": "400041028",
+     "skillName": "쉐도우 서번트 익스텐드",
+     "jobId": "40004"
+    },
+    {
+     "skillId": "400041095",
+     "skillName": "쉐도우 쉬프트",
+     "jobId": "40004"
+    }
+   ]
+  },
+  {
+   "key": "fifth-core:pathfinder:400031036",
+   "tier": "fifth",
+   "job": "pathfinder",
+   "jobName": "패스파인더",
+   "status": "confirmed",
+   "core": "스킬 코어 · 에인션트 템페스트/프라이멀 템페스트/템페스트 인퓨전",
+   "members": [
+    {
+     "skillId": "400031036",
+     "skillName": "에인션트 템페스트",
+     "jobId": "40003"
+    },
+    {
+     "skillId": "400031067",
+     "skillName": "프라이멀 템페스트",
+     "jobId": "40003"
+    },
+    {
+     "skillId": "400031078",
+     "skillName": "템페스트 인퓨전",
+     "jobId": "40003"
+    }
+   ]
+  },
+  {
+   "key": "fifth-core:pathfinder:400031037",
+   "tier": "fifth",
+   "job": "pathfinder",
+   "jobName": "패스파인더",
+   "status": "confirmed",
+   "core": "스킬 코어 · 옵시디언 배리어/옵시디언 배리어(디스차지)/옵시디언 배리어(블래스트)/옵시디언 배리어(트랜지션)",
+   "members": [
+    {
+     "skillId": "400031037",
+     "skillName": "옵시디언 배리어",
+     "jobId": "40003"
+    },
+    {
+     "skillId": "400031038",
+     "skillName": "옵시디언 배리어(디스차지)",
+     "jobId": "40003"
+    },
+    {
+     "skillId": "400031039",
+     "skillName": "옵시디언 배리어(블래스트)",
+     "jobId": "40003"
+    },
+    {
+     "skillId": "400031040",
+     "skillName": "옵시디언 배리어(트랜지션)",
+     "jobId": "40003"
+    }
+   ]
+  },
+  {
+   "key": "fifth-core:pathfinder:400031057",
+   "tier": "fifth",
+   "job": "pathfinder",
+   "jobName": "패스파인더",
+   "status": "confirmed",
+   "core": "스킬 코어 · 렐릭 언바운드/렐릭 언바운드(디스차지)/렐릭 언바운드(블래스트)/렐릭 언바운드(트랜지션)",
+   "members": [
+    {
+     "skillId": "400031057",
+     "skillName": "렐릭 언바운드",
+     "jobId": "40003"
+    },
+    {
+     "skillId": "400031047",
+     "skillName": "렐릭 언바운드(디스차지)",
+     "jobId": "40003"
+    },
+    {
+     "skillId": "400031049",
+     "skillName": "렐릭 언바운드(블래스트)",
+     "jobId": "40003"
+    },
+    {
+     "skillId": "400031051",
+     "skillName": "렐릭 언바운드(트랜지션)",
+     "jobId": "40003"
+    }
+   ]
+  },
+  {
    "key": "sixth:adele:151141000",
    "tier": "sixth",
    "job": "adele",
    "jobName": "아델",
    "status": "confirmed",
    "core": "마스터리 · 디바이드 VI / 샤드 VI / 원더 VI",
+   "icons": [
+    "151141000",
+    "151141002",
+    "151140003"
+   ],
    "members": [
     {
      "skillId": "151141000",
@@ -5583,6 +5808,10 @@
    "jobName": "아델",
    "status": "confirmed",
    "core": "마스터리 · 오더 VI / 트레드 VI",
+   "icons": [
+    "151141004",
+    "151141005"
+   ],
    "members": [
     {
      "skillId": "151141004",
@@ -5603,6 +5832,12 @@
    "jobName": "아델",
    "status": "confirmed",
    "core": "마스터리 · 임페일 VI / 레조넌스 VI / 게더링 VI / 블로섬 VI",
+   "icons": [
+    "151141010",
+    "151141011",
+    "151141014",
+    "151141016"
+   ],
    "members": [
     {
      "skillId": "151141010",
@@ -5633,6 +5868,11 @@
    "jobName": "아델",
    "status": "confirmed",
    "core": "마스터리 · 크리에이션 VI / 테리토리 VI / 마커 VI",
+   "icons": [
+    "151140006",
+    "151141015",
+    "151141017"
+   ],
    "members": [
     {
      "skillId": "151140006",
@@ -5658,6 +5898,9 @@
    "jobName": "엔젤릭버스터",
    "status": "confirmed",
    "core": "마스터리 · 트리니티 VI",
+   "icons": [
+    "65141000"
+   ],
    "members": [
     {
      "skillId": "65141000",
@@ -5673,6 +5916,10 @@
    "jobName": "엔젤릭버스터",
    "status": "confirmed",
    "core": "마스터리 · 소울 시커 VI / 소울 시커 엑스퍼트 VI",
+   "icons": [
+    "65141001",
+    "65141004"
+   ],
    "members": [
     {
      "skillId": "65141001",
@@ -5693,6 +5940,9 @@
    "jobName": "엔젤릭버스터",
    "status": "confirmed",
    "core": "마스터리 · 슈퍼 노바 VI",
+   "icons": [
+    "65141005"
+   ],
    "members": [
     {
      "skillId": "65141005",
@@ -5707,7 +5957,11 @@
    "job": "angelic-buster",
    "jobName": "엔젤릭버스터",
    "status": "confirmed",
-   "core": "마스터리 · 프라이멀 로어 VI",
+   "core": "마스터리 · 프라이멀 로어 VI / 다카포 페투치아",
+   "icons": [
+    "65141006",
+    "65140007"
+   ],
    "members": [
     {
      "skillId": "65141006",
@@ -5728,6 +5982,9 @@
    "jobName": "아란",
    "status": "confirmed",
    "core": "마스터리 · 비욘더 VI",
+   "icons": [
+    "21141000"
+   ],
    "members": [
     {
      "skillId": "21141000",
@@ -5743,6 +6000,9 @@
    "jobName": "아란",
    "status": "confirmed",
    "core": "마스터리 · 부스트 엔드-헌터즈 타겟팅 VI",
+   "icons": [
+    "21141004"
+   ],
    "members": [
     {
      "skillId": "21141004",
@@ -5758,6 +6018,9 @@
    "jobName": "아란",
    "status": "confirmed",
    "core": "마스터리 · 하이퍼 부스트 엔드-라스트 스탠드 VI",
+   "icons": [
+    "21141009"
+   ],
    "members": [
     {
      "skillId": "21141009",
@@ -5773,6 +6036,11 @@
    "jobName": "아란",
    "status": "confirmed",
    "core": "마스터리 · 파이널 어택 VI / 아드레날린 맥시멈 VI / 프로즌 그라운드 VI",
+   "icons": [
+    "21140012",
+    "21141014",
+    "21141013"
+   ],
    "members": [
     {
      "skillId": "21140012",
@@ -5798,6 +6066,9 @@
    "jobName": "아크메이지(불,독)",
    "status": "confirmed",
    "core": "마스터리 · 플레임 스윕 VI",
+   "icons": [
+    "2141000"
+   ],
    "members": [
     {
      "skillId": "2141000",
@@ -5813,6 +6084,10 @@
    "jobName": "아크메이지(불,독)",
    "status": "confirmed",
    "core": "마스터리 · 플레임 헤이즈 VI / 미스트 이럽션 VI",
+   "icons": [
+    "2141003",
+    "2141005"
+   ],
    "members": [
     {
      "skillId": "2141003",
@@ -5833,6 +6108,11 @@
    "jobName": "아크메이지(불,독)",
    "status": "confirmed",
    "core": "마스터리 · 이그나이트 VI / 이프리트 VI / 파이어 오라 VI",
+   "icons": [
+    "2141007",
+    "2141009",
+    "2141006"
+   ],
    "members": [
     {
      "skillId": "2141007",
@@ -5858,6 +6138,12 @@
    "jobName": "아크메이지(불,독)",
    "status": "confirmed",
    "core": "마스터리 · 포이즌 리젼 VI / 메테오 VI / 메기도 플레임 VI / 포이즌 플레어 VI",
+   "icons": [
+    "2141014",
+    "2141012",
+    "2141010",
+    "2141017"
+   ],
    "members": [
     {
      "skillId": "2141014",
@@ -5888,14 +6174,12 @@
    "jobName": "아크메이지(썬,콜)",
    "status": "confirmed",
    "core": "마스터리 · 체인 라이트닝 VI",
+   "icons": [
+    "2241000"
+   ],
    "members": [
     {
      "skillId": "2241000",
-     "skillName": "체인 라이트닝 VI",
-     "jobId": "224"
-    },
-    {
-     "skillId": "2241001",
      "skillName": "체인 라이트닝 VI",
      "jobId": "224"
     }
@@ -5908,6 +6192,10 @@
    "jobName": "아크메이지(썬,콜)",
    "status": "confirmed",
    "core": "마스터리 · 프로즌 오브 VI / 블리자드 VI",
+   "icons": [
+    "2241002",
+    "2241003"
+   ],
    "members": [
     {
      "skillId": "2241002",
@@ -5927,7 +6215,11 @@
    "job": "arch-mage-ice-lightning",
    "jobName": "아크메이지(썬,콜)",
    "status": "confirmed",
-   "core": "마스터리 · 라이트닝 스피어 VI",
+   "core": "마스터리 · 라이트닝 스피어 VI / 크라이오 쇼크",
+   "icons": [
+    "2241005",
+    "2240006"
+   ],
    "members": [
     {
      "skillId": "2241005",
@@ -5948,6 +6240,10 @@
    "jobName": "아크메이지(썬,콜)",
    "status": "confirmed",
    "core": "마스터리 · 썬더 스피어 VI / 엘퀴네스 VI",
+   "icons": [
+    "2241008",
+    "2241009"
+   ],
    "members": [
     {
      "skillId": "2241008",
@@ -5967,7 +6263,14 @@
    "job": "ark",
    "jobName": "아크",
    "status": "confirmed",
-   "core": "마스터리 · 플레인 차지드라이브 VI / 스칼렛 차지드라이브 VI / 거스트 차지드라이브 VI / 어비스 차지드라이브 VI",
+   "core": "마스터리 · 플레인 차지드라이브 VI / 스칼렛 차지드라이브 VI / 거스트 차지드라이브 VI / 어비스 차지드라이브 VI / 깨어난 심연",
+   "icons": [
+    "155141000",
+    "155141004",
+    "155141011",
+    "155141016",
+    "155141001"
+   ],
    "members": [
     {
      "skillId": "155141000",
@@ -6003,6 +6306,11 @@
    "jobName": "아크",
    "status": "confirmed",
    "core": "마스터리 · 지워지지 않는 상처 VI / 채워지지 않는 굶주림 VI / 걷잡을 수 없는 혼돈 VI",
+   "icons": [
+    "155141021",
+    "155141024",
+    "155141027"
+   ],
    "members": [
     {
      "skillId": "155141021",
@@ -6028,6 +6336,11 @@
    "jobName": "아크",
    "status": "confirmed",
    "core": "마스터리 · 돌아오는 증오 VI / 황홀한 구속 VI / 끝없는 고통 VI",
+   "icons": [
+    "155141034",
+    "155141031",
+    "155141029"
+   ],
    "members": [
     {
      "skillId": "155141034",
@@ -6053,6 +6366,9 @@
    "jobName": "아크",
    "status": "confirmed",
    "core": "마스터리 · 잊혀지지 않는 악몽 VI",
+   "icons": [
+    "155141035"
+   ],
    "members": [
     {
      "skillId": "155141035",
@@ -6073,6 +6389,9 @@
    "jobName": "배틀메이지",
    "status": "confirmed",
    "core": "마스터리 · 데스 VI",
+   "icons": [
+    "32141000"
+   ],
    "members": [
     {
      "skillId": "32141000",
@@ -6088,6 +6407,10 @@
    "jobName": "배틀메이지",
    "status": "confirmed",
    "core": "마스터리 · 피니쉬 블로우 VI / 배틀킹 바 VI",
+   "icons": [
+    "32141001",
+    "32141002"
+   ],
    "members": [
     {
      "skillId": "32141001",
@@ -6108,6 +6431,9 @@
    "jobName": "배틀메이지",
    "status": "confirmed",
    "core": "마스터리 · 다크 라이트닝 VI",
+   "icons": [
+    "32141005"
+   ],
    "members": [
     {
      "skillId": "32141005",
@@ -6123,6 +6449,9 @@
    "jobName": "배틀메이지",
    "status": "confirmed",
    "core": "마스터리 · 다크 제네시스 VI",
+   "icons": [
+    "32141008"
+   ],
    "members": [
     {
      "skillId": "32141008",
@@ -6138,6 +6467,9 @@
    "jobName": "비숍",
    "status": "confirmed",
    "core": "마스터리 · 엔젤레이 VI",
+   "icons": [
+    "2341000"
+   ],
    "members": [
     {
      "skillId": "2341000",
@@ -6153,6 +6485,10 @@
    "jobName": "비숍",
    "status": "confirmed",
    "core": "마스터리 · 빅뱅 VI / 트라이엄프 페더 VI",
+   "icons": [
+    "2341002",
+    "2341004"
+   ],
    "members": [
     {
      "skillId": "2341002",
@@ -6168,6 +6504,11 @@
    "jobName": "비숍",
    "status": "confirmed",
    "core": "마스터리 · 엔젤릭 터치 VI / 파운틴 포 엔젤 VI / 바하뮤트 VI",
+   "icons": [
+    "2341007",
+    "2341006",
+    "2341013"
+   ],
    "members": [
     {
      "skillId": "2341007",
@@ -6193,6 +6534,10 @@
    "jobName": "비숍",
    "status": "confirmed",
    "core": "마스터리 · 제네시스 VI / 헤븐즈 도어 VI",
+   "icons": [
+    "2341009",
+    "2341011"
+   ],
    "members": [
     {
      "skillId": "2341009",
@@ -6213,6 +6558,10 @@
    "jobName": "블래스터",
    "status": "confirmed",
    "core": "마스터리 · 매그넘 펀치 VI / 더블 팡 VI",
+   "icons": [
+    "37141000",
+    "37141001"
+   ],
    "members": [
     {
      "skillId": "37141000",
@@ -6233,6 +6582,9 @@
    "jobName": "블래스터",
    "status": "confirmed",
    "core": "마스터리 · 릴리즈 파일 벙커 VI",
+   "icons": [
+    "37141002"
+   ],
    "members": [
     {
      "skillId": "37141002",
@@ -6248,6 +6600,11 @@
    "jobName": "블래스터",
    "status": "confirmed",
    "core": "마스터리 · 쇼크 웨이브 펀치 VI / 해머 스매시 VI / 리볼빙 캐논 마스터리 VI",
+   "icons": [
+    "37141011",
+    "37141009",
+    "37141008"
+   ],
    "members": [
     {
      "skillId": "37141011",
@@ -6273,6 +6630,10 @@
    "jobName": "블래스터",
    "status": "confirmed",
    "core": "마스터리 · 리볼빙 캐논 VI / 허리케인 믹서 VI",
+   "icons": [
+    "37141012",
+    "37141015"
+   ],
    "members": [
     {
      "skillId": "37141012",
@@ -6293,6 +6654,9 @@
    "jobName": "보우마스터",
    "status": "confirmed",
    "core": "마스터리 · 폭풍의 시 VI",
+   "icons": [
+    "3141000"
+   ],
    "members": [
     {
      "skillId": "3141000",
@@ -6308,6 +6672,10 @@
    "jobName": "보우마스터",
    "status": "confirmed",
    "core": "마스터리 · 애로우 플래터 VI / 언카운터블 애로우 VI",
+   "icons": [
+    "3141004",
+    "3141002"
+   ],
    "members": [
     {
      "skillId": "3141004",
@@ -6327,7 +6695,12 @@
    "job": "bow-master",
    "jobName": "보우마스터",
    "status": "confirmed",
-   "core": "마스터리 · 퀴버 카트리지 VI / 피닉스 VI",
+   "core": "마스터리 · 퀴버 카트리지 VI / 피닉스 VI / 엑스트라 퀴버 카트리지",
+   "icons": [
+    "3141005",
+    "3141012",
+    "3141009"
+   ],
    "members": [
     {
      "skillId": "3141005",
@@ -6353,6 +6726,10 @@
    "jobName": "보우마스터",
    "status": "confirmed",
    "core": "마스터리 · 플레시 미라주 VI / 윈드 오브 프레이 VI",
+   "icons": [
+    "3141013",
+    "3141015"
+   ],
    "members": [
     {
      "skillId": "3141013",
@@ -6373,6 +6750,9 @@
    "jobName": "카데나",
    "status": "confirmed",
    "core": "마스터리 · 체인아츠:스트로크 VI",
+   "icons": [
+    "64141000"
+   ],
    "members": [
     {
      "skillId": "64141000",
@@ -6388,6 +6768,9 @@
    "jobName": "카데나",
    "status": "confirmed",
    "core": "마스터리 · 웨폰 버라이어티 VI",
+   "icons": [
+    "64141004"
+   ],
    "members": [
     {
      "skillId": "64141004",
@@ -6403,6 +6786,13 @@
    "jobName": "카데나",
    "status": "confirmed",
    "core": "마스터리 · 논체인아츠 VI(1)",
+   "icons": [
+    "64141030",
+    "64141034",
+    "64141032",
+    "64141008",
+    "64141021"
+   ],
    "members": [
     {
      "skillId": "64141008",
@@ -6438,6 +6828,14 @@
    "jobName": "카데나",
    "status": "confirmed",
    "core": "마스터리 · 논체인아츠 VI(2)",
+   "icons": [
+    "64141022",
+    "64141027",
+    "64141028",
+    "64141023",
+    "64141013",
+    "64141011"
+   ],
    "members": [
     {
      "skillId": "64141011",
@@ -6478,6 +6876,9 @@
    "jobName": "캐논마스터",
    "status": "confirmed",
    "core": "마스터리 · 캐논 버스터 VI",
+   "icons": [
+    "5341000"
+   ],
    "members": [
     {
      "skillId": "5341000",
@@ -6493,6 +6894,12 @@
    "jobName": "캐논마스터",
    "status": "confirmed",
    "core": "마스터리 · 캐논 바주카 VI / 미니 캐논볼 VI / 마그네틱 앵커 VI / 전함 노틸러스 VI",
+   "icons": [
+    "5341001",
+    "5341002",
+    "5341005",
+    "5341006"
+   ],
    "members": [
     {
      "skillId": "5341002",
@@ -6523,6 +6930,9 @@
    "jobName": "캐논마스터",
    "status": "confirmed",
    "core": "마스터리 · 롤링 캐논 레인보우 VI",
+   "icons": [
+    "5341014"
+   ],
    "members": [
     {
      "skillId": "5341014",
@@ -6538,6 +6948,10 @@
    "jobName": "캐논마스터",
    "status": "confirmed",
    "core": "마스터리 · 몽키 퓨리어스 VI / 서포트 몽키 VI",
+   "icons": [
+    "5341012",
+    "5341009"
+   ],
    "members": [
     {
      "skillId": "5341012",
@@ -6558,6 +6972,9 @@
    "jobName": "캡틴",
    "status": "confirmed",
    "core": "마스터리 · 래피드 파이어 VI",
+   "icons": [
+    "5241000"
+   ],
    "members": [
     {
      "skillId": "5241000",
@@ -6573,6 +6990,10 @@
    "jobName": "캡틴",
    "status": "confirmed",
    "core": "마스터리 · 배틀쉽 봄버 VI / 봄바드 템페스트 VI",
+   "icons": [
+    "5241002",
+    "5241009"
+   ],
    "members": [
     {
      "skillId": "5241002",
@@ -6593,6 +7014,10 @@
    "jobName": "캡틴",
    "status": "confirmed",
    "core": "마스터리 · 헤드 샷 VI / 퍼실레이드 VI",
+   "icons": [
+    "5241005",
+    "5241007"
+   ],
    "members": [
     {
      "skillId": "5241005",
@@ -6613,6 +7038,12 @@
    "jobName": "캡틴",
    "status": "confirmed",
    "core": "마스터리 · 서먼 크루 VI / 시즈 봄버 VI / 스트레인지 봄 VI / 전함 노틸러스 VI",
+   "icons": [
+    "5241010",
+    "5241015",
+    "5241017",
+    "5241018"
+   ],
    "members": [
     {
      "skillId": "5241010",
@@ -6643,6 +7074,9 @@
    "jobName": "다크나이트",
    "status": "confirmed",
    "core": "마스터리 · 궁니르 디센트 VI",
+   "icons": [
+    "1341000"
+   ],
    "members": [
     {
      "skillId": "1341000",
@@ -6658,6 +7092,10 @@
    "jobName": "다크나이트",
    "status": "confirmed",
    "core": "마스터리 · 다크 임페일 VI / 다크 신서시스 VI",
+   "icons": [
+    "1341001",
+    "1341003"
+   ],
    "members": [
     {
      "skillId": "1341001",
@@ -6678,6 +7116,10 @@
    "jobName": "다크나이트",
    "status": "confirmed",
    "core": "마스터리 · 비홀더스 리벤지 VI / 파이널 어택 VI",
+   "icons": [
+    "1340004",
+    "1340007"
+   ],
    "members": [
     {
      "skillId": "1340004",
@@ -6698,6 +7140,9 @@
    "jobName": "다크나이트",
    "status": "confirmed",
    "core": "마스터리 · 비홀더 쇼크 VI",
+   "icons": [
+    "1341008"
+   ],
    "members": [
     {
      "skillId": "1341008",
@@ -6713,6 +7158,9 @@
    "jobName": "데몬어벤져",
    "status": "confirmed",
    "core": "마스터리 · 실드 체이싱 VI",
+   "icons": [
+    "31241000"
+   ],
    "members": [
     {
      "skillId": "31241000",
@@ -6728,6 +7176,9 @@
    "jobName": "데몬어벤져",
    "status": "confirmed",
    "core": "마스터리 · 익시드 : 엑스큐션 VI",
+   "icons": [
+    "31241002"
+   ],
    "members": [
     {
      "skillId": "31241002",
@@ -6742,7 +7193,11 @@
    "job": "demon-avenger",
    "jobName": "데몬어벤져",
    "status": "confirmed",
-   "core": "마스터리 · 익시드 : 문라이트 슬래시 VI",
+   "core": "마스터리 · 익시드 : 문라이트 슬래시 VI / 오버맥시마이징 익시드",
+   "icons": [
+    "31241007",
+    "31240014"
+   ],
    "members": [
     {
      "skillId": "31241007",
@@ -6763,6 +7218,10 @@
    "jobName": "데몬어벤져",
    "status": "confirmed",
    "core": "마스터리 · 사우전드 소드 VI / 인핸스드 익시드 VI",
+   "icons": [
+    "31241012",
+    "31240013"
+   ],
    "members": [
     {
      "skillId": "31241012",
@@ -6783,6 +7242,9 @@
    "jobName": "데몬슬레이어",
    "status": "confirmed",
    "core": "마스터리 · 데몬 임팩트 VI",
+   "icons": [
+    "31141000"
+   ],
    "members": [
     {
      "skillId": "31141000",
@@ -6798,6 +7260,10 @@
    "jobName": "데몬슬레이어",
    "status": "confirmed",
    "core": "마스터리 · 데몬 슬래시 VI / 데몬 익스플로젼 VI",
+   "icons": [
+    "31141002",
+    "31141008"
+   ],
    "members": [
     {
      "skillId": "31141002",
@@ -6818,6 +7284,10 @@
    "jobName": "데몬슬레이어",
    "status": "confirmed",
    "core": "마스터리 · 메타모포시스 VI / 데빌 크라이 VI",
+   "icons": [
+    "31141009",
+    "31141012"
+   ],
    "members": [
     {
      "skillId": "31141009",
@@ -6837,7 +7307,11 @@
    "job": "demon-slayer",
    "jobName": "데몬슬레이어",
    "status": "confirmed",
-   "core": "마스터리 · 서버러스 VI",
+   "core": "마스터리 · 서버러스 VI / 데모닉 디센트",
+   "icons": [
+    "31141013",
+    "31140016"
+   ],
    "members": [
     {
      "skillId": "31141013",
@@ -6858,6 +7332,9 @@
    "jobName": "듀얼블레이더",
    "status": "confirmed",
    "core": "마스터리 · 팬텀 블로우 VI",
+   "icons": [
+    "4361000"
+   ],
    "members": [
     {
      "skillId": "4361000",
@@ -6873,6 +7350,9 @@
    "jobName": "듀얼블레이더",
    "status": "confirmed",
    "core": "마스터리 · 아수라 VI",
+   "icons": [
+    "4361001"
+   ],
    "members": [
     {
      "skillId": "4361001",
@@ -6887,7 +7367,11 @@
    "job": "dual-blader",
    "jobName": "듀얼블레이더",
    "status": "confirmed",
-   "core": "마스터리 · 히든 블레이드 VI",
+   "core": "마스터리 · 히든 블레이드 VI / 생자필멸",
+   "icons": [
+    "4361002",
+    "4360006"
+   ],
    "members": [
     {
      "skillId": "4361002",
@@ -6908,6 +7392,10 @@
    "jobName": "듀얼블레이더",
    "status": "confirmed",
    "core": "마스터리 · 블레이드 퓨리 VI / 써든레이드 VI",
+   "icons": [
+    "4361003",
+    "4361005"
+   ],
    "members": [
     {
      "skillId": "4361003",
@@ -6928,6 +7416,9 @@
    "jobName": "은월",
    "status": "confirmed",
    "core": "마스터리 · 귀참 VI",
+   "icons": [
+    "25141000"
+   ],
    "members": [
     {
      "skillId": "25141000",
@@ -6943,6 +7434,9 @@
    "jobName": "은월",
    "status": "confirmed",
    "core": "마스터리 · 여우령 VI",
+   "icons": [
+    "25141001"
+   ],
    "members": [
     {
      "skillId": "25141001",
@@ -6957,7 +7451,12 @@
    "job": "eunwol",
    "jobName": "은월",
    "status": "confirmed",
-   "core": "마스터리 · 폭류권 VI / 사혼 각인 VI",
+   "core": "마스터리 · 폭류권 VI / 사혼 각인 VI / 천귀야참",
+   "icons": [
+    "25141003",
+    "25141006",
+    "25141008"
+   ],
    "members": [
     {
      "skillId": "25141003",
@@ -6983,11 +7482,34 @@
    "jobName": "은월",
    "status": "confirmed",
    "core": "마스터리 · 소혼 장막 VI",
+   "icons": [
+    "25141007"
+   ],
    "members": [
     {
      "skillId": "25141007",
      "skillName": "소혼 장막 VI",
      "jobId": "2514"
+    }
+   ]
+  },
+  {
+   "key": "sixth:evan:22201505",
+   "tier": "sixth",
+   "job": "evan",
+   "jobName": "에반",
+   "status": "confirmed",
+   "core": "스킬 코어 · 드래곤 소어/버티컬 피니셔",
+   "members": [
+    {
+     "skillId": "22201505",
+     "skillName": "드래곤 소어",
+     "jobId": "2220"
+    },
+    {
+     "skillId": "22200506",
+     "skillName": "버티컬 피니셔",
+     "jobId": "2220"
     }
    ]
   },
@@ -6998,6 +7520,9 @@
    "jobName": "에반",
    "status": "confirmed",
    "core": "마스터리 · 서클 오브 마나 VI",
+   "icons": [
+    "22201000"
+   ],
    "members": [
     {
      "skillId": "22201000",
@@ -7012,7 +7537,13 @@
    "job": "evan",
    "jobName": "에반",
    "status": "confirmed",
-   "core": "마스터리 · 스위프트 / 썬더 VI",
+   "core": "마스터리 · 드래곤 스위프트 VI / 서클 오브 썬더 VI / 스위프트 오브 썬더 VI / 스위프트 오브 윈드 VI",
+   "icons": [
+    "22201003",
+    "22201002",
+    "22201004",
+    "22201005"
+   ],
    "members": [
     {
      "skillId": "22201003",
@@ -7042,7 +7573,13 @@
    "job": "evan",
    "jobName": "에반",
    "status": "confirmed",
-   "core": "마스터리 · 어스 / 다이브 VI",
+   "core": "마스터리 · 서클 오브 어스 VI / 드래곤 다이브 VI / 다이브 오브 어스 VI / 다이브 오브 썬더 VI",
+   "icons": [
+    "22201006",
+    "22201007",
+    "22200008",
+    "22200009"
+   ],
    "members": [
     {
      "skillId": "22201006",
@@ -7072,7 +7609,15 @@
    "job": "evan",
    "jobName": "에반",
    "status": "confirmed",
-   "core": "마스터리 · 윈드 VI / 브레스 VI / 마법 잔해 VI / 드래곤 스파킹 VI",
+   "core": "마스터리 · 서클 오브 윈드 VI / 드래곤 스파킹 VI / 마법 잔해 VI / 드래곤 브레스 VI / 브레스 오브 어스 VI / 브레스 오브 윈드 VI",
+   "icons": [
+    "22201010",
+    "22200016",
+    "22201015",
+    "22201011",
+    "22200012",
+    "22200014"
+   ],
    "members": [
     {
      "skillId": "22201010",
@@ -7113,6 +7658,9 @@
    "jobName": "플레임위자드",
    "status": "confirmed",
    "core": "마스터리 · 오비탈 플레임 VI",
+   "icons": [
+    "12141000"
+   ],
    "members": [
     {
      "skillId": "12141000",
@@ -7128,6 +7676,9 @@
    "jobName": "플레임위자드",
    "status": "confirmed",
    "core": "마스터리 · 블레이징 익스팅션 VI",
+   "icons": [
+    "12141007"
+   ],
    "members": [
     {
      "skillId": "12141007",
@@ -7143,6 +7694,10 @@
    "jobName": "플레임위자드",
    "status": "confirmed",
    "core": "마스터리 · 오비탈 익스플로젼 VI / 피닉스 드라이브 VI",
+   "icons": [
+    "12140015",
+    "12141010"
+   ],
    "members": [
     {
      "skillId": "12140015",
@@ -7163,6 +7718,9 @@
    "jobName": "플레임위자드",
    "status": "confirmed",
    "core": "마스터리 · 인페르노라이즈 VI",
+   "icons": [
+    "12141017"
+   ],
    "members": [
     {
      "skillId": "12141017",
@@ -7178,6 +7736,9 @@
    "jobName": "히어로",
    "status": "confirmed",
    "core": "마스터리 · 레이징 블로우 VI",
+   "icons": [
+    "1141000"
+   ],
    "members": [
     {
      "skillId": "1141000",
@@ -7193,6 +7754,9 @@
    "jobName": "히어로",
    "status": "confirmed",
    "core": "마스터리 · 레이지 업라이징 VI",
+   "icons": [
+    "1141002"
+   ],
    "members": [
     {
      "skillId": "1141002",
@@ -7207,7 +7771,11 @@
    "job": "hero",
    "jobName": "히어로",
    "status": "confirmed",
-   "core": "마스터리 · 오라 블레이드 VI",
+   "core": "마스터리 · 오라 블레이드 VI / 퓨리어스 엣지",
+   "icons": [
+    "1141003",
+    "1140005"
+   ],
    "members": [
     {
      "skillId": "1141003",
@@ -7228,6 +7796,11 @@
    "jobName": "히어로",
    "status": "confirmed",
    "core": "마스터리 · 발할라 VI / 인사이징 VI / 파이널 어택 VI",
+   "icons": [
+    "1141008",
+    "1141006",
+    "1140009"
+   ],
    "members": [
     {
      "skillId": "1141006",
@@ -7252,7 +7825,13 @@
    "job": "hoyoung",
    "jobName": "호영",
    "status": "confirmed",
-   "core": "마스터리 · 멸화염 : 천 VI / 지진쇄 : 지 VI / 금고봉 : 인 VI",
+   "core": "마스터리 · 멸화염 : 천 VI / 지진쇄 : 지 VI / 금고봉 : 인 VI / 천지만물",
+   "icons": [
+    "164141000",
+    "164141005",
+    "164141011",
+    "164141029"
+   ],
    "members": [
     {
      "skillId": "164141000",
@@ -7260,18 +7839,8 @@
      "jobId": "16414"
     },
     {
-     "skillId": "164140001",
-     "skillName": "멸화염 : 허/실 VI",
-     "jobId": "16414"
-    },
-    {
      "skillId": "164141005",
      "skillName": "지진쇄 : 지 VI",
-     "jobId": "16414"
-    },
-    {
-     "skillId": "164140006",
-     "skillName": "지진쇄 : 허/실 VI",
      "jobId": "16414"
     },
     {
@@ -7293,6 +7862,11 @@
    "jobName": "호영",
    "status": "confirmed",
    "core": "마스터리 · 파초풍 : 천 VI / 토파류 : 지 VI / 여의선 : 인 VI",
+   "icons": [
+    "164141035",
+    "164141031",
+    "164141030"
+   ],
    "members": [
     {
      "skillId": "164141035",
@@ -7328,6 +7902,10 @@
    "jobName": "호영",
    "status": "confirmed",
    "core": "마스터리 · 환영 분신부 VI / 추적 귀화부 VI",
+   "icons": [
+    "164141054",
+    "164141056"
+   ],
    "members": [
     {
      "skillId": "164141054",
@@ -7348,6 +7926,10 @@
    "jobName": "호영",
    "status": "confirmed",
    "core": "마스터리 · 흡성와류 VI / 권술 : 호접지몽 VI",
+   "icons": [
+    "164141059",
+    "164141057"
+   ],
    "members": [
     {
      "skillId": "164141059",
@@ -7368,6 +7950,10 @@
    "jobName": "일리움",
    "status": "confirmed",
    "core": "마스터리 · 크래프트:자벨린 VI / 글로리 윙:자벨린 VI",
+   "icons": [
+    "152141000",
+    "152141004"
+   ],
    "members": [
     {
      "skillId": "152141000",
@@ -7388,6 +7974,11 @@
    "jobName": "일리움",
    "status": "confirmed",
    "core": "마스터리 · 리액션:도미네이션 VI / 리액션:디스트럭션 VI / 글로리 윙:모탈 윙비트 VI",
+   "icons": [
+    "152141008",
+    "152141007",
+    "152141009"
+   ],
    "members": [
     {
      "skillId": "152141008",
@@ -7413,6 +8004,11 @@
    "jobName": "일리움",
    "status": "confirmed",
    "core": "마스터리 · 리요 VI / 마키나 VI / 데우스 VI",
+   "icons": [
+    "152141010",
+    "152141011",
+    "152141012"
+   ],
    "members": [
     {
      "skillId": "152141010",
@@ -7438,6 +8034,11 @@
    "jobName": "일리움",
    "status": "confirmed",
    "core": "마스터리 · 크래프트:롱기누스 VI / 커스 마크 완성 VI / 롱기누스 존 VI",
+   "icons": [
+    "152141014",
+    "152140016",
+    "152141015"
+   ],
    "members": [
     {
      "skillId": "152141014",
@@ -7457,12 +8058,36 @@
    ]
   },
   {
+   "key": "sixth:kain:63141509",
+   "tier": "sixth",
+   "job": "kain",
+   "jobName": "카인",
+   "status": "confirmed",
+   "core": "스킬 코어 · [발현] 스트라이크 임팩트/[처형] 팬텀 레퀴엠",
+   "members": [
+    {
+     "skillId": "63141509",
+     "skillName": "[발현] 스트라이크 임팩트",
+     "jobId": "6314"
+    },
+    {
+     "skillId": "63141514",
+     "skillName": "[처형] 팬텀 레퀴엠",
+     "jobId": "6314"
+    }
+   ]
+  },
+  {
    "key": "sixth:kain:63141000",
    "tier": "sixth",
    "job": "kain",
    "jobName": "카인",
    "status": "confirmed",
    "core": "마스터리 · 폴링 더스트 VI / 포이즌 니들 VI",
+   "icons": [
+    "63141000",
+    "63141004"
+   ],
    "members": [
     {
      "skillId": "63141000",
@@ -7488,6 +8113,12 @@
    "jobName": "카인",
    "status": "confirmed",
    "core": "마스터리 · 스트라이크 애로우 VI / 스캐터링 샷 VI / 테어링 나이프 VI / 체인 시클 VI",
+   "icons": [
+    "63141007",
+    "63141009",
+    "63141010",
+    "63141011"
+   ],
    "members": [
     {
      "skillId": "63141007",
@@ -7528,6 +8159,12 @@
    "jobName": "카인",
    "status": "confirmed",
    "core": "마스터리 · 샤프트 브레이크 VI / 팬텀 블레이드 VI / 드래곤 팡 VI / 리메인 인센스 VI",
+   "icons": [
+    "63141018",
+    "63141024",
+    "63141013",
+    "63141022"
+   ],
    "members": [
     {
      "skillId": "63141018",
@@ -7563,6 +8200,11 @@
    "jobName": "카인",
    "status": "confirmed",
    "core": "마스터리 · 데스 블레싱 VI / 체이싱 샷 VI / 스니키 스나이핑 VI",
+   "icons": [
+    "63141015",
+    "63141025",
+    "63141026"
+   ],
    "members": [
     {
      "skillId": "63141015",
@@ -7593,6 +8235,9 @@
    "jobName": "카이저",
    "status": "confirmed",
    "core": "마스터리 · 기가 슬래셔 VI",
+   "icons": [
+    "61141000"
+   ],
    "members": [
     {
      "skillId": "61141000",
@@ -7608,6 +8253,10 @@
    "jobName": "카이저",
    "status": "confirmed",
    "core": "마스터리 · 소드 스트라이크 VI / 윌 오브 소드 VI",
+   "icons": [
+    "61141002",
+    "61141006"
+   ],
    "members": [
     {
      "skillId": "61141002",
@@ -7628,6 +8277,9 @@
    "jobName": "카이저",
    "status": "confirmed",
    "core": "마스터리 · 인퍼널 브레스 VI",
+   "icons": [
+    "61141009"
+   ],
    "members": [
     {
      "skillId": "61141009",
@@ -7643,6 +8295,10 @@
    "jobName": "카이저",
    "status": "confirmed",
    "core": "마스터리 · 페트리파이드 VI / 윙비트 VI",
+   "icons": [
+    "61141013",
+    "61140018"
+   ],
    "members": [
     {
      "skillId": "61141013",
@@ -7663,6 +8319,10 @@
    "jobName": "칼리",
    "status": "confirmed",
    "core": "마스터리 · 아츠 : 플러리 VI / 아츠 : 크레센텀 VI",
+   "icons": [
+    "154141000",
+    "154141001"
+   ],
    "members": [
     {
      "skillId": "154141000",
@@ -7683,6 +8343,11 @@
    "jobName": "칼리",
    "status": "confirmed",
    "core": "마스터리 · 보이드 러쉬 VI / 보이드 블리츠 VI / 헥스 : 차크람 스플릿 VI",
+   "icons": [
+    "154141003",
+    "154141007",
+    "154141009"
+   ],
    "members": [
     {
      "skillId": "154141003",
@@ -7708,6 +8373,11 @@
    "jobName": "칼리",
    "status": "confirmed",
    "core": "마스터리 · 헥스 : 차크람 퓨리 VI / 헥스 : 차크람 스윕 VI / 데스 블로섬 VI",
+   "icons": [
+    "154141010",
+    "154141011",
+    "154141012"
+   ],
    "members": [
     {
      "skillId": "154141010",
@@ -7733,6 +8403,10 @@
    "jobName": "칼리",
    "status": "confirmed",
    "core": "마스터리 · 레조네이트 VI / 디시빙 블레이드 VI",
+   "icons": [
+    "154141013",
+    "154141014"
+   ],
    "members": [
     {
      "skillId": "154141013",
@@ -7753,6 +8427,10 @@
    "jobName": "키네시스",
    "status": "confirmed",
    "core": "마스터리 · 얼티메이트 : 프레셔 VI / 얼티메이트 : 체크 VI",
+   "icons": [
+    "142140001",
+    "142141002"
+   ],
    "members": [
     {
      "skillId": "142140001",
@@ -7773,6 +8451,9 @@
    "jobName": "키네시스",
    "status": "confirmed",
    "core": "마스터리 · 싸이킥 스매싱 VI",
+   "icons": [
+    "142141000"
+   ],
    "members": [
     {
      "skillId": "142141000",
@@ -7788,6 +8469,10 @@
    "jobName": "키네시스",
    "status": "confirmed",
    "core": "마스터리 · 얼티메이트 : 오프닝 VI / 얼티메이트 : 갬빗 VI",
+   "icons": [
+    "142141003",
+    "142141007"
+   ],
    "members": [
     {
      "skillId": "142141003",
@@ -7808,6 +8493,9 @@
    "jobName": "키네시스",
    "status": "confirmed",
    "core": "마스터리 · 텔레키네시스 VI",
+   "icons": [
+    "142140008"
+   ],
    "members": [
     {
      "skillId": "142140008",
@@ -7823,6 +8511,9 @@
    "jobName": "라라",
    "status": "confirmed",
    "core": "마스터리 · 정기 뿌리기 VI",
+   "icons": [
+    "162141000"
+   ],
    "members": [
     {
      "skillId": "162141000",
@@ -7838,6 +8529,9 @@
    "jobName": "라라",
    "status": "confirmed",
    "core": "마스터리 · 용맥 분출 VI",
+   "icons": [
+    "162141001"
+   ],
    "members": [
     {
      "skillId": "162141001",
@@ -7868,6 +8562,9 @@
    "jobName": "라라",
    "status": "confirmed",
    "core": "마스터리 · 용맥 흡수 VI",
+   "icons": [
+    "162141010"
+   ],
    "members": [
     {
      "skillId": "162141010",
@@ -7898,6 +8595,9 @@
    "jobName": "라라",
    "status": "confirmed",
    "core": "마스터리 · 잠 깨우기 VI",
+   "icons": [
+    "162141020"
+   ],
    "members": [
     {
      "skillId": "162141020",
@@ -7913,6 +8613,9 @@
    "jobName": "렌",
    "status": "confirmed",
    "core": "마스터리 · 매화검 본초 : 선참 VI",
+   "icons": [
+    "161141000"
+   ],
    "members": [
     {
      "skillId": "161141000",
@@ -7928,6 +8631,10 @@
    "jobName": "렌",
    "status": "confirmed",
    "core": "마스터리 · 망혼검 본초 : 영격 VI/망혼검 2초식 : 연참 VI",
+   "icons": [
+    "161141001",
+    "161140010"
+   ],
    "members": [
     {
      "skillId": "161141001",
@@ -7978,6 +8685,11 @@
    "jobName": "렌",
    "status": "confirmed",
    "core": "마스터리 · 매화검 2초식 : 쇄매 VI/매화검 3초식 : 예인 VI/매화검 3초식 : 일격예인 VI",
+   "icons": [
+    "161140007",
+    "161141009",
+    "161141013"
+   ],
    "members": [
     {
      "skillId": "161140007",
@@ -7998,6 +8710,10 @@
    "jobName": "레테",
    "status": "confirmed",
    "core": "마스터리 · 임프린트 VI/이딕트 : 펠 스톰 VI",
+   "icons": [
+    "192140000",
+    "192140004"
+   ],
    "members": [
     {
      "skillId": "192140000",
@@ -8018,6 +8734,10 @@
    "jobName": "레테",
    "status": "confirmed",
    "core": "마스터리 · 인보크 : 바르가르 VI/이딕트 : 램페이지 VI",
+   "icons": [
+    "192141005",
+    "192141008"
+   ],
    "members": [
     {
      "skillId": "192141005",
@@ -8038,6 +8758,10 @@
    "jobName": "레테",
    "status": "confirmed",
    "core": "마스터리 · 인보크 : 템플러 VI/이딕트 : 템플러 아츠 VI",
+   "icons": [
+    "192141010",
+    "192141013"
+   ],
    "members": [
     {
      "skillId": "192141010",
@@ -8058,6 +8782,10 @@
    "jobName": "레테",
    "status": "confirmed",
    "core": "마스터리 · 임펠 VI/팩트 매니페스트",
+   "icons": [
+    "192141015",
+    "192140016"
+   ],
    "members": [
     {
      "skillId": "192141015",
@@ -8078,6 +8806,9 @@
    "jobName": "루미너스",
    "status": "confirmed",
    "core": "마스터리 · 앱솔루트 킬 VI",
+   "icons": [
+    "27141000"
+   ],
    "members": [
     {
      "skillId": "27141000",
@@ -8092,7 +8823,11 @@
    "job": "luminous",
    "jobName": "루미너스",
    "status": "confirmed",
-   "core": "마스터리 · 라이트 리플렉션 VI",
+   "core": "마스터리 · 라이트 리플렉션 VI / 엔드리스 다크니스",
+   "icons": [
+    "27141001",
+    "27140002"
+   ],
    "members": [
     {
      "skillId": "27141001",
@@ -8112,7 +8847,11 @@
    "job": "luminous",
    "jobName": "루미너스",
    "status": "confirmed",
-   "core": "마스터리 · 아포칼립스 VI",
+   "core": "마스터리 · 아포칼립스 VI / 이터널 라이트니스",
+   "icons": [
+    "27141004",
+    "27140005"
+   ],
    "members": [
     {
      "skillId": "27141004",
@@ -8133,6 +8872,9 @@
    "jobName": "루미너스",
    "status": "confirmed",
    "core": "마스터리 · 트와일라잇 노바 VI",
+   "icons": [
+    "27141007"
+   ],
    "members": [
     {
      "skillId": "27141007",
@@ -8148,6 +8890,9 @@
    "jobName": "신궁",
    "status": "confirmed",
    "core": "마스터리 · 스나이핑 VI",
+   "icons": [
+    "3241000"
+   ],
    "members": [
     {
      "skillId": "3241000",
@@ -8163,6 +8908,9 @@
    "jobName": "신궁",
    "status": "confirmed",
    "core": "마스터리 · 피어싱 VI",
+   "icons": [
+    "3241005"
+   ],
    "members": [
     {
      "skillId": "3241005",
@@ -8178,6 +8926,10 @@
    "jobName": "신궁",
    "status": "confirmed",
    "core": "마스터리 · 프리져 VI / 볼트 스위프트 VI",
+   "icons": [
+    "3241012",
+    "3241013"
+   ],
    "members": [
     {
      "skillId": "3241012",
@@ -8198,6 +8950,10 @@
    "jobName": "신궁",
    "status": "confirmed",
    "core": "마스터리 · 파이널 어택 VI / 롱 레인지 트루샷 VI",
+   "icons": [
+    "3240014",
+    "3241015"
+   ],
    "members": [
     {
      "skillId": "3240014",
@@ -8217,71 +8973,87 @@
    "job": "mechanic",
    "jobName": "메카닉",
    "status": "confirmed",
-   "core": "마스터리 · 매시브 파이어 : IRON-B VI",
+   "core": "마스터리 · 매시브 파이어 : SPLASH-F VI / IRON-B VI",
+   "icons": [
+    "35141000",
+    "35141001"
+   ],
    "members": [
     {
      "skillId": "35141000",
-     "skillName": "매시브 파이어 : IRON-B VI",
+     "skillName": "매시브 파이어 : SPLASH-F VI",
      "jobId": "3514"
     }
    ]
   },
   {
-   "key": "sixth:mechanic:35140002",
+   "key": "sixth:mechanic:35140003",
    "tier": "sixth",
    "job": "mechanic",
    "jobName": "메카닉",
    "status": "confirmed",
    "core": "마스터리 · 호밍 미사일 VI",
+   "icons": [
+    "35140003"
+   ],
    "members": [
     {
-     "skillId": "35140002",
+     "skillId": "35140003",
      "skillName": "호밍 미사일 VI",
      "jobId": "3514"
     }
    ]
   },
   {
-   "key": "sixth:mechanic:35141003",
+   "key": "sixth:mechanic:35141004",
    "tier": "sixth",
    "job": "mechanic",
    "jobName": "메카닉",
    "status": "confirmed",
-   "core": "마스터리 · 로봇 팩토리 : RM1 VI / 플랭커 : B-27 VI / 디스토션 필드 VI",
+   "core": "마스터리 · 디스토션 필드 VI",
+   "icons": [
+    "35141004"
+   ],
    "members": [
     {
-     "skillId": "35141003",
-     "skillName": "로봇 팩토리 : RM1 VI",
-     "jobId": "3514"
-    },
-    {
-     "skillId": "35140005",
-     "skillName": "플랭커 : B-27 VI",
-     "jobId": "3514"
-    },
-    {
-     "skillId": "35141006",
+     "skillId": "35141004",
      "skillName": "디스토션 필드 VI",
      "jobId": "3514"
     }
    ]
   },
   {
-   "key": "sixth:mechanic:35141008",
+   "key": "sixth:mechanic:35141006",
    "tier": "sixth",
    "job": "mechanic",
    "jobName": "메카닉",
    "status": "confirmed",
-   "core": "마스터리 · 멀티플 옵션 : M-FL VI / 멀티플 옵션 : 풀 디플로이 VI",
+   "core": "마스터리 · 로봇 런처 : RM7 VI / 마그네틱 필드 VI / 로봇 팩토리 : RM1 VI / 로봇 트랜지션 : CB-P1",
+   "icons": [
+    "35141006",
+    "35141007",
+    "35141008",
+    "35141011"
+   ],
    "members": [
     {
-     "skillId": "35141008",
-     "skillName": "멀티플 옵션 : M-FL VI",
+     "skillId": "35141006",
+     "skillName": "로봇 런처 : RM7 VI",
      "jobId": "3514"
     },
     {
-     "skillId": "35141009",
-     "skillName": "멀티플 옵션 : 풀 디플로이 VI",
+     "skillId": "35141007",
+     "skillName": "마그네틱 필드 VI",
+     "jobId": "3514"
+    },
+    {
+     "skillId": "35141008",
+     "skillName": "로봇 팩토리 : RM1 VI",
+     "jobId": "3514"
+    },
+    {
+     "skillId": "35141011",
+     "skillName": "로봇 트랜지션 : CB-P1",
      "jobId": "3514"
     }
    ]
@@ -8293,6 +9065,9 @@
    "jobName": "메르세데스",
    "status": "confirmed",
    "core": "마스터리 · 이슈타르의 링 VI",
+   "icons": [
+    "23141000"
+   ],
    "members": [
     {
      "skillId": "23141000",
@@ -8308,6 +9083,11 @@
    "jobName": "메르세데스",
    "status": "confirmed",
    "core": "마스터리 · 리프 토네이도 VI / 레전드리 스피어 VI / 래쓰 오브 엔릴 VI",
+   "icons": [
+    "23141007",
+    "23141005",
+    "23141003"
+   ],
    "members": [
     {
      "skillId": "23141007",
@@ -8333,6 +9113,11 @@
    "jobName": "메르세데스",
    "status": "confirmed",
    "core": "마스터리 · 스트라이크 듀얼샷 VI / 유니콘 스파이크 VI / 거스트 다이브 VI",
+   "icons": [
+    "23141010",
+    "23141011",
+    "23141012"
+   ],
    "members": [
     {
      "skillId": "23141010",
@@ -8358,6 +9143,10 @@
    "jobName": "메르세데스",
    "status": "confirmed",
    "core": "마스터리 · 파이널 어택 VI / 엘리멘탈 나이트 VI",
+   "icons": [
+    "23140017",
+    "23141013"
+   ],
    "members": [
     {
      "skillId": "23140017",
@@ -8377,7 +9166,11 @@
    "job": "mikhail",
    "jobName": "미하일",
    "status": "confirmed",
-   "core": "마스터리 · 샤이닝 크로스 VI",
+   "core": "마스터리 · 샤이닝 크로스 VI / 샤이닝 크로스-어썰트 VI",
+   "icons": [
+    "51141000",
+    "51141001"
+   ],
    "members": [
     {
      "skillId": "51141000",
@@ -8393,6 +9186,10 @@
    "jobName": "미하일",
    "status": "confirmed",
    "core": "마스터리 · 로얄 가드 VI / 인스톨 실드 VI",
+   "icons": [
+    "51141002",
+    "51141015"
+   ],
    "members": [
     {
      "skillId": "51141002",
@@ -8413,6 +9210,10 @@
    "jobName": "미하일",
    "status": "confirmed",
    "core": "마스터리 · 데들리 차지 VI / 파이널 어택 VI",
+   "icons": [
+    "51141013",
+    "51140018"
+   ],
    "members": [
     {
      "skillId": "51141013",
@@ -8433,6 +9234,10 @@
    "jobName": "미하일",
    "status": "confirmed",
    "core": "마스터리 · 오펜시브 디펜스 VI / 소울 마제스티 VI",
+   "icons": [
+    "51141016",
+    "51141019"
+   ],
    "members": [
     {
      "skillId": "51141016",
@@ -8453,6 +9258,9 @@
    "jobName": "나이트로드",
    "status": "confirmed",
    "core": "마스터리 · 쿼드러플 스로우 VI",
+   "icons": [
+    "4141000"
+   ],
    "members": [
     {
      "skillId": "4141000",
@@ -8468,6 +9276,9 @@
    "jobName": "나이트로드",
    "status": "confirmed",
    "core": "마스터리 · 마크 오브 어쌔신 VI",
+   "icons": [
+    "4141003"
+   ],
    "members": [
     {
      "skillId": "4141003",
@@ -8482,7 +9293,12 @@
    "job": "night-lord",
    "jobName": "나이트로드",
    "status": "confirmed",
-   "core": "마스터리 · 쇼다운 챌린지 VI / 다크 플레어 VI",
+   "core": "마스터리 · 쇼다운 챌린지 VI / 다크 플레어 VI / 다크니스 슈리켄",
+   "icons": [
+    "4141005",
+    "4141007",
+    "4140011"
+   ],
    "members": [
     {
      "skillId": "4141005",
@@ -8508,6 +9324,10 @@
    "jobName": "나이트로드",
    "status": "confirmed",
    "core": "마스터리 · 포 시즌 VI / 써든레이드 VI",
+   "icons": [
+    "4141009",
+    "4141008"
+   ],
    "members": [
     {
      "skillId": "4141009",
@@ -8528,6 +9348,9 @@
    "jobName": "나이트워커",
    "status": "confirmed",
    "core": "마스터리 · 퀸터플 스로우 VI",
+   "icons": [
+    "14141000"
+   ],
    "members": [
     {
      "skillId": "14141000",
@@ -8543,19 +9366,13 @@
    "jobName": "나이트워커",
    "status": "confirmed",
    "core": "마스터리 · 쉐도우 배트 VI / 래버너스 배트 VI",
+   "icons": [
+    "14141004",
+    "14141012"
+   ],
    "members": [
     {
      "skillId": "14141004",
-     "skillName": "쉐도우 배트 VI",
-     "jobId": "1414"
-    },
-    {
-     "skillId": "14141006",
-     "skillName": "쉐도우 배트 VI",
-     "jobId": "1414"
-    },
-    {
-     "skillId": "14141007",
      "skillName": "쉐도우 배트 VI",
      "jobId": "1414"
     },
@@ -8573,6 +9390,9 @@
    "jobName": "나이트워커",
    "status": "confirmed",
    "core": "마스터리 · 다크니스 오멘 VI",
+   "icons": [
+    "14141017"
+   ],
    "members": [
     {
      "skillId": "14141017",
@@ -8587,7 +9407,11 @@
    "job": "night-walker",
    "jobName": "나이트워커",
    "status": "confirmed",
-   "core": "마스터리 · 도미니언 VI",
+   "core": "마스터리 · 도미니언 VI / 어비셜 다크니스",
+   "icons": [
+    "14141018",
+    "14141019"
+   ],
    "members": [
     {
      "skillId": "14141018",
@@ -8608,6 +9432,10 @@
    "jobName": "팔라딘",
    "status": "confirmed",
    "core": "마스터리 · 블래스트 VI / 디바인 저지먼트 VI",
+   "icons": [
+    "1241000",
+    "1240001"
+   ],
    "members": [
     {
      "skillId": "1241000",
@@ -8627,7 +9455,12 @@
    "job": "paladin",
    "jobName": "팔라딘",
    "status": "confirmed",
-   "core": "마스터리 · 디바인 차지 VI / 디바인 스티그마 VI",
+   "core": "마스터리 · 디바인 차지 VI / 디바인 스티그마 VI / 폴링 저스티스",
+   "icons": [
+    "1241003",
+    "1241004",
+    "1241005"
+   ],
    "members": [
     {
      "skillId": "1241003",
@@ -8648,6 +9481,9 @@
    "jobName": "팔라딘",
    "status": "confirmed",
    "core": "마스터리 · 생츄어리 VI",
+   "icons": [
+    "1241007"
+   ],
    "members": [
     {
      "skillId": "1241007",
@@ -8662,7 +9498,11 @@
    "job": "paladin",
    "jobName": "팔라딘",
    "status": "confirmed",
-   "core": "마스터리 · 파이널 어택 VI",
+   "core": "마스터리 · 파이널 어택 VI / 라이징 저스티스",
+   "icons": [
+    "1240008",
+    "1241009"
+   ],
    "members": [
     {
      "skillId": "1240008",
@@ -8683,6 +9523,10 @@
    "jobName": "패스파인더",
    "status": "confirmed",
    "core": "마스터리 · 카디널 블래스트 VI / 에디셔널 블래스트 VI",
+   "icons": [
+    "3341000",
+    "3341002"
+   ],
    "members": [
     {
      "skillId": "3341000",
@@ -8703,6 +9547,10 @@
    "jobName": "패스파인더",
    "status": "confirmed",
    "core": "마스터리 · 카디널 디스차지 VI / 에디셔널 디스차지 VI",
+   "icons": [
+    "3341004",
+    "3341005"
+   ],
    "members": [
     {
      "skillId": "3341004",
@@ -8723,6 +9571,11 @@
    "jobName": "패스파인더",
    "status": "confirmed",
    "core": "마스터리 · 엣지 오브 레조넌스 VI / 카디널 트랜지션 VI / 에인션트 아스트라 VI",
+   "icons": [
+    "3341006",
+    "3341008",
+    "3341010"
+   ],
    "members": [
     {
      "skillId": "3341006",
@@ -8747,7 +9600,12 @@
    "job": "pathfinder",
    "jobName": "패스파인더",
    "status": "confirmed",
-   "core": "마스터리 · 콤보 어썰트 VI / 레이븐 VI",
+   "core": "마스터리 · 콤보 어썰트 VI / 레이븐 VI / 렐릭 마테리얼라이즈",
+   "icons": [
+    "3341016",
+    "3341024",
+    "3340025"
+   ],
    "members": [
     {
      "skillId": "3341016",
@@ -8773,6 +9631,9 @@
    "jobName": "팬텀",
    "status": "confirmed",
    "core": "마스터리 · 템페스트 오브 카드 VI",
+   "icons": [
+    "24141000"
+   ],
    "members": [
     {
      "skillId": "24141000",
@@ -8787,7 +9648,11 @@
    "job": "phantom",
    "jobName": "팬텀",
    "status": "confirmed",
-   "core": "마스터리 · 얼티밋 드라이브 VI",
+   "core": "마스터리 · 얼티밋 드라이브 VI / 페이트 셔플",
+   "icons": [
+    "24141001",
+    "24141003"
+   ],
    "members": [
     {
      "skillId": "24141003",
@@ -8808,6 +9673,9 @@
    "jobName": "팬텀",
    "status": "confirmed",
    "core": "마스터리 · 느와르 카르트 VI",
+   "icons": [
+    "24140004"
+   ],
    "members": [
     {
      "skillId": "24140004",
@@ -8822,7 +9690,11 @@
    "job": "phantom",
    "jobName": "팬텀",
    "status": "confirmed",
-   "core": "마스터리 · 로즈 카르트 피날레 VI",
+   "core": "마스터리 · 로즈 카르트 피날레 VI / 라모르 카르트",
+   "icons": [
+    "24141006",
+    "24141008"
+   ],
    "members": [
     {
      "skillId": "24141006",
@@ -8843,6 +9715,9 @@
    "jobName": "섀도어",
    "status": "confirmed",
    "core": "마스터리 · 암살 VI",
+   "icons": [
+    "4241000"
+   ],
    "members": [
     {
      "skillId": "4241000",
@@ -8858,6 +9733,9 @@
    "jobName": "섀도어",
    "status": "confirmed",
    "core": "마스터리 · 메소 익스플로젼 VI",
+   "icons": [
+    "4241006"
+   ],
    "members": [
     {
      "skillId": "4241006",
@@ -8873,6 +9751,10 @@
    "jobName": "섀도어",
    "status": "confirmed",
    "core": "마스터리 · 다크 플레어 VI / 크루얼 스탭 VI",
+   "icons": [
+    "4241012",
+    "4241011"
+   ],
    "members": [
     {
      "skillId": "4241012",
@@ -8892,7 +9774,12 @@
    "job": "shadower",
    "jobName": "섀도어",
    "status": "confirmed",
-   "core": "마스터리 · 써든레이드 VI / 베일 오브 섀도우 VI",
+   "core": "마스터리 · 써든레이드 VI / 베일 오브 섀도우 VI / 커버트 쉐도우",
+   "icons": [
+    "4241015",
+    "4241013",
+    "4240016"
+   ],
    "members": [
     {
      "skillId": "4241015",
@@ -8918,6 +9805,10 @@
    "jobName": "소울마스터",
    "status": "confirmed",
    "core": "마스터리 · 솔라 슬래시 VI / 루나 디바이드 VI",
+   "icons": [
+    "11141200",
+    "11141100"
+   ],
    "members": [
     {
      "skillId": "11141200",
@@ -8932,7 +9823,11 @@
    "job": "soul-master",
    "jobName": "소울마스터",
    "status": "confirmed",
-   "core": "마스터리 · 코스믹 샤워 VI",
+   "core": "마스터리 · 코스믹 샤워 VI / 솔루나 파워",
+   "icons": [
+    "11141002",
+    "11141003"
+   ],
    "members": [
     {
      "skillId": "11141002",
@@ -8953,6 +9848,9 @@
    "jobName": "소울마스터",
    "status": "confirmed",
    "core": "마스터리 · 코스믹 버스트 VI",
+   "icons": [
+    "11141004"
+   ],
    "members": [
     {
      "skillId": "11141004",
@@ -8967,7 +9865,11 @@
    "job": "soul-master",
    "jobName": "소울마스터",
    "status": "confirmed",
-   "core": "마스터리 · 솔루나 슬래시 VI",
+   "core": "마스터리 · 솔루나 슬래시 VI / 솔루나 파워 Ⅱ",
+   "icons": [
+    "11141005",
+    "11141006"
+   ],
    "members": [
     {
      "skillId": "11141005",
@@ -8988,6 +9890,9 @@
    "jobName": "스트라이커",
    "status": "confirmed",
    "core": "마스터리 · 섬멸 VI",
+   "icons": [
+    "15141000"
+   ],
    "members": [
     {
      "skillId": "15141000",
@@ -9003,6 +9908,9 @@
    "jobName": "스트라이커",
    "status": "confirmed",
    "core": "마스터리 · 벽력 VI",
+   "icons": [
+    "15141003"
+   ],
    "members": [
     {
      "skillId": "15141003",
@@ -9018,6 +9926,10 @@
    "jobName": "스트라이커",
    "status": "confirmed",
    "core": "마스터리 · 태풍 VI / 해신강림 VI",
+   "icons": [
+    "15141006",
+    "15141007"
+   ],
    "members": [
     {
      "skillId": "15141006",
@@ -9037,7 +9949,11 @@
    "job": "striker",
    "jobName": "스트라이커",
    "status": "confirmed",
-   "core": "마스터리 · 해파 VI",
+   "core": "마스터리 · 해파 VI / 해신강체",
+   "icons": [
+    "15140008",
+    "15140010"
+   ],
    "members": [
     {
      "skillId": "15140008",
@@ -9053,6 +9969,9 @@
    "jobName": "바이퍼",
    "status": "confirmed",
    "core": "마스터리 · 피스트 인레이지 VI",
+   "icons": [
+    "5141000"
+   ],
    "members": [
     {
      "skillId": "5141000",
@@ -9068,6 +9987,10 @@
    "jobName": "바이퍼",
    "status": "confirmed",
    "core": "마스터리 · 씨 서펜트 VI / 전함 노틸러스 VI",
+   "icons": [
+    "5140004",
+    "5141009"
+   ],
    "members": [
     {
      "skillId": "5140004",
@@ -9088,6 +10011,9 @@
    "jobName": "바이퍼",
    "status": "confirmed",
    "core": "마스터리 · 서펜트 스톤 VI",
+   "icons": [
+    "5141011"
+   ],
    "members": [
     {
      "skillId": "5141011",
@@ -9103,6 +10029,9 @@
    "jobName": "바이퍼",
    "status": "confirmed",
    "core": "마스터리 · 훅 봄버 VI",
+   "icons": [
+    "5141015"
+   ],
    "members": [
     {
      "skillId": "5141015",
@@ -9118,6 +10047,9 @@
    "jobName": "와일드헌터",
    "status": "confirmed",
    "core": "마스터리 · 와일드 발칸 : 에이펙스 VI",
+   "icons": [
+    "33141000"
+   ],
    "members": [
     {
      "skillId": "33141000",
@@ -9178,6 +10110,11 @@
    "jobName": "와일드헌터",
    "status": "confirmed",
    "core": "마스터리 · 파이널 어택 VI/트랩 시더 VI/어나더 바이트 VI",
+   "icons": [
+    "33140006",
+    "33141009",
+    "33140011"
+   ],
    "members": [
     {
      "skillId": "33140006",
@@ -9203,6 +10140,9 @@
    "jobName": "윈드브레이커",
    "status": "confirmed",
    "core": "마스터리 · 천공의 노래 VI",
+   "icons": [
+    "13141000"
+   ],
    "members": [
     {
      "skillId": "13141000",
@@ -9218,6 +10158,9 @@
    "jobName": "윈드브레이커",
    "status": "confirmed",
    "core": "마스터리 · 트라이플링 윔 VI",
+   "icons": [
+    "13141001"
+   ],
    "members": [
     {
      "skillId": "13141001",
@@ -9233,6 +10176,11 @@
    "jobName": "윈드브레이커",
    "status": "confirmed",
    "core": "마스터리 · 페어리 턴 VI / 스톰 브링어 VI / 몬순 VI",
+   "icons": [
+    "13141004",
+    "13141003",
+    "13141005"
+   ],
    "members": [
     {
      "skillId": "13141004",
@@ -9258,6 +10206,10 @@
    "jobName": "윈드브레이커",
    "status": "confirmed",
    "core": "마스터리 · 스톰 윔 VI / 아네모이",
+   "icons": [
+    "13141006",
+    "13141007"
+   ],
    "members": [
     {
      "skillId": "13141006",
@@ -9278,10 +10230,19 @@
    "jobName": "제논",
    "status": "confirmed",
    "core": "마스터리 · 퍼지롭 매스커레이드 VI",
+   "icons": [
+    "36141000",
+    "36141002"
+   ],
    "members": [
     {
      "skillId": "36141000",
      "skillName": "퍼지롭 매스커레이드 VI : 저격",
+     "jobId": "3614"
+    },
+    {
+     "skillId": "36141002",
+     "skillName": "퍼지롭 매스커레이드 VI : 폭격",
      "jobId": "3614"
     }
    ]
@@ -9293,6 +10254,10 @@
    "jobName": "제논",
    "status": "confirmed",
    "core": "마스터리 · 트라이앵글 포메이션 VI / 홀로그램 그래피티 : 역장 VI",
+   "icons": [
+    "36141007",
+    "36141005"
+   ],
    "members": [
     {
      "skillId": "36141007",
@@ -9313,6 +10278,10 @@
    "jobName": "제논",
    "status": "confirmed",
    "core": "마스터리 · 로켓 시스템 VI / 멜트다운 익스플로젼 VI",
+   "icons": [
+    "36141009",
+    "36141012"
+   ],
    "members": [
     {
      "skillId": "36141009",
@@ -9333,6 +10302,9 @@
    "jobName": "제논",
    "status": "confirmed",
    "core": "마스터리 · 블레이드 댄싱 VI",
+   "icons": [
+    "36141014"
+   ],
    "members": [
     {
      "skillId": "36141014",
@@ -9347,7 +10319,12 @@
    "job": "zero",
    "jobName": "제로",
    "status": "confirmed",
-   "core": "마스터리 · 윈드 커터 VI / 기가 크래시 VI",
+   "core": "마스터리 · 윈드 커터 VI / 기가 크래시 VI / 타임 피스",
+   "icons": [
+    "101141006",
+    "101141000",
+    "101141012"
+   ],
    "members": [
     {
      "skillId": "101141006",
@@ -9393,6 +10370,10 @@
    "jobName": "제로",
    "status": "confirmed",
    "core": "마스터리 · 터닝 드라이브 VI / 롤링 커브 VI",
+   "icons": [
+    "101141014",
+    "101141017"
+   ],
    "members": [
     {
      "skillId": "101141017",
@@ -9423,6 +10404,10 @@
    "jobName": "제로",
    "status": "confirmed",
    "core": "마스터리 · 프론트 슬래시 VI / 플래시 어썰터 VI",
+   "icons": [
+    "101141021",
+    "101141023"
+   ],
    "members": [
     {
      "skillId": "101141021",
@@ -9452,7 +10437,13 @@
    "job": "zero",
    "jobName": "제로",
    "status": "confirmed",
-   "core": "마스터리 · 어퍼 슬래시 VI / 문 스트라이크 VI / 쉐도우 레인 VI",
+   "core": "마스터리 · 어퍼 슬래시 VI / 문 스트라이크 VI / 쉐도우 레인 VI / 인피니트 레조넌스",
+   "icons": [
+    "101141026",
+    "101141029",
+    "101141033",
+    "101140034"
+   ],
    "members": [
     {
      "skillId": "101141026",
@@ -10950,52 +11941,6 @@
    ]
   },
   {
-   "job": "mechanic",
-   "core": "인센디어리 샷 /매시브 파이어 : IRON-B 강화",
-   "skillIds": [
-    "400004850",
-    "400004855"
-   ]
-  },
-  {
-   "job": "mechanic",
-   "core": "호밍 미사일 강화",
-   "skillIds": [
-    "400004846"
-   ]
-  },
-  {
-   "job": "mechanic",
-   "core": "디스토션 필드 /멀티플 옵션 : 풀 디플로이 강화",
-   "skillIds": [
-    "400004857",
-    "400004853"
-   ]
-  },
-  {
-   "job": "mechanic",
-   "core": "멀티플 옵션 : M-FL /플랭커 : B-27 /로봇 팩토리 : RM1 강화",
-   "skillIds": [
-    "400004847",
-    "400004849",
-    "400004854"
-   ]
-  },
-  {
-   "job": "mechanic",
-   "core": "어드밴스드 개틀링 샷 강화",
-   "skillIds": [
-    "400004845"
-   ]
-  },
-  {
-   "job": "mechanic",
-   "core": "개틀링 샷 강화",
-   "skillIds": [
-    "400004843"
-   ]
-  },
-  {
    "job": "demon-slayer",
    "core": "데몬 임팩트 /데빌 사이더 강화",
    "skillIds": [
@@ -11754,6 +12699,54 @@
    "skillIds": [
     "400004402"
    ]
+  },
+  {
+   "job": "mechanic",
+   "core": "매시브 파이어 : SPLASH-F/IRON-B /매시브 파이어 : SPLASH/IRON 강화",
+   "skillIds": [
+    "400004855",
+    "400004850"
+   ]
+  },
+  {
+   "job": "mechanic",
+   "core": "호밍 미사일 강화",
+   "skillIds": [
+    "400004846"
+   ]
+  },
+  {
+   "job": "mechanic",
+   "core": "디스토션 필드 /워머신 : 타이탄 강화",
+   "skillIds": [
+    "400004857",
+    "400004853"
+   ]
+  },
+  {
+   "job": "mechanic",
+   "core": "로봇 런처 : RM7 /마그네틱 필드 /로봇 팩토리 : RM1 강화",
+   "skillIds": [
+    "400004847",
+    "400004849",
+    "400004854"
+   ]
+  },
+  {
+   "job": "mechanic",
+   "core": "어드밴스드 개틀링 샷 /로켓 펀치 강화",
+   "skillIds": [
+    "400004845",
+    "400004848"
+   ]
+  },
+  {
+   "job": "mechanic",
+   "core": "개틀링 샷 /로켓 부스터 강화",
+   "skillIds": [
+    "400004843",
+    "400004844"
+   ]
   }
  ],
  "jobCores": {
@@ -12089,7 +13082,10 @@
     "400021070",
     "400021077",
     "400021176",
-    "400021086"
+    "400021086",
+    "400021032",
+    "400021033",
+    "400021052"
    ],
    "fifthCommon": [
     "400001008",
@@ -12119,7 +13115,8 @@
    "sixthEnhance": [
     "500004020",
     "500004022",
-    "500004023"
+    "500004023",
+    "500004021"
    ],
    "sixthSkillExtra": []
   },
@@ -12801,11 +13798,11 @@
    "fifthSkill": [
     "400021061",
     "400021063",
-    "400021150",
+    "400021068",
     "400021099",
     "400021111",
     "400021062",
-    "400021068",
+    "400021150",
     "400021151"
    ],
    "fifthCommon": [
@@ -12840,6 +13837,7 @@
    "sixthEnhance": [
     "500004164",
     "500004165",
+    "500004166",
     "500004167"
    ],
    "sixthSkillExtra": [
@@ -13273,6 +14271,8 @@
   },
   "mechanic": {
    "fifthSkill": [
+    "400051009",
+    "400051012",
     "400051017",
     "400051041",
     "400051068",
@@ -13305,6 +14305,7 @@
     "400051033"
    ],
    "sixthEnhance": [
+    "500004120",
     "500004121",
     "500004122",
     "500004123"
@@ -14050,32 +15051,6 @@
   {
    "job": "adele",
    "jobName": "아델",
-   "parent": "151141500",
-   "parentName": "마에스트로",
-   "members": [
-    {
-     "skillId": "151141501",
-     "skillName": "마에스트로",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "adele",
-   "jobName": "아델",
-   "parent": "151141503",
-   "parentName": "에테르 뤼페",
-   "members": [
-    {
-     "skillId": "151141504",
-     "skillName": "에테르 뤼페",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "adele",
-   "jobName": "아델",
    "parent": "151141000",
    "parentName": "디바이드 VI",
    "members": [
@@ -14092,11 +15067,6 @@
    "parent": "65141500",
    "parentName": "그랜드 피날레",
    "members": [
-    {
-     "skillId": "65141501",
-     "skillName": "그랜드 피날레",
-     "show": false
-    },
     {
      "skillId": "65141502",
      "skillName": "그랜드 피날레 : 응원 풍선",
@@ -14118,55 +15088,6 @@
     {
      "skillId": "65141505",
      "skillName": "제뉴인 앙코르",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "angelic-buster",
-   "jobName": "엔젤릭버스터",
-   "parent": "65141506",
-   "parentName": "팝핑 하트",
-   "members": [
-    {
-     "skillId": "65141507",
-     "skillName": "팝핑 하트",
-     "show": false
-    },
-    {
-     "skillId": "65141508",
-     "skillName": "팝핑 하트",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "aran",
-   "jobName": "아란",
-   "parent": "21141500",
-   "parentName": "엔드 게임",
-   "members": [
-    {
-     "skillId": "21141501",
-     "skillName": "엔드 게임",
-     "show": false
-    },
-    {
-     "skillId": "21141502",
-     "skillName": "엔드 게임",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "aran",
-   "jobName": "아란",
-   "parent": "21141503",
-   "parentName": "프로스트 블러스터",
-   "members": [
-    {
-     "skillId": "21141504",
-     "skillName": "프로스트 블러스터",
      "show": false
     }
    ]
@@ -14202,20 +15123,6 @@
   {
    "job": "aran",
    "jobName": "아란",
-   "parent": "21141000",
-   "parentName": "비욘더 VI",
-   "members": [
-    {
-     "skillId": "21141003",
-     "skillName": "비욘더 VI",
-     "show": true,
-     "note": "설명 없음: 아이콘만 다름"
-    }
-   ]
-  },
-  {
-   "job": "aran",
-   "jobName": "아란",
    "parent": "21141014",
    "parentName": "아드레날린 맥시멈 VI",
    "members": [
@@ -14233,220 +15140,6 @@
     {
      "skillId": "21141017",
      "skillName": "아드레날린 맥시멈 VI : 금빛 섬광",
-     "show": true,
-     "note": "설명 없음: 아이콘만 다름"
-    }
-   ]
-  },
-  {
-   "job": "arch-mage-fire-poison",
-   "jobName": "아크메이지(불,독)",
-   "parent": "2141500",
-   "parentName": "인페르날 베놈",
-   "members": [
-    {
-     "skillId": "2141501",
-     "skillName": "인페르날 베놈",
-     "show": false
-    },
-    {
-     "skillId": "2141502",
-     "skillName": "인페르날 베놈",
-     "show": false
-    },
-    {
-     "skillId": "2141503",
-     "skillName": "인페르날 베놈",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "arch-mage-fire-poison",
-   "jobName": "아크메이지(불,독)",
-   "parent": "2141504",
-   "parentName": "토렌셜 플레임",
-   "members": [
-    {
-     "skillId": "2141505",
-     "skillName": "토렌셜 플레임",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "arch-mage-fire-poison",
-   "jobName": "아크메이지(불,독)",
-   "parent": "2141506",
-   "parentName": "인페르날 웨이브",
-   "members": [
-    {
-     "skillId": "2141507",
-     "skillName": "인페르날 웨이브",
-     "show": false
-    },
-    {
-     "skillId": "2141508",
-     "skillName": "인페르날 웨이브",
-     "show": false
-    },
-    {
-     "skillId": "2141509",
-     "skillName": "인페르날 웨이브",
-     "show": false
-    },
-    {
-     "skillId": "2141510",
-     "skillName": "인페르날 웨이브",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "arch-mage-fire-poison",
-   "jobName": "아크메이지(불,독)",
-   "parent": "2141000",
-   "parentName": "플레임 스윕 VI",
-   "members": [
-    {
-     "skillId": "2141001",
-     "skillName": "플레임 스윕 VI",
-     "show": true,
-     "note": "설명 없음: 아이콘만 다름"
-    },
-    {
-     "skillId": "2141002",
-     "skillName": "플레임 스윕 VI",
-     "show": true,
-     "note": "설명 없음: 아이콘만 다름"
-    }
-   ]
-  },
-  {
-   "job": "arch-mage-ice-lightning",
-   "jobName": "아크메이지(썬,콜)",
-   "parent": "2241500",
-   "parentName": "프로즌 라이트닝",
-   "members": [
-    {
-     "skillId": "2241501",
-     "skillName": "프로즌 라이트닝",
-     "show": false
-    },
-    {
-     "skillId": "2241503",
-     "skillName": "프로즌 라이트닝",
-     "show": false
-    },
-    {
-     "skillId": "2241504",
-     "skillName": "프로즌 라이트닝",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "arch-mage-ice-lightning",
-   "jobName": "아크메이지(썬,콜)",
-   "parent": "2241505",
-   "parentName": "파라볼릭 볼트",
-   "members": [
-    {
-     "skillId": "2241506",
-     "skillName": "파라볼릭 볼트",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "ark",
-   "jobName": "아크",
-   "parent": "155140505",
-   "parentName": "원초의 격류",
-   "members": [
-    {
-     "skillId": "155141506",
-     "skillName": "원초의 격류",
-     "show": false
-    },
-    {
-     "skillId": "155141507",
-     "skillName": "원초의 격류",
-     "show": false
-    },
-    {
-     "skillId": "155141508",
-     "skillName": "원초의 격류",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "ark",
-   "jobName": "아크",
-   "parent": "155141500",
-   "parentName": "가장 오래된 심연",
-   "members": [
-    {
-     "skillId": "155141501",
-     "skillName": "가장 오래된 심연",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "ark",
-   "jobName": "아크",
-   "parent": "155141502",
-   "parentName": "절대 심연의 속삭임",
-   "members": [
-    {
-     "skillId": "155141503",
-     "skillName": "절대 심연의 속삭임",
-     "show": false
-    },
-    {
-     "skillId": "155141504",
-     "skillName": "절대 심연의 속삭임",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "battle-mage",
-   "jobName": "배틀메이지",
-   "parent": "32141500",
-   "parentName": "크림슨 팩텀",
-   "members": [
-    {
-     "skillId": "32141501",
-     "skillName": "크림슨 팩텀",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "battle-mage",
-   "jobName": "배틀메이지",
-   "parent": "32141502",
-   "parentName": "글루미 오라",
-   "members": [
-    {
-     "skillId": "32141503",
-     "skillName": "글루미 오라",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "battle-mage",
-   "jobName": "배틀메이지",
-   "parent": "32141504",
-   "parentName": "모티스 엣지",
-   "members": [
-    {
-     "skillId": "32141505",
-     "skillName": "모티스 엣지",
      "show": true,
      "note": "설명 없음: 아이콘만 다름"
     }
@@ -14485,47 +15178,6 @@
      "skillId": "2341503",
      "skillName": "홀리 어드밴트 : 대천사",
      "show": false
-    },
-    {
-     "skillId": "2341504",
-     "skillName": "홀리 어드밴트",
-     "show": false
-    },
-    {
-     "skillId": "2341505",
-     "skillName": "홀리 어드밴트",
-     "show": false
-    },
-    {
-     "skillId": "2341506",
-     "skillName": "홀리 어드밴트",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "bishop",
-   "jobName": "비숍",
-   "parent": "2341507",
-   "parentName": "커맨드 오브 헤븐",
-   "members": [
-    {
-     "skillId": "2341508",
-     "skillName": "커맨드 오브 헤븐",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "bishop",
-   "jobName": "비숍",
-   "parent": "2341509",
-   "parentName": "엔젤스 플레지",
-   "members": [
-    {
-     "skillId": "2341510",
-     "skillName": "엔젤스 플레지",
-     "show": false
     }
    ]
   },
@@ -14539,58 +15191,6 @@
      "skillId": "2341004",
      "skillName": "트라이엄프 페더 VI",
      "show": true
-    }
-   ]
-  },
-  {
-   "job": "bishop",
-   "jobName": "비숍",
-   "parent": "2341002",
-   "parentName": "빅뱅 VI",
-   "members": [
-    {
-     "skillId": "2341003",
-     "skillName": "빅뱅 VI",
-     "show": true
-    }
-   ]
-  },
-  {
-   "job": "blaster",
-   "jobName": "블래스터",
-   "parent": "37141500",
-   "parentName": "파이널 디스트로이어",
-   "members": [
-    {
-     "skillId": "37141501",
-     "skillName": "파이널 디스트로이어",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "blaster",
-   "jobName": "블래스터",
-   "parent": "37141502",
-   "parentName": "뱅가드 임팩트",
-   "members": [
-    {
-     "skillId": "37141503",
-     "skillName": "뱅가드 임팩트",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "blaster",
-   "jobName": "블래스터",
-   "parent": "37141504",
-   "parentName": "오버히트 펀치",
-   "members": [
-    {
-     "skillId": "37141505",
-     "skillName": "오버히트 펀치",
-     "show": false
     }
    ]
   },
@@ -14623,43 +15223,12 @@
   {
    "job": "bow-master",
    "jobName": "보우마스터",
-   "parent": "3141500",
-   "parentName": "어센던트 셰이드",
-   "members": [
-    {
-     "skillId": "3141501",
-     "skillName": "어센던트 셰이드",
-     "show": false
-    },
-    {
-     "skillId": "3141502",
-     "skillName": "어센던트 셰이드",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "bow-master",
-   "jobName": "보우마스터",
    "parent": "3141503",
    "parentName": "포인트 제로",
    "members": [
     {
      "skillId": "3141504",
      "skillName": "포인트 제로",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "bow-master",
-   "jobName": "보우마스터",
-   "parent": "3141505",
-   "parentName": "아이 오브 아퀼라",
-   "members": [
-    {
-     "skillId": "3141506",
-     "skillName": "아이 오브 아퀼라",
      "show": false
     }
    ]
@@ -14680,29 +15249,9 @@
   {
    "job": "bow-master",
    "jobName": "보우마스터",
-   "parent": "3141002",
-   "parentName": "언카운터블 애로우 VI",
-   "members": [
-    {
-     "skillId": "3141003",
-     "skillName": "언카운터블 애로우 VI",
-     "show": true,
-     "note": "설명 없음: 아이콘만 다름"
-    }
-   ]
-  },
-  {
-   "job": "bow-master",
-   "jobName": "보우마스터",
    "parent": "3141005",
    "parentName": "퀴버 카트리지 VI",
    "members": [
-    {
-     "skillId": "3140006",
-     "skillName": "퀴버 카트리지 VI",
-     "show": true,
-     "note": "설명 없음: 아이콘만 다름"
-    },
     {
      "skillId": "3140007",
      "skillName": "퀴버 카트리지 VI (마법 화살)",
@@ -14736,88 +15285,12 @@
   {
    "job": "cadena",
    "jobName": "카데나",
-   "parent": "64141500",
-   "parentName": "체인아츠:매서커",
-   "members": [
-    {
-     "skillId": "64141501",
-     "skillName": "체인아츠:매서커",
-     "show": false
-    },
-    {
-     "skillId": "64141502",
-     "skillName": "체인아츠:매서커",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "cadena",
-   "jobName": "카데나",
    "parent": "64141503",
    "parentName": "브루탈 래비지",
    "members": [
     {
      "skillId": "64141504",
      "skillName": "브루탈 래비지",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "cadena",
-   "jobName": "카데나",
-   "parent": "64141505",
-   "parentName": "체인아츠:토렌트",
-   "members": [
-    {
-     "skillId": "64141506",
-     "skillName": "체인아츠:토렌트",
-     "show": true,
-     "note": "설명 없음: 아이콘만 다름"
-    },
-    {
-     "skillId": "64141507",
-     "skillName": "체인아츠:토렌트",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "cannon-master",
-   "jobName": "캐논마스터",
-   "parent": "5341500",
-   "parentName": "슈퍼 캐논 익스플로젼",
-   "members": [
-    {
-     "skillId": "5341501",
-     "skillName": "슈퍼 캐논 익스플로젼",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "cannon-master",
-   "jobName": "캐논마스터",
-   "parent": "5341502",
-   "parentName": "배럴 오브 몽키스",
-   "members": [
-    {
-     "skillId": "5341503",
-     "skillName": "배럴 오브 몽키스",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "cannon-master",
-   "jobName": "캐논마스터",
-   "parent": "5341504",
-   "parentName": "메가 캐논 봄바드",
-   "members": [
-    {
-     "skillId": "5341505",
-     "skillName": "메가 캐논 봄바드",
      "show": false
     }
    ]
@@ -14832,60 +15305,6 @@
      "skillId": "5341008",
      "skillName": "맥스 캐논 레인보우",
      "show": true
-    }
-   ]
-  },
-  {
-   "job": "captain",
-   "jobName": "캡틴",
-   "parent": "5241500",
-   "parentName": "드레드노트",
-   "members": [
-    {
-     "skillId": "5241501",
-     "skillName": "드레드노트",
-     "show": false
-    },
-    {
-     "skillId": "5241502",
-     "skillName": "드레드노트",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "captain",
-   "jobName": "캡틴",
-   "parent": "5241503",
-   "parentName": "파이어크래커",
-   "members": [
-    {
-     "skillId": "5241504",
-     "skillName": "파이어크래커",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "captain",
-   "jobName": "캡틴",
-   "parent": "5241505",
-   "parentName": "에어리얼 봄바드먼트",
-   "members": [
-    {
-     "skillId": "5241506",
-     "skillName": "에어리얼 봄바드먼트",
-     "show": false
-    },
-    {
-     "skillId": "5241507",
-     "skillName": "에어리얼 봄바드먼트",
-     "show": false
-    },
-    {
-     "skillId": "5241508",
-     "skillName": "에어리얼 봄바드먼트",
-     "show": false
     }
    ]
   },
@@ -14918,32 +15337,6 @@
   {
    "job": "dark-knight",
    "jobName": "다크나이트",
-   "parent": "1341500",
-   "parentName": "데드 스페이스",
-   "members": [
-    {
-     "skillId": "1341501",
-     "skillName": "데드 스페이스",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "dark-knight",
-   "jobName": "다크나이트",
-   "parent": "1341502",
-   "parentName": "다크 헬리덤",
-   "members": [
-    {
-     "skillId": "1341503",
-     "skillName": "다크 헬리덤",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "dark-knight",
-   "jobName": "다크나이트",
    "parent": "1341504",
    "parentName": "다크니스 오브 그레이스",
    "members": [
@@ -14951,11 +15344,6 @@
      "skillId": "1341505",
      "skillName": "다크니스 오브 그레이스 : 비홀더 데버스테이션",
      "show": true
-    },
-    {
-     "skillId": "1341506",
-     "skillName": "다크니스 오브 그레이스 : 비홀더 데버스테이션",
-     "show": false
     },
     {
      "skillId": "1341507",
@@ -14986,89 +15374,12 @@
   {
    "job": "demon-avenger",
    "jobName": "데몬어벤져",
-   "parent": "31241500",
-   "parentName": "레퀴엠",
-   "members": [
-    {
-     "skillId": "31241501",
-     "skillName": "레퀴엠",
-     "show": false
-    },
-    {
-     "skillId": "31241502",
-     "skillName": "레퀴엠",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "demon-avenger",
-   "jobName": "데몬어벤져",
    "parent": "31241503",
    "parentName": "레이지본 데어데빌",
    "members": [
     {
      "skillId": "31241504",
      "skillName": "레이지본 데어데빌",
-     "show": false
-    },
-    {
-     "skillId": "31241505",
-     "skillName": "레이지본 데어데빌",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "demon-avenger",
-   "jobName": "데몬어벤져",
-   "parent": "31241506",
-   "parentName": "래비드 카니지",
-   "members": [
-    {
-     "skillId": "31241507",
-     "skillName": "래비드 카니지",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "demon-slayer",
-   "jobName": "데몬슬레이어",
-   "parent": "31141500",
-   "parentName": "나이트메어",
-   "members": [
-    {
-     "skillId": "31141501",
-     "skillName": "나이트메어",
-     "show": false
-    },
-    {
-     "skillId": "31141502",
-     "skillName": "나이트메어",
-     "show": false
-    },
-    {
-     "skillId": "31141503",
-     "skillName": "나이트메어",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "demon-slayer",
-   "jobName": "데몬슬레이어",
-   "parent": "31141505",
-   "parentName": "래쓰 오브 세이튼",
-   "members": [
-    {
-     "skillId": "31141506",
-     "skillName": "래쓰 오브 세이튼",
-     "show": false
-    },
-    {
-     "skillId": "31141507",
-     "skillName": "래쓰 오브 세이튼",
      "show": false
     }
    ]
@@ -15079,24 +15390,6 @@
    "parent": "31141002",
    "parentName": "데몬 슬래시 VI",
    "members": [
-    {
-     "skillId": "31141003",
-     "skillName": "데몬 슬래시 VI",
-     "show": true,
-     "note": "설명 없음: 아이콘만 다름"
-    },
-    {
-     "skillId": "31141004",
-     "skillName": "데몬 슬래시 VI",
-     "show": true,
-     "note": "설명 없음: 아이콘만 다름"
-    },
-    {
-     "skillId": "31141005",
-     "skillName": "데몬 슬래시 VI",
-     "show": true,
-     "note": "설명 없음: 아이콘만 다름"
-    },
     {
      "skillId": "31141006",
      "skillName": "데모닉 스피어",
@@ -15120,39 +15413,11 @@
   {
    "job": "dual-blader",
    "jobName": "듀얼블레이더",
-   "parent": "4361500",
-   "parentName": "카르마 블레이드",
-   "members": [
-    {
-     "skillId": "4361501",
-     "skillName": "카르마 블레이드",
-     "show": false
-    },
-    {
-     "skillId": "4361502",
-     "skillName": "카르마 블레이드",
-     "show": false
-    },
-    {
-     "skillId": "4361503",
-     "skillName": "카르마 블레이드",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "dual-blader",
-   "jobName": "듀얼블레이더",
    "parent": "4361504",
    "parentName": "야마즈 디크리",
    "members": [
     {
      "skillId": "4361505",
-     "skillName": "야마즈 디크리",
-     "show": false
-    },
-    {
-     "skillId": "4361506",
      "skillName": "야마즈 디크리",
      "show": false
     }
@@ -15168,135 +15433,6 @@
      "skillId": "4361004",
      "skillName": "퓨리어스 제트",
      "show": true
-    }
-   ]
-  },
-  {
-   "job": "eunwol",
-   "jobName": "은월",
-   "parent": "25141500",
-   "parentName": "호신강림",
-   "members": [
-    {
-     "skillId": "25141501",
-     "skillName": "호신강림",
-     "show": false
-    },
-    {
-     "skillId": "25141502",
-     "skillName": "호신강림",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "eunwol",
-   "jobName": "은월",
-   "parent": "25141503",
-   "parentName": "영월",
-   "members": [
-    {
-     "skillId": "25141504",
-     "skillName": "영월",
-     "show": false
-    },
-    {
-     "skillId": "25141505",
-     "skillName": "영월",
-     "show": false
-    },
-    {
-     "skillId": "25141506",
-     "skillName": "영월",
-     "show": false
-    },
-    {
-     "skillId": "25141507",
-     "skillName": "영월",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "eunwol",
-   "jobName": "은월",
-   "parent": "25141508",
-   "parentName": "연우격풍",
-   "members": [
-    {
-     "skillId": "25141509",
-     "skillName": "연우격풍",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "evan",
-   "jobName": "에반",
-   "parent": "22201500",
-   "parentName": "조디악 버스트",
-   "members": [
-    {
-     "skillId": "22201501",
-     "skillName": "조디악 버스트",
-     "show": true
-    }
-   ]
-  },
-  {
-   "job": "evan",
-   "jobName": "에반",
-   "parent": "22201502",
-   "parentName": "유니온 드라이브",
-   "members": [
-    {
-     "skillId": "22201503",
-     "skillName": "유니온 드라이브",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "flame-wizard",
-   "jobName": "플레임위자드",
-   "parent": "12141500",
-   "parentName": "이터니티",
-   "members": [
-    {
-     "skillId": "12141501",
-     "skillName": "이터니티",
-     "show": false
-    },
-    {
-     "skillId": "12141502",
-     "skillName": "이터니티",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "flame-wizard",
-   "jobName": "플레임위자드",
-   "parent": "12141503",
-   "parentName": "플레임 콘체르토",
-   "members": [
-    {
-     "skillId": "12141504",
-     "skillName": "플레임 콘체르토",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "flame-wizard",
-   "jobName": "플레임위자드",
-   "parent": "12141505",
-   "parentName": "이그니스 레퀴엠",
-   "members": [
-    {
-     "skillId": "12141506",
-     "skillName": "이그니스 레퀴엠",
-     "show": false
     }
    ]
   },
@@ -15357,32 +15493,6 @@
   {
    "job": "hero",
    "jobName": "히어로",
-   "parent": "1141500",
-   "parentName": "스피릿 칼리버",
-   "members": [
-    {
-     "skillId": "1141501",
-     "skillName": "스피릿 칼리버",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "hero",
-   "jobName": "히어로",
-   "parent": "1141503",
-   "parentName": "레이지 익스플로젼",
-   "members": [
-    {
-     "skillId": "1141504",
-     "skillName": "레이지 익스플로젼",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "hero",
-   "jobName": "히어로",
    "parent": "1141003",
    "parentName": "오라 블레이드 VI",
    "members": [
@@ -15396,92 +15506,12 @@
   {
    "job": "hoyoung",
    "jobName": "호영",
-   "parent": "164141500",
-   "parentName": "선기 : 파천황",
-   "members": [
-    {
-     "skillId": "164141501",
-     "skillName": "선기 : 파천황",
-     "show": false
-    },
-    {
-     "skillId": "164141502",
-     "skillName": "선기 : 파천황",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "hoyoung",
-   "jobName": "호영",
-   "parent": "164141503",
-   "parentName": "천세휘령",
-   "members": [
-    {
-     "skillId": "164141504",
-     "skillName": "천세휘령",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "hoyoung",
-   "jobName": "호영",
-   "parent": "164141505",
-   "parentName": "선기 : 사흉해방 도철",
-   "members": [
-    {
-     "skillId": "164141506",
-     "skillName": "선기 : 사흉해방 도철",
-     "show": false
-    },
-    {
-     "skillId": "164141507",
-     "skillName": "선기 : 사흉해방 도철",
-     "show": false
-    },
-    {
-     "skillId": "164141508",
-     "skillName": "선기 : 사흉해방 도철",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "hoyoung",
-   "jobName": "호영",
-   "parent": "164140001",
-   "parentName": "멸화염 : 허/실 VI",
-   "members": [
-    {
-     "skillId": "164140014",
-     "skillName": "멸화염 : 허/실 VI",
-     "show": true
-    }
-   ]
-  },
-  {
-   "job": "hoyoung",
-   "jobName": "호영",
-   "parent": "164140006",
-   "parentName": "지진쇄 : 허/실 VI",
-   "members": [
-    {
-     "skillId": "164140020",
-     "skillName": "지진쇄 : 허/실 VI",
-     "show": true
-    }
-   ]
-  },
-  {
-   "job": "hoyoung",
-   "jobName": "호영",
    "parent": "164141000",
    "parentName": "멸화염 : 천 VI",
    "members": [
     {
-     "skillId": "164141013",
-     "skillName": "멸화염 : 천 VI",
+     "skillId": "164140001",
+     "skillName": "멸화염 : 허/실 VI",
      "show": true
     }
    ]
@@ -15493,91 +15523,42 @@
    "parentName": "지진쇄 : 지 VI",
    "members": [
     {
+     "skillId": "164140006",
+     "skillName": "지진쇄 : 허/실 VI",
+     "show": true
+    }
+   ]
+  },
+  {
+   "job": "hoyoung",
+   "jobName": "호영",
+   "parent": "164141029",
+   "parentName": "천지만물",
+   "members": [
+    {
+     "skillId": "164141013",
+     "skillName": "멸화염 : 천 VI",
+     "show": true
+    },
+    {
+     "skillId": "164140014",
+     "skillName": "멸화염 : 허/실 VI",
+     "show": true
+    },
+    {
      "skillId": "164141019",
      "skillName": "지진쇄 : 지 VI",
      "show": true
     },
     {
-     "skillId": "164141025",
-     "skillName": "지진쇄 : 지 VI",
+     "skillId": "164140020",
+     "skillName": "지진쇄 : 허/실 VI",
      "show": true
-    }
-   ]
-  },
-  {
-   "job": "hoyoung",
-   "jobName": "호영",
-   "parent": "164141011",
-   "parentName": "금고봉 : 인 VI",
-   "members": [
+    },
     {
      "skillId": "164141026",
      "skillName": "금고봉 : 인 VI",
      "show": true
-    }
-   ]
-  },
-  {
-   "job": "hoyoung",
-   "jobName": "호영",
-   "parent": "164141035",
-   "parentName": "파초풍 : 천 VI",
-   "members": [
-    {
-     "skillId": "164141041",
-     "skillName": "파초풍 : 천 VI",
-     "show": true
-    }
-   ]
-  },
-  {
-   "job": "illium",
-   "jobName": "일리움",
-   "parent": "152141500",
-   "parentName": "언리미티드 크리스탈",
-   "members": [
-    {
-     "skillId": "152141501",
-     "skillName": "언리미티드 크리스탈",
-     "show": false
-    },
-    {
-     "skillId": "152141502",
-     "skillName": "언리미티드 크리스탈",
-     "show": true
-    },
-    {
-     "skillId": "152141503",
-     "skillName": "언리미티드 크리스탈",
-     "show": false
-    },
-    {
-     "skillId": "152141504",
-     "skillName": "언리미티드 크리스탈",
-     "show": false
-    },
-    {
-     "skillId": "152141505",
-     "skillName": "언리미티드 크리스탈",
-     "show": false
-    },
-    {
-     "skillId": "152141506",
-     "skillName": "언리미티드 크리스탈",
-     "show": true
-    }
-   ]
-  },
-  {
-   "job": "illium",
-   "jobName": "일리움",
-   "parent": "152141508",
-   "parentName": "엑시디움",
-   "members": [
-    {
-     "skillId": "152141509",
-     "skillName": "엑시디움",
-     "show": false
     }
    ]
   },
@@ -15592,21 +15573,6 @@
      "skillName": "어나일레이션 : 데스 블레싱",
      "show": true,
      "note": "설명 없음: 아이콘만 다름"
-    },
-    {
-     "skillId": "63141502",
-     "skillName": "어나일레이션",
-     "show": false
-    },
-    {
-     "skillId": "63141503",
-     "skillName": "어나일레이션",
-     "show": false
-    },
-    {
-     "skillId": "63141504",
-     "skillName": "어나일레이션",
-     "show": false
     },
     {
      "skillId": "63141505",
@@ -15625,37 +15591,6 @@
      "skillId": "63141507",
      "skillName": "[발현/처형] 맬리셔스 플리커",
      "show": true
-    },
-    {
-     "skillId": "63141508",
-     "skillName": "[발현/처형] 맬리셔스 플리커",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "kain",
-   "jobName": "카인",
-   "parent": "63141509",
-   "parentName": "[발현] 스트라이크 임팩트",
-   "members": [
-    {
-     "skillId": "63141510",
-     "skillName": "[발현] 스트라이크 임팩트",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "kain",
-   "jobName": "카인",
-   "parent": "63141514",
-   "parentName": "[처형] 팬텀 레퀴엠",
-   "members": [
-    {
-     "skillId": "63141515",
-     "skillName": "[처형] 팬텀 레퀴엠",
-     "show": false
     }
    ]
   },
@@ -15675,32 +15610,6 @@
   {
    "job": "kaiser",
    "jobName": "카이저",
-   "parent": "61141500",
-   "parentName": "마이트 오브 노바",
-   "members": [
-    {
-     "skillId": "61141501",
-     "skillName": "마이트 오브 노바",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "kaiser",
-   "jobName": "카이저",
-   "parent": "61141503",
-   "parentName": "드라코닉 익스팅션",
-   "members": [
-    {
-     "skillId": "61141504",
-     "skillName": "드라코닉 익스팅션",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "kaiser",
-   "jobName": "카이저",
    "parent": "61141009",
    "parentName": "인퍼널 브레스 VI",
    "members": [
@@ -15713,135 +15622,6 @@
      "skillId": "61141012",
      "skillName": "인퍼널 브레스 VI",
      "show": true
-    }
-   ]
-  },
-  {
-   "job": "khali",
-   "jobName": "칼리",
-   "parent": "154141500",
-   "parentName": "헥스 : 샌드스톰",
-   "members": [
-    {
-     "skillId": "154141501",
-     "skillName": "헥스 : 샌드스톰",
-     "show": false
-    },
-    {
-     "skillId": "154141502",
-     "skillName": "헥스 : 샌드스톰",
-     "show": false
-    },
-    {
-     "skillId": "154141503",
-     "skillName": "헥스 : 샌드스톰",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "khali",
-   "jobName": "칼리",
-   "parent": "154141504",
-   "parentName": "보이드 어웨이크",
-   "members": [
-    {
-     "skillId": "154141505",
-     "skillName": "보이드 어웨이크",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "khali",
-   "jobName": "칼리",
-   "parent": "154141506",
-   "parentName": "헥스 : 듄 버스트",
-   "members": [
-    {
-     "skillId": "154141507",
-     "skillName": "헥스 : 듄 버스트",
-     "show": false
-    },
-    {
-     "skillId": "154141508",
-     "skillName": "헥스 : 듄 버스트",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "kinesis",
-   "jobName": "키네시스",
-   "parent": "142141500",
-   "parentName": "어나더 렐름",
-   "members": [
-    {
-     "skillId": "142141501",
-     "skillName": "어나더 렐름",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "kinesis",
-   "jobName": "키네시스",
-   "parent": "142141502",
-   "parentName": "프렉탈 호라이즌",
-   "members": [
-    {
-     "skillId": "142141503",
-     "skillName": "프렉탈 호라이즌",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "lara",
-   "jobName": "라라",
-   "parent": "162141500",
-   "parentName": "새록새록 꽃누리",
-   "members": [
-    {
-     "skillId": "162141501",
-     "skillName": "새록새록 꽃누리",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "lara",
-   "jobName": "라라",
-   "parent": "162141503",
-   "parentName": "한아름 아우른 숨결",
-   "members": [
-    {
-     "skillId": "162141504",
-     "skillName": "한아름 아우른 숨결",
-     "show": false
-    },
-    {
-     "skillId": "162141505",
-     "skillName": "한아름 아우른 숨결",
-     "show": false
-    },
-    {
-     "skillId": "162141506",
-     "skillName": "한아름 아우른 숨결",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "len",
-   "jobName": "렌",
-   "parent": "161141500",
-   "parentName": "창룡파천검 : 승천",
-   "members": [
-    {
-     "skillId": "161141501",
-     "skillName": "창룡파천검 : 승천",
-     "show": false
     }
    ]
   },
@@ -15865,11 +15645,6 @@
      "skillId": "161141504",
      "skillName": "창룡파천검 : 일매낙화 천비인적-천강",
      "show": true
-    },
-    {
-     "skillId": "161141505",
-     "skillName": "창룡파천검 : 일매낙화 천비인적-낙화",
-     "show": false
     }
    ]
   },
@@ -15883,107 +15658,6 @@
      "skillId": "161141013",
      "skillName": "매화검 3초식 : 일격예인 VI",
      "show": true
-    }
-   ]
-  },
-  {
-   "job": "lethe",
-   "jobName": "레테",
-   "parent": "192141500",
-   "parentName": "오버로드 : 이터널 게이즈",
-   "members": [
-    {
-     "skillId": "192141501",
-     "skillName": "오버로드 : 이터널 게이즈",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "lethe",
-   "jobName": "레테",
-   "parent": "192141502",
-   "parentName": "앱솔루트 레인",
-   "members": [
-    {
-     "skillId": "192141503",
-     "skillName": "앱솔루트 레인",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "lethe",
-   "jobName": "레테",
-   "parent": "192141504",
-   "parentName": "보이드 오리진",
-   "members": [
-    {
-     "skillId": "192141505",
-     "skillName": "보이드 오리진",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "lethe",
-   "jobName": "레테",
-   "parent": "192140016",
-   "parentName": "팩트 매니페스트",
-   "members": [
-    {
-     "skillId": "192141017",
-     "skillName": "팩트 매니페스트",
-     "show": true
-    },
-    {
-     "skillId": "192141018",
-     "skillName": "팩트 매니페스트",
-     "show": true
-    }
-   ]
-  },
-  {
-   "job": "luminous",
-   "jobName": "루미너스",
-   "parent": "27141500",
-   "parentName": "하모닉 패러독스",
-   "members": [
-    {
-     "skillId": "27141501",
-     "skillName": "하모닉 패러독스",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "luminous",
-   "jobName": "루미너스",
-   "parent": "27141502",
-   "parentName": "러스트러스 오브",
-   "members": [
-    {
-     "skillId": "27141503",
-     "skillName": "러스트러스 오브",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "luminous",
-   "jobName": "루미너스",
-   "parent": "27141504",
-   "parentName": "앱솔루트 스페이스",
-   "members": [
-    {
-     "skillId": "27141505",
-     "skillName": "앱솔루트 스페이스",
-     "show": false
-    },
-    {
-     "skillId": "27141506",
-     "skillName": "앱솔루트 스페이스",
-     "show": false
     }
    ]
   },
@@ -16008,40 +15682,9 @@
   {
    "job": "marksman",
    "jobName": "신궁",
-   "parent": "3241500",
-   "parentName": "파이널 에임",
-   "members": [
-    {
-     "skillId": "3241501",
-     "skillName": "파이널 에임",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "marksman",
-   "jobName": "신궁",
-   "parent": "3241502",
-   "parentName": "페이탈 트리거",
-   "members": [
-    {
-     "skillId": "3241503",
-     "skillName": "페이탈 트리거",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "marksman",
-   "jobName": "신궁",
    "parent": "3241504",
    "parentName": "리썰 퍼니셔",
    "members": [
-    {
-     "skillId": "3241505",
-     "skillName": "리썰 퍼니셔",
-     "show": false
-    },
     {
      "skillId": "3241506",
      "skillName": "리썰 버스트",
@@ -16082,71 +15725,32 @@
      "skillId": "3241007",
      "skillName": "얼티밋 피어싱 VI",
      "show": true
-    },
-    {
-     "skillId": "3241011",
-     "skillName": "피어싱 VI",
-     "show": true,
-     "note": "설명 없음: 아이콘만 다름"
     }
    ]
   },
   {
    "job": "mechanic",
    "jobName": "메카닉",
-   "parent": "35141500",
-   "parentName": "그라운드 제로",
+   "parent": "35141000",
+   "parentName": "매시브 파이어 : SPLASH-F VI",
    "members": [
     {
-     "skillId": "35141501",
-     "skillName": "그라운드 제로",
-     "show": false
+     "skillId": "35141001",
+     "skillName": "매시브 파이어 : IRON-B VI",
+     "show": true
     }
    ]
   },
   {
    "job": "mechanic",
    "jobName": "메카닉",
-   "parent": "35141503",
-   "parentName": "버스터 스테이션",
+   "parent": "35141004",
+   "parentName": "디스토션 필드 VI",
    "members": [
     {
-     "skillId": "35141504",
-     "skillName": "버스터 스테이션",
-     "show": false
-    },
-    {
-     "skillId": "35141505",
-     "skillName": "버스터 스테이션",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "mercedes",
-   "jobName": "메르세데스",
-   "parent": "23141500",
-   "parentName": "언페이딩 글로리",
-   "members": [
-    {
-     "skillId": "23141501",
-     "skillName": "언페이딩 글로리",
-     "show": false
-    },
-    {
-     "skillId": "23141502",
-     "skillName": "언페이딩 글로리",
-     "show": false
-    },
-    {
-     "skillId": "23141503",
-     "skillName": "언페이딩 글로리",
-     "show": false
-    },
-    {
-     "skillId": "23141504",
-     "skillName": "언페이딩 글로리",
-     "show": false
+     "skillId": "35141005",
+     "skillName": "인텐스 디스토션 필드",
+     "show": true
     }
    ]
   },
@@ -16160,18 +15764,6 @@
      "skillId": "23141507",
      "skillName": "베리안 서지 : 글로리",
      "show": true
-    },
-    {
-     "skillId": "23141508",
-     "skillName": "베리안 서지 : 글로리",
-     "show": true,
-     "note": "설명 없음: 아이콘만 다름"
-    },
-    {
-     "skillId": "23141509",
-     "skillName": "베리안 서지 : 글로리",
-     "show": true,
-     "note": "설명 없음: 아이콘만 다름"
     }
    ]
   },
@@ -16229,73 +15821,6 @@
    ]
   },
   {
-   "job": "mercedes",
-   "jobName": "메르세데스",
-   "parent": "23141013",
-   "parentName": "엘리멘탈 나이트 VI",
-   "members": [
-    {
-     "skillId": "23141014",
-     "skillName": "엘리멘탈 나이트 VI",
-     "show": true
-    },
-    {
-     "skillId": "23141015",
-     "skillName": "엘리멘탈 나이트 VI",
-     "show": true
-    },
-    {
-     "skillId": "23141016",
-     "skillName": "엘리멘탈 나이트 VI",
-     "show": true
-    }
-   ]
-  },
-  {
-   "job": "mikhail",
-   "jobName": "미하일",
-   "parent": "51141500",
-   "parentName": "듀란달",
-   "members": [
-    {
-     "skillId": "51141501",
-     "skillName": "듀란달",
-     "show": false
-    },
-    {
-     "skillId": "51141502",
-     "skillName": "듀란달",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "mikhail",
-   "jobName": "미하일",
-   "parent": "51141503",
-   "parentName": "나이트 임모탈스",
-   "members": [
-    {
-     "skillId": "51141504",
-     "skillName": "나이트 임모탈스",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "mikhail",
-   "jobName": "미하일",
-   "parent": "51141505",
-   "parentName": "레디언스 오브 발러",
-   "members": [
-    {
-     "skillId": "51141506",
-     "skillName": "레디언스 오브 발러",
-     "show": false
-    }
-   ]
-  },
-  {
    "job": "mikhail",
    "jobName": "미하일",
    "parent": "51141000",
@@ -16318,50 +15843,6 @@
      "skillId": "51141014",
      "skillName": "데들리 차지 VI",
      "show": true
-    }
-   ]
-  },
-  {
-   "job": "night-lord",
-   "jobName": "나이트로드",
-   "parent": "4141500",
-   "parentName": "생사여탈",
-   "members": [
-    {
-     "skillId": "4141501",
-     "skillName": "생사여탈",
-     "show": false
-    },
-    {
-     "skillId": "4141502",
-     "skillName": "생사여탈",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "night-lord",
-   "jobName": "나이트로드",
-   "parent": "4141503",
-   "parentName": "크루셜 어썰트",
-   "members": [
-    {
-     "skillId": "4141504",
-     "skillName": "크루셜 어썰트",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "night-lord",
-   "jobName": "나이트로드",
-   "parent": "4141505",
-   "parentName": "쉐도우 리츄얼",
-   "members": [
-    {
-     "skillId": "4141506",
-     "skillName": "쉐도우 리츄얼",
-     "show": false
     }
    ]
   },
@@ -16394,55 +15875,6 @@
   {
    "job": "night-walker",
    "jobName": "나이트워커",
-   "parent": "14141500",
-   "parentName": "사일런스",
-   "members": [
-    {
-     "skillId": "14141501",
-     "skillName": "사일런스",
-     "show": false
-    },
-    {
-     "skillId": "14141502",
-     "skillName": "사일런스",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "night-walker",
-   "jobName": "나이트워커",
-   "parent": "14141503",
-   "parentName": "스티지언 커맨드",
-   "members": [
-    {
-     "skillId": "14141504",
-     "skillName": "스티지언 커맨드",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "night-walker",
-   "jobName": "나이트워커",
-   "parent": "14141505",
-   "parentName": "싱귤래러티 스로우",
-   "members": [
-    {
-     "skillId": "14141506",
-     "skillName": "싱귤래러티 스로우",
-     "show": false
-    },
-    {
-     "skillId": "14141507",
-     "skillName": "싱귤래러티 스로우",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "night-walker",
-   "jobName": "나이트워커",
    "parent": "14141000",
    "parentName": "퀸터플 스로우 VI",
    "members": [
@@ -16469,60 +15901,6 @@
   {
    "job": "paladin",
    "jobName": "팔라딘",
-   "parent": "1241500",
-   "parentName": "세이크리드 바스티온",
-   "members": [
-    {
-     "skillId": "1241501",
-     "skillName": "세이크리드 바스티온",
-     "show": false
-    },
-    {
-     "skillId": "1241502",
-     "skillName": "세이크리드 바스티온",
-     "show": false
-    },
-    {
-     "skillId": "1241503",
-     "skillName": "세이크리드 바스티온",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "paladin",
-   "jobName": "팔라딘",
-   "parent": "1241504",
-   "parentName": "도미누스 오브리온",
-   "members": [
-    {
-     "skillId": "1241505",
-     "skillName": "도미누스 오브리온",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "paladin",
-   "jobName": "팔라딘",
-   "parent": "1241506",
-   "parentName": "디바인 컨버전스",
-   "members": [
-    {
-     "skillId": "1241507",
-     "skillName": "디바인 컨버전스",
-     "show": false
-    },
-    {
-     "skillId": "1241508",
-     "skillName": "디바인 컨버전스",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "paladin",
-   "jobName": "팔라딘",
    "parent": "1241003",
    "parentName": "디바인 차지 VI",
    "members": [
@@ -16536,34 +15914,6 @@
   {
    "job": "pathfinder",
    "jobName": "패스파인더",
-   "parent": "3341500",
-   "parentName": "포세이큰 렐릭",
-   "members": [
-    {
-     "skillId": "3341501",
-     "skillName": "포세이큰 렐릭",
-     "show": false
-    },
-    {
-     "skillId": "3341502",
-     "skillName": "포세이큰 렐릭",
-     "show": false
-    },
-    {
-     "skillId": "3341503",
-     "skillName": "포세이큰 렐릭",
-     "show": false
-    },
-    {
-     "skillId": "3341504",
-     "skillName": "포세이큰 렐릭",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "pathfinder",
-   "jobName": "패스파인더",
    "parent": "3341506",
    "parentName": "마테리얼 버스트",
    "members": [
@@ -16571,11 +15921,6 @@
      "skillId": "3341507",
      "skillName": "에인션트 버스트",
      "show": true
-    },
-    {
-     "skillId": "3341508",
-     "skillName": "에인션트 버스트",
-     "show": false
     }
    ]
   },
@@ -16641,64 +15986,6 @@
   {
    "job": "phantom",
    "jobName": "팬텀",
-   "parent": "24141500",
-   "parentName": "디파잉 페이트",
-   "members": [
-    {
-     "skillId": "24141501",
-     "skillName": "디파잉 페이트",
-     "show": false
-    },
-    {
-     "skillId": "24141502",
-     "skillName": "디파잉 페이트",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "phantom",
-   "jobName": "팬텀",
-   "parent": "24141503",
-   "parentName": "문리트 세레나데",
-   "members": [
-    {
-     "skillId": "24141504",
-     "skillName": "문리트 세레나데",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "phantom",
-   "jobName": "팬텀",
-   "parent": "24141505",
-   "parentName": "플레슈 르투르",
-   "members": [
-    {
-     "skillId": "24141506",
-     "skillName": "플레슈 르투르",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "phantom",
-   "jobName": "팬텀",
-   "parent": "24140004",
-   "parentName": "느와르 카르트 VI",
-   "members": [
-    {
-     "skillId": "24141005",
-     "skillName": "느와르 카르트 VI - 반전 카드",
-     "show": true,
-     "note": "설명 없음: 아이콘만 다름"
-    }
-   ]
-  },
-  {
-   "job": "phantom",
-   "jobName": "팬텀",
    "parent": "24141001",
    "parentName": "얼티밋 드라이브 VI",
    "members": [
@@ -16706,47 +15993,6 @@
      "skillId": "24141002",
      "skillName": "얼티밋 드라이브 : 포츈 VI",
      "show": true
-    }
-   ]
-  },
-  {
-   "job": "shadower",
-   "jobName": "섀도어",
-   "parent": "4241500",
-   "parentName": "일도양단",
-   "members": [
-    {
-     "skillId": "4241501",
-     "skillName": "일도양단",
-     "show": false
-    },
-    {
-     "skillId": "4241502",
-     "skillName": "일도양단",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "shadower",
-   "jobName": "섀도어",
-   "parent": "4241503",
-   "parentName": "어센틱 다크니스",
-   "members": [
-    {
-     "skillId": "4241504",
-     "skillName": "어센틱 다크니스",
-     "show": false
-    },
-    {
-     "skillId": "4241505",
-     "skillName": "어센틱 다크니스",
-     "show": false
-    },
-    {
-     "skillId": "4241506",
-     "skillName": "어센틱 다크니스",
-     "show": false
     }
    ]
   },
@@ -16765,11 +16011,6 @@
      "skillId": "4241509",
      "skillName": "분쇄 : 멸",
      "show": true
-    },
-    {
-     "skillId": "4241510",
-     "skillName": "분쇄 : 멸",
-     "show": false
     }
    ]
   },
@@ -16815,19 +16056,6 @@
   {
    "job": "soul-master",
    "jobName": "소울마스터",
-   "parent": "11141500",
-   "parentName": "아스트랄 블리츠",
-   "members": [
-    {
-     "skillId": "11141502",
-     "skillName": "아스트랄 블리츠",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "soul-master",
-   "jobName": "소울마스터",
    "parent": "11141503",
    "parentName": "토탈리티",
    "members": [
@@ -16841,19 +16069,6 @@
   {
    "job": "soul-master",
    "jobName": "소울마스터",
-   "parent": "11141505",
-   "parentName": "셀레스티얼 클리브",
-   "members": [
-    {
-     "skillId": "11141506",
-     "skillName": "셀레스티얼 클리브",
-     "show": true
-    }
-   ]
-  },
-  {
-   "job": "soul-master",
-   "jobName": "소울마스터",
    "parent": "11141200",
    "parentName": "솔라 슬래시 VI",
    "members": [
@@ -16861,32 +16076,6 @@
      "skillId": "11141100",
      "skillName": "루나 디바이드 VI",
      "show": true
-    }
-   ]
-  },
-  {
-   "job": "striker",
-   "jobName": "스트라이커",
-   "parent": "15141500",
-   "parentName": "뇌명벽해파",
-   "members": [
-    {
-     "skillId": "15141501",
-     "skillName": "뇌명벽해파",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "striker",
-   "jobName": "스트라이커",
-   "parent": "15141502",
-   "parentName": "질도섬멸",
-   "members": [
-    {
-     "skillId": "15141503",
-     "skillName": "질도섬멸",
-     "show": false
     }
    ]
   },
@@ -16926,88 +16115,6 @@
      "skillId": "15140010",
      "skillName": "해신강체",
      "show": true
-    }
-   ]
-  },
-  {
-   "job": "striker",
-   "jobName": "스트라이커",
-   "parent": "15141003",
-   "parentName": "벽력 VI",
-   "members": [
-    {
-     "skillId": "15141004",
-     "skillName": "벽력 VI",
-     "show": true
-    }
-   ]
-  },
-  {
-   "job": "viper",
-   "jobName": "바이퍼",
-   "parent": "5141500",
-   "parentName": "리버레이트 넵투누스",
-   "members": [
-    {
-     "skillId": "5141501",
-     "skillName": "리버레이트 넵투누스",
-     "show": false
-    },
-    {
-     "skillId": "5141502",
-     "skillName": "리버레이트 넵투누스",
-     "show": false
-    },
-    {
-     "skillId": "5141503",
-     "skillName": "리버레이트 넵투누스",
-     "show": false
-    },
-    {
-     "skillId": "5141504",
-     "skillName": "리버레이트 넵투누스",
-     "show": false
-    },
-    {
-     "skillId": "5141505",
-     "skillName": "리버레이트 넵투누스",
-     "show": false
-    },
-    {
-     "skillId": "5141506",
-     "skillName": "리버레이트 넵투누스",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "viper",
-   "jobName": "바이퍼",
-   "parent": "5141507",
-   "parentName": "헤이메이커",
-   "members": [
-    {
-     "skillId": "5141508",
-     "skillName": "헤이메이커",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "viper",
-   "jobName": "바이퍼",
-   "parent": "5141509",
-   "parentName": "넵투누스 어드밴트",
-   "members": [
-    {
-     "skillId": "5141510",
-     "skillName": "넵투누스 어드밴트",
-     "show": false
-    },
-    {
-     "skillId": "5141511",
-     "skillName": "넵투누스 어드밴트",
-     "show": false
     }
    ]
   },
@@ -17065,153 +16172,28 @@
    ]
   },
   {
-   "job": "wild-hunter",
-   "jobName": "와일드헌터",
-   "parent": "33141500",
-   "parentName": "링크드 임팩트",
-   "members": [
-    {
-     "skillId": "33141501",
-     "skillName": "링크드 임팩트",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "wild-hunter",
-   "jobName": "와일드헌터",
-   "parent": "33141502",
-   "parentName": "레조넌스 : 와일드 피어스",
-   "members": [
-    {
-     "skillId": "33141503",
-     "skillName": "레조넌스 : 와일드 피어스",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "wild-hunter",
-   "jobName": "와일드헌터",
-   "parent": "33141504",
-   "parentName": "기어 스톰",
-   "members": [
-    {
-     "skillId": "33141505",
-     "skillName": "기어 스톰",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "wind-breaker",
-   "jobName": "윈드브레이커",
-   "parent": "13141500",
-   "parentName": "미스트랄 스프링",
-   "members": [
-    {
-     "skillId": "13141501",
-     "skillName": "미스트랄 스프링",
-     "show": false
-    },
-    {
-     "skillId": "13141502",
-     "skillName": "미스트랄 스프링",
-     "show": false
-    },
-    {
-     "skillId": "13141503",
-     "skillName": "미스트랄 스프링",
-     "show": false
-    },
-    {
-     "skillId": "13141504",
-     "skillName": "미스트랄 스프링",
-     "show": false
-    },
-    {
-     "skillId": "13141505",
-     "skillName": "미스트랄 스프링",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "wind-breaker",
-   "jobName": "윈드브레이커",
-   "parent": "13141506",
-   "parentName": "엘리멘트 템페스트",
-   "members": [
-    {
-     "skillId": "13141507",
-     "skillName": "엘리멘트 템페스트",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "wind-breaker",
-   "jobName": "윈드브레이커",
-   "parent": "13141508",
-   "parentName": "실프스 브레스",
-   "members": [
-    {
-     "skillId": "13141509",
-     "skillName": "실프스 브레스",
-     "show": false
-    }
-   ]
-  },
-  {
    "job": "xenon",
    "jobName": "제논",
    "parent": "36141500",
    "parentName": "아티피셜 에볼루션",
    "members": [
     {
-     "skillId": "36141501",
-     "skillName": "아티피셜 에볼루션",
-     "show": false
-    },
-    {
      "skillId": "36141502",
      "skillName": "에비에이션 리버티",
      "show": true
-    },
-    {
-     "skillId": "36141503",
-     "skillName": "아티피셜 에볼루션",
-     "show": false
     }
    ]
   },
   {
    "job": "xenon",
    "jobName": "제논",
-   "parent": "36141504",
-   "parentName": "네오테릭 트라이스",
+   "parent": "36141002",
+   "parentName": "퍼지롭 매스커레이드 VI : 폭격",
+   "promoted": true,
    "members": [
     {
-     "skillId": "36141505",
-     "skillName": "네오테릭 트라이스",
-     "show": false
-    },
-    {
-     "skillId": "36141506",
-     "skillName": "네오테릭 트라이스",
-     "show": false
-    }
-   ]
-  },
-  {
-   "job": "xenon",
-   "jobName": "제논",
-   "parent": "36141000",
-   "parentName": "퍼지롭 매스커레이드 VI : 저격",
-   "members": [
-    {
-     "skillId": "36141002",
-     "skillName": "퍼지롭 매스커레이드 VI : 폭격",
+     "skillId": "36141003",
+     "skillName": "퍼지롭 매스커레이드 VI : 포화",
      "show": true
     }
    ]
@@ -17226,139 +16208,2816 @@
      "skillId": "36141001",
      "skillName": "퍼지롭 매스커레이드 VI : 처형",
      "show": true
-    },
-    {
-     "skillId": "36141003",
-     "skillName": "퍼지롭 매스커레이드 VI : 포화",
-     "show": true
     }
    ]
   },
   {
-   "job": "xenon",
-   "jobName": "제논",
-   "parent": "36141009",
-   "parentName": "로켓 시스템 VI",
+   "job": "hero",
+   "jobName": "히어로",
+   "parent": "1121008",
+   "parentName": "레이징 블로우",
    "members": [
     {
-     "skillId": "36141011",
-     "skillName": "로켓 시스템 VI",
+     "skillId": "1120017",
+     "skillName": "레이징 블로우",
      "show": true,
-     "note": "설명 없음: 아이콘만 다름"
+     "variant": true
     }
    ]
   },
   {
-   "job": "xenon",
-   "jobName": "제논",
-   "parent": "36141014",
-   "parentName": "블레이드 댄싱 VI",
+   "job": "paladin",
+   "jobName": "팔라딘",
+   "parent": "1221054",
+   "parentName": "새크로생티티",
    "members": [
     {
-     "skillId": "36140015",
-     "skillName": "블레이드 댄싱 VI",
-     "show": true
+     "skillId": "1221055",
+     "skillName": "새크로생티티",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "dark-knight",
+   "jobName": "다크나이트",
+   "parent": "1310018",
+   "parentName": "비홀더 쇼크 ll",
+   "members": [
+    {
+     "skillId": "1311019",
+     "skillName": "비홀더 쇼크 ll",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "arch-mage-fire-poison",
+   "jobName": "아크메이지(불,독)",
+   "parent": "2121007",
+   "parentName": "메테오",
+   "members": [
+    {
+     "skillId": "2120013",
+     "skillName": "메테오",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "arch-mage-ice-lightning",
+   "jobName": "아크메이지(썬,콜)",
+   "parent": "2221007",
+   "parentName": "블리자드",
+   "members": [
+    {
+     "skillId": "2220014",
+     "skillName": "블리자드",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "bishop",
+   "jobName": "비숍",
+   "parent": "2321052",
+   "parentName": "헤븐즈 도어",
+   "members": [
+    {
+     "skillId": "2321055",
+     "skillName": "헤븐즈 도어",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "marksman",
+   "jobName": "신궁",
+   "parent": "3001007",
+   "parentName": "더블 점프",
+   "members": [
+    {
+     "skillId": "3000008",
+     "skillName": "더블 점프",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "3000009",
+     "skillName": "더블 점프",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "3000010",
+     "skillName": "더블 점프",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "marksman",
+   "jobName": "신궁",
+   "parent": "3220020",
+   "parentName": "피어싱 ll",
+   "members": [
+    {
+     "skillId": "3221027",
+     "skillName": "피어싱 ll",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "pathfinder",
+   "jobName": "패스파인더",
+   "parent": "3301003",
+   "parentName": "카디널 블래스트",
+   "members": [
+    {
+     "skillId": "3301012",
+     "skillName": "카디널 블래스트",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "shadower",
+   "jobName": "섀도어",
+   "parent": "4001014",
+   "parentName": "플래시 점프",
+   "members": [
+    {
+     "skillId": "4001011",
+     "skillName": "플래시 점프",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "night-lord",
+   "jobName": "나이트로드",
+   "parent": "4121017",
+   "parentName": "쇼다운 챌린지",
+   "members": [
+    {
+     "skillId": "4121021",
+     "skillName": "쇼다운 챌린지",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "shadower",
+   "jobName": "섀도어",
+   "parent": "4211006",
+   "parentName": "메소 익스플로젼",
+   "members": [
+    {
+     "skillId": "4210014",
+     "skillName": "메소 익스플로젼",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "dual-blader",
+   "jobName": "듀얼블레이더",
+   "parent": "4300008",
+   "parentName": "샤프 슬래시 강화",
+   "members": [
+    {
+     "skillId": "4301007",
+     "skillName": "샤프 슬래시 강화",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "dual-blader",
+   "jobName": "듀얼블레이더",
+   "parent": "4320008",
+   "parentName": "슬래시 스톰 강화",
+   "members": [
+    {
+     "skillId": "4321007",
+     "skillName": "슬래시 스톰 강화",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "viper",
+   "jobName": "바이퍼",
+   "parent": "5100018",
+   "parentName": "씨 서펜트 버스트",
+   "members": [
+    {
+     "skillId": "5101019",
+     "skillName": "씨 서펜트 버스트",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "captain",
+   "jobName": "캡틴",
+   "parent": "5201011",
+   "parentName": "윙즈",
+   "members": [
+    {
+     "skillId": "5201005",
+     "skillName": "윙즈",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "wind-breaker",
+   "jobName": "윈드브레이커",
+   "parent": "10001254",
+   "parentName": "엘리멘탈 쉬프트",
+   "members": [
+    {
+     "skillId": "10001253",
+     "skillName": "엘리멘탈 쉬프트",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "flame-wizard",
+   "jobName": "플레임위자드",
+   "parent": "12001020",
+   "parentName": "오비탈 플레임",
+   "members": [
+    {
+     "skillId": "12000026",
+     "skillName": "오비탈 플레임",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "flame-wizard",
+   "jobName": "플레임위자드",
+   "parent": "12001028",
+   "parentName": "파이어워크",
+   "members": [
+    {
+     "skillId": "12001027",
+     "skillName": "파이어워크",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "flame-wizard",
+   "jobName": "플레임위자드",
+   "parent": "12100020",
+   "parentName": "오비탈 플레임 II",
+   "members": [
+    {
+     "skillId": "12100028",
+     "skillName": "오비탈 플레임 II",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "flame-wizard",
+   "jobName": "플레임위자드",
+   "parent": "12110020",
+   "parentName": "오비탈 플레임 III",
+   "members": [
+    {
+     "skillId": "12110028",
+     "skillName": "오비탈 플레임 III",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "12110030",
+     "skillName": "오비탈 플레임 III",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "flame-wizard",
+   "jobName": "플레임위자드",
+   "parent": "12120006",
+   "parentName": "오비탈 플레임 IV",
+   "members": [
+    {
+     "skillId": "12120017",
+     "skillName": "오비탈 플레임 IV",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "12120018",
+     "skillName": "오비탈 플레임 IV",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "12120020",
+     "skillName": "오비탈 플레임 IV",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "flame-wizard",
+   "jobName": "플레임위자드",
+   "parent": "12121001",
+   "parentName": "블레이징 익스팅션",
+   "members": [
+    {
+     "skillId": "12120011",
+     "skillName": "블레이징 익스팅션",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "12121025",
+     "skillName": "블레이징 익스팅션",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "flame-wizard",
+   "jobName": "플레임위자드",
+   "parent": "12121002",
+   "parentName": "인페르노라이즈",
+   "members": [
+    {
+     "skillId": "12120023",
+     "skillName": "인페르노라이즈",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "wind-breaker",
+   "jobName": "윈드브레이커",
+   "parent": "13101022",
+   "parentName": "트라이플링 윔 I",
+   "members": [
+    {
+     "skillId": "13100027",
+     "skillName": "트라이플링 윔 I",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "wind-breaker",
+   "jobName": "윈드브레이커",
+   "parent": "13110022",
+   "parentName": "트라이플링 윔 II",
+   "members": [
+    {
+     "skillId": "13110027",
+     "skillName": "트라이플링 윔 II",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "wind-breaker",
+   "jobName": "윈드브레이커",
+   "parent": "13120003",
+   "parentName": "트라이플링 윔 III",
+   "members": [
+    {
+     "skillId": "13120010",
+     "skillName": "트라이플링 윔 III",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "wind-breaker",
+   "jobName": "윈드브레이커",
+   "parent": "13141001",
+   "parentName": "트라이플링 윔 VI",
+   "members": [
+    {
+     "skillId": "13141002",
+     "skillName": "트라이플링 윔 VI",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "night-walker",
+   "jobName": "나이트워커",
+   "parent": "14121003",
+   "parentName": "다크니스 오멘",
+   "members": [
+    {
+     "skillId": "14121012",
+     "skillName": "다크니스 오멘",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "evan",
+   "jobName": "에반",
+   "parent": "22111012",
+   "parentName": "드래곤 스위프트",
+   "members": [
+    {
+     "skillId": "22110022",
+     "skillName": "드래곤 스위프트",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "22110023",
+     "skillName": "드래곤 스위프트",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "evan",
+   "jobName": "에반",
+   "parent": "22110014",
+   "parentName": "스위프트 오브 윈드",
+   "members": [
+    {
+     "skillId": "22110024",
+     "skillName": "스위프트 오브 윈드",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "22110025",
+     "skillName": "스위프트 오브 윈드",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "evan",
+   "jobName": "에반",
+   "parent": "22141012",
+   "parentName": "드래곤 다이브",
+   "members": [
+    {
+     "skillId": "22140022",
+     "skillName": "드래곤 다이브",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "evan",
+   "jobName": "에반",
+   "parent": "22140014",
+   "parentName": "스위프트 오브 썬더",
+   "members": [
+    {
+     "skillId": "22140023",
+     "skillName": "스위프트 오브 썬더",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "mercedes",
+   "jobName": "메르세데스",
+   "parent": "23101001",
+   "parentName": "차지 드라이브",
+   "members": [
+    {
+     "skillId": "23101007",
+     "skillName": "차지 드라이브",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "mercedes",
+   "jobName": "메르세데스",
+   "parent": "23111008",
+   "parentName": "엘리멘탈 나이트",
+   "members": [
+    {
+     "skillId": "23111010",
+     "skillName": "엘리멘탈 나이트",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "23111011",
+     "skillName": "엘리멘탈 나이트",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "mercedes",
+   "jobName": "메르세데스",
+   "parent": "23121014",
+   "parentName": "스피릿 이스케이프",
+   "members": [
+    {
+     "skillId": "23121015",
+     "skillName": "스피릿 이스케이프",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "phantom",
+   "jobName": "팬텀",
+   "parent": "24121003",
+   "parentName": "트와일라이트",
+   "members": [
+    {
+     "skillId": "24121010",
+     "skillName": "트와일라이트",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "phantom",
+   "jobName": "팬텀",
+   "parent": "24121052",
+   "parentName": "로즈 카르트 피날레",
+   "members": [
+    {
+     "skillId": "24120055",
+     "skillName": "로즈 카르트 피날레",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "luminous",
+   "jobName": "루미너스",
+   "parent": "27121113",
+   "parentName": "트와일라잇 노바",
+   "members": [
+    {
+     "skillId": "27121214",
+     "skillName": "트와일라잇 노바",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "27121315",
+     "skillName": "트와일라잇 노바",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "demon-avenger",
+   "jobName": "데몬어벤져",
+   "parent": "31011000",
+   "parentName": "익시드 : 더블 슬래시",
+   "members": [
+    {
+     "skillId": "31011004",
+     "skillName": "익시드 : 더블 슬래시",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "31011005",
+     "skillName": "익시드 : 더블 슬래시",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "31011006",
+     "skillName": "익시드 : 더블 슬래시",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "31011007",
+     "skillName": "익시드 : 더블 슬래시",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "demon-slayer",
+   "jobName": "데몬슬레이어",
+   "parent": "31121000",
+   "parentName": "데몬 익스플로젼",
+   "members": [
+    {
+     "skillId": "31121010",
+     "skillName": "데몬 익스플로젼",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "demon-avenger",
+   "jobName": "데몬어벤져",
+   "parent": "31221000",
+   "parentName": "익시드 : 엑스큐션",
+   "members": [
+    {
+     "skillId": "31221009",
+     "skillName": "익시드 : 엑스큐션",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "31221010",
+     "skillName": "익시드 : 엑스큐션",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "31221011",
+     "skillName": "익시드 : 엑스큐션",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "31221012",
+     "skillName": "익시드 : 엑스큐션",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "demon-avenger",
+   "jobName": "데몬어벤져",
+   "parent": "31221001",
+   "parentName": "실드 체이싱",
+   "members": [
+    {
+     "skillId": "31221014",
+     "skillName": "실드 체이싱",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "battle-mage",
+   "jobName": "배틀메이지",
+   "parent": "32121004",
+   "parentName": "다크 제네시스",
+   "members": [
+    {
+     "skillId": "32121011",
+     "skillName": "다크 제네시스",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "kaiser",
+   "jobName": "카이저",
+   "parent": "61001000",
+   "parentName": "드래곤슬래시",
+   "members": [
+    {
+     "skillId": "61001004",
+     "skillName": "드래곤슬래시",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "61001005",
+     "skillName": "드래곤슬래시",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "kaiser",
+   "jobName": "카이저",
+   "parent": "61111002",
+   "parentName": "페트리파이드",
+   "members": [
+    {
+     "skillId": "61111220",
+     "skillName": "페트리파이드",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "kaiser",
+   "jobName": "카이저",
+   "parent": "61121100",
+   "parentName": "기가 슬래셔",
+   "members": [
+    {
+     "skillId": "61121201",
+     "skillName": "기가 슬래셔",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "kaiser",
+   "jobName": "카이저",
+   "parent": "61121102",
+   "parentName": "블루 스트릭",
+   "members": [
+    {
+     "skillId": "61121203",
+     "skillName": "블루 스트릭",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "kaiser",
+   "jobName": "카이저",
+   "parent": "61121105",
+   "parentName": "인퍼널 브레스",
+   "members": [
+    {
+     "skillId": "61120018",
+     "skillName": "인퍼널 브레스",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "61121222",
+     "skillName": "인퍼널 브레스",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "kaiser",
+   "jobName": "카이저",
+   "parent": "61120007",
+   "parentName": "어드밴스드 윌 오브 소드",
+   "members": [
+    {
+     "skillId": "61121217",
+     "skillName": "어드밴스드 윌 오브 소드",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "kaiser",
+   "jobName": "카이저",
+   "parent": "61141009",
+   "parentName": "인퍼널 브레스 VI",
+   "members": [
+    {
+     "skillId": "61141010",
+     "skillName": "인퍼널 브레스 VI",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "kaiser",
+   "jobName": "카이저",
+   "parent": "61141013",
+   "parentName": "페트리파이드 VI",
+   "members": [
+    {
+     "skillId": "61141014",
+     "skillName": "페트리파이드 VI",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "kain",
+   "jobName": "카인",
+   "parent": "63100002",
+   "parentName": "스트라이크 애로우 II",
+   "members": [
+    {
+     "skillId": "63101003",
+     "skillName": "스트라이크 애로우 II",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "kain",
+   "jobName": "카인",
+   "parent": "63110001",
+   "parentName": "스트라이크 애로우 III",
+   "members": [
+    {
+     "skillId": "63111002",
+     "skillName": "스트라이크 애로우 III",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "kain",
+   "jobName": "카인",
+   "parent": "63140107",
+   "parentName": "[발현] 스트라이크 애로우 VI",
+   "members": [
+    {
+     "skillId": "63140512",
+     "skillName": "[발현] 스트라이크 애로우 VI",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "kain",
+   "jobName": "카인",
+   "parent": "63141024",
+   "parentName": "[처형] 팬텀 블레이드 VI",
+   "members": [
+    {
+     "skillId": "63140516",
+     "skillName": "[처형] 팬텀 블레이드 VI",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "kain",
+   "jobName": "카인",
+   "parent": "63141509",
+   "parentName": "[발현] 스트라이크 임팩트",
+   "members": [
+    {
+     "skillId": "63140511",
+     "skillName": "[발현] 스트라이크 임팩트",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "angelic-buster",
+   "jobName": "엔젤릭버스터",
+   "parent": "65111100",
+   "parentName": "소울 시커",
+   "members": [
+    {
+     "skillId": "65111007",
+     "skillName": "소울 시커",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "angelic-buster",
+   "jobName": "엔젤릭버스터",
+   "parent": "65141001",
+   "parentName": "소울 시커 VI",
+   "members": [
+    {
+     "skillId": "65141003",
+     "skillName": "소울 시커 VI",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "95001002",
+   "parentName": "대포",
+   "members": [
+    {
+     "skillId": "95001004",
+     "skillName": "대포",
+     "show": true,
+     "variant": true
     }
    ]
   },
   {
    "job": "zero",
    "jobName": "제로",
-   "parent": "101141500",
-   "parentName": "크로노 트리거",
+   "parent": "100000282",
+   "parentName": "듀얼 컴뱃",
    "members": [
     {
-     "skillId": "101141501",
-     "skillName": "크로노 트리거",
-     "show": false
-    },
-    {
-     "skillId": "101141502",
-     "skillName": "크로노 트리거",
-     "show": false
+     "skillId": "100001270",
+     "skillName": "듀얼 컴뱃",
+     "show": true,
+     "variant": true
     }
    ]
   },
   {
    "job": "zero",
    "jobName": "제로",
-   "parent": "101141503",
-   "parentName": "바이템포리스",
+   "parent": "101000101",
+   "parentName": "어드밴스드 파워 스텀프",
    "members": [
     {
-     "skillId": "101141504",
-     "skillName": "바이템포리스",
-     "show": false
-    },
-    {
-     "skillId": "101141505",
-     "skillName": "바이템포리스",
-     "show": false
+     "skillId": "101000102",
+     "skillName": "어드밴스드 파워 스텀프",
+     "show": true,
+     "variant": true
     }
    ]
   },
   {
    "job": "zero",
    "jobName": "제로",
-   "parent": "101141506",
-   "parentName": "타임 어소리티",
+   "parent": "101000201",
+   "parentName": "쉐도우 스트라이크",
    "members": [
     {
-     "skillId": "101141507",
-     "skillName": "타임 어소리티",
-     "show": false
+     "skillId": "101000202",
+     "skillName": "쉐도우 스트라이크",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "zero",
+   "jobName": "제로",
+   "parent": "101100201",
+   "parentName": "어드밴스드 스핀 커터",
+   "members": [
+    {
+     "skillId": "101100202",
+     "skillName": "어드밴스드 스핀 커터",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "zero",
+   "jobName": "제로",
+   "parent": "101110102",
+   "parentName": "어드밴스드 휠 윈드",
+   "members": [
+    {
+     "skillId": "101110104",
+     "skillName": "어드밴스드 휠 윈드",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "zero",
+   "jobName": "제로",
+   "parent": "101110200",
+   "parentName": "어드밴스드 롤링 커브",
+   "members": [
+    {
+     "skillId": "101110201",
+     "skillName": "어드밴스드 롤링 커브",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "zero",
+   "jobName": "제로",
+   "parent": "101110203",
+   "parentName": "어드밴스드 롤링 어썰터",
+   "members": [
+    {
+     "skillId": "101110204",
+     "skillName": "어드밴스드 롤링 어썰터",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "zero",
+   "jobName": "제로",
+   "parent": "101120100",
+   "parentName": "점핑 크래시",
+   "members": [
+    {
+     "skillId": "101120101",
+     "skillName": "점핑 크래시",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "zero",
+   "jobName": "제로",
+   "parent": "101120102",
+   "parentName": "어스 브레이크",
+   "members": [
+    {
+     "skillId": "101120103",
+     "skillName": "어스 브레이크",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "zero",
+   "jobName": "제로",
+   "parent": "101120104",
+   "parentName": "어드밴스드 어스 브레이크",
+   "members": [
+    {
+     "skillId": "101120105",
+     "skillName": "어드밴스드 어스 브레이크",
+     "show": true,
+     "variant": true
     },
     {
-     "skillId": "101141508",
-     "skillName": "타임 어소리티",
-     "show": false
+     "skillId": "101120106",
+     "skillName": "어드밴스드 어스 브레이크",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "zero",
+   "jobName": "제로",
+   "parent": "101120204",
+   "parentName": "어드밴스드 스톰 브레이크",
+   "members": [
+    {
+     "skillId": "101120206",
+     "skillName": "어드밴스드 스톰 브레이크",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "zero",
+   "jobName": "제로",
+   "parent": "101141024",
+   "parentName": "스핀 커터 VI",
+   "members": [
+    {
+     "skillId": "101141025",
+     "skillName": "스핀 커터 VI",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "zero",
+   "jobName": "제로",
+   "parent": "101141027",
+   "parentName": "파워 스텀프 VI",
+   "members": [
+    {
+     "skillId": "101141028",
+     "skillName": "파워 스텀프 VI",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "zero",
+   "jobName": "제로",
+   "parent": "101141031",
+   "parentName": "쉐도우 스트라이크 VI",
+   "members": [
+    {
+     "skillId": "101141032",
+     "skillName": "쉐도우 스트라이크 VI",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "131001000",
+   "parentName": "핑크빈 어택",
+   "members": [
+    {
+     "skillId": "131001001",
+     "skillName": "핑크빈 어택",
+     "show": true,
+     "variant": true
     },
     {
-     "skillId": "101141509",
-     "skillName": "타임 어소리티",
-     "show": true
+     "skillId": "131001101",
+     "skillName": "핑크빈 어택",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "131001002",
+     "skillName": "핑크빈 어택",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "131001102",
+     "skillName": "핑크빈 어택",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "131001003",
+     "skillName": "핑크빈 어택",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "131001103",
+     "skillName": "핑크빈 어택",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "illium",
+   "jobName": "일리움",
+   "parent": "152001004",
+   "parentName": "크리스탈 포탈",
+   "members": [
+    {
+     "skillId": "152001005",
+     "skillName": "크리스탈 포탈",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "khali",
+   "jobName": "칼리",
+   "parent": "154141003",
+   "parentName": "보이드 러쉬 VI",
+   "members": [
+    {
+     "skillId": "154141004",
+     "skillName": "보이드 러쉬 VI",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "lethe",
+   "jobName": "레테",
+   "parent": "192120002",
+   "parentName": "임펠",
+   "members": [
+    {
+     "skillId": "192121003",
+     "skillName": "임펠",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "400011001",
+   "parentName": "소드 오브 버닝 소울",
+   "members": [
+    {
+     "skillId": "400011002",
+     "skillName": "소드 오브 버닝 소울",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "400011005",
+   "parentName": "셀레스티얼 댄스",
+   "members": [
+    {
+     "skillId": "400011022",
+     "skillName": "셀레스티얼 댄스",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "400011023",
+     "skillName": "셀레스티얼 댄스",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "400011038",
+   "parentName": "블러드 피스트",
+   "members": [
+    {
+     "skillId": "400011183",
+     "skillName": "블러드 피스트",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "400011098",
+   "parentName": "쉐도우 플래시",
+   "members": [
+    {
+     "skillId": "400011100",
+     "skillName": "쉐도우 플래시",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "400011157",
+   "parentName": "망혼검 절기 : 심검",
+   "members": [
+    {
+     "skillId": "400011154",
+     "skillName": "망혼검 절기 : 심검",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "400031007",
+   "parentName": "엘리멘탈 고스트",
+   "members": [
+    {
+     "skillId": "400031011",
+     "skillName": "엘리멘탈 고스트",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "400041009",
+   "parentName": "조커",
+   "members": [
+    {
+     "skillId": "400041011",
+     "skillName": "조커",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "400041012",
+     "skillName": "조커",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "400041013",
+     "skillName": "조커",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "400041014",
+     "skillName": "조커",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "400041015",
+     "skillName": "조커",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "400041025",
+   "parentName": "절개",
+   "members": [
+    {
+     "skillId": "400041027",
+     "skillName": "절개",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "400051007",
+   "parentName": "신뇌합일",
+   "members": [
+    {
+     "skillId": "400051013",
+     "skillName": "신뇌합일",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "500001016",
+   "parentName": "블리츠 버스트",
+   "members": [
+    {
+     "skillId": "500001018",
+     "skillName": "블리츠 버스트",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "500001020",
+     "skillName": "블리츠 버스트",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "500001024",
+   "parentName": "이볼브 VI",
+   "members": [
+    {
+     "skillId": "500001026",
+     "skillName": "이볼브 VI",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "500001028",
+     "skillName": "이볼브 VI",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "500001039",
+   "parentName": "시그너스 팔랑크스 VI",
+   "members": [
+    {
+     "skillId": "500001040",
+     "skillName": "시그너스 팔랑크스 VI",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "500001041",
+     "skillName": "시그너스 팔랑크스 VI",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "500001042",
+     "skillName": "시그너스 팔랑크스 VI",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "500001043",
+     "skillName": "시그너스 팔랑크스 VI",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "500001044",
+     "skillName": "시그너스 팔랑크스 VI",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "500001045",
+   "parentName": "프리드의 가호 VI",
+   "members": [
+    {
+     "skillId": "500001047",
+     "skillName": "프리드의 가호 VI",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "500001050",
+     "skillName": "프리드의 가호 VI",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "500001053",
+     "skillName": "프리드의 가호 VI",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "500001056",
+     "skillName": "프리드의 가호 VI",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "500001059",
+     "skillName": "프리드의 가호 VI",
+     "show": true,
+     "variant": true
+    },
+    {
+     "skillId": "500001062",
+     "skillName": "프리드의 가호 VI",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "500061010",
+   "parentName": "라이트 오브 커리지",
+   "members": [
+    {
+     "skillId": "500061011",
+     "skillName": "라이트 오브 커리지",
+     "show": true,
+     "variant": true
+    }
+   ]
+  },
+  {
+   "job": "",
+   "jobName": "",
+   "parent": "500061046",
+   "parentName": "엘리멘탈 고스트",
+   "members": [
+    {
+     "skillId": "500061049",
+     "skillName": "엘리멘탈 고스트",
+     "show": true,
+     "variant": true
     }
    ]
   }
  ],
+ "dummies": [
+  "1001011",
+  "1121055",
+  "1141001",
+  "1140010",
+  "1141007",
+  "1141501",
+  "1141504",
+  "1210019",
+  "1221020",
+  "1221023",
+  "1241002",
+  "1241006",
+  "1241011",
+  "1241010",
+  "1241501",
+  "1241502",
+  "1241503",
+  "1241505",
+  "1241507",
+  "1241508",
+  "1320019",
+  "1321025",
+  "1321026",
+  "1341005",
+  "1341009",
+  "1341501",
+  "1341503",
+  "1341506",
+  "2001012",
+  "2100010",
+  "2111014",
+  "2110018",
+  "2141001",
+  "2141002",
+  "2140008",
+  "2141015",
+  "2140018",
+  "2140013",
+  "2141011",
+  "2141016",
+  "2141503",
+  "2141501",
+  "2141502",
+  "2141505",
+  "2141507",
+  "2141508",
+  "2141509",
+  "2141510",
+  "2241001",
+  "2241004",
+  "2241010",
+  "2241503",
+  "2241501",
+  "2241504",
+  "2241506",
+  "2311017",
+  "2310013",
+  "2341001",
+  "2341003",
+  "2341005",
+  "2341010",
+  "2341012",
+  "2341504",
+  "2341505",
+  "2341506",
+  "2341508",
+  "2341510",
+  "3011006",
+  "3011007",
+  "3011008",
+  "3100010",
+  "3111016",
+  "3111018",
+  "3141003",
+  "3140006",
+  "3141014",
+  "3141501",
+  "3141502",
+  "3141506",
+  "3221024",
+  "3221026",
+  "3241002",
+  "3241004",
+  "3241008",
+  "3241009",
+  "3241010",
+  "3241011",
+  "3241501",
+  "3241503",
+  "3241505",
+  "3301004",
+  "3301009",
+  "3311003",
+  "3311011",
+  "3311013",
+  "3321005",
+  "3321007",
+  "3321015",
+  "3321017",
+  "3321019",
+  "3321021",
+  "3321037",
+  "3321039",
+  "3341001",
+  "3341003",
+  "3341009",
+  "3341012",
+  "3341014",
+  "3341017",
+  "3341019",
+  "3341021",
+  "3341023",
+  "3341501",
+  "3341502",
+  "3341503",
+  "3341504",
+  "3341508",
+  "4101014",
+  "4100012",
+  "4121020",
+  "4120019",
+  "4141004",
+  "4141006",
+  "4140012",
+  "4141013",
+  "4141501",
+  "4141502",
+  "4141504",
+  "4141506",
+  "4140507",
+  "4221016",
+  "4220021",
+  "4241001",
+  "4241003",
+  "4241004",
+  "4241008",
+  "4241009",
+  "4240014",
+  "4241018",
+  "4241501",
+  "4241502",
+  "4241504",
+  "4241505",
+  "4241506",
+  "4241510",
+  "4331012",
+  "4361501",
+  "4361502",
+  "4361503",
+  "4361506",
+  "4360508",
+  "5111021",
+  "5110020",
+  "5111019",
+  "5121023",
+  "5121025",
+  "5121027",
+  "5120021",
+  "5141001",
+  "5141003",
+  "5140010",
+  "5141012",
+  "5141501",
+  "5141502",
+  "5141503",
+  "5141504",
+  "5141505",
+  "5141506",
+  "5141508",
+  "5141510",
+  "5141511",
+  "5201017",
+  "5211019",
+  "5211020",
+  "5211021",
+  "5221026",
+  "5221027",
+  "5221005",
+  "5241003",
+  "5241019",
+  "5241008",
+  "5241012",
+  "5241013",
+  "5241501",
+  "5241502",
+  "5241504",
+  "5241506",
+  "5241507",
+  "5241508",
+  "5311014",
+  "5311015",
+  "5310011",
+  "5341003",
+  "5341004",
+  "5341007",
+  "5341013",
+  "5341501",
+  "5341503",
+  "5341505",
+  "11001029",
+  "11101030",
+  "11101032",
+  "11101033",
+  "11110033",
+  "11120010",
+  "11141000",
+  "11141001",
+  "11141007",
+  "11141502",
+  "11141506",
+  "12101030",
+  "12111029",
+  "12120010",
+  "12120019",
+  "12120013",
+  "12120014",
+  "12141001",
+  "12141004",
+  "12141008",
+  "12141016",
+  "12141501",
+  "12141502",
+  "12141504",
+  "12141506",
+  "13001025",
+  "13001026",
+  "13141008",
+  "13141501",
+  "13141502",
+  "13141503",
+  "13141504",
+  "13141505",
+  "13141507",
+  "13141509",
+  "14000027",
+  "14000028",
+  "14000029",
+  "14001030",
+  "14001032",
+  "14001031",
+  "14101021",
+  "14101029",
+  "14111021",
+  "14121002",
+  "14121021",
+  "14120017",
+  "14120018",
+  "14120019",
+  "14120020",
+  "14120011",
+  "14121055",
+  "14121056",
+  "14141001",
+  "14141003",
+  "14141005",
+  "14141006",
+  "14141007",
+  "14141008",
+  "14141009",
+  "14141010",
+  "14141011",
+  "14141013",
+  "14141014",
+  "14141015",
+  "14141016",
+  "14141021",
+  "14141501",
+  "14141502",
+  "14141504",
+  "14141507",
+  "14141506",
+  "15101026",
+  "15101028",
+  "15141002",
+  "15141004",
+  "15141009",
+  "15141501",
+  "15141503",
+  "20001298",
+  "21121030",
+  "21121055",
+  "21121056",
+  "21141003",
+  "21141008",
+  "21141010",
+  "21141011",
+  "21141501",
+  "21141502",
+  "21141504",
+  "22171083",
+  "22170094",
+  "22200013",
+  "22201501",
+  "22201503",
+  "23001005",
+  "23111009",
+  "23141009",
+  "23141014",
+  "23141015",
+  "23141016",
+  "23141504",
+  "23141501",
+  "23141502",
+  "23141503",
+  "23141508",
+  "23141509",
+  "24001005",
+  "24121011",
+  "24141005",
+  "24141007",
+  "24141009",
+  "24141501",
+  "24141502",
+  "24141504",
+  "24141506",
+  "25001006",
+  "25100010",
+  "25110001",
+  "25111211",
+  "25120001",
+  "25120002",
+  "25120017",
+  "25121055",
+  "25141002",
+  "25141004",
+  "25141005",
+  "25141009",
+  "25141010",
+  "25141501",
+  "25141502",
+  "25141504",
+  "25141505",
+  "25141506",
+  "25141507",
+  "25141509",
+  "27120055",
+  "27141003",
+  "27141006",
+  "27141501",
+  "27141503",
+  "27141505",
+  "27141506",
+  "30001301",
+  "30010183",
+  "30010184",
+  "30010186",
+  "31141003",
+  "31141004",
+  "31141005",
+  "31141010",
+  "31141011",
+  "31141017",
+  "31141501",
+  "31141502",
+  "31141503",
+  "31141506",
+  "31141507",
+  "31241001",
+  "31241003",
+  "31241004",
+  "31241005",
+  "31241006",
+  "31241008",
+  "31241009",
+  "31241010",
+  "31241011",
+  "31241501",
+  "31241502",
+  "31241505",
+  "31241507",
+  "31240508",
+  "32110020",
+  "32120055",
+  "32141003",
+  "32141006",
+  "32141007",
+  "32141010",
+  "32141501",
+  "32141503",
+  "32141505",
+  "33001003",
+  "33001004",
+  "33001006",
+  "33101001",
+  "33111001",
+  "33111007",
+  "33111003",
+  "33111005",
+  "33121001",
+  "33121003",
+  "33141001",
+  "33141002",
+  "33141010",
+  "33141501",
+  "33141505",
+  "33141503",
+  "35121011",
+  "35141002",
+  "35141012",
+  "35141009",
+  "35141501",
+  "35141503",
+  "35141506",
+  "35141507",
+  "36001006",
+  "36141008",
+  "36141010",
+  "36141011",
+  "36140015",
+  "36140016",
+  "36141501",
+  "36141503",
+  "36141505",
+  "36141506",
+  "37000005",
+  "37000008",
+  "37000009",
+  "37000011",
+  "37000012",
+  "37000013",
+  "37100002",
+  "37110012",
+  "37110004",
+  "37110011",
+  "37121026",
+  "37120055",
+  "37120056",
+  "37120057",
+  "37120058",
+  "37120059",
+  "37141003",
+  "37141004",
+  "37141005",
+  "37141006",
+  "37140016",
+  "37141013",
+  "37141014",
+  "37141501",
+  "37141503",
+  "37141505",
+  "51001006",
+  "51001007",
+  "51001008",
+  "51001009",
+  "51001010",
+  "51001015",
+  "51111015",
+  "51121060",
+  "51141003",
+  "51141004",
+  "51141005",
+  "51141006",
+  "51141007",
+  "51141017",
+  "51141020",
+  "51141501",
+  "51141502",
+  "51141504",
+  "51141506",
+  "60021279",
+  "61001006",
+  "61001207",
+  "61121026",
+  "61121124",
+  "61121225",
+  "61141003",
+  "61141005",
+  "61141007",
+  "61141008",
+  "61141501",
+  "61141504",
+  "63001001",
+  "63001003",
+  "63001005",
+  "63001009",
+  "63101006",
+  "63101100",
+  "63101104",
+  "63111012",
+  "63111013",
+  "63111004",
+  "63111005",
+  "63111103",
+  "63111104",
+  "63111105",
+  "63111106",
+  "63111010",
+  "63121102",
+  "63121103",
+  "63121005",
+  "63121007",
+  "63121041",
+  "63121140",
+  "63121141",
+  "63141100",
+  "63141101",
+  "63141005",
+  "63141006",
+  "63141107",
+  "63141109",
+  "63141012",
+  "63141014",
+  "63141019",
+  "63141020",
+  "63141118",
+  "63141119",
+  "63141120",
+  "63141121",
+  "63141023",
+  "63141016",
+  "63141017",
+  "63141027",
+  "63141126",
+  "63141127",
+  "63141504",
+  "63141502",
+  "63141503",
+  "63141508",
+  "63141510",
+  "63141515",
+  "64001006",
+  "64001007",
+  "64001008",
+  "64001009",
+  "64001010",
+  "64001011",
+  "64001012",
+  "64001013",
+  "64001014",
+  "64101008",
+  "64101009",
+  "64111012",
+  "64111013",
+  "64121022",
+  "64121023",
+  "64121024",
+  "64121016",
+  "64121011",
+  "64120010",
+  "64121013",
+  "64121012",
+  "64121020",
+  "64121025",
+  "64121026",
+  "64121055",
+  "64141001",
+  "64141002",
+  "64141003",
+  "64141005",
+  "64141006",
+  "64141007",
+  "64141031",
+  "64141033",
+  "64141009",
+  "64141010",
+  "64141029",
+  "64141024",
+  "64141025",
+  "64141026",
+  "64141014",
+  "64141020",
+  "64141012",
+  "64141501",
+  "64141502",
+  "64141506",
+  "64141507",
+  "65001004",
+  "65121012",
+  "65141501",
+  "65141507",
+  "65141508",
+  "100000286",
+  "100001285",
+  "101141002",
+  "101141004",
+  "101141005",
+  "101141007",
+  "101141010",
+  "101141011",
+  "101141013",
+  "101141016",
+  "101141018",
+  "101141020",
+  "101141501",
+  "101141502",
+  "101141504",
+  "101141505",
+  "101141507",
+  "101141508",
+  "101141509",
+  "121001001",
+  "121001002",
+  "121001003",
+  "121001007",
+  "121002003",
+  "121000112",
+  "121001113",
+  "121000115",
+  "121002008",
+  "121000121",
+  "122001002",
+  "122001004",
+  "122001009",
+  "122001010",
+  "122000118",
+  "122000119",
+  "122000120",
+  "122000121",
+  "131002000",
+  "131002004",
+  "131001104",
+  "131002021",
+  "131002026",
+  "131003026",
+  "131002010",
+  "131001011",
+  "131002015",
+  "131002018",
+  "131002017",
+  "131003017",
+  "131002023",
+  "131003023",
+  "131004023",
+  "131005023",
+  "131006023",
+  "131002022",
+  "131003022",
+  "131004022",
+  "131005022",
+  "131006022",
+  "131002027",
+  "131003027",
+  "131004027",
+  "135002000",
+  "135001001",
+  "135001002",
+  "135001004",
+  "135003004",
+  "135002021",
+  "135002022",
+  "135002008",
+  "135002015",
+  "135002011",
+  "135002016",
+  "135002013",
+  "135002019",
+  "135002018",
+  "135002020",
+  "135003023",
+  "142001001",
+  "142001004",
+  "142111002",
+  "142111003",
+  "142141004",
+  "142141005",
+  "142141501",
+  "142141503",
+  "151001003",
+  "151101004",
+  "151101007",
+  "151101008",
+  "151101009",
+  "151141012",
+  "151141007",
+  "151141008",
+  "151141009",
+  "151141501",
+  "151141504",
+  "152001011",
+  "152120002",
+  "152121006",
+  "152120000",
+  "152141001",
+  "152141006",
+  "152141013",
+  "152141503",
+  "152141504",
+  "152141501",
+  "152141505",
+  "152141502",
+  "152141506",
+  "152141509",
+  "152140511",
+  "154001002",
+  "154101002",
+  "154101009",
+  "154101010",
+  "154110010",
+  "154111011",
+  "154121011",
+  "154121012",
+  "154141002",
+  "154141501",
+  "154141502",
+  "154141503",
+  "154141505",
+  "154141507",
+  "154141508",
+  "155001009",
+  "155101101",
+  "155101112",
+  "155101013",
+  "155101015",
+  "155101201",
+  "155101212",
+  "155101114",
+  "155101214",
+  "155100009",
+  "155111111",
+  "155111211",
+  "155111212",
+  "155121002",
+  "155121215",
+  "155121006",
+  "155121007",
+  "155121041",
+  "155141005",
+  "155141006",
+  "155141007",
+  "155141008",
+  "155141012",
+  "155141017",
+  "155141022",
+  "155141023",
+  "155141025",
+  "155141026",
+  "155141028",
+  "155141032",
+  "155141033",
+  "155141030",
+  "155141501",
+  "155141503",
+  "155141504",
+  "155141506",
+  "155141507",
+  "155141508",
+  "161001002",
+  "161101004",
+  "161111002",
+  "161111004",
+  "161111011",
+  "161121008",
+  "161121002",
+  "161121044",
+  "161141006",
+  "161141011",
+  "161141012",
+  "161141008",
+  "161141501",
+  "161141505",
+  "162001002",
+  "162001004",
+  "162101003",
+  "162101004",
+  "162101006",
+  "162101007",
+  "162101009",
+  "162101010",
+  "162101011",
+  "162111010",
+  "162111001",
+  "162111004",
+  "162121003",
+  "162121006",
+  "162121009",
+  "162121004",
+  "162121007",
+  "162121010",
+  "162121021",
+  "162141003",
+  "162141006",
+  "162141008",
+  "162141009",
+  "162141013",
+  "162141016",
+  "162141019",
+  "162141501",
+  "162141504",
+  "162141505",
+  "162141506",
+  "164001002",
+  "164001013",
+  "164101001",
+  "164101002",
+  "164101004",
+  "164101006",
+  "164111001",
+  "164111002",
+  "164111009",
+  "164111010",
+  "164111004",
+  "164111005",
+  "164111006",
+  "164121001",
+  "164121002",
+  "164121004",
+  "164121011",
+  "164121012",
+  "164120007",
+  "164121045",
+  "164141002",
+  "164141003",
+  "164141004",
+  "164141007",
+  "164141008",
+  "164141009",
+  "164141010",
+  "164141012",
+  "164141015",
+  "164141016",
+  "164141017",
+  "164141018",
+  "164141021",
+  "164141022",
+  "164141023",
+  "164141024",
+  "164141027",
+  "164141028",
+  "164141037",
+  "164141038",
+  "164141039",
+  "164141040",
+  "164141041",
+  "164141033",
+  "164141034",
+  "164140055",
+  "164140058",
+  "164141501",
+  "164141502",
+  "164141504",
+  "164141506",
+  "164141507",
+  "164141508",
+  "192001001",
+  "192001002",
+  "192101001",
+  "192101002",
+  "192101011",
+  "192111002",
+  "192111003",
+  "192111004",
+  "192120001",
+  "192121014",
+  "192121005",
+  "192121007",
+  "192141001",
+  "192141002",
+  "192141003",
+  "192141006",
+  "192141007",
+  "192141009",
+  "192140011",
+  "192140012",
+  "192141014",
+  "192141019",
+  "192141017",
+  "192141018",
+  "192141501",
+  "192141503",
+  "192141505",
+  "400001052",
+  "400001011",
+  "400001025",
+  "400001026",
+  "400001027",
+  "400001028",
+  "400001029",
+  "400001030",
+  "400001016",
+  "400001022",
+  "400001015",
+  "400001038",
+  "400001040",
+  "400001041",
+  "400001056",
+  "400001047",
+  "400001048",
+  "400001049",
+  "400001060",
+  "400007000",
+  "400010000",
+  "400011021",
+  "400011177",
+  "400011007",
+  "400011008",
+  "400011009",
+  "400011018",
+  "400010010",
+  "400010164",
+  "400011141",
+  "400011013",
+  "400011014",
+  "400011178",
+  "400011024",
+  "400011025",
+  "400011019",
+  "400011158",
+  "400011140",
+  "400010028",
+  "400011040",
+  "400011041",
+  "400011042",
+  "400011043",
+  "400011044",
+  "400011045",
+  "400011046",
+  "400011053",
+  "400011065",
+  "400011139",
+  "400011059",
+  "400011060",
+  "400011061",
+  "400011069",
+  "400011074",
+  "400011075",
+  "400011076",
+  "400011156",
+  "400011078",
+  "400011080",
+  "400011081",
+  "400011082",
+  "400011050",
+  "400011102",
+  "400011092",
+  "400011093",
+  "400011094",
+  "400011095",
+  "400011096",
+  "400011097",
+  "400011103",
+  "400011099",
+  "400011101",
+  "400011106",
+  "400011107",
+  "400011122",
+  "400011123",
+  "400011111",
+  "400011129",
+  "400011117",
+  "400011133",
+  "400011119",
+  "400011120",
+  "400011130",
+  "400011125",
+  "400011126",
+  "400011128",
+  "400011132",
+  "400011085",
+  "400011135",
+  "400011179",
+  "400011180",
+  "400011181",
+  "400011182",
+  "400011143",
+  "400011145",
+  "400011148",
+  "400011149",
+  "400011151",
+  "400011152",
+  "400011155",
+  "400021007",
+  "400021013",
+  "400021014",
+  "400021015",
+  "400021029",
+  "400021031",
+  "400021040",
+  "400021033",
+  "400021052",
+  "400021049",
+  "400021043",
+  "400021140",
+  "400021141",
+  "400021044",
+  "400021045",
+  "400021077",
+  "400021176",
+  "400021088",
+  "400021113",
+  "400021089",
+  "400021093",
+  "400021112",
+  "400021111",
+  "400021102",
+  "400021103",
+  "400020106",
+  "400021124",
+  "400021125",
+  "400021126",
+  "400021127",
+  "400021128",
+  "400021131",
+  "400021160",
+  "400021162",
+  "400021164",
+  "400021165",
+  "400021166",
+  "400021167",
+  "400021175",
+  "400021173",
+  "400021174",
+  "400030002",
+  "400031004",
+  "400031068",
+  "400031010",
+  "400031008",
+  "400031009",
+  "400031016",
+  "400031018",
+  "400031021",
+  "400031029",
+  "400031031",
+  "400031035",
+  "400031041",
+  "400031042",
+  "400031043",
+  "400031045",
+  "400031048",
+  "400031050",
+  "400031054",
+  "400031059",
+  "400031063",
+  "400031064",
+  "400031069",
+  "400031073",
+  "400031075",
+  "400031077",
+  "400041000",
+  "400041003",
+  "400041004",
+  "400041005",
+  "400040006",
+  "400041092",
+  "400041094",
+  "400041019",
+  "400041010",
+  "400041023",
+  "400041024",
+  "400041080",
+  "400041081",
+  "400041031",
+  "400041093",
+  "400041034",
+  "400041036",
+  "400041045",
+  "400041046",
+  "400041043",
+  "400041096",
+  "400041049",
+  "400041051",
+  "400041053",
+  "400041054",
+  "400041056",
+  "400041058",
+  "400041060",
+  "400041062",
+  "400041079",
+  "400041064",
+  "400041065",
+  "400041066",
+  "400041067",
+  "400041068",
+  "400041070",
+  "400041071",
+  "400041072",
+  "400041073",
+  "400041083",
+  "400041085",
+  "400041086",
+  "400041088",
+  "400041090",
+  "400041091",
+  "400051003",
+  "400051004",
+  "400051005",
+  "400051093",
+  "400051012",
+  "400051100",
+  "400051102",
+  "400051103",
+  "400051098",
+  "400051019",
+  "400051020",
+  "400051027",
+  "400051025",
+  "400051026",
+  "400051023",
+  "400051035",
+  "400051095",
+  "400051052",
+  "400051053",
+  "400051039",
+  "400051049",
+  "400051050",
+  "400051101",
+  "400051045",
+  "400051096",
+  "400051097",
+  "400051059",
+  "400051060",
+  "400051061",
+  "400051062",
+  "400051063",
+  "400051064",
+  "400051065",
+  "400051066",
+  "400051067",
+  "400051069",
+  "400051071",
+  "400051081",
+  "400051075",
+  "400051077",
+  "400051079",
+  "500001003",
+  "500001004",
+  "500001010",
+  "500001014",
+  "500001013",
+  "500001025",
+  "500001027",
+  "500001029",
+  "500001031",
+  "500001131",
+  "500001033",
+  "500001132",
+  "500001035",
+  "500001133",
+  "500001125",
+  "500001126",
+  "500001127",
+  "500001128",
+  "500001129",
+  "500001130",
+  "500001046",
+  "500001049",
+  "500001052",
+  "500001055",
+  "500001058",
+  "500001061",
+  "500001069",
+  "500001134",
+  "500001071",
+  "500001135",
+  "500001073",
+  "500001075",
+  "500001077",
+  "500001079",
+  "500001108",
+  "500001109",
+  "500001111",
+  "500001112",
+  "500001114",
+  "500001115",
+  "500001117",
+  "500001118",
+  "500001120",
+  "500001122",
+  "500001124",
+  "500001137",
+  "500001138",
+  "500061001",
+  "500061005",
+  "500061009",
+  "500061015",
+  "500061017",
+  "500061022",
+  "500061023",
+  "500061024",
+  "500061026",
+  "500061030",
+  "500061032",
+  "500061034",
+  "500061037",
+  "500061038",
+  "500061047",
+  "500061048",
+  "500061058",
+  "500061060",
+  "500061079",
+  "500061063",
+  "500061064",
+  "500061068",
+  "80000187",
+  "80001818",
+  "80001831",
+  "80001847",
+  "80001862",
+  "80002444",
+  "80002634",
+  "80002644",
+  "80002749",
+  "80002750",
+  "80003018",
+  "80003070",
+  "80003342",
+  "80003638",
+  "80003639",
+  "80003861",
+  "80003862",
+  "80003875",
+  "80004099",
+  "80004117",
+  "80004204",
+  "80004211",
+  "80004220",
+  "80004221",
+  "80004222",
+  "80004223",
+  "80004224",
+  "80004227",
+  "80004229",
+  "80004230",
+  "80004231",
+  "80004232",
+  "80004233",
+  "80004301",
+  "80004303",
+  "80004304",
+  "80004305",
+  "80004310",
+  "80004311",
+  "80004313",
+  "80004314",
+  "80004317",
+  "80004322",
+  "80004324",
+  "80004326",
+  "80004327",
+  "80004328",
+  "80004329",
+  "80004330",
+  "80004331",
+  "80004332",
+  "80004334",
+  "80004335",
+  "80004336",
+  "80004337",
+  "80004338",
+  "80004339",
+  "80004340",
+  "80004346",
+  "80004350",
+  "80004351",
+  "80004353",
+  "80004355",
+  "80004362",
+  "80004363",
+  "80004409"
+ ],
  "problems": [
-  "비숍 5차 스킬 코어: 엔젤 오브 리브라 없음",
-  "비숍 6차 강화 코어: 엔젤 오브 리브라 강화 없음",
-  "에반 5차 스킬 코어: 브레이크-돌아와! 없음",
-  "일리움 6차 강화 코어: 크리스탈 트랜스폼 강화 없음",
-  "레테: fifth/skill-core.ts에 직업 없음",
-  "메카닉 5차 스킬 코어: 멀티플 옵션 : M-FL 없음",
-  "메카닉 6차 강화 코어: 멀티플 옵션 : M-FL 강화 없음",
-  "호영 마스터리 「멸화염 : 천 VI / 지진쇄 : 지 VI / 금고봉 : 인 VI」: 원본에 없는 이름 금고봉 : 허/실 VI",
-  "에반 6차 스킬 코어: 4개(버티컬 피니셔, 조디악 버스트, 유니온 드라이브, 드래곤 소어)",
-  "카인 6차 스킬 코어: 4개(어나일레이션, [발현/처형] 맬리셔스 플리커, [발현] 스트라이크 임팩트, [처형] 팬텀 레퀴엠)"
+  "레테: fifth/skill-core.ts에 직업 없음"
  ],
  "uncertain": [
   "호영 마스터리 「파초풍 : 천 VI / 토파류 : 지 VI / 여의선 : 인 VI」에 토파류 : 허/실 VI(164141032) 넣음: 문서에 없고 이름 앞부분이 같음",
   "호영 마스터리 「파초풍 : 천 VI / 토파류 : 지 VI / 여의선 : 인 VI」에 파초풍 : 허/실 VI(164141036) 넣음: 문서에 없고 이름 앞부분이 같음",
-  "아란 비욘더 VI → 21141003 비욘더 VI: 설명 없음: 아이콘만 다름",
   "아란 아드레날린 맥시멈 VI → 21141015 아드레날린 맥시멈 VI : 얼음 파동: 설명 없음: 아이콘만 다름",
   "아란 아드레날린 맥시멈 VI → 21141017 아드레날린 맥시멈 VI : 금빛 섬광: 설명 없음: 아이콘만 다름",
-  "아크메이지(불,독) 플레임 스윕 VI → 2141001 플레임 스윕 VI: 설명 없음: 아이콘만 다름",
-  "아크메이지(불,독) 플레임 스윕 VI → 2141002 플레임 스윕 VI: 설명 없음: 아이콘만 다름",
-  "배틀메이지 모티스 엣지 → 32141505 모티스 엣지: 설명 없음: 아이콘만 다름",
-  "보우마스터 언카운터블 애로우 VI → 3141003 언카운터블 애로우 VI: 설명 없음: 아이콘만 다름",
-  "보우마스터 퀴버 카트리지 VI → 3140006 퀴버 카트리지 VI: 설명 없음: 아이콘만 다름",
-  "카데나 체인아츠:토렌트 → 64141506 체인아츠:토렌트: 설명 없음: 아이콘만 다름",
   "다크나이트 다크니스 오브 그레이스 → 1341507 다크니스 오브 그레이스 : 비홀더 쇼크: 설명 없음: 아이콘만 다름",
-  "데몬슬레이어 데몬 슬래시 VI → 31141003 데몬 슬래시 VI: 설명 없음: 아이콘만 다름",
-  "데몬슬레이어 데몬 슬래시 VI → 31141004 데몬 슬래시 VI: 설명 없음: 아이콘만 다름",
-  "데몬슬레이어 데몬 슬래시 VI → 31141005 데몬 슬래시 VI: 설명 없음: 아이콘만 다름",
   "카인 어나일레이션 → 63141501 어나일레이션 : 데스 블레싱: 설명 없음: 아이콘만 다름",
-  "신궁 피어싱 VI → 3241011 피어싱 VI: 설명 없음: 아이콘만 다름",
-  "메르세데스 베리안 서지 → 23141508 베리안 서지 : 글로리: 설명 없음: 아이콘만 다름",
-  "메르세데스 베리안 서지 → 23141509 베리안 서지 : 글로리: 설명 없음: 아이콘만 다름",
   "메르세데스 이슈타르의 링 VI → 23141001 이슈타르의 링 VI : 이슈타르의 낙인: 설명 없음: 아이콘만 다름",
-  "팬텀 느와르 카르트 VI → 24141005 느와르 카르트 VI - 반전 카드: 설명 없음: 아이콘만 다름",
   "바이퍼 씨 서펜트 VI → 5141006 씨 서펜트 인레이지 VI: 설명 없음: 아이콘만 다름",
   "바이퍼 씨 서펜트 VI → 5141008 씨 서펜트 버스트 VI: 설명 없음: 아이콘만 다름",
   "바이퍼 서펜트 스톤 VI → 5141013 서펜트 어썰트 VI: 설명 없음: 아이콘만 다름",
-  "바이퍼 서펜트 스톤 VI → 5141014 서펜트 어썰트 인레이지 VI: 설명 없음: 아이콘만 다름",
-  "제논 로켓 시스템 VI → 36141011 로켓 시스템 VI: 설명 없음: 아이콘만 다름"
+  "바이퍼 서펜트 스톤 VI → 5141014 서펜트 어썰트 인레이지 VI: 설명 없음: 아이콘만 다름"
  ]
 }

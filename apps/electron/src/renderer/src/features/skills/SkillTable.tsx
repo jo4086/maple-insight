@@ -1,4 +1,4 @@
-import { Link2 } from 'lucide-react'
+import { ChevronDown, ChevronRight, Link2 } from 'lucide-react'
 import { Link } from 'react-router'
 
 import type { JobGroup } from '../../../../shared/job-data'
@@ -7,7 +7,8 @@ import type { SkillImageData } from '../../../../shared/skill-images'
 import { selectingText } from '../../shared/lib/text-selection'
 
 import { bondTitle, type BondMark, type CopyMark } from './bond-model'
-import { BondStripe } from './BondStripe'
+import { coreSelection, type TableItem } from './core-rows'
+import { CoreIcon } from './CoreIcon'
 import type { visibility } from './group-model'
 import { stageLabel, transcendentOf } from './skill-stage'
 import { SkillIcon } from './SkillIcon'
@@ -33,6 +34,12 @@ type SkillTableProps = {
   selectedSkillId: string | undefined
   images: Record<string, SkillImageData>
   onSelectSkill: (skillId: string) => void
+  /** 코어 행이 섞인 목록(6차 마스터리 · 5차 강화 코어). 없으면 skills를 그대로 그린다. */
+  items?: TableItem<SkillSummary>[]
+  onToggleCore?: (key: string) => void
+  /** 주황 부속을 가진 행: 「부속 n」 단추로 부속을 펼치고 닫는다 */
+  partToggles?: Map<string, { count: number; open: boolean }>
+  onTogglePart?: (skillId: string) => void
 }
 
 export function SkillTable({
@@ -50,8 +57,17 @@ export function SkillTable({
   selectedGroup,
   selectedSkillId,
   images,
-  onSelectSkill
+  onSelectSkill,
+  items,
+  onToggleCore,
+  partToggles,
+  onTogglePart
 }: SkillTableProps): React.JSX.Element {
+  const list: TableItem<SkillSummary>[] = items ?? skills.map((skill) => ({ type: 'skill', skill }))
+  // 페이지 전체 선택: 닫힌 코어의 구성까지
+  const pageIds = list.flatMap((item) =>
+    item.type === 'core' ? (item.open ? [] : item.core.memberIds) : [item.skill.skillId]
+  )
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[900px] table-fixed border-collapse text-left text-small">
@@ -73,13 +89,8 @@ export function SkillTable({
                 type="checkbox"
                 className="block"
                 aria-label="현재 페이지 전체 선택"
-                checked={skills.length > 0 && skills.every((s) => checked.includes(s.skillId))}
-                onChange={(e) =>
-                  onCheck(
-                    skills.map((s) => s.skillId),
-                    e.target.checked
-                  )
-                }
+                checked={pageIds.length > 0 && pageIds.every((id) => checked.includes(id))}
+                onChange={(e) => onCheck(pageIds, e.target.checked)}
               />
             </th>
             <th className="px-1 py-2">스킬 ID</th>
@@ -93,15 +104,90 @@ export function SkillTable({
           </tr>
         </thead>
         <tbody>
-          {skills.map((skill) => {
+          {list.map((item) => {
+            if (item.type === 'core') {
+              const { core, open } = item
+              const id = coreSelection(core.key)
+              const selected = selectedSkillId === id
+              return (
+                <tr
+                  aria-expanded={open}
+                  aria-selected={selected}
+                  className="skill-row cursor-pointer border-b border-app-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-app-accent"
+                  data-tone="core"
+                  data-core-row={core.key}
+                  key={id}
+                  tabIndex={0}
+                  onClick={() => {
+                    if (!selectingText()) onSelectSkill(id)
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.target !== event.currentTarget) return
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      onSelectSkill(id)
+                    }
+                    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft')
+                      onToggleCore?.(core.key)
+                  }}
+                >
+                  <td className="relative pl-3 align-middle">
+                    <input
+                      type="checkbox"
+                      className="block"
+                      aria-label={core.title + ' 구성 전체 선택'}
+                      checked={core.memberIds.every((m) => checked.includes(m))}
+                      onClick={(e) => e.stopPropagation()}
+                      onChange={(e) => onCheck(core.memberIds, e.target.checked)}
+                    />
+                  </td>
+                  <td className="px-1 py-3">
+                    <button
+                      aria-label={(open ? '접기: ' : '펼치기: ') + core.title}
+                      className="flex items-center gap-1 rounded text-caption text-app-muted hover:text-app-text"
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onToggleCore?.(core.key)
+                      }}
+                    >
+                      {open ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                      {open ? '접기' : '펼치기'}
+                    </button>
+                  </td>
+                  <td className="px-0 py-2 text-center">
+                    <CoreIcon srcs={core.iconIds.map((i) => images[i]?.icon)} />
+                  </td>
+                  <td className="truncate px-3 py-3 font-semibold" title={core.title}>
+                    {core.title}
+                  </td>
+                  <td className="px-3 py-3 text-caption text-app-muted">
+                    구성 {core.skillCount}개
+                  </td>
+                  <td className="truncate px-3 py-3 text-app-muted">{core.label}</td>
+                  <td className="px-3 py-3 text-app-muted">—</td>
+                  <td className="px-0 py-3 text-center text-app-muted">—</td>
+                  <td className="px-0 py-3 text-center text-app-muted">—</td>
+                </tr>
+              )
+            }
+            const { skill } = item
             const hidden = state.hidden.has(skill.skillId)
             const owner = state.owners.get(skill.skillId)
             const bond = bonds?.get(skill.skillId)
+            // 부속을 가진 행은 주황, 펼친 부속(과 그 사본)은 연한 주황
+            const partOwner = bond?.copyOf ? bonds?.get(bond.copyOf) : bond
+            const tone = partToggles?.has(skill.skillId)
+              ? 'parent'
+              : partOwner?.part
+                ? 'part'
+                : undefined
             const job = selectedGroup?.advancements.find(({ jobId }) => jobId === skill.jobId)
             return (
               <tr
                 aria-selected={selectedSkillId === skill.skillId}
-                className={`${hidden ? 'opacity-55' : ''} cursor-pointer border-b border-app-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-app-accent ${selectedSkillId === skill.skillId ? 'bg-app-border/60' : 'hover:bg-app-surface-hover'}`}
+                className={`skill-row ${hidden ? 'opacity-55' : ''} cursor-pointer border-b border-app-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-app-accent`}
+                data-tone={tone}
                 key={skill.skillId}
                 tabIndex={0}
                 onClick={() => {
@@ -119,7 +205,6 @@ export function SkillTable({
                   className="relative pl-3 align-middle"
                   title={bond ? bondTitle(bond) : undefined}
                 >
-                  <BondStripe mark={bond} />
                   <input
                     type="checkbox"
                     className="block"
@@ -166,6 +251,30 @@ export function SkillTable({
                       <span className="truncate font-semibold" title={skill.skillName}>
                         {skill.skillName}
                       </span>
+                    )}
+                    {partToggles?.has(skill.skillId) && (
+                      <button
+                        aria-expanded={partToggles.get(skill.skillId)?.open}
+                        aria-label={
+                          (partToggles.get(skill.skillId)?.open ? '부속 접기: ' : '부속 펼치기: ') +
+                          skill.skillName
+                        }
+                        className="inline-flex shrink-0 items-center gap-0.5 border border-[#f97316]/60 bg-transparent px-1.5 py-0.5 text-caption text-[#ea580c] hover:bg-[#f97316]/15"
+                        data-part-toggle={partToggles.get(skill.skillId)?.open ? 'open' : 'closed'}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onTogglePart?.(skill.skillId)
+                        }}
+                      >
+                        {partToggles.get(skill.skillId)?.open ? (
+                          <ChevronDown size={13} />
+                        ) : (
+                          <ChevronRight size={13} />
+                        )}
+                        부속 {partToggles.get(skill.skillId)?.count}{' '}
+                        {partToggles.get(skill.skillId)?.open ? '접기' : '펼치기'}
+                      </button>
                     )}
                     {hidden && <span className="shrink-0 text-caption text-app-muted">숨김</span>}
                   </span>

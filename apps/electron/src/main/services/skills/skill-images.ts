@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
 import { is } from '@electron-toolkit/utils'
@@ -60,20 +60,65 @@ async function readIcon(
   return `data:image/png;base64,${bytes.toString('base64')}`
 }
 
+/** 다른 이미지 버전 폴더: 이전 버전을 가까운 순으로, 그다음 이후 버전을 가까운 순으로 */
+async function otherImageVersions(root: string, version: string): Promise<string[]> {
+  const order = (v: string) => v.split('.').map(Number)
+  const compare = (a: string, b: string) => {
+    const [x, y] = [order(a), order(b)]
+    for (let i = 0; i < Math.max(x.length, y.length); i += 1)
+      if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) - (y[i] ?? 0)
+    return 0
+  }
+  let names: string[]
+  try {
+    names = await readdir(root)
+  } catch {
+    return []
+  }
+  const versions = names.filter((name) => /^\d+(\.\d+)+$/.test(name))
+  return [
+    ...versions.filter((v) => compare(v, version) < 0).sort((a, b) => compare(b, a)),
+    ...versions.filter((v) => compare(v, version) > 0).sort(compare)
+  ]
+}
+
+/**
+ * 이 버전에 이미지가 없는 스킬은 그 스킬 이미지가 있는 다른 버전을 찾는다(이전 버전 가까운 순 → 이후 버전 가까운 순).
+ * unchanged가 원본이 같다고 하면 그 이미지를 쓰고(sourceVersion에 그 버전), 다르면 그 스킬은 더 찾지 않는다.
+ */
 export async function listSkillImageData(
   version: string,
   identities: SkillImageIdentity[],
-  root = resolveSkillImageRoot()
+  root = resolveSkillImageRoot(),
+  unchanged?: (from: string, skillIds: string[]) => Promise<Set<string>>
 ): Promise<SkillImageData[]> {
-  const versionRoot = join(root, version)
-  return Promise.all(
-    identities.map(async (identity) => {
-      const [icon, iconMouseOver, iconDisabled] = await Promise.all(
-        iconNames.map((name) => readIcon(versionRoot, identity, name))
-      )
-      return { ...identity, icon, iconMouseOver, iconDisabled }
-    })
-  )
+  const read = async (at: string, identity: SkillImageIdentity) => {
+    const [icon, iconMouseOver, iconDisabled] = await Promise.all(
+      iconNames.map((name) => readIcon(join(root, at), identity, name))
+    )
+    return { ...identity, icon, iconMouseOver, iconDisabled }
+  }
+  const result: SkillImageData[] = await Promise.all(identities.map((id) => read(version, id)))
+  let missing = result.filter((row) => !row.icon)
+  if (!unchanged || !missing.length) return result
+  for (const from of await otherImageVersions(root, version)) {
+    if (!missing.length) break
+    const found = await Promise.all(missing.map((identity) => read(from, identity)))
+    const here = found.filter((row) => row.icon)
+    if (!here.length) continue
+    const same = await unchanged(
+      from,
+      here.map((row) => row.skillId)
+    )
+    for (const row of here) {
+      if (!same.has(row.skillId)) continue
+      const index = result.findIndex((r) => r.jobId === row.jobId && r.skillId === row.skillId)
+      result[index] = { ...row, sourceVersion: from }
+    }
+    const done = new Set(here.map((row) => row.jobId + ':' + row.skillId))
+    missing = missing.filter((row) => !done.has(row.jobId + ':' + row.skillId))
+  }
+  return result
 }
 
 type ProgressCounts = Omit<SkillImageExtractionProgress, 'version'>

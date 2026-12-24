@@ -22,10 +22,12 @@ export type SkillSignal = {
   hasLevelDesc: boolean;
   /** 아이콘 해시(추출본이 없으면 빈 문자열) */
   icon: string;
+  /** 더미: 같은 이름 묶음에서 설명이 빈 행(dummySkills) */
+  dummy?: boolean;
 };
 
-type RawSkill = { skillID: string; jobID: string; skillName: string | null; invisible: string };
-type RawHelp = { skillID: string; desc?: string | null; h?: string | null; pdesc?: string | null; ph?: string | null; hch?: string | null };
+export type RawSkill = { skillID: string; jobID: string; skillName: string | null; invisible: string; skillDesc?: string | null };
+export type RawHelp = { skillID: string; desc?: string | null; h?: string | null; pdesc?: string | null; ph?: string | null; hch?: string | null };
 
 /**
  * @param dataRoot 버전 JSON 폴더(…/data/production/<버전>/json)
@@ -64,10 +66,40 @@ export function loadSkillSignals(dataRoot: string, iconRoots: string[]): { rows:
       },
     });
   }
+  for (const id of dummySkills(rows, help)) signals.get(id)!.dummy = true;
   return { rows, signals };
 }
 
-export type PartMember = { skillId: string; skillName: string; show: boolean; note?: string };
+/**
+ * 더미 스킬(사용자 규칙 2026-12-24). invisible 여부와 상관없이 목록에서 숨긴다.
+ * - 같은 jobID에서 이름이 같은 행이 여럿이면(「이름 - 꼬리」도 같은 이름으로 본다: 느와르 카르트 VI - 반전 카드)
+ *   ms_skill skillDesc가 비었거나 ms_skillH desc · h 중 하나라도 빈 행은 더미(그런 행은 ms_skillLevel levelDesc도 비어 있다).
+ * - 묶음의 모든 행이 비면 건드리지 않는다(이름 하나뿐인 스킬과 같다).
+ * - 설명이 다 찬 같은 이름 행은 더미가 아니다: 아이콘이 다르면 조건부로 바뀌는 스킬(부속), 같으면 사본.
+ */
+export function dummySkills(rows: RawSkill[], help: Map<string, RawHelp>): string[] {
+  const empty = (r: RawSkill) => {
+    const h = help.get(String(r.skillID));
+    return !(r.skillDesc ?? '').trim() || !(h?.desc ?? '').trim() || !(h?.h ?? '').trim();
+  };
+  const groups = new Map<string, RawSkill[]>();
+  for (const r of rows) {
+    const name = (r.skillName ?? '').trim().split(' - ')[0].trim();
+    if (!name) continue;
+    const key = String(r.jobID) + '|' + name;
+    groups.set(key, [...(groups.get(key) ?? []), r]);
+  }
+  const out: string[] = [];
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    const dummies = group.filter(empty);
+    if (dummies.length < group.length) out.push(...dummies.map((r) => String(r.skillID)));
+  }
+  return out;
+}
+
+/** variant: 부모와 이름이 같은 변형(설명이 다 차 있고 텍스트가 조금 다르다: 소드 오브 버닝 소울 고정 상태). 이름이 같아도 사본이 아니라 부속 */
+export type PartMember = { skillId: string; skillName: string; show: boolean; note?: string; variant?: boolean };
 export type SixthPart = { parent: string; parentName: string; promoted?: boolean; members: PartMember[] };
 
 /** 6차 직업 jobID에서 스킬 코어가 시작하는 skillID */
@@ -92,7 +124,12 @@ export function inferSixthParts(signals: SkillSignal[], sixthJobId: string, extr
  * 마스터리 범위의 부속 예: 히어로 오라 블레이드 VI ← 파이널 블레이드(설명에 나오고 아이콘이 따로 있다).
  * 마스터리 코어의 묶음(4개) 자체는 추론하지 않는다: 사용자 데이터(@maple/data-skill/sixth의 sixthClassMasteryCoreMap)로만 정한다.
  */
-export function inferParts(signals: SkillSignal[], sixthJobId: string, range: 'skill' | 'mastery', extraParents: SkillSignal[] = []): { parents: SkillSignal[]; parts: SixthPart[] } {
+export function inferParts(
+  signals: SkillSignal[],
+  sixthJobId: string,
+  range: 'skill' | 'mastery',
+  extraParents: SkillSignal[] = [],
+): { parents: SkillSignal[]; parts: SixthPart[] } {
   const start = sixthSkillCoreStart(sixthJobId);
   const rows = signals
     .filter((s) => s.jobId === sixthJobId && (range === 'skill' ? Number(s.skillId) >= start : Number(s.skillId) < start))
@@ -150,4 +187,46 @@ export function inferParts(signals: SkillSignal[], sixthJobId: string, range: 's
     if (out.length || parent.invisible) parts.push({ parent: parent.skillId, parentName: parent.name, ...(parent.invisible ? { promoted: true } : {}), members: out });
   }
   return { parents, parts };
+}
+
+/**
+ * 같은 이름 변형(사용자 규칙 2026-12-24): 같은 jobID에 이름이 같은 행이 여럿이고 더미가 아닐 때,
+ * 보이는 첫 행(invisible False)을 부모로, 설명(ms_skillH desc · h)이 부모와 다른 행을 부속으로 둔다.
+ * 소드 오브 버닝 소울 400011002: h가 다르고(일반 · 고정 상태가 바뀐다) 계산식도 다르다. 설명이 같으면 사본(목록 └).
+ */
+export function sameNameVariants(
+  rows: RawSkill[],
+  help: Map<string, RawHelp>,
+  dummies: Set<string>,
+  taken: Set<string>,
+): { jobId: string; parent: RawSkill; variants: RawSkill[] }[] {
+  const text = (r: RawSkill) => {
+    const h = help.get(String(r.skillID));
+    return JSON.stringify([h?.desc ?? '', h?.h ?? '']);
+  };
+  const groups = new Map<string, RawSkill[]>();
+  for (const r of rows) {
+    const name = (r.skillName ?? '').trim();
+    if (!name || dummies.has(String(r.skillID))) continue;
+    const key = String(r.jobID) + '|' + name;
+    groups.set(key, [...(groups.get(key) ?? []), r]);
+  }
+  const out: { jobId: string; parent: RawSkill; variants: RawSkill[] }[] = [];
+  for (const group of groups.values()) {
+    const parent = group.find((r) => String(r.invisible) !== 'True');
+    if (!parent || group.length < 2) continue;
+    const variants = group.filter((r) => r !== parent && !taken.has(String(r.skillID)) && text(r) !== text(parent));
+    if (variants.length) out.push({ jobId: String(parent.jobID), parent, variants });
+  }
+  return out;
+}
+
+/**
+ * 지속 공격 같은 파생 행(사용자 규칙 2026-12-24): 같은 이름 부속 후보에서 뺀다(목록에서는 └ 사본).
+ * 부모 설명(h)에는 소비 · 재사용 대기시간이 있는데 이 행에는 없고, 「n초 동안 지속」 · 「일정 주기마다」 · 「n초 마다」 공격이다.
+ * 호영 지진쇄 : 지 VI 164141025, 제로 윈드 커터 101120200.
+ */
+const COST = /(MP|HP|포스|에테르|PP)\s*#?\w*\s*(소비|소모)|재사용 대기시간/;
+export function isDerivedAttack(parentHelp: string, help: string): boolean {
+  return COST.test(parentHelp) && !COST.test(help) && /동안 지속|일정 주기마다|초 마다/.test(help);
 }

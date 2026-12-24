@@ -1,11 +1,11 @@
 import { Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import type { JobDataSnapshot, JobGroup } from '../../../../shared/job-data'
+import type { JobGroup, SkillJobList } from '../../../../shared/job-data'
 import { builtInAffiliations } from '../../../../shared/job-taxonomy-options'
 
 type SkillJobSidebarProps = {
-  jobs: JobDataSnapshot | null
+  jobs: SkillJobList | null
   jobError: string
   selectedGroup: JobGroup | null
   onSelectGroup: (group: JobGroup, stage?: string) => void
@@ -99,7 +99,7 @@ export function SkillJobSidebar({
       )}
       {!jobs && !jobError && <p className="text-small text-app-muted">직업을 불러오는 중입니다.</p>}
       <div
-        className="mt-4 grid max-h-[calc(100vh-220px)] content-start overflow-y-auto border-t border-app-border [scrollbar-gutter:stable] max-[767px]:max-h-52"
+        className="mt-4 grid max-h-[calc(100vh-220px)] content-start overflow-y-scroll border-t border-app-border max-[767px]:max-h-52"
         onMouseLeave={() => setHovered(null)}
       >
         {searched

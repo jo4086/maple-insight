@@ -62,6 +62,8 @@ type MapleAdminApi = {
   ) => () => void
   listDataVersions: () => Promise<string[]>
   listJobData: (version: string) => Promise<JobDataSnapshot>
+  /** 스킬 페이지용 직업 목록(버전별 로컬 캐시 우선) */
+  listSkillJobs: (version: string) => Promise<SkillJobList>
   previewJobDb: () => Promise<JobDbPreview>
   applyJobDb: (hash: string) => Promise<JobDbApplyResult>
   acknowledgeJobChange: (version: string, jobId: string) => Promise<JobCatalog>
@@ -78,7 +80,7 @@ type MapleAdminApi = {
   skillGroupDetail: (request: SkillDetailRequest) => Promise<SkillDetail>
   listLinkSkills: () => Promise<LinkSkill[]>
   listSkillMemos: () => Promise<SkillMemo[]>
-  listSkillBonds: () => Promise<SkillBondData>
+  listSkillBonds: (version: string) => Promise<SkillBondData>
   saveSkillMemo: (skillId: string, memo: string) => Promise<SkillMemo | null>
   listSkillCores: (version: string, tier: CoreTier) => Promise<CoreList>
   listSkillGroups: (version?: string, options?: GroupListOptions) => Promise<GroupData>
@@ -167,6 +169,7 @@ import type {
   CopySelectedJobDraftRecoveryRequest,
   CopySelectedJobDraftRecoveryResult,
   JobDataSnapshot,
+  SkillJobList,
   JobDraft,
   JobDraftRecoveryPreview,
   NewWeaponType,

@@ -2,7 +2,7 @@ import { AlertTriangle, Download, Layers, Search } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
-import type { JobDataSnapshot, JobGroup } from '../../../../shared/job-data'
+import type { JobGroup, SkillJobList } from '../../../../shared/job-data'
 import type { SkillSummary } from '../../../../shared/skill-data'
 import type { LinkSkill } from '../../../../shared/skill-groups'
 import type {
@@ -13,7 +13,9 @@ import type {
 import { getErrorMessage } from '../../shared/lib/error-message'
 
 import { orderByBonds, partPinned, useSkillBondData, withParts } from './bond-model'
+import { coreItems, coreSelection } from './core-rows'
 import { CORE_TABS, coreTab, coreTabRows } from './core-tabs'
+import { CoreDetailPanel } from './CoreDetailPanel'
 import { filterSkills, listVisibilityAction, visibility } from './group-model'
 import { stageLabel, stages, transcendentOf } from './skill-stage'
 import { SkillDetailPanel } from './SkillDetailPanel'
@@ -44,16 +46,40 @@ const CORE_JOB_IDS = ['40000', '40001', '40002', '40003', '40004', '40005', '500
  * 화면을 옮겼다 돌아와도 바로 보이도록 마지막 조회 결과를 기억한다.
  * 다시 들어오면 기억한 값을 먼저 보여 주고 최신 값을 다시 받아 바꾼다. 숨김 상태는 매번 DB에서 읽는다.
  */
-const jobDataCache = new Map<string, JobDataSnapshot>()
+const jobDataCache = new Map<string, SkillJobList>()
 const skillDataCache = new Map<string, SkillSummary[]>()
 
 function skillCacheKey(version: string, jobIds: readonly string[]): string {
   return `${version}|${[...jobIds].sort().join(',')}`
 }
 
+/**
+ * 다른 화면에 다녀와도 스킬 목록을 그대로 둔다(직업·차수·코어 탭·고른 스킬·펼친 코어와 부속).
+ * 모듈 변수라 앱을 다시 켜면 비어 있다(처음 화면은 빈 화면).
+ */
+const listMemory = {
+  params: '',
+  skillId: '',
+  openCores: new Set<string>(),
+  openParts: new Set<string>()
+}
+
 export function SkillListView({ version }: { version: string }): React.JSX.Element {
   const [params, setParams] = useSearchParams()
-  const [jobs, setJobs] = useState<JobDataSnapshot | null>(null)
+  // 처음 들어올 때 한 번만 되살린다(이후 매개변수 변화에는 반응하지 않는다).
+  const restoredOnce = useRef(false)
+  useEffect(() => {
+    if (restoredOnce.current) return
+    restoredOnce.current = true
+    if (!params.toString() && listMemory.params)
+      setParams(new URLSearchParams(listMemory.params), { replace: true })
+  }, [params, setParams])
+  useEffect(() => {
+    if (params.toString()) listMemory.params = params.toString()
+  }, [params])
+  // 되살린 목록 매개변수(처음 들어올 때). 매개변수가 그대로인 동안은 데이터가 늦게 와도 고른 스킬을 되살린다.
+  const restoredParams = useRef(listMemory.params)
+  const [jobs, setJobs] = useState<SkillJobList | null>(null)
   const [skills, setSkills] = useState<SkillSummary[]>([])
   const [jobError, setJobError] = useState('')
   const [skillError, setSkillError] = useState('')
@@ -77,9 +103,13 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   const clientLabel = clientVersion?.status === 'detected' ? clientVersionLabel(clientVersion) : ''
   const [skillSearch, setSkillSearch] = useState(params.get('skillId') ?? '')
   const [selectedSkillId, setSelectedSkillId] = useState('')
+  useEffect(() => {
+    if (selectedSkillId) listMemory.skillId = selectedSkillId
+  }, [selectedSkillId])
   // 5차 강화 코어(jobID 40000)는 직업 jobID에 없어서 따로 읽고, 직업의 코어 6개만 5차에 붙인다.
   const [coreSkills, setCoreSkills] = useState<SkillSummary[]>([])
-  const bondData = useSkillBondData()
+  const bondData = useSkillBondData(version)
+  const dummySet = useMemo(() => new Set(bondData.dummies ?? []), [bondData])
   const [page, setPage] = useState(1)
 
   const selectedGroup = useMemo(() => {
@@ -130,12 +160,16 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     () => visibility(data ?? { groups: [], hidden: [], candidates: [] }),
     [data]
   )
-  // 목록의 숨김 = 개별 제외(인게임에서 안 보이는 스킬) + 0차 규칙(자기 링크·주스탯 엘리멘탈 하모니만 보임).
+  // 목록의 숨김 = 개별 제외(인게임에서 안 보이는 스킬) + 0차 규칙(자기 링크·주스탯 엘리멘탈 하모니만 보임)
+  //   + 더미(같은 이름 묶음에서 설명이 빈 행, invisible과 상관없음. 사용자 규칙 2026-12-24).
   // 묶음 숨김(계산 무관)은 목록에서 쓰지 않는다(사용자 결정 2026-12-20).
   const excluded = useMemo(() => new Set(data?.hidden.map((s) => s.skillId)), [data])
   const state = useMemo(
-    () => ({ ...saved, hidden: zeroStageHidden(excluded, skills, zero) }),
-    [saved, excluded, skills, zero]
+    () => ({
+      ...saved,
+      hidden: new Set([...zeroStageHidden(excluded, skills, zero), ...(bondData.dummies ?? [])])
+    }),
+    [saved, excluded, skills, zero, bondData]
   )
   // 0차의 공용 스킬(정령의 축복·여제의 축복·인빈서블 빌리프)은 공용 스킬 페이지로 가는 링크로 보인다.
   const sharedLinks = useMemo(
@@ -199,7 +233,8 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   }, [selectedGroup, selectedStage, skillSearch, skills, jobCores, zero, transcendent])
   // 이 직업의 6차 부속(조건부로 인게임에 보이는 invisible 스킬)
   const jobParts = useMemo(
-    () => bondData.sixthParts.filter((p) => p.job === selectedGroup?.classKey),
+    // job이 빈 부속은 5차 공용 jobID의 같은 이름 변형(모든 직업, 부모가 목록에 있을 때만 쓰인다)
+    () => bondData.sixthParts.filter((p) => !p.job || p.job === selectedGroup?.classKey),
     [bondData, selectedGroup]
   )
   // 0차 고정 스킬(늘 가진 초보자 스킬·공용 스킬 링크)과 6차 보이는 부속은 invisible이어도 늘 보인다.
@@ -207,6 +242,15 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     () =>
       new Set([
         ...partPinned(jobParts),
+        // 마스터리 문서의 구성은 invisible이어도 인게임에 보인다(제논 퍼지롭 매스커레이드 VI : 폭격).
+        ...bondData.bonds
+          // 스킬 코어 묶음 구성(일리움 소울 오브 크리스탈:에센스)도 같다.
+          .filter(
+            (b) =>
+              b.job === selectedGroup?.classKey &&
+              (b.core?.startsWith('마스터리 · ') || b.core?.startsWith('스킬 코어 · '))
+          )
+          .flatMap((b) => b.members.map((m) => m.skillId)),
         ...(selectedStage === 'hyper' && transcendent
           ? matches
               .filter((s) => !s.invisible && transcendent.includes(s.skillName.trim()))
@@ -223,7 +267,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
           )
           .map((s) => s.skillId)
       ]),
-    [matches, zero, jobParts, selectedStage, transcendent]
+    [matches, zero, jobParts, selectedStage, transcendent, bondData.bonds, selectedGroup?.classKey]
   )
   const { filteredSkills, hiddenCount, invisibleCount } = useMemo(
     () =>
@@ -255,9 +299,10 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
         : filteredSkills
     return orderByBonds(rows, (s) => s.skillId, jobBonds, {
       nameOf: (s) => s.skillName,
-      invisibleOf: (s) => !!s.invisible
+      // 더미(invisible False여도 설명이 빈 같은 이름 행)도 같은 이름 스킬 아래 사본(└)으로 모은다.
+      invisibleOf: (s) => !!s.invisible || dummySet.has(s.skillId)
     })
-  }, [filteredSkills, jobBonds, selectedStage, transcendent])
+  }, [filteredSkills, jobBonds, selectedStage, transcendent, dummySet])
   const picked = filteredSkills.filter((s) => checked.includes(s.skillId))
   function changeVisibility(rows: SkillSummary[], hide: boolean) {
     const action = listVisibilityAction(rows, saved.owners, excluded, hide)
@@ -275,20 +320,138 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     setChecked([])
     void run(action)
   }
-  const pageCount = Math.max(1, Math.ceil(filteredSkills.length / pageSize))
-  const visibleSkills = useMemo(
-    () => bonded.rows.slice((page - 1) * pageSize, page * pageSize),
-    [bonded, page]
+  // 6차 마스터리 코어 · 5차 강화 코어(구성 2개 이상)는 코어 한 행으로 접고, 펼치면 아래에 구성 행(검색 중엔 모두 펼침)
+  const [openCores, setOpenCores] = useState<Set<string>>(() => new Set(listMemory.openCores))
+  // 주황 부속은 부모 행을 누르면 펼친다(부모 skillID).
+  const [openParts, setOpenParts] = useState<Set<string>>(() => new Set(listMemory.openParts))
+  useEffect(() => {
+    listMemory.openCores = openCores
+    listMemory.openParts = openParts
+  }, [openCores, openParts])
+  const flip = (set: Set<string>, key: string) => {
+    const next = new Set(set)
+    if (!next.delete(key)) next.add(key)
+    return next
+  }
+  const toggleCore = (key: string) => setOpenCores((current) => flip(current, key))
+  const collapseAll = () => {
+    setOpenCores(new Set())
+    setOpenParts(new Set())
+  }
+  // 부속 skillID → 부모 skillID(보이는 부속만, 이름이 같은 사본은 부속이 아니다)
+  const partParent = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const [id, mark] of bonded.marks)
+      if (mark.part && !mark.copyOf) {
+        const members = mark.bond.members
+        const at = members.findIndex((m) => m.skillId === id)
+        const parent = members
+          .slice(0, at)
+          .reverse()
+          .find((m) => !m.part)
+        if (parent) map.set(id, parent.skillId)
+      }
+    return map
+  }, [bonded])
+  const partCount = useMemo(() => {
+    const count = new Map<string, number>()
+    for (const parent of partParent.values()) count.set(parent, (count.get(parent) ?? 0) + 1)
+    return count
+  }, [partParent])
+  const searching = !!skillSearch.trim()
+  // 부속이 있는 행: 「부속 n」 단추로 부속을 펼치고 닫는다.
+  const partToggles = useMemo(
+    () =>
+      new Map(
+        [...partCount].map(([id, count]) => [id, { count, open: searching || openParts.has(id) }])
+      ),
+    [partCount, openParts, searching]
   )
-  const selectedSkill =
-    filteredSkills.find((skill) => skill.skillId === selectedSkillId) ?? bonded.rows[0] ?? null
+  const togglePart = (id: string) => setOpenParts((current) => flip(current, id))
+  const items = useMemo(() => {
+    const parentOf = (id: string) =>
+      partParent.get(id) ?? partParent.get(bonded.marks.get(id)?.copyOf ?? '')
+    const folded = bonded.rows.filter((s) => {
+      const parent = parentOf(s.skillId)
+      return !parent || searching || openParts.has(parent)
+    })
+    return coreItems(folded, (s) => s.skillId, bonded.marks, openCores, searching)
+  }, [bonded, openCores, openParts, partParent, searching])
+  const rowById = useMemo(() => new Map(bonded.rows.map((s) => [s.skillId, s])), [bonded])
+  const pageCount = Math.max(1, Math.ceil(items.length / pageSize))
+  const pageItems = useMemo(
+    () => items.slice((page - 1) * pageSize, page * pageSize),
+    [items, page]
+  )
+  // 이미지: 페이지의 스킬 행과 코어 구성(합성 아이콘·코어 상세)
+  const visibleSkills = useMemo(
+    () => [
+      ...new Set(
+        pageItems.flatMap((item) =>
+          item.type === 'skill'
+            ? [item.skill]
+            : // 접힌 부속도 합성 아이콘(iconIds)에 들어갈 수 있다.
+              [...item.core.memberIds, ...item.core.iconIds]
+                .map((id) => rowById.get(id))
+                .filter((s) => !!s)
+        )
+      )
+    ],
+    [pageItems, rowById]
+  )
+  const firstItem = items[0]
+  const selectedCore =
+    (selectedSkillId.startsWith('core:')
+      ? items.find(
+          (item) => item.type === 'core' && coreSelection(item.core.key) === selectedSkillId
+        )
+      : !selectedSkillId && firstItem?.type === 'core'
+        ? firstItem
+        : undefined) ?? null
+  const selectedSkill = selectedCore
+    ? null
+    : (filteredSkills.find((skill) => skill.skillId === selectedSkillId) ??
+      (firstItem?.type === 'skill' ? firstItem.skill : null))
+  // 코어 상세에 보일 구성: 부속이 아닌 구성 + 합성 아이콘에 든 스킬(퓨리어스 엣지), 사본 제외.
+  // 제논은 저격 · 폭격만 보이고 처형 · 포화(부속)는 펼친 스킬 행에서 본다. 접힌 부속도 결합에서 찾는다.
+  const coreMembers = (() => {
+    if (selectedCore?.type !== 'core') return []
+    const { core } = selectedCore
+    const bond = bonded.marks.get(core.memberIds[0])?.bond
+    const icons = new Set(core.iconIds)
+    const ids = bond
+      ? bond.members.filter((m) => !m.part || icons.has(m.skillId)).map((m) => m.skillId)
+      : core.memberIds
+    return [...new Set([...ids, ...core.iconIds])]
+      .filter((id) => !bonded.marks.get(id)?.copyOf)
+      .map((id) => rowById.get(id))
+      .filter((s) => !!s)
+  })()
+  // 코어 상세에서 구성 스킬을 고르면 그 코어를 펼치고 그 스킬로 간다.
+  const selectCoreMember = (skillId: string) => {
+    const owner = items.find(
+      (item) => item.type === 'core' && item.core.memberIds.includes(skillId)
+    )
+    if (owner?.type === 'core') setOpenCores((current) => new Set([...current, owner.core.key]))
+    setSelectedSkillId(skillId)
+  }
+  useEffect(() => {
+    const index = items.findIndex((item) =>
+      item.type === 'skill'
+        ? item.skill.skillId === selectedSkillId
+        : coreSelection(item.core.key) === selectedSkillId
+    )
+    // 페이지는 고른 항목을 따라가기만 한다(같은 페이지면 setPage가 다시 그리지 않는다).
+    if (index >= 0) setPage(Math.floor(index / pageSize) + 1)
+  }, [items, selectedSkillId])
 
   useEffect(() => {
     let active = true
     setJobs(jobDataCache.get(version) ?? null)
     setJobError('')
     if (!version) return
-    void window.api.listJobData(version).then(
+    // 버전별로 저장된 직업 목록(로컬 캐시)을 바로 쓴다. 없을 때만 main이 DB에서 읽어 저장한다.
+    void window.api.listSkillJobs(version).then(
       (result) => {
         jobDataCache.set(version, result)
         if (active) setJobs(result)
@@ -354,15 +517,28 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     if (keepSelection.current) return
     setChecked([])
     setPage(1)
+    // 다른 화면에서 돌아왔으면 고른 스킬을 되살린다(목록 매개변수를 되살린 뒤 한 번).
+    if (restoredParams.current) {
+      if (!params.toString()) return
+      if (params.toString() === restoredParams.current) {
+        setSelectedSkillId(listMemory.skillId)
+        return
+      }
+      restoredParams.current = ''
+    }
     setSelectedSkillId(params.get('skillId') ?? '')
   }, [params, selectedGroup, selectedStage, skillSearch, filters, data])
   // 보기 체크박스를 바꾼 뒤: 고른 스킬이 남아 있으면 그 쪽으로 넘긴다.
   useEffect(() => {
     if (!keepSelection.current) return
     keepSelection.current = false
-    const index = bonded.rows.findIndex((s) => s.skillId === selectedSkill?.skillId)
+    const index = items.findIndex((item) =>
+      item.type === 'skill'
+        ? item.skill.skillId === selectedSkill?.skillId
+        : item.core.key === (selectedCore?.type === 'core' ? selectedCore.core.key : '')
+    )
     setPage(index < 0 ? 1 : Math.floor(index / pageSize) + 1)
-  }, [bonded, selectedSkill])
+  }, [items, selectedSkill, selectedCore])
 
   useEffect(() => {
     let active = true
@@ -471,7 +647,8 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   }
 
   return (
-    <div className="grid min-h-[calc(100vh-65px)] grid-cols-[250px_minmax(360px,1fr)_310px] border-t border-app-border max-[1199px]:grid-cols-[220px_minmax(0,1fr)] max-[767px]:grid-cols-1">
+    // 화면 높이에 고정하고 목록과 상세 패널이 각자 스크롤한다(페이지 전체가 스크롤되지 않게).
+    <div className="grid h-[calc(100vh-65px)] grid-cols-[250px_minmax(360px,1fr)_310px] grid-rows-[minmax(0,1fr)] border-t border-app-border max-[1199px]:h-auto max-[1199px]:grid-cols-[220px_minmax(0,1fr)] max-[767px]:grid-cols-1">
       <SkillJobSidebar
         jobError={jobError}
         jobs={jobs}
@@ -479,7 +656,10 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
         selectedGroup={selectedGroup}
       />
 
-      <section aria-label="스킬 목록" className="relative min-w-0 p-4 max-[1199px]:border-r-0">
+      <section
+        aria-label="스킬 목록"
+        className="relative min-h-0 min-w-0 overflow-y-auto p-4 [scrollbar-gutter:stable] max-[1199px]:border-r-0"
+      >
         {!selectedGroup ? (
           <p className="py-24 text-center text-small text-app-muted">
             {jobs ? '왼쪽에서 직업을 선택하세요.' : jobError || '직업을 불러오는 중입니다.'}
@@ -554,7 +734,10 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
             {/* 가운데 줄: 개수와 보기 필터 */}
             <div className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 border-b border-app-border py-3 text-small text-app-muted">
               <strong className="text-body text-app-text">
-                스킬 목록 <span className="text-app-muted">총 {filteredSkills.length}개</span>
+                스킬 목록{' '}
+                <span className="inline-block min-w-[4.5em] text-app-muted tabular-nums">
+                  총 {filteredSkills.length}개
+                </span>
               </strong>
               {data && (
                 <>
@@ -617,8 +800,16 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
               {data && (
                 <div
                   data-selection-actions
-                  className="flex items-center gap-2 [&_button]:h-9 [&_button]:px-3 [&_button]:py-0"
+                  className="flex items-center gap-2 [&_button]:h-9 [&_button]:rounded-none [&_button]:px-3 [&_button]:py-0"
                 >
+                  <button
+                    className="action-secondary"
+                    disabled={!openCores.size && !openParts.size}
+                    type="button"
+                    onClick={collapseAll}
+                  >
+                    전체 접기
+                  </button>
                   <span
                     aria-live="polite"
                     className={picked.length ? 'font-semibold text-app-text' : ''}
@@ -654,7 +845,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
               <label className="relative block w-[280px] min-w-[200px]">
                 <span className="sr-only">스킬명 또는 스킬 ID 검색</span>
                 <input
-                  className="h-9 w-full rounded-lg border border-app-border-strong bg-app-input pr-9 pl-3 text-small"
+                  className="h-9 w-full rounded-none border border-app-border-strong bg-app-input pr-9 pl-3 text-small"
                   placeholder="스킬명 / 스킬ID 검색..."
                   value={skillSearch}
                   onChange={(event) => setSkillSearch(event.target.value)}
@@ -693,10 +884,18 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
                 hasFilteredSkills={filteredSkills.length > 0}
                 images={images}
                 onSelectSkill={setSelectedSkillId}
+                partToggles={partToggles}
+                onTogglePart={togglePart}
                 selectedGroup={selectedGroup}
-                selectedSkillId={selectedSkill?.skillId}
+                selectedSkillId={
+                  selectedCore?.type === 'core'
+                    ? coreSelection(selectedCore.core.key)
+                    : selectedSkill?.skillId
+                }
                 selectedStage={selectedStage}
                 skills={visibleSkills}
+                items={pageItems}
+                onToggleCore={toggleCore}
               />
             )}
             {pageCount > 1 && (
@@ -744,6 +943,17 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
           )
         }
         images={selectedSkill ? images[selectedSkill.skillId] : undefined}
+        override={
+          selectedCore?.type === 'core' && (
+            <CoreDetailPanel
+              core={selectedCore.core}
+              images={images}
+              members={coreMembers}
+              version={version}
+              onSelectSkill={selectCoreMember}
+            />
+          )
+        }
         skill={selectedSkill}
         version={version}
       />

@@ -2,7 +2,8 @@ import type {
   CopySelectedJobDraftRecoveryRequest,
   CopySelectedJobDraftRecoveryResult,
   JobDataSnapshot,
-  JobDraftRecoveryPreview
+  JobDraftRecoveryPreview,
+  SkillJobList
 } from '../../shared/job-data'
 import { isJobDataVersion as isVersion } from '../../shared/job-editor-drafts'
 import {
@@ -10,12 +11,18 @@ import {
   listJobData,
   previewJobDraftRecovery
 } from '../services/jobs/job-data'
+import {
+  readSkillJobCache,
+  toSkillJobList,
+  writeSkillJobCache
+} from '../services/jobs/skill-job-cache'
 
 import type { MainIpcContext } from './register'
 
 export { isVersion }
 
 const LIST_JOB_DATA_CHANNEL = 'job-data:list'
+const LIST_SKILL_JOBS_CHANNEL = 'skill-jobs:list'
 const PREVIEW_JOB_DRAFT_RECOVERY_CHANNEL = 'job-data:draft-recovery:preview'
 const COPY_SELECTED_JOB_DRAFT_RECOVERY_CHANNEL = 'job-data:draft-recovery:copy-selected'
 
@@ -52,7 +59,24 @@ export function registerJobDataHandlers(context: MainIpcContext): string[] {
     if (typeof version !== 'string' || !isVersion(version))
       throw new Error('Invalid job data version')
     const environment = await resolveValidationEnvironment(version)
-    return listJobData({ dataRoot: resolveManagedDataRoot(), environment, version })
+    const dataRoot = resolveManagedDataRoot()
+    const snapshot = await listJobData({ dataRoot, environment, version })
+    // DB에서 새로 읽을 때마다 스킬 페이지용 캐시를 갱신한다(직업 수정 · 확정 뒤 다시 읽는 흐름 포함).
+    await writeSkillJobCache(dataRoot, version, snapshot).catch(() => false)
+    return snapshot
+  })
+
+  // 스킬 페이지: 저장된 버전별 직업 목록을 바로 쓰고, 없을 때만 DB에서 읽어 저장한다.
+  ipcMain.handle(LIST_SKILL_JOBS_CHANNEL, async (_, version: unknown): Promise<SkillJobList> => {
+    if (typeof version !== 'string' || !isVersion(version))
+      throw new Error('Invalid job data version')
+    const dataRoot = resolveManagedDataRoot()
+    const cached = await readSkillJobCache(dataRoot, version)
+    if (cached) return cached
+    const environment = await resolveValidationEnvironment(version)
+    const snapshot = await listJobData({ dataRoot, environment, version })
+    await writeSkillJobCache(dataRoot, version, snapshot).catch(() => false)
+    return toSkillJobList(snapshot)
   })
 
   ipcMain.handle(
@@ -89,6 +113,7 @@ export function registerJobDataHandlers(context: MainIpcContext): string[] {
 
   return [
     LIST_JOB_DATA_CHANNEL,
+    LIST_SKILL_JOBS_CHANNEL,
     PREVIEW_JOB_DRAFT_RECOVERY_CHANNEL,
     COPY_SELECTED_JOB_DRAFT_RECOVERY_CHANNEL
   ]

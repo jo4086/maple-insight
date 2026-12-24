@@ -137,21 +137,19 @@ export function classifyCores(
       section('branch', '직업군 코어', branch)
     ]
   }
-  const sixth = new Set(jobs.sixth)
   const merged = skills.filter((r) => String(r.jobID) === '50006')
   const mergedNames = new Set(merged.map((r) => (r.skillName ?? '').trim()))
   const hasMerged = (name: string) =>
     enhanceTargets(name).some(
       (t) => mergedNames.has(t) || [...mergedNames].some((m) => m.startsWith(t + '('))
     )
-  const job6: CoreRow[] = [],
-    common: CoreRow[] = [],
+  // 직업별 6차(직업 6차 jobID)는 스킬 목록 6차 탭이 보여 주므로 여기서는 뺀다(2026-12-24).
+  const common: CoreRow[] = [],
     enhance: CoreRow[] = [],
     copies: CoreRow[] = []
   for (const r of skills) {
     const jobId = String(r.jobID)
-    if (sixth.has(jobId)) job6.push(row(r, jobs.names[jobId] ?? jobId))
-    else if (jobId === '50006') copies.push(row(r, (r.skillName ?? '').trim()))
+    if (jobId === '50006') copies.push(row(r, (r.skillName ?? '').trim()))
     else if (/^5000\d$/.test(jobId)) {
       if (jobId === '50000' && digit(r) === '4') {
         const name = r.skillName ?? ''
@@ -168,7 +166,6 @@ export function classifyCores(
     }
   }
   return [
-    section('job', '직업별 6차', job6),
     section('common', '공용 코어', common),
     section('enhance', '강화 코어', enhance),
     section('merged', '병합 사본', copies)
