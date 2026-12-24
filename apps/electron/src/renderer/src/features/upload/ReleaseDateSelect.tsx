@@ -1,5 +1,7 @@
-import { CalendarDays, ChevronDown } from 'lucide-react'
+import { CalendarDays } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+
+import { Select } from '../../shared/ui/select'
 
 import {
   getReleaseDateDayCount,
@@ -57,7 +59,7 @@ export function ReleaseDateSelect({
         <span className="relative">
           <button
             aria-label="달력에서 날짜 선택"
-            className="grid h-10 w-10 place-items-center rounded-lg border border-app-border-strong bg-app-input text-app-muted hover:border-app-accent hover:text-app-text disabled:cursor-not-allowed disabled:opacity-60"
+            className="action-icon h-10 w-10"
             disabled={disabled}
             title="달력에서 날짜 선택"
             type="button"
@@ -76,31 +78,26 @@ export function ReleaseDateSelect({
           />
         </span>
         {options.map(({ part, label, values, suffix }) => (
-          <span className="group relative" key={part}>
-            <select
-              aria-label={label}
-              className="h-10 w-full appearance-none rounded-lg border border-app-border-strong bg-app-input px-3 pr-8 font-mono text-body font-semibold text-app-text outline-none focus:border-app-accent disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={disabled}
-              value={parts[part]}
-              onChange={(event) => updatePart(part, event.target.value)}
-            >
-              <option value="">{label}</option>
-              {values.map((partValue) => (
-                <option key={partValue} value={partValue}>
-                  {partValue}
-                  {suffix}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-app-muted group-hover:text-app-text group-focus-within:text-app-text"
-              size={16}
-              strokeWidth={1.75}
-            />
-          </span>
+          <Select
+            key={part}
+            aria-label={label}
+            size="lg"
+            mono
+            className="w-full"
+            disabled={disabled}
+            value={parts[part]}
+            onChange={(value) => updatePart(part, value)}
+            options={[
+              { value: '', label },
+              ...values.map((partValue) => ({
+                value: String(partValue),
+                label: partValue + suffix
+              }))
+            ]}
+          />
         ))}
         <button
-          className="h-10 rounded-lg border border-app-border-strong bg-app-surface-2 px-3 text-small font-semibold text-app-muted hover:border-app-accent hover:text-app-text disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-10 rounded-app border border-app-border-strong bg-app-surface-2 px-3 text-small font-semibold text-app-muted hover:border-app-accent hover:text-app-text disabled:cursor-not-allowed disabled:opacity-60"
           disabled={disabled || !value}
           type="button"
           onClick={() => onChange('')}

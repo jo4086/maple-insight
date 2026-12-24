@@ -11,6 +11,7 @@ import {
   type PromotionError
 } from '../../../../../shared/job-catalog'
 import type { JobSummary } from '../../../../../shared/job-data'
+import { Select } from '../../../shared/ui/select'
 import { ClassGroupPicker } from '../ClassGroupPicker'
 import { occupiedAttachmentStages } from '../job-model'
 
@@ -45,7 +46,7 @@ type Props = {
 }
 
 const fieldClass =
-  'w-full rounded border border-app-border bg-app-surface px-2 py-1.5 text-app-text'
+  'w-full rounded-app border border-app-border bg-app-surface px-2 py-1.5 text-app-text'
 
 export function PromoteJobsDialog({
   jobs,
@@ -112,7 +113,7 @@ export function PromoteJobsDialog({
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={errorsId}
-      className="m-auto max-h-[85vh] w-[min(94vw,36rem)] overflow-y-auto rounded-lg border border-app-border bg-app-surface p-5 text-app-text shadow-lg backdrop:bg-black/50"
+      className="m-auto max-h-[85vh] w-[min(94vw,36rem)] overflow-y-auto rounded-app border border-app-border bg-app-surface p-5 text-app-text shadow-lg backdrop:bg-black/50"
       onCancel={(event) => {
         event.preventDefault()
         onClose()
@@ -158,20 +159,20 @@ export function PromoteJobsDialog({
         {attaching ? (
           <label className="block text-small">
             기존 직업
-            <select
+            <Select
               aria-label="기존 직업"
-              className={fieldClass}
+              className="w-full"
               value={classKey}
               disabled={saving}
-              onChange={(event) => setClassKey(event.target.value)}
-            >
-              <option value="">선택</option>
-              {targets.map((item) => (
-                <option key={item.classKey} value={item.classKey}>
-                  {item.displayName} ({item.stages.find(({ stage }) => stage === 4)?.jobId})
-                </option>
-              ))}
-            </select>
+              onChange={setClassKey}
+              options={[
+                { value: '', label: '선택' },
+                ...targets.map((item) => ({
+                  value: item.classKey,
+                  label: `${item.displayName} (${item.stages.find(({ stage }) => stage === 4)?.jobId})`
+                }))
+              ]}
+            />
           </label>
         ) : (
           <div className="grid gap-3 text-small grid-cols-4">
@@ -216,24 +217,21 @@ export function PromoteJobsDialog({
         {attaching && availableJobs.length > 0 && (
           <label className="mt-3 block text-small">
             편입할 직업 추가
-            <select
-              className={fieldClass}
+            <Select
+              className="w-full"
               value=""
               disabled={saving}
-              onChange={({ target }) => {
-                const job = availableJobs.find(({ jobId }) => jobId === target.value)
+              onChange={(value) => {
+                const job = availableJobs.find(({ jobId }) => jobId === value)
                 if (job) setExtraJobs((current) => [...current, job])
               }}
-            >
-              <option value="">jobID 선택</option>
-              {availableJobs
-                .filter(({ jobId }) => !attachmentJobs.some((job) => job.jobId === jobId))
-                .map(({ jobId, jobName }) => (
-                  <option key={jobId} value={jobId}>
-                    {jobId} · {jobName}
-                  </option>
-                ))}
-            </select>
+              options={[
+                { value: '', label: 'jobID 선택' },
+                ...availableJobs
+                  .filter(({ jobId }) => !attachmentJobs.some((job) => job.jobId === jobId))
+                  .map(({ jobId, jobName }) => ({ value: jobId, label: `${jobId} · ${jobName}` }))
+              ]}
+            />
           </label>
         )}
         <table className="mt-4 w-full table-fixed text-left text-small">
@@ -268,19 +266,20 @@ export function PromoteJobsDialog({
                   )}
                 </td>
                 <td className="py-1">
-                  <select
+                  <Select
                     aria-label={`${jobId} 차수`}
-                    className={fieldClass}
+                    className="w-full"
                     value={stages[jobId] ?? ''}
-                    onChange={(event) => setStages({ ...stages, [jobId]: event.target.value })}
-                  >
-                    <option value="">선택</option>
-                    {promotionStages.map((stage) => (
-                      <option key={stage} value={stage} disabled={occupiedStages.has(stage)}>
-                        {stage}차
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(value) => setStages({ ...stages, [jobId]: value })}
+                    options={[
+                      { value: '', label: '선택' },
+                      ...promotionStages.map((stage) => ({
+                        value: String(stage),
+                        label: `${stage}차`,
+                        disabled: occupiedStages.has(stage)
+                      }))
+                    ]}
+                  />
                 </td>
               </tr>
             ))}

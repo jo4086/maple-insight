@@ -1,7 +1,7 @@
-import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 
 import { taxonomyOptions, type TaxonomyField } from '../../../../../shared/job-taxonomy-options'
+import { Select } from '../../../shared/ui/select'
 
 import { AddTaxonomyOptionDialog } from './AddTaxonomyOptionDialog'
 import type { useJobCatalog } from './use-job-catalog'
@@ -41,34 +41,25 @@ export function JobTaxonomySelect({
 
   return (
     <>
-      <span className={`group relative block ${className}`}>
-        <select
+      <span className={`block ${className}`}>
+        <Select
           aria-label={label ?? name}
-          className="h-8 w-full appearance-none rounded-sm border border-app-border bg-app-input pr-9 pl-3 text-body disabled:opacity-50"
+          size="sm"
+          className="w-full"
           disabled={disabled}
           value={value}
-          onChange={(event) => {
-            if (event.target.value === addValue) setAdding(true)
-            else onChange(event.target.value)
+          onChange={(next) => {
+            if (next === addValue) setAdding(true)
+            else onChange(next)
           }}
-        >
-          <option value="">{placeholder}</option>
-          {value && !options.some((option) => optionValue(option) === value) && (
-            <option value={value}>{value}</option>
-          )}
-          {options.map((option) => (
-            <option key={option.key} value={optionValue(option)}>
-              {option.label}
-            </option>
-          ))}
-          <option value={addValue} disabled={!taxonomy.catalog}>
-            + 새 {name} 추가…
-          </option>
-        </select>
-        <ChevronDown
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-app-muted group-hover:text-app-text group-focus-within:text-app-text"
-          size={15}
+          options={[
+            { value: '', label: placeholder },
+            ...(value && !options.some((option) => optionValue(option) === value)
+              ? [{ value, label: value }]
+              : []),
+            ...options.map((option) => ({ value: optionValue(option), label: option.label })),
+            { value: addValue, label: `+ 새 ${name} 추가…`, disabled: !taxonomy.catalog }
+          ]}
         />
       </span>
       {adding && (

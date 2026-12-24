@@ -15,6 +15,7 @@ import {
 import { selectingText } from '../../shared/lib/text-selection'
 import { PageTabs, WorkspacePage } from '../../shared/ui/page'
 import { panelColumns, usePanelSplit } from '../../shared/ui/panel'
+import { Select } from '../../shared/ui/select'
 import { useVirtualRows, VirtualPad } from '../../shared/ui/table'
 
 import { createAction, memberAction, simpleCandidates, singleAction } from './group-model'
@@ -562,22 +563,19 @@ export function SkillGroupsView({ version }: { version: string }): React.JSX.Ele
               />
               {!grouped && (
                 <>
-                  <select
-                    className={input}
+                  <Select
                     aria-label="형태 필터"
+                    className="w-36"
                     value={kind}
-                    onChange={(e) => {
-                      setKind(e.target.value)
+                    onChange={(value) => {
+                      setKind(value)
                       clearSelection()
                     }}
-                  >
-                    <option value="">모든 형태</option>
-                    {Object.entries(labels).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
+                    options={[
+                      { value: '', label: '모든 형태' },
+                      ...Object.entries(labels).map(([value, label]) => ({ value, label }))
+                    ]}
+                  />
                   <button
                     className="action-secondary"
                     onClick={() => {

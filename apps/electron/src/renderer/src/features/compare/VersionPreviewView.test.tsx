@@ -52,21 +52,23 @@ it.each([
     expect(readCompareContext).toHaveBeenCalledWith(
       expect.objectContaining({ baseVersion: version, compareVersion: version })
     )
-    const [versions, files] = host.querySelectorAll('select')
-    await act(async () => {
-      files.selectedIndex = 1 - files.selectedIndex
-      files.dispatchEvent(new Event('change', { bubbles: true }))
-    })
-    await act(async () => {
-      versions.selectedIndex = 1 - versions.selectedIndex
-      versions.dispatchEvent(new Event('change', { bubbles: true }))
-    })
+    // 공용 Select: 상자를 열고 고르지 않은 항목을 누른다(목록은 body에 뜬다).
+    const pickOther = async (index: number) => {
+      await act(async () => host.querySelectorAll<HTMLElement>('[role="combobox"]')[index].click())
+      await act(async () =>
+        document.querySelector<HTMLElement>('[role="option"][aria-selected="false"]')!.click()
+      )
+    }
+    const value = (index: number) =>
+      host.querySelectorAll('[role="combobox"]')[index].textContent ?? ''
+    await pickOther(1)
+    await pickOther(0)
     expect(host.querySelector('output')?.textContent).toBe(
-      '?version=' + versions.value + '&file=' + files.value
+      '?version=' + value(0) + '&file=' + value(1)
     )
     expect(readPreview).toHaveBeenLastCalledWith({
-      version: versions.value,
-      filename: files.value,
+      version: value(0),
+      filename: value(1),
       page: 1,
       pageSize: 10,
       query: ''

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import type { NewWeaponType, WeaponTypeOption } from '../../../../../shared/job-data'
 import { validatePendingWeaponType } from '../../../../../shared/job-weapons'
 import { getErrorMessage } from '../../../shared/lib/error-message'
+import { Select } from '../../../shared/ui/select'
 import { weaponClassGroups } from '../job-model'
 
 type Props = {
@@ -25,7 +26,7 @@ function weaponValidationError(weapon: NewWeaponType, options: WeaponTypeOption[
   }
 }
 
-const fieldClass = 'w-full rounded border border-app-border bg-app-input px-2 py-1.5'
+const fieldClass = 'w-full rounded-app border border-app-border bg-app-input px-2 py-1.5'
 
 export function AddWeaponTypeDialog({
   category,
@@ -89,7 +90,7 @@ export function AddWeaponTypeDialog({
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={errorId}
-      className="m-auto max-h-[85vh] w-96 overflow-y-auto rounded-lg border border-app-border bg-app-surface p-5 text-app-text shadow-lg backdrop:bg-black/50"
+      className="m-auto max-h-[85vh] w-96 overflow-y-auto rounded-app border border-app-border bg-app-surface p-5 text-app-text shadow-lg backdrop:bg-black/50"
       onCancel={(event) => {
         event.preventDefault()
         event.stopPropagation()
@@ -144,14 +145,15 @@ export function AddWeaponTypeDialog({
           </label>
           <label>
             이용 범위
-            <select
-              className={fieldClass}
+            <Select
+              className="w-full"
               value={byJob ? 'job' : 'group'}
-              onChange={(event) => setByJob(event.target.value === 'job')}
-            >
-              <option value="group">직업군</option>
-              <option value="job">직업 key</option>
-            </select>
+              onChange={(value) => setByJob(value === 'job')}
+              options={[
+                { value: 'group', label: '직업군' },
+                { value: 'job', label: '직업 key' }
+              ]}
+            />
           </label>
           {byJob ? (
             <label>
@@ -187,15 +189,16 @@ export function AddWeaponTypeDialog({
             <>
               <label>
                 한손/두손
-                <select
-                  className={fieldClass}
+                <Select
+                  className="w-full"
                   value={weapon.handType ?? ''}
-                  onChange={(event) => update({ handType: event.target.value || null })}
-                >
-                  <option value="">선택</option>
-                  <option value="oneHanded">한손</option>
-                  <option value="twoHanded">두손</option>
-                </select>
+                  onChange={(value) => update({ handType: value || null })}
+                  options={[
+                    { value: '', label: '선택' },
+                    { value: 'oneHanded', label: '한손' },
+                    { value: 'twoHanded', label: '두손' }
+                  ]}
+                />
               </label>
               <label>
                 공격속도
