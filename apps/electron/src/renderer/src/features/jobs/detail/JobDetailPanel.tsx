@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 
 import type { JobGroup, JobSummary, WeaponTypeOption } from '../../../../../shared/job-data'
+import { UnderlineTabs } from '../../../shared/ui/tabs'
 import { effectiveRaceLabel } from '../job-race-model'
 import type { JobTaxonomyCatalog } from '../list/JobTaxonomySelect'
 
@@ -69,7 +70,7 @@ export function JobDetailPanel({
           </div>
           <button
             aria-label={`${selectedJob.jobName} 전체 편집`}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-md border-0 bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-accent disabled:cursor-not-allowed disabled:opacity-40"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-app border-0 bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-accent disabled:cursor-not-allowed disabled:opacity-40"
             disabled={!canOpenEditor}
             title={
               canOpenEditor ? '전체 편집' : '현재 버전에서 편집할 대표 직업을 찾을 수 없습니다'
@@ -82,7 +83,7 @@ export function JobDetailPanel({
         </header>
         <button
           aria-label="상세 닫기"
-          className="grid size-8 shrink-0 place-items-center rounded text-app-muted hover:bg-app-surface-hover hover:text-app-accent"
+          className="grid size-8 shrink-0 place-items-center rounded-app text-app-muted hover:bg-app-surface-hover hover:text-app-accent"
           title="상세 닫기"
           type="button"
           onClick={onClose}
@@ -90,28 +91,17 @@ export function JobDetailPanel({
           <X aria-hidden="true" size={16} strokeWidth={1.75} />
         </button>
       </div>
-      <nav
-        aria-label="직업 상세 탭"
-        className="mx-4 flex shrink-0 gap-2 overflow-x-auto border-b border-app-border text-small font-semibold text-app-muted"
-        role="tablist"
-      >
-        {detailTabs.map((tab) => (
-          <button
-            aria-selected={activeTab === tab}
-            className={`shrink-0 border-x-0 border-t-0 bg-transparent px-2 py-2 font-inherit ${activeTab === tab ? 'border-b-2 border-app-accent text-app-text' : 'border-b-2 border-transparent text-app-muted'}`}
-            key={tab}
-            role="tab"
-            type="button"
-            onClick={() => setActiveTab(tab)}
-          >
-            {tab}
-          </button>
-        ))}
-      </nav>
+      <UnderlineTabs
+        active={activeTab}
+        className="mx-4 shrink-0 overflow-x-auto border-b border-app-border"
+        name="직업 상세 탭"
+        tabs={detailTabs.map((tab) => ({ id: tab, label: tab }))}
+        onSelect={setActiveTab}
+      />
       <div className="min-h-0 overflow-auto px-4 pb-5" ref={scrollArea}>
         {error && (
           <div
-            className="mb-4 rounded-lg border border-app-danger-border bg-app-danger-bg p-3 text-small text-app-danger"
+            className="mb-4 rounded-app border border-app-danger-border bg-app-danger-bg p-3 text-small text-app-danger"
             role="alert"
           >
             {error}
@@ -119,7 +109,7 @@ export function JobDetailPanel({
         )}
         {staleConflict && (
           <div
-            className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning"
+            className="mb-4 flex flex-wrap items-center gap-2 rounded-app border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning"
             role="status"
           >
             <span>현재 입력을 유지했습니다. 사용자 선택 전에는 자동 재시도하지 않습니다.</span>
@@ -169,7 +159,7 @@ export function JobDetailPanel({
           <section aria-label="전직 정보" className="mt-5">
             {selectedGroup ? (
               <>
-                <div className="overflow-hidden rounded-lg border border-app-border">
+                <div className="overflow-hidden rounded-app border border-app-border">
                   <div className="grid grid-cols-[36px_58px_minmax(0,1fr)] gap-3 border-b border-app-border bg-app-surface-2 px-4 py-3 text-caption font-semibold text-app-muted">
                     <span>차수</span>
                     <span>jobID</span>
@@ -196,7 +186,7 @@ export function JobDetailPanel({
                           <span className="mr-2 text-caption text-app-muted">원본 이름</span>
                           {advancement.jobName}
                           {advancement.requiresReview && (
-                            <span className="ml-2 rounded-full border border-app-warning-border bg-app-warning-bg px-2 py-1 text-micro font-semibold text-app-warning">
+                            <span className="ml-2 rounded-app border border-app-warning-border bg-app-warning-bg px-2 py-1 text-micro font-semibold text-app-warning">
                               검토 필요
                             </span>
                           )}
@@ -226,7 +216,7 @@ export function JobDetailPanel({
                   .sort((a, b) => Number(a) - Number(b))
                   .map((stage) => (
                     <Link
-                      className="flex items-center justify-between rounded-lg border border-app-border bg-app-surface px-4 py-3 text-body text-app-text hover:border-app-accent hover:text-app-accent"
+                      className="flex items-center justify-between rounded-app border border-app-border bg-app-surface px-4 py-3 text-body text-app-text hover:border-app-accent hover:text-app-accent"
                       key={stage}
                       to={`/skill?jobId=${encodeURIComponent(selectedGroup.representativeJobId)}&stage=${encodeURIComponent(stage)}`}
                       onClick={(event) => {

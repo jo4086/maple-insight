@@ -113,7 +113,7 @@ export function JobBasicInfo({
                   ) : (
                     <input
                       aria-label={label}
-                      className="h-8 w-full max-w-[300px] rounded-md border border-app-border-strong bg-app-input px-3 text-body"
+                      className="h-8 w-full max-w-[300px] rounded-app border border-app-border-strong bg-app-input px-3 text-body"
                       disabled={saving}
                       value={String(editing[key])}
                       onChange={(event) => setEditing({ ...editing, [key]: event.target.value })}
@@ -146,7 +146,7 @@ export function JobBasicInfo({
         </div>
       </dl>
       {editing && (
-        <p className="mt-4 rounded-md border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning">
+        <p className="mt-4 rounded-app border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning">
           DB 원본 직업명, 새 무기 후보, 전직 연결은 이 metadata 편집에서 제외됩니다.
         </p>
       )}

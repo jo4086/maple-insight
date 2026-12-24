@@ -85,7 +85,7 @@ export function SkillJobSidebar({
       <label className="relative mx-3 mt-4 block">
         <span className="sr-only">직업 검색</span>
         <input
-          className="h-9 w-full rounded-lg border border-app-border-strong bg-app-input pr-9 pl-3 text-small"
+          className="h-9 w-full rounded-app border border-app-border-strong bg-app-input pr-9 pl-3 text-small"
           placeholder="직업 검색..."
           value={jobSearch}
           onChange={(event) => setJobSearch(event.target.value)}

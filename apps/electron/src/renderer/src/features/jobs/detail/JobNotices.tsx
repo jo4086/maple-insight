@@ -55,7 +55,7 @@ export function JobNotices({
   const activeNotice = notices.find((notice) => notice.baseVersion === noticeVersion)
   if (!notices.length && !noticeError) return null
   return (
-    <section className="my-3 max-w-[360px] overflow-hidden rounded-md border border-app-info-border bg-app-surface">
+    <section className="my-3 max-w-[360px] overflow-hidden rounded-app border border-app-info-border bg-app-surface">
       <button
         aria-expanded={noticeOpen}
         className="flex w-full items-center gap-3 border-0 bg-app-info-bg px-4 py-3 text-left text-small font-semibold text-app-info"
@@ -74,7 +74,7 @@ export function JobNotices({
         <div>
           {noticeError && (
             <p
-              className="m-2 rounded bg-app-warning-bg p-2 text-small text-app-warning"
+              className="m-2 rounded-app bg-app-warning-bg p-2 text-small text-app-warning"
               role="alert"
             >
               {noticeError}
@@ -83,7 +83,7 @@ export function JobNotices({
           <div className="flex gap-1 overflow-x-auto border-b border-app-border p-2">
             {notices.map((notice) => (
               <button
-                className={`shrink-0 rounded px-2 py-1 text-micro ${noticeVersion === notice.baseVersion ? 'bg-app-accent-bg text-app-accent' : 'text-app-muted'}`}
+                className={`shrink-0 rounded-app px-2 py-1 text-micro ${noticeVersion === notice.baseVersion ? 'bg-app-accent-bg text-app-accent' : 'text-app-muted'}`}
                 key={notice.baseVersion}
                 type="button"
                 onClick={() => setNoticeVersion(notice.baseVersion)}
@@ -104,7 +104,7 @@ export function JobNotices({
                   <span className="ml-auto font-mono text-app-muted">{job.jobId}</span>
                 </button>
                 {expandedNoticeJob === job.jobId && (
-                  <div className="mb-2 rounded bg-app-surface-2 p-2 text-small text-app-muted">
+                  <div className="mb-2 rounded-app bg-app-surface-2 p-2 text-small text-app-muted">
                     <p className="m-0">기준 버전에 없던 신규 직업입니다.</p>
                     <p className="mt-2 mb-0 font-semibold text-app-warning">
                       아직 DB에 없는 직업은 편집 작업본에 저장할 수 없습니다.

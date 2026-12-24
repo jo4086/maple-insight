@@ -8,7 +8,9 @@ import { weaponCandidates, weaponOptionLabel } from '../job-model'
 import { AddWeaponTypeDialog } from './AddWeaponTypeDialog'
 
 function PendingTag(): React.JSX.Element {
-  return <span className="ml-1 rounded bg-app-input px-1 text-xs text-app-muted">DB 반영 대기</span>
+  return (
+    <span className="ml-1 rounded-app bg-app-input px-1 text-xs text-app-muted">DB 반영 대기</span>
+  )
 }
 
 export function WeaponPicker({
@@ -66,7 +68,7 @@ export function WeaponPicker({
       <div className="mb-3 flex flex-wrap items-start gap-2">
         {selected.map((key) => (
           <span
-            className="flex h-9 items-center gap-1 rounded-sm bg-app-accent-bg px-3 text-small text-app-accent"
+            className="flex h-9 items-center gap-1 rounded-app bg-app-accent-bg px-3 text-small text-app-accent"
             key={key}
           >
             {weaponOptionLabel(
@@ -102,7 +104,7 @@ export function WeaponPicker({
               aria-autocomplete="list"
               aria-controls={listboxId}
               aria-expanded="true"
-              className="h-9 w-full rounded-sm border border-app-accent bg-app-input pr-9 pl-3 text-body outline-none"
+              className="h-9 w-full rounded-app border border-app-accent bg-app-input pr-9 pl-3 text-body outline-none"
               id={`${listboxId}-input`}
               placeholder="무기 검색"
               role="combobox"
@@ -132,13 +134,13 @@ export function WeaponPicker({
               className="pointer-events-none absolute top-2.5 right-3 text-app-muted"
               size={15}
             />
-            <div className="absolute z-20 mt-1 w-full rounded-sm border border-app-border bg-app-input p-1 shadow-lg">
+            <div className="absolute z-20 mt-1 w-full rounded-app border border-app-border bg-app-input p-1 shadow-lg">
               <div className="max-h-44 overflow-y-auto" id={listboxId} role="listbox">
                 {available.length ? (
                   available.map((option, index) => (
                     <button
                       aria-selected={index === activeIndex}
-                      className={`block w-full rounded px-3 py-2 text-left text-small ${index === activeIndex ? 'bg-app-accent-bg text-app-accent' : 'hover:bg-app-surface-hover'}`}
+                      className={`block w-full rounded-app px-3 py-2 text-left text-small ${index === activeIndex ? 'bg-app-accent-bg text-app-accent' : 'hover:bg-app-surface-hover'}`}
                       id={`${listboxId}-${index}`}
                       key={option.key}
                       role="option"
@@ -173,7 +175,7 @@ export function WeaponPicker({
                 )}
               </div>
               <button
-                className="w-full rounded-sm border-t border-app-border px-3 py-2 text-left text-small text-app-accent hover:bg-app-surface-hover disabled:opacity-50"
+                className="w-full rounded-app border-t border-app-border px-3 py-2 text-left text-small text-app-accent hover:bg-app-surface-hover disabled:opacity-50"
                 type="button"
                 disabled={disabled || !onAddPending}
                 onClick={() => setAdding(true)}
@@ -185,7 +187,7 @@ export function WeaponPicker({
         ) : (
           <button
             ref={addButtonRef}
-            className="flex h-9 items-center gap-1.5 rounded-sm border border-app-border bg-app-input px-3 text-small font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-9 items-center gap-1.5 rounded-app border border-app-border bg-app-input px-3 text-small font-semibold disabled:cursor-not-allowed disabled:opacity-50"
             disabled={disabled}
             type="button"
             onClick={() => {

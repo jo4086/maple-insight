@@ -31,7 +31,7 @@ export function JobEditorCloseDialog({
     <dialog
       ref={dialog}
       aria-labelledby={titleId}
-      className="m-auto w-[min(94vw,28rem)] rounded-lg border border-app-border bg-app-surface p-5 text-app-text shadow-lg backdrop:bg-black/50"
+      className="m-auto w-[min(94vw,28rem)] rounded-app border border-app-border bg-app-surface p-5 text-app-text shadow-lg backdrop:bg-black/50"
       onCancel={(event) => {
         event.preventDefault()
         onCancel()

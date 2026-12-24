@@ -39,17 +39,17 @@ function validDate(value: string): boolean {
 type Action = { version: string; kind: 'date' | 'copy' | 'delete' }
 
 const inputStyle =
-  'h-9 min-w-32 rounded-lg border border-app-border-strong bg-app-input px-3 font-mono text-small text-app-text outline-none focus-visible:border-app-accent focus-visible:ring-2 focus-visible:ring-app-accent disabled:cursor-not-allowed disabled:opacity-60'
+  'h-9 min-w-32 rounded-app border border-app-border-strong bg-app-input px-3 font-mono text-small text-app-text outline-none focus-visible:border-app-accent focus-visible:ring-2 focus-visible:ring-app-accent disabled:cursor-not-allowed disabled:opacity-60'
 const buttonStyle =
-  'min-h-9 rounded-lg border border-app-border-strong bg-app-surface-2 px-3 text-small font-semibold text-app-text hover:border-app-accent hover:bg-app-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-accent disabled:cursor-not-allowed disabled:opacity-60'
+  'min-h-9 rounded-app border border-app-border-strong bg-app-surface-2 px-3 text-small font-semibold text-app-text hover:border-app-accent hover:bg-app-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-accent disabled:cursor-not-allowed disabled:opacity-60'
 const primaryButtonStyle =
-  'min-h-9 rounded-lg border border-app-accent-border bg-app-accent-bg px-3 text-small font-semibold text-app-accent hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-accent disabled:cursor-not-allowed disabled:opacity-60'
+  'min-h-9 rounded-app border border-app-accent-border bg-app-accent-bg px-3 text-small font-semibold text-app-accent hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-accent disabled:cursor-not-allowed disabled:opacity-60'
 const compactButtonStyle =
-  'h-9 shrink-0 rounded-lg border border-app-border-strong bg-app-surface-2 px-2 text-small font-semibold text-app-text hover:border-app-accent hover:bg-app-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-accent disabled:cursor-not-allowed disabled:opacity-60'
+  'h-9 shrink-0 rounded-app border border-app-border-strong bg-app-surface-2 px-2 text-small font-semibold text-app-text hover:border-app-accent hover:bg-app-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-accent disabled:cursor-not-allowed disabled:opacity-60'
 const compactPrimaryButtonStyle =
-  'h-9 shrink-0 rounded-lg border border-app-accent-border bg-app-accent-bg px-2 text-small font-semibold text-app-accent hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-accent disabled:cursor-not-allowed disabled:opacity-60'
+  'h-9 shrink-0 rounded-app border border-app-accent-border bg-app-accent-bg px-2 text-small font-semibold text-app-accent hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-accent disabled:cursor-not-allowed disabled:opacity-60'
 const iconButtonStyle =
-  'inline-flex size-9 shrink-0 items-center justify-center rounded text-app-muted transition-colors hover:text-app-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-accent disabled:cursor-not-allowed disabled:opacity-40'
+  'inline-flex size-9 shrink-0 items-center justify-center rounded-app text-app-muted transition-colors hover:text-app-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-accent disabled:cursor-not-allowed disabled:opacity-40'
 const iconStyle = 'size-5 fill-none stroke-current stroke-2'
 
 export function VersionListView({
@@ -176,7 +176,7 @@ export function VersionListView({
 
   if (versionStatus === 'loading' && registeredVersions.length === 0) {
     return (
-      <p className="rounded-[9px] border border-app-border bg-app-surface p-5 text-small text-app-muted">
+      <p className="rounded-app border border-app-border bg-app-surface p-5 text-small text-app-muted">
         버전 목록을 불러오는 중입니다.
       </p>
     )
@@ -184,7 +184,7 @@ export function VersionListView({
 
   if (versionStatus === 'error') {
     return (
-      <p className="rounded-[9px] border border-app-danger-border bg-app-danger-bg p-5 text-small text-app-danger">
+      <p className="rounded-app border border-app-danger-border bg-app-danger-bg p-5 text-small text-app-danger">
         버전 목록을 불러오지 못했습니다.
       </p>
     )
@@ -208,14 +208,14 @@ export function VersionListView({
         </p>
       )}
       {registeredVersions.length === 0 ? (
-        <section className="rounded-[9px] border border-dashed border-app-border bg-app-surface p-8 text-center">
+        <section className="rounded-app border border-dashed border-app-border bg-app-surface p-8 text-center">
           <strong className="text-small text-app-text">등록된 버전이 없습니다.</strong>
           <p className="mt-2 text-small text-app-muted">
             데이터를 가져오면 여기에서 등록 상태를 확인할 수 있습니다.
           </p>
         </section>
       ) : (
-        <section className="overflow-x-auto rounded-[9px] border border-app-border bg-app-surface">
+        <section className="overflow-x-auto rounded-app border border-app-border bg-app-surface">
           <table className="w-full min-w-[1120px] table-fixed border-collapse text-left text-small">
             <thead className="border-b border-app-border bg-app-surface-2 text-caption text-app-muted">
               <tr>
@@ -252,7 +252,7 @@ export function VersionListView({
                         </button>
                       )}
                       {current && (
-                        <span className="ml-2 rounded bg-app-accent px-1.5 py-0.5 font-sans text-caption text-app-accent-contrast">
+                        <span className="ml-2 rounded-app bg-app-accent px-1.5 py-0.5 font-sans text-caption text-app-accent-contrast">
                           현재
                         </span>
                       )}

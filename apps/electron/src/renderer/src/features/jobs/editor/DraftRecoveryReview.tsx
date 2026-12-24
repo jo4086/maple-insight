@@ -54,7 +54,7 @@ function RecoveryCopyFeedback({
   if (status?.state === 'success') {
     return (
       <div
-        className="mt-3 min-w-0 rounded-md border border-app-accent-border bg-app-accent-bg p-3 text-small text-app-accent"
+        className="mt-3 min-w-0 rounded-app border border-app-accent-border bg-app-accent-bg p-3 text-small text-app-accent"
         role="status"
       >
         <p className="m-0 font-semibold">선택 직업을 복사했습니다.</p>
@@ -68,12 +68,12 @@ function RecoveryCopyFeedback({
   if (status?.state === 'error') {
     return (
       <div
-        className="mt-3 rounded-md border border-app-danger-border bg-app-danger-bg p-3 text-small text-app-danger"
+        className="mt-3 rounded-app border border-app-danger-border bg-app-danger-bg p-3 text-small text-app-danger"
         role="alert"
       >
         <p className="m-0 break-words">{status.message}</p>
         <button
-          className="mt-2 rounded-md border border-app-danger-border px-3 py-1.5 font-semibold"
+          className="mt-2 rounded-app border border-app-danger-border px-3 py-1.5 font-semibold"
           type="button"
           disabled={refreshDisabled}
           onClick={onRefresh}
@@ -218,7 +218,7 @@ export function DraftRecoveryReview({
     >
       <details
         open={recoveryOpen}
-        className="rounded-lg border border-app-border bg-app-surface"
+        className="rounded-app border border-app-border bg-app-surface"
         onToggle={(event) => {
           const open = event.currentTarget.open
           setRecoveryOpen(open)
@@ -239,7 +239,7 @@ export function DraftRecoveryReview({
               실행하지 않습니다.
             </p>
             <button
-              className="shrink-0 rounded-md border border-app-border-strong bg-app-input px-3 py-1.5 text-small font-semibold text-app-text hover:border-app-accent disabled:cursor-not-allowed disabled:opacity-60"
+              className="shrink-0 rounded-app border border-app-border-strong bg-app-input px-3 py-1.5 text-small font-semibold text-app-text hover:border-app-accent disabled:cursor-not-allowed disabled:opacity-60"
               type="button"
               disabled={recoveryStatus === 'loading' || recoveryCopyPending}
               onClick={loadRecoveryPreview}
@@ -255,12 +255,12 @@ export function DraftRecoveryReview({
           )}
           {recoveryStatus === 'error' && (
             <div
-              className="rounded-md border border-app-danger-border bg-app-danger-bg p-3 text-body text-app-danger"
+              className="rounded-app border border-app-danger-border bg-app-danger-bg p-3 text-body text-app-danger"
               role="alert"
             >
               <p className="m-0">{recoveryError}</p>
               <button
-                className="mt-3 rounded-md border border-app-danger-border px-3 py-1.5 text-small font-semibold"
+                className="mt-3 rounded-app border border-app-danger-border px-3 py-1.5 text-small font-semibold"
                 type="button"
                 onClick={loadRecoveryPreview}
               >
@@ -270,7 +270,7 @@ export function DraftRecoveryReview({
           )}
           {recoveryStatus === 'success' && recoveryPreview && (
             <>
-              <dl className="m-0 grid gap-2 rounded-md bg-app-input p-3 text-small sm:grid-cols-[120px_minmax(0,1fr)]">
+              <dl className="m-0 grid gap-2 rounded-app bg-app-input p-3 text-small sm:grid-cols-[120px_minmax(0,1fr)]">
                 <dt className="text-app-muted">recoveryId</dt>
                 <dd className="m-0 min-w-0">
                   <code className="break-all text-app-text">
@@ -286,14 +286,14 @@ export function DraftRecoveryReview({
               </dl>
 
               {recoveryPreview.drafts.length === 0 ? (
-                <p className="m-0 rounded-md border border-app-border p-4 text-body text-app-muted">
+                <p className="m-0 rounded-app border border-app-border p-4 text-body text-app-muted">
                   검토할 복구 초안이 없습니다.
                 </p>
               ) : (
                 <ul className="m-0 grid list-none gap-3 p-0">
                   {recoveryPreview.drafts.map((draft) => (
                     <li
-                      className="min-w-0 rounded-md border border-app-border bg-app-input p-4"
+                      className="min-w-0 rounded-app border border-app-border bg-app-input p-4"
                       key={draft.jobId}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -307,13 +307,13 @@ export function DraftRecoveryReview({
                           </p>
                         </div>
                         {draft.blockedForCopy ? (
-                          <strong className="rounded-full border border-app-danger-border bg-app-danger-bg px-2.5 py-1 text-caption text-app-danger">
+                          <strong className="rounded-app border border-app-danger-border bg-app-danger-bg px-2.5 py-1 text-caption text-app-danger">
                             복사 불가
                           </strong>
                         ) : recoveryPreview.recoveryId !== null &&
                           recoveryPreview.sourceSha256 !== null ? (
                           <button
-                            className="shrink-0 rounded-md border border-app-border-strong bg-app-surface px-3 py-1.5 text-small font-semibold text-app-text hover:border-app-accent disabled:cursor-not-allowed disabled:opacity-60"
+                            className="shrink-0 rounded-app border border-app-border-strong bg-app-surface px-3 py-1.5 text-small font-semibold text-app-text hover:border-app-accent disabled:cursor-not-allowed disabled:opacity-60"
                             type="button"
                             disabled={recoveryCopyStatuses[draft.jobId] !== undefined}
                             onClick={() =>
@@ -396,7 +396,7 @@ export function DraftRecoveryReview({
                           <ul className="mt-2 mb-0 grid list-none gap-2 p-0">
                             {draft.excluded.newWeaponTypes.map((weapon) => (
                               <li
-                                className="min-w-0 rounded border border-app-danger-border bg-app-danger-bg p-2 text-small"
+                                className="min-w-0 rounded-app border border-app-danger-border bg-app-danger-bg p-2 text-small"
                                 key={weapon.key}
                               >
                                 <strong className="text-app-danger">복사 불가</strong>

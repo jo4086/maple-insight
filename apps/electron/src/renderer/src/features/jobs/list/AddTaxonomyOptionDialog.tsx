@@ -29,7 +29,7 @@ export function AddTaxonomyOptionDialog({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const errors = validateTaxonomyOption({ key, label: name }, options)
-  const fieldClass = 'w-full rounded border border-app-border bg-app-input px-2 py-1.5'
+  const fieldClass = 'w-full rounded-app border border-app-border bg-app-input px-2 py-1.5'
 
   useEffect(() => {
     const element = dialog.current
@@ -48,7 +48,7 @@ export function AddTaxonomyOptionDialog({
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={errorsId}
-      className="m-auto w-80 rounded-lg border border-app-border bg-app-surface p-5 text-app-text shadow-lg backdrop:bg-black/50"
+      className="m-auto w-80 rounded-app border border-app-border bg-app-surface p-5 text-app-text shadow-lg backdrop:bg-black/50"
       onCancel={(event) => {
         event.preventDefault()
         event.stopPropagation()

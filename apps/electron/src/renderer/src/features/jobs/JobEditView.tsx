@@ -416,7 +416,7 @@ function JobEditor({ version, jobId }: { version: string; jobId: string }): Reac
 
       {recovery && baseline && (
         <div
-          className="mb-4 flex flex-wrap items-center gap-2 rounded-sm border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning"
+          className="mb-4 flex flex-wrap items-center gap-2 rounded-app border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning"
           role="status"
         >
           <span>저장하지 않은 변경이 있습니다. 복구할까요?</span>
@@ -458,7 +458,7 @@ function JobEditor({ version, jobId }: { version: string; jobId: string }): Reac
       )}
       {error && (
         <div
-          className="mb-4 rounded-sm border border-app-danger-border bg-app-danger-bg p-3 text-small text-app-danger"
+          className="mb-4 rounded-app border border-app-danger-border bg-app-danger-bg p-3 text-small text-app-danger"
           role="alert"
         >
           {error}
@@ -483,7 +483,7 @@ function JobEditor({ version, jobId }: { version: string; jobId: string }): Reac
         <>
           {staleConflict && (
             <div
-              className="mb-4 flex flex-wrap items-center gap-2 rounded-sm border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning"
+              className="mb-4 flex flex-wrap items-center gap-2 rounded-app border border-app-warning-border bg-app-warning-bg p-3 text-small text-app-warning"
               role="status"
             >
               <span>현재 입력을 유지했습니다.</span>
@@ -507,7 +507,7 @@ function JobEditor({ version, jobId }: { version: string; jobId: string }): Reac
           )}
           {message && (
             <div
-              className="mb-4 rounded-sm border border-app-accent-border bg-app-accent-bg p-3 text-small text-app-accent"
+              className="mb-4 rounded-app border border-app-accent-border bg-app-accent-bg p-3 text-small text-app-accent"
               role="status"
             >
               {message}
@@ -520,7 +520,7 @@ function JobEditor({ version, jobId }: { version: string; jobId: string }): Reac
               className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
             >
               <input
-                className="h-8 w-full max-w-[320px] rounded-sm border border-app-border bg-app-input px-3 font-mono text-body"
+                className="h-8 w-full max-w-[320px] rounded-app border border-app-border bg-app-input px-3 font-mono text-body"
                 readOnly
                 value={draft.jobId}
               />
@@ -534,7 +534,7 @@ function JobEditor({ version, jobId }: { version: string; jobId: string }): Reac
                   className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
                 >
                   <input
-                    className="h-8 w-full max-w-[320px] rounded-sm border border-app-border bg-app-input px-3 text-body"
+                    className="h-8 w-full max-w-[320px] rounded-app border border-app-border bg-app-input px-3 text-body"
                     value={draft[field] ?? ''}
                     onChange={(event) => update(field, event.target.value)}
                   />
@@ -554,7 +554,7 @@ function JobEditor({ version, jobId }: { version: string; jobId: string }): Reac
                   ) : (
                     <input
                       aria-labelledby="job-editor-key-label"
-                      className="h-8 w-full max-w-[320px] rounded-sm border border-app-border bg-app-input px-3 font-mono text-body"
+                      className="h-8 w-full max-w-[320px] rounded-app border border-app-border bg-app-input px-3 font-mono text-body"
                       value={draft.classKey ?? ''}
                       onChange={(event) => update('classKey', event.target.value)}
                     />

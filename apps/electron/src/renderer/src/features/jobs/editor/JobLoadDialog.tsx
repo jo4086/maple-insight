@@ -59,7 +59,7 @@ export function JobLoadDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="m-auto max-h-[85vh] w-[min(94vw,32rem)] overflow-y-auto rounded-lg border border-app-border bg-app-surface p-5 text-app-text shadow-lg backdrop:bg-black/50"
+      className="m-auto max-h-[85vh] w-[min(94vw,32rem)] overflow-y-auto rounded-app border border-app-border bg-app-surface p-5 text-app-text shadow-lg backdrop:bg-black/50"
       onCancel={(event) => {
         event.preventDefault()
         onClose()
@@ -71,7 +71,7 @@ export function JobLoadDialog({
       <input
         ref={search}
         type="search"
-        className="mb-3 w-full rounded border border-app-border bg-app-input px-3 py-2 text-small"
+        className="mb-3 w-full rounded-app border border-app-border bg-app-input px-3 py-2 text-small"
         aria-label="jobID 또는 직업명 검색"
         placeholder="jobID 또는 직업명 검색"
         value={query}

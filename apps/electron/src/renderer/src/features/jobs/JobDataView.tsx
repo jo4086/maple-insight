@@ -216,7 +216,7 @@ export function JobDataView({
         <JobNotices version={version} versions={versions} />
         {[error, catalog.error].filter(Boolean).map((message, index) => (
           <p
-            className="my-3 rounded-md border border-app-danger-border bg-app-danger-bg p-3 text-small text-app-danger"
+            className="my-3 rounded-app border border-app-danger-border bg-app-danger-bg p-3 text-small text-app-danger"
             key={index}
             role="alert"
           >

@@ -27,7 +27,7 @@ export function SkillIcon({ src, alt = '', size = 'table' }: SkillIconProps): Re
   return (
     <span
       aria-label="스킬 이미지 미등록"
-      className="mx-auto grid h-7 w-7 place-items-center rounded border border-app-border-strong bg-app-surface-2 text-app-muted"
+      className="mx-auto grid h-7 w-7 place-items-center rounded-app border border-app-border-strong bg-app-surface-2 text-app-muted"
     >
       <ImageIcon aria-hidden="true" size={15} />
     </span>
@@ -51,7 +51,7 @@ export function SkillIconGallery({ skillName, images }: SkillIconGalleryProps): 
           ] as const
         ).map(([variant, label]) => (
           <div
-            className="rounded border border-app-border bg-app-surface p-2 text-center"
+            className="rounded-app border border-app-border bg-app-surface p-2 text-center"
             key={variant}
           >
             <div className="mx-auto grid h-10 w-10 place-items-center">
