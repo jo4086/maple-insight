@@ -874,3 +874,92 @@ model HiddenSkillRevision {
   @@map("hidden_skill_revisions")
   @@schema("game_rule")
 }
+
+/// INFO: 직업별 5차·6차 스킬 결합과 표시 정보다.
+model SkillBond {
+  id           BigInt            @id @default(autoincrement())
+  key          String            @unique
+  tier         String
+  jobClassKey  String            @map("job_class_key")
+  status       String
+  note         String?
+  kind         String
+  title        String?
+  iconSkillIds String[]          @default([]) @map("icon_skill_ids")
+  sinceVersion String?           @map("since_version")
+  untilVersion String?           @map("until_version")
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  members      SkillBondMember[]
+
+  @@index([tier, jobClassKey])
+  @@map("skill_bonds")
+  @@schema("game_rule")
+}
+
+/// INFO: 결합 구성 순서에서 첫 스킬이 대표다.
+model SkillBondMember {
+  bondId    BigInt    @map("bond_id")
+  skillId   String    @map("skill_id")
+  skillName String    @map("skill_name")
+  jobId     String    @map("job_id")
+  position  Int
+  bond      SkillBond @relation(fields: [bondId], references: [id], onDelete: Cascade)
+
+  @@id([bondId, skillId])
+  @@unique([bondId, position])
+  @@index([skillId])
+  @@map("skill_bond_members")
+  @@schema("game_rule")
+}
+
+/// INFO: 문서 또는 수동 지정으로 부모 스킬에 배정한 부속이다.
+model SkillPart {
+  id            BigInt   @id @default(autoincrement())
+  jobClassKey   String   @map("job_class_key")
+  parentSkillId String   @map("parent_skill_id")
+  source        String
+  skillId       String   @map("skill_id")
+  skillName     String   @map("skill_name")
+  position      Int
+  sinceVersion  String?  @map("since_version")
+  untilVersion  String?  @map("until_version")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([jobClassKey, parentSkillId, skillId])
+  @@index([skillId])
+  @@map("skill_parts")
+  @@schema("game_rule")
+}
+
+/// INFO: 직업별 5차 스킬 코어 배정이다.
+model JobFifthSkillCore {
+  jobClassKey  String   @map("job_class_key")
+  skillId      String   @map("skill_id")
+  skillName    String   @map("skill_name")
+  position     Int
+  sinceVersion String?  @map("since_version")
+  untilVersion String?  @map("until_version")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([jobClassKey, skillId])
+  @@map("job_fifth_skill_cores")
+  @@schema("game_rule")
+}
+
+/// INFO: 결합·부속·5차 코어의 변경 전후 기록이다.
+model SkillBondRevision {
+  id        BigInt   @id @default(autoincrement())
+  target    String
+  targetKey String   @map("target_key")
+  action    String
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([target, targetKey])
+  @@map("skill_bond_revisions")
+  @@schema("game_rule")
+}

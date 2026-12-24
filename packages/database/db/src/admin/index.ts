@@ -15,3 +15,4 @@ export * from './skill-group.repo';
 export * from './link-skill.repo';
 export * from './skill-memo.repo';
 export * from './job-class.repo';
+export * from './skill-bond.repo';
