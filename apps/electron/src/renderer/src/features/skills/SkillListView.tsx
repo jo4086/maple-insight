@@ -66,12 +66,14 @@ const listMemory = {
 
 export function SkillListView({ version }: { version: string }): React.JSX.Element {
   const [params, setParams] = useSearchParams()
+  // 처음 들어올 때 한 번만 되살린다(이후 매개변수 변화에는 반응하지 않는다).
+  const restoredOnce = useRef(false)
   useEffect(() => {
+    if (restoredOnce.current) return
+    restoredOnce.current = true
     if (!params.toString() && listMemory.params)
       setParams(new URLSearchParams(listMemory.params), { replace: true })
-    // 처음 들어올 때 한 번만 되살린다.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [params, setParams])
   useEffect(() => {
     if (params.toString()) listMemory.params = params.toString()
   }, [params])
@@ -439,10 +441,8 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
         ? item.skill.skillId === selectedSkillId
         : coreSelection(item.core.key) === selectedSkillId
     )
-    if (index >= 0 && Math.floor(index / pageSize) + 1 !== page)
-      setPage(Math.floor(index / pageSize) + 1)
-    // 페이지는 고른 항목을 따라가기만 한다.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // 페이지는 고른 항목을 따라가기만 한다(같은 페이지면 setPage가 다시 그리지 않는다).
+    if (index >= 0) setPage(Math.floor(index / pageSize) + 1)
   }, [items, selectedSkillId])
 
   useEffect(() => {
