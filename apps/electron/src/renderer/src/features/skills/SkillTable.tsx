@@ -23,7 +23,7 @@ type SkillTableProps = {
   stageLabels?: Map<string, string>
   /** skillID → 「차수 · 직업」 칸에 마우스를 올리면 보일 코어 이름 */
   stageTitles?: Map<string, string>
-  /** skillID → 공용 스킬 페이지의 대표 skillID(정령의 축복 등). 이름이 링크로 보인다. */
+  /** skillID → 공용 스킬 페이지 경로(정령의 축복 · 5차 에르다 노바 등). 이름이 링크로 보인다. */
   sharedLinks?: Map<string, string>
   checked: string[]
   onCheck: (ids: string[], value: boolean) => void
@@ -226,7 +226,7 @@ export function SkillTable({
                       <Link
                         className="flex min-w-0 items-center gap-1 font-semibold text-app-text underline decoration-app-muted underline-offset-2"
                         title={skill.skillName + ' · 공용 스킬에서 보기'}
-                        to={'/skill/common?skillId=' + sharedLinks.get(skill.skillId)}
+                        to={sharedLinks.get(skill.skillId) ?? '/skill/common'}
                         onClick={(e) => e.stopPropagation()}
                       >
                         <span className="truncate">{skill.skillName}</span>

@@ -108,7 +108,7 @@ DB 승인 전 띠 확인용으로 Electron이 추론 결과 JSON(`apps/electron/
 
 ## 개정안 (2026-12-24, 사용자 진행 결정)
 
-1단계(모델 · migration 파일 · repository · seed 입력) 구현 완료, DB 미적용: [REVIEW](../../REVIEW.md).
+1단계(모델 · migration 파일 · repository · seed 입력) 구현 완료, 개발 DB 적용 · seed(2026-12-24): [REVIEW](../../REVIEW.md).
 
 확정 구조(2026-12-23) 뒤 화면 작업에서 확정 구조에 없는 것이 생겼다. 마이그레이션 전에 구조를 고친다.
 

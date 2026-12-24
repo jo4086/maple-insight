@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import type { JobGroup } from '../../../../shared/job-data'
 import type { LinkSkill } from '../../../../shared/skill-groups'
 
-import { zeroStageHidden, zeroStageRule } from './zero-stage'
+import { sharedSkillPath, zeroStageHidden, zeroStageRule } from './zero-stage'
 
 function job(name: string, zero: string, classGroup: string, mainStat: string): JobGroup {
   return {
@@ -95,4 +95,16 @@ it('hides every other 0차 skill and keeps own link visible even if hidden befor
     rule
   )
   expect([...hidden].sort()).toEqual(['0001075', '1001'])
+})
+
+it('links 5th shared cores (40000) to the 5th common tab, but not per-job coefficient cores', () => {
+  const s = (skillName: string, jobId = '40000') => ({ skillId: '400001008', skillName, jobId })
+  expect(sharedSkillPath(s('에르다 노바'))).toBe('/skill/common?tab=fifth&skillId=400001008')
+  expect(sharedSkillPath(s('에르다 퍼미에이션'))).toBe('/skill/common?tab=fifth&skillId=400001008')
+  expect(sharedSkillPath(s('에르다 샤워'))).toBeUndefined()
+  expect(sharedSkillPath(s('스파이더 인 미러'))).toBeUndefined()
+  expect(sharedSkillPath(s('에르다 노바', '1120'))).toBeUndefined()
+  expect(sharedSkillPath({ skillId: '1', skillName: '정령의 축복', jobId: '000' })).toBe(
+    '/skill/common?skillId=0000012'
+  )
 })
