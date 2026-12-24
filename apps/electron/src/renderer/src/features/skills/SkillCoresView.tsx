@@ -137,7 +137,7 @@ export function SkillCoresView({
   }, [current])
   // 검색은 입력보다 한 박자 늦게 걸러 입력창이 먼저 반응하게 한다.
   const q = useDeferredValue(query).trim().toLowerCase()
-  const bonds = useSkillBonds()
+  const bonds = useSkillBonds(version)
   // 결합 띠: 5차는 강화 코어 탭, 6차는 직업별 6차 탭. 대표 아래 구성이 연달아 온다.
   const bondTab = tier === 'fifth' ? 'enhance' : 'job'
   const tierBonds = useMemo(

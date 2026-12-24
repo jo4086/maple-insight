@@ -17,6 +17,8 @@ export type SkillBond = {
   status: SkillBondStatus
   /** 코어 이름(사용자 문서 fifth/md/enhancement-core.md 표기) */
   core?: string
+  /** 6차 마스터리 코어 합성 아이콘 skillID(조각 순서, 사용자 문서 sixth/md/mastery-icon.md). 없으면 앱이 제목 순서로 채운다 */
+  icons?: string[]
   /** part: 6차 스킬 코어의 부속(invisible이지만 조건부로 인게임에 보임, 주황 띠) */
   kind?: 'part'
   /** 0번이 대표 */
@@ -50,7 +52,8 @@ export type SixthPart = {
   parent: string
   parentName: string
   promoted?: boolean
-  members: { skillId: string; skillName: string; show: boolean; note?: string }[]
+  /** variant: 부모와 이름이 같은 변형(설명이 다르다: 소드 오브 버닝 소울 고정 상태). 사본이 아니라 부속. job이 빈 값이면 모든 직업 */
+  members: { skillId: string; skillName: string; show: boolean; note?: string; variant?: boolean }[]
 }
 
 export type SkillBondData = {
@@ -59,4 +62,6 @@ export type SkillBondData = {
   /** 직업 DB key → 코어 목록 */
   jobCores: Record<string, JobCoreLists>
   sixthParts: SixthPart[]
+  /** 더미 skillID: 같은 이름 묶음에서 설명이 빈 행(data-admin skill-signals.ts dummySkills). 목록에서 숨김으로 본다 */
+  dummies?: string[]
 }

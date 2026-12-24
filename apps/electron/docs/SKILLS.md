@@ -65,7 +65,7 @@
   - 6차: 스킬 목록(직업 6차 행)과 6차 스킬 > 직업별 6차.
   - 5차: 스킬 목록(직업 5차 = 강화 코어 6개)
   - 5차: 5차 스킬 > 강화 코어(jobID 40000).
-- 데이터: **임시로 추론 결과 JSON**을 읽는다(`src/main/services/skill-bonds/inferred-bonds.json`, 5차 174 · 6차 98). 5차 결합은 사용자 문서 `fifth/md/enhancement-core.md`의 코어 하나 = 결합 하나로 만든다. 모든 직업은 코어가 6개다(2026-12-22). DB 구조는 [초안](../../../packages/database/db/docs/REQUESTS/REQ004/skill-bonds.md)으로 검토 대기.
+- 데이터: **임시로 추론 결과 JSON**을 읽는다(`src/main/services/skill-bonds/versions/<버전>.json`, 1.2.419 · 1.2.421 · 1.2.422. 고른 버전 파일이 없으면 앞선 가장 가까운 버전). 5차 결합은 사용자 문서 `fifth/md/enhancement-core.md`의 코어 하나 = 결합 하나로 만든다. 모든 직업은 코어가 6개다(2026-12-22). DB 구조는 [초안](../../../packages/database/db/docs/REQUESTS/REQ004/skill-bonds.md)으로 검토 대기.
 - 6차 대표 규칙과 렌 [쇄매 VI, 예인 VI]는 사용자가 데이터를 줄 때까지 보류.
 - 상세·추론 방법: [skill-bonds](./REQUESTS/skill-bonds.md).
 

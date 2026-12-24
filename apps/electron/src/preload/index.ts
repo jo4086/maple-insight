@@ -160,7 +160,8 @@ const api = {
     ipcRenderer.invoke('skill-groups:detail', request),
   listLinkSkills: (): Promise<LinkSkill[]> => ipcRenderer.invoke('skill-groups:links'),
   listSkillMemos: (): Promise<SkillMemo[]> => ipcRenderer.invoke('skill-groups:memos'),
-  listSkillBonds: (): Promise<SkillBondData> => ipcRenderer.invoke('skill-bonds:list'),
+  listSkillBonds: (version: string): Promise<SkillBondData> =>
+    ipcRenderer.invoke('skill-bonds:list', version),
   saveSkillMemo: (skillId: string, memo: string): Promise<SkillMemo | null> =>
     ipcRenderer.invoke('skill-groups:save-memo', skillId, memo),
   listSkillCores: (version: string, tier: CoreTier): Promise<CoreList> =>

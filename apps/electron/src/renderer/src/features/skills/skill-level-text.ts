@@ -19,7 +19,7 @@ export function highlightChangedTokens(
     }
   }
   const unchanged = new Set<number>()
-  for (let i = 0, j = 0; i < tokens.length && j < other.length; ) {
+  for (let i = 0, j = 0; i < tokens.length && j < other.length;) {
     if (tokens[i] === other[j]) {
       unchanged.add(i)
       i += 1

@@ -14,7 +14,7 @@
 ## 추론 방법 (2026-12-22, 사용자 문서 기준)
 
 - 근거: 사용자가 정리한 5차 강화 문서 [`packages/game-data/skill/src/fifth/md/enhancement-core.md`](../../../../packages/game-data/skill/src/fifth/md/enhancement-core.md)(직업별 `코어 | 차수 | 스킬 | …` 표, 루트에서 옮김) + 1.2.422 `ms_skill.json` + 직업 DB. 예전 근거 `fifth/enhancement-core.ts`의 `linkedGroups`는 쓰지 않는다.
-- 스크립트: `packages/database/data-admin/src/infer-skill-bonds.ts` (DB 읽기만). `pnpm exec tsx src/infer-skill-bonds.ts <결합 JSON>` → Electron 임시 데이터 `src/main/services/skill-bonds/inferred-bonds.json`.
+- 스크립트: `packages/database/data-admin/src/infer-skill-bonds.ts` (DB 읽기만). `pnpm --filter @maple/data-admin run infer:skill-bonds`(1.2.419 · 1.2.421 · 1.2.422) → Electron 임시 데이터 `src/main/services/skill-bonds/versions/<버전>.json`(2026-12-23 버전별로 나눔: 메카닉 1.2.422 리마스터).
 - 5차: 문서의 **코어 하나 = 결합 하나**. 코어 이름(「A /B /C 강화」)과 표의 스킬 이름을 jobID 40000 강화 스킬(skillID 6번째 자리 4)의 「A 강화」와 맞춘다. 원본 강화가 2개 이상이면 결합이고, 대표는 코어 이름의 첫 스킬이다.
   - 이름 비교는 공백을 무시하고 쉬→시·쉐→셰로 맞춘다. 문서가 줄인 이름(「흉몽」, 「어시스트 : 어나더 바이트」, 「천매지박」)은 앞·뒤가 같은 원본 이름으로 찾는다. 각주 `[n]`은 지운다.
   - 같은 이름 강화가 여러 개면(「파이널 어택 강화」 ×6, 「리프 어택 강화」 ×3) skillID가 아니라 **파일 순서**로 고른다. 원본은 직업마다 강화가 이어져 있고 1차 스킬이 구간 앞에 온다. 이름이 하나뿐인 강화들로 직업 구간을 잡고, 구간에 가까운 직업부터 하나씩 나눠 갖는다(예: 팔라딘 리프 어택 400004016, 다크나이트 400004025).
@@ -50,7 +50,7 @@
 
 ## 구현 (2026-12-21, DB 전 임시)
 
-- 데이터: `src/main/services/skill-bonds/inferred-bonds.json` — 추론 스크립트 결과(1.2.421)에서 skillID를 찾은 구성이 2개 이상인 결합만. 5차 170(`inferred`), 6차 96(`inferred` 84 · `rep_pending` 12). IPC `skill-bonds:list`, preload `listSkillBonds`. DB가 생기면 같은 IPC가 DB를 읽게 바꾼다.
+- 데이터: `src/main/services/skill-bonds/versions/<버전>.json`(고른 버전, 없으면 앞선 가장 가까운 버전. IPC 인자 version) — 추론 스크립트 결과(1.2.421)에서 skillID를 찾은 구성이 2개 이상인 결합만. 5차 170(`inferred`), 6차 96(`inferred` 84 · `rep_pending` 12). IPC `skill-bonds:list`, preload `listSkillBonds`. DB가 생기면 같은 IPC가 DB를 읽게 바꾼다.
 - `features/skills/bond-model.tsx`: `orderByBonds`(대표 자리에 대표 → 구성 순으로 모음, 대표가 목록에 없으면 구성은 제자리에서 띠만), `BondStripe`, `useSkillBonds`.
 - 띠: 대표 진한 accent, 구성 옅은 accent, 대표 미정은 warning 색. 결합 구간 처음·끝은 위아래 여백과 둥근 끝. 마우스를 올리면 「결합 · 대표 … · 구성 n개 · 추론」.
 - 위치: 스킬 목록(6차, 쪽 나누기 전에 정렬), 6차 스킬 > 직업별 6차, 5차 스킬 > 강화 코어.
