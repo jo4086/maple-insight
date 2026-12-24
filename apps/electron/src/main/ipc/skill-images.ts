@@ -9,6 +9,7 @@ import type {
 } from '../../shared/skill-images'
 import { listJobData } from '../services/jobs/job-data'
 import { detectInstalledClientVersion } from '../services/skills/client-version'
+import { unchangedSkills } from '../services/skills/skill-image-reuse'
 import {
   extractAllSkillImages,
   extractSkillImages,
@@ -79,7 +80,16 @@ function isListRequest(value: unknown): value is ListSkillImagesRequest {
 export function registerSkillImageHandlers(context: MainIpcContext): string[] {
   context.ipcMain.handle(listChannel, async (_, value: unknown): Promise<SkillImageData[]> => {
     if (!isListRequest(value)) throw new Error('Invalid skill image request')
-    return listSkillImageData(value.version, value.identities)
+    // 이 버전에 아직 없는 이미지는 원본이 같은 이전 버전 이미지를 쓴다.
+    return listSkillImageData(value.version, value.identities, undefined, (from, skillIds) =>
+      unchangedSkills(
+        context.resolveManagedDataRoot(),
+        context.resolveVisibleVersion,
+        value.version,
+        from,
+        skillIds
+      )
+    )
   })
 
   context.ipcMain.handle(

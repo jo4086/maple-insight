@@ -12,6 +12,8 @@ export type SkillImageData = SkillImageIdentity & {
   icon: string | null
   iconMouseOver: string | null
   iconDisabled: string | null
+  /** 이 버전에 이미지가 없어 원본이 같은 이전 버전 이미지를 쓸 때 그 버전 */
+  sourceVersion?: string
 }
 
 export type ExtractSkillImagesRequest = {

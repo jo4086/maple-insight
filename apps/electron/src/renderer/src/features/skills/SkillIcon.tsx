@@ -41,24 +41,35 @@ type SkillIconGalleryProps = {
 
 export function SkillIconGallery({ skillName, images }: SkillIconGalleryProps): React.JSX.Element {
   return (
-    <div className="mt-4 grid grid-cols-3 gap-2" aria-label="스킬 아이콘">
-      {(
-        [
-          ['icon', '기본'],
-          ['iconMouseOver', '마우스 오버'],
-          ['iconDisabled', '비활성화']
-        ] as const
-      ).map(([variant, label]) => (
-        <div
-          className="rounded border border-app-border bg-app-surface p-2 text-center"
-          key={variant}
-        >
-          <div className="mx-auto grid h-10 w-10 place-items-center">
-            <SkillIcon alt={`${skillName} ${label} 아이콘`} size="detail" src={images?.[variant]} />
+    <>
+      <div className="mt-4 grid grid-cols-3 gap-2" aria-label="스킬 아이콘">
+        {(
+          [
+            ['icon', '기본'],
+            ['iconMouseOver', '마우스 오버'],
+            ['iconDisabled', '비활성화']
+          ] as const
+        ).map(([variant, label]) => (
+          <div
+            className="rounded border border-app-border bg-app-surface p-2 text-center"
+            key={variant}
+          >
+            <div className="mx-auto grid h-10 w-10 place-items-center">
+              <SkillIcon
+                alt={`${skillName} ${label} 아이콘`}
+                size="detail"
+                src={images?.[variant]}
+              />
+            </div>
+            <span className="text-caption text-app-muted">{label}</span>
           </div>
-          <span className="text-caption text-app-muted">{label}</span>
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
+      {images?.sourceVersion && (
+        <p className="mt-1 text-caption text-app-muted">
+          {images.sourceVersion} 이미지 · 이 버전에서 스킬 원본 변경 없음
+        </p>
+      )}
+    </>
   )
 }
