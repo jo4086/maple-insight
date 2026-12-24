@@ -321,4 +321,4 @@
 - repository `admin/skill-bond.repo.ts`: `validateSkillBondSeed`(열거값 · skillID · 버전 형식 · since < until · 중복), `listSkillBonds({ version })`(구간 필터), `seedSkillBonds(input, { update })`(한 transaction, 같으면 unchanged · 다르면 update일 때만 고침, 입력에 없는 행은 지우지 않음, 넣거나 고친 행마다 revision `seed`).
 - seed 입력 `data-admin/src/seed-skill-bonds-input.ts`: 생성 JSON(1.2.419 · 1.2.421 · 1.2.422)을 연속 구간으로 묶는다. 결합 500(버전 구간 key `@1.2.422` 5개, 메카닉 리마스터), 문서 부속 23, 5차 스킬 코어 194(비숍 엔젤 오브 제미니 포함). 부속 · 5차 코어는 같은 key가 끊겼다 다시 나오면 오류(지금 입력은 없음).
 - 검증: db typecheck · lint · build, data-admin tsc, 단위 3개(검사 실패 · 멱등 · update · revision, 메카닉 구간 · 제미니), `git diff --check`.
-- 미검증: 임시 DB `migrate deploy`와 seed. 개발 DB 적용과 함께 사용자 승인 후 진행.
+- 개발 DB(2026-12-24, 사용자 승인): `migrate status`로 미적용이 이 migration 하나인 것을 확인하고 `migrate deploy`. `migrate diff`는 기존 `game_data_versions.updated_at` 차이만. `seed:skill-bonds` → 결합 500 · 부속 23 · 5차 코어 194 inserted, 다시 실행 → 모두 unchanged. 행 수: 결합 500 · 구성 980 · revision 717, 버전 구간 key 5개(메카닉 `@1.2.422`). 임시 DB 검증은 건너뜀(추가만 하는 migration).
