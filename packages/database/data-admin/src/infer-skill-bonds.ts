@@ -22,7 +22,9 @@ import {
   fifthCommonSkills,
   fifthLineageBlessingSkillMap,
   fifthLineageCommonSkillMap,
+  fifthRetiredSkills,
 } from '@maple/data-skill/fifth';
+import { toggleSkills } from '@maple/data-skill/rule';
 import { listJobClasses } from '@maple/db/admin';
 
 import {
@@ -433,6 +435,108 @@ for (const job of jobs) {
   }
 }
 
+// 스킬 사이 관계(사용자 2026-12-24 규칙): 부속(형태 · 펼치기)과 따로 둔다. 앱은 짝 스킬 바로 아래에 붙여 나열하고 표시만 단다.
+// - level: 스킬 레벨을 공유하는 독립 스킬(호영 X : 허/실, 카인 [발현] X, 렌 순인-발검)
+// - trigger: 다른 스킬의 형태를 바꾸는 독립 스킬(살생유택 → 절개)
+type SkillLink = { job: string; skillId: string; skillName: string; partnerId: string; partnerName: string; kind: 'level' | 'trigger' };
+const links: SkillLink[] = [];
+
+// 스킬 전환 트리거(rule/toggle-skill.ts: 살생유택 → 절개 / 절개 : 멸): 바뀐 형태는 원래 스킬의 부속(문서 부속, DB seed 대상),
+// 트리거는 원래 스킬과의 관계(links trigger)로 둔다.
+// 부모가 5차 스킬 코어면 트리거 · 형태도 직업 5차 스킬 코어 목록에 넣어 코어 탭에 같이 보인다(seed의 5차 스킬 코어 배정에서는 뺀다).
+for (const toggle of toggleSkills) {
+  const job = jobs.find((j) => j.key === toggle.job);
+  if (!job) {
+    problems.push(`스킬 전환 ${toggle.trigger}: 직업 ${toggle.job} 없음`);
+    continue;
+  }
+  const jobIds = new Set(job.advancements.map((a) => String(a.jobId)));
+  const pick = (name: string) => {
+    const rows = skills.filter((r) => (jobIds.has(String(r.jobID)) || CORE5.test(String(r.jobID))) && r.skillName.trim() === name);
+    return rows.find((r) => r.invisible !== 'True') ?? rows[0];
+  };
+  const parent = pick(toggle.skill);
+  const trigger = pick(toggle.trigger);
+  const members = toggle.alternates.map(pick).filter((r): r is Row => !!r);
+  // 분리 전 버전(1.2.417)에는 트리거 · 바뀐 형태가 없다.
+  if (!parent || !trigger || !members.length) continue;
+  const parentId = String(parent.skillID);
+  const lists = jobCores[job.key];
+  if (lists?.fifthSkill.includes(parentId))
+    for (const r of [trigger, ...members]) if (!lists.fifthSkill.includes(String(r.skillID))) lists.fifthSkill.push(String(r.skillID));
+  links.push({ job: job.key, skillId: String(trigger.skillID), skillName: trigger.skillName.trim(), partnerId: parentId, partnerName: parent.skillName.trim(), kind: 'trigger' });
+  sixthParts.push({
+    job: job.key,
+    jobName: job.displayName,
+    parent: parentId,
+    parentName: parent.skillName.trim(),
+    source: 'doc',
+    members: members.map((r) => ({ skillId: String(r.skillID), skillName: r.skillName.trim(), show: true })),
+  });
+}
+
+// 형태 변형(사용자 2026-12-24): 같은 jobID에 보이는 「이름」이 있을 때
+// - 「이름(형태)」가 invisible이고 설명이 있으면(패스파인더 콤보 어썰트(디스차지 · 블래스트 · 트랜지션))
+// 그 이름의 부속으로 둔다. 직업 전직 jobID만 본다(8000xx 링크 사본 · 5차 묶음 · 6차 결합은 제외).
+{
+  const taken = new Set([...sixthParts.flatMap((p) => [p.parent, ...p.members.map((m) => m.skillId)]), ...bonds.flatMap((b) => b.members.map((m) => m.skillId))]);
+  const helpOf = new Map(
+    (JSON.parse(readFileSync(join(dataRoot, 'ms_skillH.json'), 'utf8')) as { skillID: string; desc?: string }[]).map((r) => [String(r.skillID), r.desc ?? '']),
+  );
+  for (const job of jobs) {
+    const jobIds = new Set(job.advancements.map((a) => String(a.jobId)));
+    const visible = new Map(skills.filter((r) => jobIds.has(String(r.jobID)) && r.invisible !== 'True').map((r) => [String(r.jobID) + '|' + r.skillName.trim(), r]));
+    const byParent = new Map<string, Row[]>();
+    for (const r of skills) {
+      if (!jobIds.has(String(r.jobID))) continue;
+      const form = /^(.+?)\s*\(([^)]+)\)$/.exec(r.skillName.trim());
+      const base = form && r.invisible === 'True' && helpOf.get(String(r.skillID))?.trim() ? form[1] : null;
+      if (!base) continue;
+      const parent = visible.get(String(r.jobID) + '|' + base.trim());
+      if (!parent || taken.has(String(r.skillID)) || taken.has(String(parent.skillID))) continue;
+      byParent.set(String(parent.skillID), [...(byParent.get(String(parent.skillID)) ?? []), r]);
+    }
+    for (const [parent, rows] of byParent)
+      sixthParts.push({
+        job: job.key,
+        jobName: job.displayName,
+        parent,
+        parentName: skills.find((r) => String(r.skillID) === parent)!.skillName.trim(),
+        members: rows.map((r) => ({ skillId: String(r.skillID), skillName: r.skillName.trim(), show: true })),
+      });
+  }
+}
+
+// 레벨 공유(links level): 같은 직업의 보이는 스킬 중
+// - 설명(ms_skillH desc)이 「#X#와(과) 스킬 레벨을 공유」 · 「#X#의 스킬 레벨을 따라」를 말하면 X와(호영 토파류 : 허/실 ← 토파류 : 지, 렌 순인-발검)
+// - 이름이 「[표시] X」이면 X와(카인 [발현] 스캐터링 샷 ← 스캐터링 샷)
+{
+  const descOf = new Map(
+    (JSON.parse(readFileSync(join(dataRoot, 'ms_skillH.json'), 'utf8')) as { skillID: string; desc?: string }[]).map((r) => [String(r.skillID), r.desc ?? '']),
+  );
+  const seen = new Set(links.map((l) => l.skillId));
+  for (const job of jobs) {
+    const jobIds = new Set(job.advancements.map((a) => String(a.jobId)));
+    const visible = skills.filter((r) => jobIds.has(String(r.jobID)) && r.invisible !== 'True');
+    // 같은 jobID를 먼저(6차는 설명이 「#멸화염 : 천#」이라 같은 jobID의 「멸화염 : 천 VI」), 없으면 직업 안에서 찾는다.
+    const find = (name: string, jobId: string) =>
+      visible.find((r) => String(r.jobID) === jobId && r.skillName.trim() === name) ??
+      visible.find((r) => String(r.jobID) === jobId && r.skillName.trim() === name + ' VI') ??
+      visible.find((r) => r.skillName.trim() === name);
+    for (const r of visible) {
+      const id = String(r.skillID);
+      if (seen.has(id)) continue;
+      const desc = descOf.get(id) ?? '';
+      const said = /#c?([^#]+?)#(?:와|과)\s*스킬 레벨을 공유/.exec(desc) ?? /#c?([^#]+?)#의 스킬 레벨을 따라/.exec(desc);
+      const marked = /^\[[^\]]+\]\s*(.+)$/.exec(r.skillName.trim());
+      const partner = said ? find(said[1].trim(), String(r.jobID)) : marked ? find(marked[1].trim(), String(r.jobID)) : undefined;
+      if (!partner || String(partner.skillID) === id) continue;
+      links.push({ job: job.key, skillId: id, skillName: r.skillName.trim(), partnerId: String(partner.skillID), partnerName: partner.skillName.trim(), kind: 'level' });
+      seen.add(id);
+    }
+  }
+}
+
 // 같은 이름 변형(모든 차수): 6차 부속 추론이 이미 잡은 행은 빼고, 부모 아래 부속(variant)으로 둔다.
 {
   const taken = new Set(sixthParts.flatMap((p) => [p.parent, ...p.members.map((m) => m.skillId)]));
@@ -459,6 +563,19 @@ for (const p of sixthParts) {
   const parent = signals.get(p.parent);
   p.members = p.members.filter((m) => !(parent && m.skillName.trim() === p.parentName.trim() && isDerivedAttack(parent.help, signals.get(m.skillId)?.help ?? '')));
 }
+// 설명(desc)은 있는데 h가 빈 부속은 숨긴다(사용자 2026-12-24: 퀴버 카트리지 (마법 화살) · 홀리 어드밴트 : 대천사 등 14개). 문서 부속은 둔다.
+{
+  const hOf = new Map(
+    (JSON.parse(readFileSync(join(dataRoot, 'ms_skillH.json'), 'utf8')) as { skillID: string; h?: string }[]).map((r) => [String(r.skillID), (r.h ?? '').trim()]),
+  );
+  for (const p of sixthParts) {
+    if (p.source === 'doc') continue;
+    const empty = p.members.filter((m) => hOf.has(m.skillId) && !hOf.get(m.skillId));
+    if (!empty.length) continue;
+    dummies.push(...empty.map((m) => m.skillId).filter((id) => !dummies.includes(id)));
+    p.members = p.members.filter((m) => !empty.includes(m));
+  }
+}
 for (let i = sixthParts.length - 1; i >= 0; i--) if (!sixthParts[i].members.length) sixthParts.splice(i, 1);
 
 writeFileSync(
@@ -471,6 +588,9 @@ writeFileSync(
       jobCores,
       sixthParts,
       dummies,
+      links,
+      // 구버전 5차 스킬(fifth/core.ts fifthRetiredSkills): 미배정 후보에서 뺀다.
+      retired: skills.filter((r) => CORE5.test(String(r.jobID)) && (fifthRetiredSkills as readonly string[]).includes(r.skillName.trim())).map((r) => String(r.skillID)),
       problems,
       uncertain,
     },
