@@ -1,0 +1,33 @@
+/* 목록 표: 고정 열 폭, 칸 여백, 머리 줄은 스크롤해도 위에 붙는다. */
+@layer components {
+  .data-table {
+    @apply w-full table-fixed text-left;
+  }
+
+  .data-table td {
+    @apply px-3 py-2;
+  }
+
+  .data-table th {
+    @apply px-3 py-3;
+  }
+
+  .data-table > thead {
+    @apply sticky top-0 z-10 bg-app-surface-2 text-app-muted;
+  }
+
+  .data-table > tbody > tr {
+    @apply border-b border-app-border;
+  }
+}
+
+/* 가상화한 표의 빈 자리: 여백·구분선 없이 높이만 차지한다. */
+@layer components {
+  .data-table > tbody > tr[data-virtual-pad] {
+    @apply border-0;
+  }
+
+  .data-table > tbody > tr[data-virtual-pad] > td {
+    @apply p-0;
+  }
+}

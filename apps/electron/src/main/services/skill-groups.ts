@@ -86,7 +86,7 @@ export function candidates(
   return result
 }
 
-function cachedSource<T>(names: string[], build: (rows: Row[][]) => T) {
+export function cachedSource<T>(names: string[], build: (rows: Row[][]) => T) {
   const cache = new Map<string, { stamp: string; index: Promise<T> }>()
   return async (
     root: string,

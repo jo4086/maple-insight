@@ -26,6 +26,7 @@
     "@electron-toolkit/utils": "^4.0.0",
     "@maple/data-core": "workspace:*",
     "@maple/db": "workspace:*",
+    "@tanstack/react-virtual": "^3.15.4",
     "@typesafe-ai/sdk": "^0.6.0",
     "csv-parse": "^7.0.3",
     "dotenv": "^17.4.2",

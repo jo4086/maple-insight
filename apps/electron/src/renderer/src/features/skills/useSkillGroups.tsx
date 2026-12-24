@@ -9,7 +9,8 @@ import { inverse } from './group-model'
 export function useSkillGroups(
   version: string,
   includeCandidates = false,
-  excludeLowStages = false
+  excludeLowStages = false,
+  includeMembers = false
 ) {
   const [data, setData] = useState<GroupData>()
   const [error, setError] = useState('')
@@ -23,7 +24,11 @@ export function useSkillGroups(
     setBusy(true)
     setReadError('')
     void window.api
-      .listSkillGroups(includeCandidates ? version : undefined, { excludeLowStages })
+      .listSkillGroups(version, {
+        excludeLowStages,
+        candidates: includeCandidates,
+        members: includeMembers
+      })
       .then(
         (value) => {
           if (active) setData(value)
@@ -41,7 +46,7 @@ export function useSkillGroups(
     return () => {
       active = false
     }
-  }, [version, refresh, includeCandidates, excludeLowStages])
+  }, [version, refresh, includeCandidates, excludeLowStages, includeMembers])
   useEffect(() => {
     if (!undo) return
     const timeout = setTimeout(() => setUndo(undefined), 6000)

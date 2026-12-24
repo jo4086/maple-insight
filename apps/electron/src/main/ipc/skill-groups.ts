@@ -1,10 +1,14 @@
+import type { CoreTier } from '../../shared/skill-cores'
 import {
   type GroupAction,
   type SkillDetailRequest,
   type GroupResult,
   type SkillGroupMember,
-  type GroupListOptions
+  type GroupListOptions,
+  type MemberInfo
 } from '../../shared/skill-groups'
+import { listSkillBonds } from '../services/skill-bonds'
+import { classifyCores, coreJobs, coreSource } from '../services/skill-cores'
 import { candidates, detailSource, skillSource } from '../services/skill-groups'
 
 import type { MainIpcContext } from './register'
@@ -58,11 +62,24 @@ export function registerSkillGroupHandlers(
   source = skillSource(),
   lowStages: () => Promise<Set<string>> = lowStageJobIds,
   linkSkills = async () => (await import('@maple/db/admin/link-skill')).listLinkSkills(),
-  memos: () => Promise<Pick<typeof import('@maple/db/admin/skill-memo'), 'listSkillMemos' | 'saveSkillMemo'>> = () =>
-    import('@maple/db/admin/skill-memo')
+  memos: () => Promise<
+    Pick<typeof import('@maple/db/admin/skill-memo'), 'listSkillMemos' | 'saveSkillMemo'>
+  > = () => import('@maple/db/admin/skill-memo'),
+  cores = coreSource(),
+  jobClasses = async () => (await import('@maple/db/admin')).listJobClasses()
 ) {
   const list = 'skill-groups:list',
     apply = 'skill-groups:apply'
+  const details = detailSource()
+  // 정보 보기 원본(ms_skillLevel 등 약 45MB)은 첫 클릭 때 읽으면 몇 초 걸린다.
+  // 목록 응답을 보낸 뒤 백그라운드로 미리 읽어 둔다(실패는 무시: 클릭 때 다시 읽고 오류를 보인다).
+  function warm(version: string) {
+    setTimeout(() => {
+      details(context.resolveManagedDataRoot(), version, context.resolveVisibleVersion).catch(
+        () => undefined
+      )
+    }, 0)
+  }
   async function load(version: string) {
     try {
       return await source(context.resolveManagedDataRoot(), version, context.resolveVisibleVersion)
@@ -83,11 +100,29 @@ export function registerSkillGroupHandlers(
     } catch (error) {
       throw new Error(groupError(error))
     }
+    const wantCandidates = options?.candidates !== false
+    if (version !== undefined) warm(version)
+    // 묶음 보기는 원본을 못 읽어도 열리게 한다(직업명·invisible만 빠진다).
+    // 후보도 구성 정보도 필요 없으면(스킬 목록) 원본을 읽지 않는다.
+    const index =
+      version === undefined || (!wantCandidates && !options?.members)
+        ? undefined
+        : wantCandidates
+          ? await load(version)
+          : await load(version).catch(() => undefined)
+    const memberInfo: Record<string, MemberInfo> = {}
+    if (index)
+      for (const g of groups)
+        for (const { skillId } of g.members) {
+          const row = index.get(skillId)
+          if (row) memberInfo[skillId] = { jobName: row.jobName, invisible: row.invisible }
+        }
     return {
       groups,
       hidden,
-      candidates: version === undefined ? [] : candidates(await load(version), groups, exclude),
-      excludedJobCount: exclude.size
+      candidates: index && wantCandidates ? candidates(index, groups, exclude) : [],
+      excludedJobCount: exclude.size,
+      ...(index && { memberInfo })
     }
   })
   context.ipcMain.handle(apply, async (_, version: string, action: GroupAction) => {
@@ -117,7 +152,6 @@ export function registerSkillGroupHandlers(
     }
   })
   const detail = 'skill-groups:detail'
-  const details = detailSource()
   context.ipcMain.handle(detail, async (_, request: SkillDetailRequest) => {
     if (typeof request?.skillId !== 'string' || !/^[0-9]+$/.test(request.skillId))
       throw new Error('잘못된 skillID입니다.')
@@ -144,6 +178,8 @@ export function registerSkillGroupHandlers(
       throw new Error('링크 스킬 DB에 접근하지 못했습니다. 연결과 테이블을 확인하세요.')
     }
   })
+  // 스킬 결합(DB 전: 추론 결과 JSON)
+  context.ipcMain.handle('skill-bonds:list', () => listSkillBonds())
   // skillID별 사용자 메모
   const memoList = 'skill-groups:memos',
     memoSave = 'skill-groups:save-memo'
@@ -163,5 +199,23 @@ export function registerSkillGroupHandlers(
       throw new Error('스킬 메모 DB에 접근하지 못했습니다. 연결과 테이블을 확인하세요.')
     }
   })
-  return [list, apply, detail, links, memoList, memoSave]
+  // 5차·6차 코어 분류(버전 원본 + 직업 DB). 직업 DB를 못 읽으면 직업 이름·6차 jobID 없이 분류한다.
+  const coreList = 'skill-cores:list'
+  context.ipcMain.handle(coreList, async (_, version: unknown, tier: unknown) => {
+    if (typeof version !== 'string' || (tier !== 'fifth' && tier !== 'sixth'))
+      throw new Error('잘못된 코어 목록 요청입니다.')
+    let source
+    try {
+      source = await cores(context.resolveManagedDataRoot(), version, context.resolveVisibleVersion)
+    } catch {
+      throw new Error('선택한 버전의 스킬 원본(ms_skill, ms_skillH)을 읽을 수 없습니다.')
+    }
+    const jobs = await jobClasses().then(coreJobs, () => coreJobs([]))
+    warm(version)
+    return {
+      sections: classifyCores(source.skills, source.helps, jobs, tier as CoreTier),
+      jobsLoaded: jobs.sixth.length > 0
+    }
+  })
+  return [list, apply, detail, links, memoList, memoSave, coreList]
 }

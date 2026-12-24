@@ -7,8 +7,9 @@ import {
 } from '../../../../../shared/skill-formula'
 import type { SkillDetail } from '../../../../../shared/skill-groups'
 import { getErrorMessage } from '../../../shared/lib/error-message'
-import type { usePanelSplit } from '../panel-split'
+import { PanelBar, ScrollJump, SidePanel, type usePanelSplit } from '../../../shared/ui/panel'
 
+import { levelText } from './level-text'
 import { parseSkillMarkup } from './skill-markup'
 import { skillSourceSections as sections, type SkillSourceSection as Section } from './skill-markup'
 
@@ -64,28 +65,20 @@ export function SkillMarkup({
 
 const none: ReadonlySet<string> = new Set()
 
-function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
-  const [value, setValue] = useState('1')
-  // h 설명의 #변수를 현재 레벨로 계산해 강조한다. 원문과 문구가 다를 수 있어 원문도 함께 보인다.
-  const template = typeof detail.h?.h === 'string' ? detail.h.h : ''
-  const common = new Map(detail.common.map((row) => [row.name, String(row.value).trim()]))
-  const vars = new Set(common.keys())
-  const max = detail.maxLevel
+/** min < 레벨 > max. 꾹 누르면 0.4초 뒤부터 연속으로 넘긴다. */
+export function LevelStepper({
+  max,
+  value,
+  setValue
+}: {
+  max: number
+  value: string
+  setValue: React.Dispatch<React.SetStateAction<string>>
+}): React.JSX.Element {
   function clamp(n: number) {
     return Math.min(max, Math.max(1, Math.trunc(n) || 1))
   }
   const level = clamp(Number(value))
-  const current = detail.levels.find((row) => row.level === level)
-  // 계산한 설명(원문 표기 그대로)과 원문이 같으면 강조된 계산 설명 하나만 보인다.
-  const plain = template.replace(/#([A-Za-z][A-Za-z0-9_]*)/g, (mark, name: string) => {
-    for (let n = name.length; n > 0; n -= 1) {
-      const key = name.slice(0, n)
-      if (!vars.has(key) && key !== 'x') continue
-      const v = skillVariableValue(key, common, level)
-      return v === undefined ? mark : formatSkillNumber(v) + name.slice(n)
-    }
-    return mark
-  })
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   function step(delta: number) {
     setValue((v) => String(clamp(clamp(Number(v)) + delta)))
@@ -118,32 +111,45 @@ function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
     if (level === 1 || level === max) stop()
   }, [level, max])
   return (
+    <div className="level-stepper">
+      <button onClick={() => setValue('1')}>min</button>
+      <button aria-label="이전 레벨" disabled={level === 1} {...hold(-1)}>
+        &lt;
+      </button>
+      <input
+        className="w-12 [appearance:textfield] rounded border border-app-border-strong bg-app-input p-1 text-center [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        type="number"
+        aria-label="스킬 레벨"
+        min={1}
+        max={max}
+        value={value}
+        onChange={(e) =>
+          setValue(e.target.value === '' ? '' : String(clamp(e.target.valueAsNumber)))
+        }
+        onBlur={() => setValue(String(level))}
+      />
+      <button aria-label="다음 레벨" disabled={level === max} {...hold(1)}>
+        &gt;
+      </button>
+      <button onClick={() => setValue(String(max))}>max</button>
+    </div>
+  )
+}
+
+/** 한 레벨의 설명. h 설명의 #변수를 그 레벨 값으로 계산해 색으로 강조하고, 원문과 다르면 원문도 보인다. */
+export function LevelText({
+  detail,
+  level,
+  showRaw = true
+}: {
+  detail: SkillDetail
+  level: number
+  /** false면 계산 설명과 원문이 달라도 원문 안내를 보이지 않는다. */
+  showRaw?: boolean
+}): React.JSX.Element {
+  const { template, common, vars, raw, plain } = levelText(detail, level)
+  return (
     <>
-      <div className="flex flex-wrap items-center justify-center gap-2 py-3 [&_button]:rounded [&_button]:border [&_button]:border-app-border-strong [&_button]:bg-app-input [&_button]:whitespace-nowrap [&_button]:px-2 [&_button]:py-1 [&_button:disabled]:opacity-40">
-        <button onClick={() => setValue('1')}>min</button>
-        <button aria-label="이전 레벨" disabled={level === 1} {...hold(-1)}>
-          &lt;
-        </button>
-        <input
-          className="w-12 [appearance:textfield] rounded border border-app-border-strong bg-app-input p-1 text-center [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-          type="number"
-          aria-label="스킬 레벨"
-          min={1}
-          max={max}
-          value={value}
-          onChange={(e) =>
-            setValue(e.target.value === '' ? '' : String(clamp(e.target.valueAsNumber)))
-          }
-          onBlur={() => setValue(String(level))}
-        />
-        <button aria-label="다음 레벨" disabled={level === max} {...hold(1)}>
-          &gt;
-        </button>
-        <button onClick={() => setValue(String(max))}>max</button>
-      </div>
-      <p data-current-level className="pb-2 font-semibold">
-        현재 {level}레벨
-      </p>
       {template && (
         <p data-computed className="whitespace-pre-wrap break-words leading-6">
           <SkillMarkup
@@ -157,7 +163,7 @@ function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
           />
         </p>
       )}
-      {(!template || plain !== current?.desc) && (
+      {(!template || (showRaw && plain !== raw)) && (
         <>
           {template && (
             <p className="mt-3 text-caption text-app-muted">
@@ -165,14 +171,25 @@ function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
             </p>
           )}
           <p className="whitespace-pre-wrap break-words leading-6">
-            {current?.desc ? (
-              <SkillMarkup text={current.desc} vars={none} />
-            ) : (
-              '레벨 설명이 없습니다.'
-            )}
+            {raw ? <SkillMarkup text={raw} vars={none} /> : '레벨 설명이 없습니다.'}
           </p>
         </>
       )}
+    </>
+  )
+}
+
+function LevelView({ detail }: { detail: SkillDetail }): React.JSX.Element {
+  const [value, setValue] = useState('1')
+  const max = detail.maxLevel
+  const level = Math.min(max, Math.max(1, Math.trunc(Number(value)) || 1))
+  return (
+    <>
+      <LevelStepper max={max} value={value} setValue={setValue} />
+      <p data-current-level className="pb-2 font-semibold">
+        현재 {level}레벨
+      </p>
+      <LevelText detail={detail} level={level} />
     </>
   )
 }
@@ -255,35 +272,26 @@ export function SkillSourcePanel({
       active = false
     }
   }, [version, skillId])
-  return (
-    <aside
-      aria-label={label ?? '스킬 원본'}
-      className="relative min-h-0 min-w-0 border-l border-app-border bg-app-surface"
-    >
-      {split && (
-        <div
-          role="separator"
-          aria-label="스킬 원본 패널 폭 조절"
-          aria-orientation="vertical"
-          tabIndex={0}
-          className="absolute inset-y-0 -left-1 z-20 w-2 cursor-col-resize touch-none hover:bg-app-accent"
-          onPointerDown={split.startDrag}
-          onKeyDown={split.onKeyDown}
-          onDoubleClick={split.reset}
-        />
+  const title = (
+    <>
+      <strong data-selectable className="font-mono">
+        {skillId}
+      </strong>
+      {detail?.skill.skillName && (
+        <span data-selectable className="truncate">
+          {detail.skill.skillName}
+        </span>
       )}
-      <div className="h-full overflow-auto px-4 [scrollbar-gutter:stable]">
-        <div className="flex items-center gap-2 py-3">
-          <strong data-selectable className="font-mono">
-            {skillId}
-          </strong>
-          {detail?.skill.skillName && <span data-selectable>{detail.skill.skillName}</span>}
-          {close && (
-            <button className="ml-auto text-app-accent" onClick={close}>
-              닫기
-            </button>
-          )}
-        </div>
+    </>
+  )
+  return (
+    <SidePanel label={label ?? '스킬 원본'} split={split} splitLabel="스킬 원본 패널 폭 조절">
+      {close && (
+        // 메인 패널은 닫기 줄을 스크롤 밖에 고정한다. 높이가 비교 탭 줄과 같아서 아래 skillID·이름부터는 두 패널의 시작 높이가 같다.
+        <PanelBar data-panel-bar action="닫기" onAction={close} />
+      )}
+      <ScrollJump>
+        <div className="flex items-center gap-2 py-3">{title}</div>
         {error ? (
           <p role="alert">{error}</p>
         ) : detail ? (
@@ -311,7 +319,7 @@ export function SkillSourcePanel({
         ) : (
           <p>불러오는 중…</p>
         )}
-      </div>
-    </aside>
+      </ScrollJump>
+    </SidePanel>
   )
 }

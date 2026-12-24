@@ -45,18 +45,61 @@ export function visibility(data: GroupData) {
   return { owners, hidden }
 }
 
+/**
+ * 스킬 목록 필터. 숨김(hidden)과 invisible은 다른 축이다.
+ * - show: 숨김 항목도 보인다
+ * - hideInvisible: invisible이 True인 스킬을 뺀다(invisibleCount는 빼기 전 개수)
+ * - empty: 설명이 없는 스킬만
+ */
 export function filterSkills<T extends Pick<SkillSummary, 'skillId' | 'skillDesc' | 'invisible'>>(
   skills: T[],
   hidden: Set<string>,
   show: boolean,
-  invisible: boolean,
-  empty: boolean
+  hideInvisible: boolean,
+  empty: boolean,
+  /** 인게임에서 늘 가진 고정 스킬(0차 초보자·공용 스킬): 숨김·invisible 거르기와 상관없이 보인다. */
+  pinned: Set<string> = new Set()
 ) {
-  const matches = skills.filter(
-    (s) => (!invisible || s.invisible) && (!empty || !s.skillDesc?.trim())
-  )
-  const visible = matches.filter((s) => !hidden.has(s.skillId))
-  return { filteredSkills: show ? matches : visible, hiddenCount: matches.length - visible.length }
+  const matches = skills.filter((s) => !empty || !s.skillDesc?.trim())
+  const visible = matches.filter((s) => pinned.has(s.skillId) || !hidden.has(s.skillId))
+  const shown = show ? matches : visible
+  return {
+    filteredSkills: hideInvisible
+      ? shown.filter((s) => pinned.has(s.skillId) || !s.invisible)
+      : shown,
+    hiddenCount: matches.length - visible.length,
+    invisibleCount: shown.filter((s) => s.invisible).length
+  }
+}
+
+/**
+ * 스킬 목록의 숨기기·보이기. 목록의 숨김은 인게임에서 안 보이는 스킬의 개별 제외다(사용자 결정 2026-12-20).
+ * 묶음 숨김(계산 무관 표시)은 목록에서 쓰지 않는다. 묶음 구성 스킬을 숨기면 묶음에서 빼고 제외한다.
+ */
+export function listVisibilityAction(
+  skills: SkillGroupMember[],
+  owners: Map<string, SkillGroup>,
+  excluded: Set<string>,
+  hide: boolean
+): GroupAction {
+  const targets = skills.filter((s) => excluded.has(s.skillId) !== hide)
+  if (!hide) return { changes: { showSkills: targets.map((s) => s.skillId) } }
+  const removed = new Map<SkillGroup, string[]>()
+  for (const s of targets) {
+    const group = owners.get(s.skillId)
+    if (group) removed.set(group, [...(removed.get(group) ?? []), s.skillId])
+  }
+  const all = [...removed].filter(([g, ids]) => ids.length === g.members.length)
+  const some = [...removed].filter(([g, ids]) => ids.length < g.members.length)
+  return {
+    changes: {
+      ...(all.length && { delete: all.map(([g]) => target(g)) }),
+      ...(some.length && {
+        update: some.map(([g, ids]) => ({ ...target(g), removeMembers: ids }))
+      }),
+      hideSkills: targets.map((s) => ({ ...member(s), reason: '인게임 미노출' }))
+    }
+  }
 }
 
 export function visibilityAction(
@@ -107,6 +150,10 @@ export function inverse(
       else (undo.showGroups ??= []).push(ref)
     }
     const patch = changes.update?.find((p) => p.key === group.key)
+    // 묶음에서 빼서 제외한 스킬을 되돌리면 서버는 숨김에서 옮겨 온 것으로 보고 묶음을 숨긴다. 원래대로 보이게 한다.
+    const excluded = new Set(changes.hideSkills?.map((m) => m.skillId))
+    if (!old.hidden && patch?.removeMembers?.some((id) => excluded.has(id)))
+      (undo.showGroups ??= []).push(ref)
     if (patch) {
       patch.addMembers?.forEach((m) => absorbed.add(m.skillId))
       ;(undo.update ??= []).push({
@@ -119,4 +166,26 @@ export function inverse(
   }
   undo.hideSkills = before.hidden.filter((m) => absorbed.has(m.skillId))
   return { changes: undo, restore: restore.length ? restore : undefined }
+}
+/** 펼친 묶음의 구성 스킬에 할 일. 체크한 구성을 묶음에서 빼고 단독·제외·새 묶음으로 옮긴다. */
+export function memberAction(
+  group: SkillGroup,
+  picked: SkillGroupMember[],
+  to: 'release' | 'single' | 'exclude' | 'split'
+): GroupAction {
+  const ref = target(group)
+  const all = picked.length === group.members.length
+  const members = picked.map(({ skillId, skillName, jobId }) => ({ skillId, skillName, jobId }))
+  return {
+    changes: {
+      ...(all
+        ? { delete: [ref] }
+        : { update: [{ ...ref, removeMembers: members.map((m) => m.skillId) }] }),
+      ...(to === 'single' && {
+        create: members.map((m) => ({ name: m.skillName || group.name, members: [m] }))
+      }),
+      ...(to === 'split' && { create: [{ name: members[0].skillName || group.name, members }] }),
+      ...(to === 'exclude' && { hideSkills: members.map((m) => ({ ...m, reason: '제외' })) })
+    }
+  }
 }

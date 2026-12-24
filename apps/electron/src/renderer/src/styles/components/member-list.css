@@ -1,0 +1,35 @@
+/* 펼친 행 안의 구성 목록(후보·묶음 구성)과 그 머리 줄 버튼 묶음. */
+@layer components {
+  .member-list {
+    @apply border border-r-0 border-app-border-strong bg-app-bg;
+  }
+
+  .row-actions {
+    @apply flex justify-end gap-1 pr-2;
+  }
+
+  .row-actions > button {
+    @apply whitespace-nowrap border border-app-border px-2 py-0.5 font-bold text-app-accent;
+  }
+
+  .row-actions > button:disabled {
+    @apply cursor-not-allowed opacity-40;
+  }
+
+  .row-actions > button:not(:disabled):hover {
+    @apply bg-app-surface-hover;
+  }
+
+  /* min < 레벨 > max */
+  .level-stepper {
+    @apply flex flex-wrap items-center justify-center gap-2 py-3;
+  }
+
+  .level-stepper > button {
+    @apply whitespace-nowrap rounded border border-app-border-strong bg-app-input px-2 py-1;
+  }
+
+  .level-stepper > button:disabled {
+    @apply opacity-40;
+  }
+}

@@ -1,4 +1,6 @@
-import { useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { useContext } from 'react'
+
+import { BufferTabs, CollapsedStrip } from '../../shared/ui/panel'
 
 import type { SkillCompare } from './skill-compare'
 import { SkillInspectContext } from './skill-inspect'
@@ -61,8 +63,6 @@ export function InspectButtons({ skillId }: { skillId: string }): React.JSX.Elem
   )
 }
 
-const STEP = 160
-
 /** 메인 패널 옆 비교 영역: 탭 줄(넘치면 ◀ ▶와 +N), 접기, 선택 탭의 원본 패널. */
 export function SkillCompareArea({
   main,
@@ -78,128 +78,37 @@ export function SkillCompareArea({
   setOpen: (open: Section[]) => void
 }): React.JSX.Element | null {
   const entry = compare.entry(main)
-  const strip = useRef<HTMLDivElement>(null)
-  const [hidden, setHidden] = useState({ left: 0, right: 0 })
-  const measure = useCallback(() => {
-    const el = strip.current
-    if (!el) return
-    const tabs = [...el.querySelectorAll<HTMLElement>('[role="tab"]')]
-    const view = { from: el.scrollLeft, to: el.scrollLeft + el.clientWidth }
-    setHidden({
-      left: tabs.filter((t) => t.offsetLeft + t.offsetWidth <= view.from + 1).length,
-      right: tabs.filter((t) => t.offsetLeft >= view.to - 1).length
-    })
-  }, [])
-  const tabs = entry?.tabs.join(',')
-  useEffect(() => {
-    const el = strip.current
-    el?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({
-      block: 'nearest',
-      inline: 'nearest'
-    })
-    measure()
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(measure)
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [measure, tabs, entry?.active, entry?.collapsed])
   if (!entry) return null
   if (entry.collapsed)
     return (
-      <button
+      <CollapsedStrip
         data-compare-expand
         aria-label={'비교 ' + entry.tabs.length + '개 펼치기'}
-        className="flex min-h-0 flex-col items-center gap-2 border-l border-app-border bg-app-surface-2 py-3 text-app-accent hover:bg-app-surface-hover"
-        onClick={() => compare.collapse(main, false)}
-      >
-        <span aria-hidden>‹</span>
-        {/* writing-mode 세로쓰기는 글꼴에 따라 한글이 눕거나 겹쳐서 한 자씩 쌓는다. */}
-        <span className="flex flex-col items-center text-caption font-semibold leading-tight">
-          <span>비</span>
-          <span>교</span>
-        </span>
-        <span className="rounded-full bg-app-accent-bg px-1.5 text-caption font-semibold leading-5 text-app-accent">
-          {entry.tabs.length}
-        </span>
-      </button>
+        label="비교"
+        count={entry.tabs.length}
+        onExpand={() => compare.collapse(main, false)}
+      />
     )
-  const scroll = (dx: number) => strip.current?.scrollBy?.({ left: dx, behavior: 'smooth' })
   return (
     <div data-compare-area className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)]">
-      <div className="flex min-w-0 items-end gap-1 border-b border-l border-app-border bg-app-surface-2 pr-2 pt-1">
-        <button
-          aria-label="앞 비교 탭"
-          disabled={!hidden.left}
-          className="px-1 pb-1.5 text-app-muted disabled:opacity-30"
-          onClick={() => scroll(-STEP)}
-        >
-          ◀
-        </button>
-        {hidden.left > 0 && (
-          <span data-compare-more-left className="pb-1.5 text-caption text-app-muted">
-            +{hidden.left}
-          </span>
-        )}
-        <div
-          ref={strip}
-          role="tablist"
-          aria-label="비교 탭"
-          className="relative flex min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]"
-          onScroll={measure}
-          onWheel={(e) => {
-            if (e.deltaY && strip.current) strip.current.scrollLeft += e.deltaY
-          }}
-        >
-          {entry.tabs.map((id) => (
-            <div
-              key={id}
-              role="tab"
-              tabIndex={0}
-              aria-selected={entry.active === id}
-              className="-mb-px flex h-8 shrink-0 cursor-pointer items-center gap-2 border border-app-border bg-app-surface px-3 font-mono aria-selected:border-t-2 aria-selected:border-t-app-accent aria-selected:border-b-app-surface aria-selected:font-bold aria-selected:text-app-accent"
-              onClick={() => compare.activate(main, id)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') compare.activate(main, id)
-              }}
-              onAuxClick={(e) => {
-                if (e.button === 1) compare.close(main, id)
-              }}
-            >
-              {id}
-              <button
-                aria-label={id + ' 비교 닫기'}
-                className="text-app-muted hover:text-app-danger"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  compare.close(main, id)
-                }}
-              >
-                ×
-              </button>
-            </div>
-          ))}
-        </div>
-        {hidden.right > 0 && (
-          <span data-compare-more className="pb-1.5 text-caption text-app-muted">
-            +{hidden.right}
-          </span>
-        )}
-        <button
-          aria-label="뒤 비교 탭"
-          disabled={!hidden.right}
-          className="px-1 pb-1.5 text-app-muted disabled:opacity-30"
-          onClick={() => scroll(STEP)}
-        >
-          ▶
-        </button>
-        <button
-          data-compare-collapse
-          className="whitespace-nowrap pb-1.5 pl-1 text-app-accent"
-          onClick={() => compare.collapse(main, true)}
-        >
-          접기
-        </button>
-      </div>
+      <BufferTabs
+        name="비교 탭"
+        className="border-l"
+        mono
+        tabs={entry.tabs.map((id) => ({ id, label: id }))}
+        active={entry.active}
+        onActivate={(id) => compare.activate(main, id)}
+        onClose={(id) => compare.close(main, id)}
+        actions={
+          <button
+            data-compare-collapse
+            className="panel-bar-action"
+            onClick={() => compare.collapse(main, true)}
+          >
+            접기
+          </button>
+        }
+      />
       <SkillSourcePanel
         key={entry.active}
         label="비교 스킬 원본"

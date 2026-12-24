@@ -35,6 +35,9 @@
     "seed:job-classes": "tsx src/seed-job-classes.ts",
     "preseed:link-skills": "pnpm --filter @maple/db run build",
     "seed:link-skills": "tsx src/seed-link-skills.ts",
+    "preinfer:skill-bonds": "pnpm --filter @maple/data-core run build && pnpm --filter @maple/data-class run build && pnpm --filter @maple/data-skill run build && pnpm --filter @maple/db run build",
+    "infer:skill-bonds": "tsx src/infer-skill-bonds.ts",
+    "test:skill-signals": "tsx --test src/skill-signals.test.ts src/mastery-doc.test.ts",
     "prisma:generate": "prisma generate",
     "lint": "eslint src --ext .ts"
   },

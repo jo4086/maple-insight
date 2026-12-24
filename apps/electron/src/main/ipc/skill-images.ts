@@ -25,7 +25,7 @@ const extractAllChannel = 'skill-images:extract-all'
 const clientVersionChannel = 'skill-images:client-version'
 export const SKILL_IMAGE_EXTRACTION_PROGRESS_CHANNEL = 'skill-images:extract:progress'
 const versionPattern = /^\d+\.\d+\.\d+$/
-const jobIdPattern = /^\d{1,5}$/
+const jobIdPattern = /^\d{1,7}$/ // 링크용 80만번대 jobID(6자리)도 받는다
 const skillIdPattern = /^\d{1,10}$/
 let extractionActive = false
 

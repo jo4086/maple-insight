@@ -8,6 +8,8 @@ import type {
   SkillDetailRequest,
   SkillDetail
 } from '../shared/skill-groups'
+import type { SkillBondData } from '../shared/skill-bonds'
+import type { CoreList, CoreTier } from '../shared/skill-cores'
 import type { ReadContext } from '../shared/compare-context'
 import type {
   JobEditorDraft,
@@ -76,7 +78,9 @@ type MapleAdminApi = {
   skillGroupDetail: (request: SkillDetailRequest) => Promise<SkillDetail>
   listLinkSkills: () => Promise<LinkSkill[]>
   listSkillMemos: () => Promise<SkillMemo[]>
+  listSkillBonds: () => Promise<SkillBondData>
   saveSkillMemo: (skillId: string, memo: string) => Promise<SkillMemo | null>
+  listSkillCores: (version: string, tier: CoreTier) => Promise<CoreList>
   listSkillGroups: (version?: string, options?: GroupListOptions) => Promise<GroupData>
   applySkillGroupChanges: (version: string, action: GroupAction) => Promise<GroupResult>
   listSkillData: (request: ListSkillDataRequest) => Promise<SkillSummary[]>

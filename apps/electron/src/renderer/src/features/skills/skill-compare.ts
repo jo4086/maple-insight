@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 /**
  * 스킬 비교보기 목록. 비교 탭은 메인(정보 보기) skillID에 딸린다.
@@ -108,12 +108,16 @@ export function useSkillCompare() {
       return next
     })
   }, [])
-  return {
-    entry: (main?: string) => (main ? state.entries[main] : undefined),
-    add: (main: string, skillId: string) => update((s) => addCompare(s, main, skillId)),
-    close: (main: string, skillId: string) => update((s) => closeCompare(s, main, skillId)),
-    activate: (main: string, skillId: string) => update((s) => activateCompare(s, main, skillId)),
-    collapse: (main: string, collapsed: boolean) =>
-      update((s) => collapseCompare(s, main, collapsed))
-  }
+  // 상태가 바뀔 때만 새 객체: 정보 보기 컨텍스트와 메모한 표 행이 불필요하게 다시 그려지지 않게.
+  return useMemo(
+    () => ({
+      entry: (main?: string) => (main ? state.entries[main] : undefined),
+      add: (main: string, skillId: string) => update((s) => addCompare(s, main, skillId)),
+      close: (main: string, skillId: string) => update((s) => closeCompare(s, main, skillId)),
+      activate: (main: string, skillId: string) => update((s) => activateCompare(s, main, skillId)),
+      collapse: (main: string, collapsed: boolean) =>
+        update((s) => collapseCompare(s, main, collapsed))
+    }),
+    [state, update]
+  )
 }
