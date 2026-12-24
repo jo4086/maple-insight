@@ -52,6 +52,8 @@ export type SixthPart = {
   parent: string
   parentName: string
   promoted?: boolean
+  /** doc: 문서가 정한 부속(DB seed 대상) */
+  source?: 'doc'
   /** variant: 부모와 이름이 같은 변형(설명이 다르다: 소드 오브 버닝 소울 고정 상태). 사본이 아니라 부속. job이 빈 값이면 모든 직업 */
   members: { skillId: string; skillName: string; show: boolean; note?: string; variant?: boolean }[]
 }

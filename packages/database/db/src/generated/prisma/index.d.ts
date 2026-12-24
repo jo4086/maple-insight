@@ -295,6 +295,31 @@ export type SkillGroupRevision = $Result.DefaultSelection<Prisma.$SkillGroupRevi
  * 묶음으로 이동한 경우를 포함한 개별 숨김 변경 이력이다.
  */
 export type HiddenSkillRevision = $Result.DefaultSelection<Prisma.$HiddenSkillRevisionPayload>
+/**
+ * Model SkillBond
+ * INFO: 직업별 5차·6차 스킬 결합과 표시 정보다.
+ */
+export type SkillBond = $Result.DefaultSelection<Prisma.$SkillBondPayload>
+/**
+ * Model SkillBondMember
+ * INFO: 결합 구성 순서에서 첫 스킬이 대표다.
+ */
+export type SkillBondMember = $Result.DefaultSelection<Prisma.$SkillBondMemberPayload>
+/**
+ * Model SkillPart
+ * INFO: 문서 또는 수동 지정으로 부모 스킬에 배정한 부속이다.
+ */
+export type SkillPart = $Result.DefaultSelection<Prisma.$SkillPartPayload>
+/**
+ * Model JobFifthSkillCore
+ * INFO: 직업별 5차 스킬 코어 배정이다.
+ */
+export type JobFifthSkillCore = $Result.DefaultSelection<Prisma.$JobFifthSkillCorePayload>
+/**
+ * Model SkillBondRevision
+ * INFO: 결합·부속·5차 코어의 변경 전후 기록이다.
+ */
+export type SkillBondRevision = $Result.DefaultSelection<Prisma.$SkillBondRevisionPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -813,6 +838,56 @@ export class PrismaClient<
     * ```
     */
   get hiddenSkillRevision(): Prisma.HiddenSkillRevisionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.skillBond`: Exposes CRUD operations for the **SkillBond** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SkillBonds
+    * const skillBonds = await prisma.skillBond.findMany()
+    * ```
+    */
+  get skillBond(): Prisma.SkillBondDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.skillBondMember`: Exposes CRUD operations for the **SkillBondMember** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SkillBondMembers
+    * const skillBondMembers = await prisma.skillBondMember.findMany()
+    * ```
+    */
+  get skillBondMember(): Prisma.SkillBondMemberDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.skillPart`: Exposes CRUD operations for the **SkillPart** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SkillParts
+    * const skillParts = await prisma.skillPart.findMany()
+    * ```
+    */
+  get skillPart(): Prisma.SkillPartDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.jobFifthSkillCore`: Exposes CRUD operations for the **JobFifthSkillCore** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more JobFifthSkillCores
+    * const jobFifthSkillCores = await prisma.jobFifthSkillCore.findMany()
+    * ```
+    */
+  get jobFifthSkillCore(): Prisma.JobFifthSkillCoreDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.skillBondRevision`: Exposes CRUD operations for the **SkillBondRevision** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SkillBondRevisions
+    * const skillBondRevisions = await prisma.skillBondRevision.findMany()
+    * ```
+    */
+  get skillBondRevision(): Prisma.SkillBondRevisionDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1293,7 +1368,12 @@ export namespace Prisma {
     SkillMemo: 'SkillMemo',
     HiddenSkill: 'HiddenSkill',
     SkillGroupRevision: 'SkillGroupRevision',
-    HiddenSkillRevision: 'HiddenSkillRevision'
+    HiddenSkillRevision: 'HiddenSkillRevision',
+    SkillBond: 'SkillBond',
+    SkillBondMember: 'SkillBondMember',
+    SkillPart: 'SkillPart',
+    JobFifthSkillCore: 'JobFifthSkillCore',
+    SkillBondRevision: 'SkillBondRevision'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1312,7 +1392,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "rankingRun" | "rankingRawPage" | "rankingOcidCursor" | "ocid" | "searchHistory" | "unionRanking" | "characterGroup" | "characterGroupMember" | "bossDifficulty" | "bossPhase" | "bossPhaseTarget" | "gameDataVersion" | "gameDataRawFile" | "gameDataRawRecord" | "gameJob" | "gameSkill" | "gameSkillCommon" | "gameSkillHint" | "gameSkillLevel" | "gameSkillPvpCommon" | "equipmentItem" | "weaponType" | "equipmentPotentialOptionText" | "skillInjectionRule" | "skillInjectionRuleSkill" | "skillInjectionRuleRevision" | "jobClass" | "jobClassAdvancement" | "jobClassWeapon" | "jobAffiliation" | "jobRace" | "jobClassRevision" | "skillGroup" | "skillGroupMember" | "linkSkill" | "linkSkillMember" | "skillMemo" | "hiddenSkill" | "skillGroupRevision" | "hiddenSkillRevision"
+      modelProps: "rankingRun" | "rankingRawPage" | "rankingOcidCursor" | "ocid" | "searchHistory" | "unionRanking" | "characterGroup" | "characterGroupMember" | "bossDifficulty" | "bossPhase" | "bossPhaseTarget" | "gameDataVersion" | "gameDataRawFile" | "gameDataRawRecord" | "gameJob" | "gameSkill" | "gameSkillCommon" | "gameSkillHint" | "gameSkillLevel" | "gameSkillPvpCommon" | "equipmentItem" | "weaponType" | "equipmentPotentialOptionText" | "skillInjectionRule" | "skillInjectionRuleSkill" | "skillInjectionRuleRevision" | "jobClass" | "jobClassAdvancement" | "jobClassWeapon" | "jobAffiliation" | "jobRace" | "jobClassRevision" | "skillGroup" | "skillGroupMember" | "linkSkill" | "linkSkillMember" | "skillMemo" | "hiddenSkill" | "skillGroupRevision" | "hiddenSkillRevision" | "skillBond" | "skillBondMember" | "skillPart" | "jobFifthSkillCore" | "skillBondRevision"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -4276,6 +4356,376 @@ export namespace Prisma {
           }
         }
       }
+      SkillBond: {
+        payload: Prisma.$SkillBondPayload<ExtArgs>
+        fields: Prisma.SkillBondFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SkillBondFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SkillBondFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondPayload>
+          }
+          findFirst: {
+            args: Prisma.SkillBondFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SkillBondFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondPayload>
+          }
+          findMany: {
+            args: Prisma.SkillBondFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondPayload>[]
+          }
+          create: {
+            args: Prisma.SkillBondCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondPayload>
+          }
+          createMany: {
+            args: Prisma.SkillBondCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SkillBondCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondPayload>[]
+          }
+          delete: {
+            args: Prisma.SkillBondDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondPayload>
+          }
+          update: {
+            args: Prisma.SkillBondUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondPayload>
+          }
+          deleteMany: {
+            args: Prisma.SkillBondDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SkillBondUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SkillBondUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondPayload>[]
+          }
+          upsert: {
+            args: Prisma.SkillBondUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondPayload>
+          }
+          aggregate: {
+            args: Prisma.SkillBondAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSkillBond>
+          }
+          groupBy: {
+            args: Prisma.SkillBondGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SkillBondGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SkillBondCountArgs<ExtArgs>
+            result: $Utils.Optional<SkillBondCountAggregateOutputType> | number
+          }
+        }
+      }
+      SkillBondMember: {
+        payload: Prisma.$SkillBondMemberPayload<ExtArgs>
+        fields: Prisma.SkillBondMemberFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SkillBondMemberFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondMemberPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SkillBondMemberFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondMemberPayload>
+          }
+          findFirst: {
+            args: Prisma.SkillBondMemberFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondMemberPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SkillBondMemberFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondMemberPayload>
+          }
+          findMany: {
+            args: Prisma.SkillBondMemberFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondMemberPayload>[]
+          }
+          create: {
+            args: Prisma.SkillBondMemberCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondMemberPayload>
+          }
+          createMany: {
+            args: Prisma.SkillBondMemberCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SkillBondMemberCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondMemberPayload>[]
+          }
+          delete: {
+            args: Prisma.SkillBondMemberDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondMemberPayload>
+          }
+          update: {
+            args: Prisma.SkillBondMemberUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondMemberPayload>
+          }
+          deleteMany: {
+            args: Prisma.SkillBondMemberDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SkillBondMemberUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SkillBondMemberUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondMemberPayload>[]
+          }
+          upsert: {
+            args: Prisma.SkillBondMemberUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondMemberPayload>
+          }
+          aggregate: {
+            args: Prisma.SkillBondMemberAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSkillBondMember>
+          }
+          groupBy: {
+            args: Prisma.SkillBondMemberGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SkillBondMemberGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SkillBondMemberCountArgs<ExtArgs>
+            result: $Utils.Optional<SkillBondMemberCountAggregateOutputType> | number
+          }
+        }
+      }
+      SkillPart: {
+        payload: Prisma.$SkillPartPayload<ExtArgs>
+        fields: Prisma.SkillPartFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SkillPartFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillPartPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SkillPartFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillPartPayload>
+          }
+          findFirst: {
+            args: Prisma.SkillPartFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillPartPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SkillPartFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillPartPayload>
+          }
+          findMany: {
+            args: Prisma.SkillPartFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillPartPayload>[]
+          }
+          create: {
+            args: Prisma.SkillPartCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillPartPayload>
+          }
+          createMany: {
+            args: Prisma.SkillPartCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SkillPartCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillPartPayload>[]
+          }
+          delete: {
+            args: Prisma.SkillPartDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillPartPayload>
+          }
+          update: {
+            args: Prisma.SkillPartUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillPartPayload>
+          }
+          deleteMany: {
+            args: Prisma.SkillPartDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SkillPartUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SkillPartUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillPartPayload>[]
+          }
+          upsert: {
+            args: Prisma.SkillPartUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillPartPayload>
+          }
+          aggregate: {
+            args: Prisma.SkillPartAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSkillPart>
+          }
+          groupBy: {
+            args: Prisma.SkillPartGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SkillPartGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SkillPartCountArgs<ExtArgs>
+            result: $Utils.Optional<SkillPartCountAggregateOutputType> | number
+          }
+        }
+      }
+      JobFifthSkillCore: {
+        payload: Prisma.$JobFifthSkillCorePayload<ExtArgs>
+        fields: Prisma.JobFifthSkillCoreFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.JobFifthSkillCoreFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobFifthSkillCorePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.JobFifthSkillCoreFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobFifthSkillCorePayload>
+          }
+          findFirst: {
+            args: Prisma.JobFifthSkillCoreFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobFifthSkillCorePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.JobFifthSkillCoreFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobFifthSkillCorePayload>
+          }
+          findMany: {
+            args: Prisma.JobFifthSkillCoreFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobFifthSkillCorePayload>[]
+          }
+          create: {
+            args: Prisma.JobFifthSkillCoreCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobFifthSkillCorePayload>
+          }
+          createMany: {
+            args: Prisma.JobFifthSkillCoreCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.JobFifthSkillCoreCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobFifthSkillCorePayload>[]
+          }
+          delete: {
+            args: Prisma.JobFifthSkillCoreDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobFifthSkillCorePayload>
+          }
+          update: {
+            args: Prisma.JobFifthSkillCoreUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobFifthSkillCorePayload>
+          }
+          deleteMany: {
+            args: Prisma.JobFifthSkillCoreDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.JobFifthSkillCoreUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.JobFifthSkillCoreUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobFifthSkillCorePayload>[]
+          }
+          upsert: {
+            args: Prisma.JobFifthSkillCoreUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobFifthSkillCorePayload>
+          }
+          aggregate: {
+            args: Prisma.JobFifthSkillCoreAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateJobFifthSkillCore>
+          }
+          groupBy: {
+            args: Prisma.JobFifthSkillCoreGroupByArgs<ExtArgs>
+            result: $Utils.Optional<JobFifthSkillCoreGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.JobFifthSkillCoreCountArgs<ExtArgs>
+            result: $Utils.Optional<JobFifthSkillCoreCountAggregateOutputType> | number
+          }
+        }
+      }
+      SkillBondRevision: {
+        payload: Prisma.$SkillBondRevisionPayload<ExtArgs>
+        fields: Prisma.SkillBondRevisionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SkillBondRevisionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondRevisionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SkillBondRevisionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondRevisionPayload>
+          }
+          findFirst: {
+            args: Prisma.SkillBondRevisionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondRevisionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SkillBondRevisionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondRevisionPayload>
+          }
+          findMany: {
+            args: Prisma.SkillBondRevisionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondRevisionPayload>[]
+          }
+          create: {
+            args: Prisma.SkillBondRevisionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondRevisionPayload>
+          }
+          createMany: {
+            args: Prisma.SkillBondRevisionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SkillBondRevisionCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondRevisionPayload>[]
+          }
+          delete: {
+            args: Prisma.SkillBondRevisionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondRevisionPayload>
+          }
+          update: {
+            args: Prisma.SkillBondRevisionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondRevisionPayload>
+          }
+          deleteMany: {
+            args: Prisma.SkillBondRevisionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SkillBondRevisionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SkillBondRevisionUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondRevisionPayload>[]
+          }
+          upsert: {
+            args: Prisma.SkillBondRevisionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillBondRevisionPayload>
+          }
+          aggregate: {
+            args: Prisma.SkillBondRevisionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSkillBondRevision>
+          }
+          groupBy: {
+            args: Prisma.SkillBondRevisionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SkillBondRevisionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SkillBondRevisionCountArgs<ExtArgs>
+            result: $Utils.Optional<SkillBondRevisionCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -4412,6 +4862,11 @@ export namespace Prisma {
     hiddenSkill?: HiddenSkillOmit
     skillGroupRevision?: SkillGroupRevisionOmit
     hiddenSkillRevision?: HiddenSkillRevisionOmit
+    skillBond?: SkillBondOmit
+    skillBondMember?: SkillBondMemberOmit
+    skillPart?: SkillPartOmit
+    jobFifthSkillCore?: JobFifthSkillCoreOmit
+    skillBondRevision?: SkillBondRevisionOmit
   }
 
   /* Types for Logging */
@@ -5070,6 +5525,37 @@ export namespace Prisma {
    */
   export type LinkSkillCountOutputTypeCountMembersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: LinkSkillMemberWhereInput
+  }
+
+
+  /**
+   * Count Type SkillBondCountOutputType
+   */
+
+  export type SkillBondCountOutputType = {
+    members: number
+  }
+
+  export type SkillBondCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    members?: boolean | SkillBondCountOutputTypeCountMembersArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * SkillBondCountOutputType without action
+   */
+  export type SkillBondCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondCountOutputType
+     */
+    select?: SkillBondCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * SkillBondCountOutputType without action
+   */
+  export type SkillBondCountOutputTypeCountMembersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SkillBondMemberWhereInput
   }
 
 
@@ -51338,6 +51824,5532 @@ export namespace Prisma {
 
 
   /**
+   * Model SkillBond
+   */
+
+  export type AggregateSkillBond = {
+    _count: SkillBondCountAggregateOutputType | null
+    _avg: SkillBondAvgAggregateOutputType | null
+    _sum: SkillBondSumAggregateOutputType | null
+    _min: SkillBondMinAggregateOutputType | null
+    _max: SkillBondMaxAggregateOutputType | null
+  }
+
+  export type SkillBondAvgAggregateOutputType = {
+    id: number | null
+  }
+
+  export type SkillBondSumAggregateOutputType = {
+    id: bigint | null
+  }
+
+  export type SkillBondMinAggregateOutputType = {
+    id: bigint | null
+    key: string | null
+    tier: string | null
+    jobClassKey: string | null
+    status: string | null
+    note: string | null
+    kind: string | null
+    title: string | null
+    sinceVersion: string | null
+    untilVersion: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SkillBondMaxAggregateOutputType = {
+    id: bigint | null
+    key: string | null
+    tier: string | null
+    jobClassKey: string | null
+    status: string | null
+    note: string | null
+    kind: string | null
+    title: string | null
+    sinceVersion: string | null
+    untilVersion: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SkillBondCountAggregateOutputType = {
+    id: number
+    key: number
+    tier: number
+    jobClassKey: number
+    status: number
+    note: number
+    kind: number
+    title: number
+    iconSkillIds: number
+    sinceVersion: number
+    untilVersion: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SkillBondAvgAggregateInputType = {
+    id?: true
+  }
+
+  export type SkillBondSumAggregateInputType = {
+    id?: true
+  }
+
+  export type SkillBondMinAggregateInputType = {
+    id?: true
+    key?: true
+    tier?: true
+    jobClassKey?: true
+    status?: true
+    note?: true
+    kind?: true
+    title?: true
+    sinceVersion?: true
+    untilVersion?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SkillBondMaxAggregateInputType = {
+    id?: true
+    key?: true
+    tier?: true
+    jobClassKey?: true
+    status?: true
+    note?: true
+    kind?: true
+    title?: true
+    sinceVersion?: true
+    untilVersion?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SkillBondCountAggregateInputType = {
+    id?: true
+    key?: true
+    tier?: true
+    jobClassKey?: true
+    status?: true
+    note?: true
+    kind?: true
+    title?: true
+    iconSkillIds?: true
+    sinceVersion?: true
+    untilVersion?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SkillBondAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillBond to aggregate.
+     */
+    where?: SkillBondWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillBonds to fetch.
+     */
+    orderBy?: SkillBondOrderByWithRelationInput | SkillBondOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: SkillBondWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillBonds from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillBonds.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned SkillBonds
+    **/
+    _count?: true | SkillBondCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: SkillBondAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: SkillBondSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: SkillBondMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: SkillBondMaxAggregateInputType
+  }
+
+  export type GetSkillBondAggregateType<T extends SkillBondAggregateArgs> = {
+        [P in keyof T & keyof AggregateSkillBond]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSkillBond[P]>
+      : GetScalarType<T[P], AggregateSkillBond[P]>
+  }
+
+
+
+
+  export type SkillBondGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SkillBondWhereInput
+    orderBy?: SkillBondOrderByWithAggregationInput | SkillBondOrderByWithAggregationInput[]
+    by: SkillBondScalarFieldEnum[] | SkillBondScalarFieldEnum
+    having?: SkillBondScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SkillBondCountAggregateInputType | true
+    _avg?: SkillBondAvgAggregateInputType
+    _sum?: SkillBondSumAggregateInputType
+    _min?: SkillBondMinAggregateInputType
+    _max?: SkillBondMaxAggregateInputType
+  }
+
+  export type SkillBondGroupByOutputType = {
+    id: bigint
+    key: string
+    tier: string
+    jobClassKey: string
+    status: string
+    note: string | null
+    kind: string
+    title: string | null
+    iconSkillIds: string[]
+    sinceVersion: string | null
+    untilVersion: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: SkillBondCountAggregateOutputType | null
+    _avg: SkillBondAvgAggregateOutputType | null
+    _sum: SkillBondSumAggregateOutputType | null
+    _min: SkillBondMinAggregateOutputType | null
+    _max: SkillBondMaxAggregateOutputType | null
+  }
+
+  type GetSkillBondGroupByPayload<T extends SkillBondGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SkillBondGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SkillBondGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SkillBondGroupByOutputType[P]>
+            : GetScalarType<T[P], SkillBondGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SkillBondSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    key?: boolean
+    tier?: boolean
+    jobClassKey?: boolean
+    status?: boolean
+    note?: boolean
+    kind?: boolean
+    title?: boolean
+    iconSkillIds?: boolean
+    sinceVersion?: boolean
+    untilVersion?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    members?: boolean | SkillBond$membersArgs<ExtArgs>
+    _count?: boolean | SkillBondCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["skillBond"]>
+
+  export type SkillBondSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    key?: boolean
+    tier?: boolean
+    jobClassKey?: boolean
+    status?: boolean
+    note?: boolean
+    kind?: boolean
+    title?: boolean
+    iconSkillIds?: boolean
+    sinceVersion?: boolean
+    untilVersion?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["skillBond"]>
+
+  export type SkillBondSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    key?: boolean
+    tier?: boolean
+    jobClassKey?: boolean
+    status?: boolean
+    note?: boolean
+    kind?: boolean
+    title?: boolean
+    iconSkillIds?: boolean
+    sinceVersion?: boolean
+    untilVersion?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["skillBond"]>
+
+  export type SkillBondSelectScalar = {
+    id?: boolean
+    key?: boolean
+    tier?: boolean
+    jobClassKey?: boolean
+    status?: boolean
+    note?: boolean
+    kind?: boolean
+    title?: boolean
+    iconSkillIds?: boolean
+    sinceVersion?: boolean
+    untilVersion?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SkillBondOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "tier" | "jobClassKey" | "status" | "note" | "kind" | "title" | "iconSkillIds" | "sinceVersion" | "untilVersion" | "createdAt" | "updatedAt", ExtArgs["result"]["skillBond"]>
+  export type SkillBondInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    members?: boolean | SkillBond$membersArgs<ExtArgs>
+    _count?: boolean | SkillBondCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type SkillBondIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type SkillBondIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $SkillBondPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SkillBond"
+    objects: {
+      members: Prisma.$SkillBondMemberPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: bigint
+      key: string
+      tier: string
+      jobClassKey: string
+      status: string
+      note: string | null
+      kind: string
+      title: string | null
+      iconSkillIds: string[]
+      sinceVersion: string | null
+      untilVersion: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["skillBond"]>
+    composites: {}
+  }
+
+  type SkillBondGetPayload<S extends boolean | null | undefined | SkillBondDefaultArgs> = $Result.GetResult<Prisma.$SkillBondPayload, S>
+
+  type SkillBondCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SkillBondFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SkillBondCountAggregateInputType | true
+    }
+
+  export interface SkillBondDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SkillBond'], meta: { name: 'SkillBond' } }
+    /**
+     * Find zero or one SkillBond that matches the filter.
+     * @param {SkillBondFindUniqueArgs} args - Arguments to find a SkillBond
+     * @example
+     * // Get one SkillBond
+     * const skillBond = await prisma.skillBond.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SkillBondFindUniqueArgs>(args: SelectSubset<T, SkillBondFindUniqueArgs<ExtArgs>>): Prisma__SkillBondClient<$Result.GetResult<Prisma.$SkillBondPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SkillBond that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SkillBondFindUniqueOrThrowArgs} args - Arguments to find a SkillBond
+     * @example
+     * // Get one SkillBond
+     * const skillBond = await prisma.skillBond.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SkillBondFindUniqueOrThrowArgs>(args: SelectSubset<T, SkillBondFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SkillBondClient<$Result.GetResult<Prisma.$SkillBondPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillBond that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondFindFirstArgs} args - Arguments to find a SkillBond
+     * @example
+     * // Get one SkillBond
+     * const skillBond = await prisma.skillBond.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SkillBondFindFirstArgs>(args?: SelectSubset<T, SkillBondFindFirstArgs<ExtArgs>>): Prisma__SkillBondClient<$Result.GetResult<Prisma.$SkillBondPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillBond that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondFindFirstOrThrowArgs} args - Arguments to find a SkillBond
+     * @example
+     * // Get one SkillBond
+     * const skillBond = await prisma.skillBond.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SkillBondFindFirstOrThrowArgs>(args?: SelectSubset<T, SkillBondFindFirstOrThrowArgs<ExtArgs>>): Prisma__SkillBondClient<$Result.GetResult<Prisma.$SkillBondPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SkillBonds that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SkillBonds
+     * const skillBonds = await prisma.skillBond.findMany()
+     *
+     * // Get first 10 SkillBonds
+     * const skillBonds = await prisma.skillBond.findMany({ take: 10 })
+     *
+     * // Only select the `id`
+     * const skillBondWithIdOnly = await prisma.skillBond.findMany({ select: { id: true } })
+     *
+     */
+    findMany<T extends SkillBondFindManyArgs>(args?: SelectSubset<T, SkillBondFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillBondPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SkillBond.
+     * @param {SkillBondCreateArgs} args - Arguments to create a SkillBond.
+     * @example
+     * // Create one SkillBond
+     * const SkillBond = await prisma.skillBond.create({
+     *   data: {
+     *     // ... data to create a SkillBond
+     *   }
+     * })
+     *
+     */
+    create<T extends SkillBondCreateArgs>(args: SelectSubset<T, SkillBondCreateArgs<ExtArgs>>): Prisma__SkillBondClient<$Result.GetResult<Prisma.$SkillBondPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SkillBonds.
+     * @param {SkillBondCreateManyArgs} args - Arguments to create many SkillBonds.
+     * @example
+     * // Create many SkillBonds
+     * const skillBond = await prisma.skillBond.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends SkillBondCreateManyArgs>(args?: SelectSubset<T, SkillBondCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SkillBonds and returns the data saved in the database.
+     * @param {SkillBondCreateManyAndReturnArgs} args - Arguments to create many SkillBonds.
+     * @example
+     * // Create many SkillBonds
+     * const skillBond = await prisma.skillBond.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many SkillBonds and only return the `id`
+     * const skillBondWithIdOnly = await prisma.skillBond.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends SkillBondCreateManyAndReturnArgs>(args?: SelectSubset<T, SkillBondCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillBondPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SkillBond.
+     * @param {SkillBondDeleteArgs} args - Arguments to delete one SkillBond.
+     * @example
+     * // Delete one SkillBond
+     * const SkillBond = await prisma.skillBond.delete({
+     *   where: {
+     *     // ... filter to delete one SkillBond
+     *   }
+     * })
+     *
+     */
+    delete<T extends SkillBondDeleteArgs>(args: SelectSubset<T, SkillBondDeleteArgs<ExtArgs>>): Prisma__SkillBondClient<$Result.GetResult<Prisma.$SkillBondPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SkillBond.
+     * @param {SkillBondUpdateArgs} args - Arguments to update one SkillBond.
+     * @example
+     * // Update one SkillBond
+     * const skillBond = await prisma.skillBond.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends SkillBondUpdateArgs>(args: SelectSubset<T, SkillBondUpdateArgs<ExtArgs>>): Prisma__SkillBondClient<$Result.GetResult<Prisma.$SkillBondPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SkillBonds.
+     * @param {SkillBondDeleteManyArgs} args - Arguments to filter SkillBonds to delete.
+     * @example
+     * // Delete a few SkillBonds
+     * const { count } = await prisma.skillBond.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends SkillBondDeleteManyArgs>(args?: SelectSubset<T, SkillBondDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillBonds.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SkillBonds
+     * const skillBond = await prisma.skillBond.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends SkillBondUpdateManyArgs>(args: SelectSubset<T, SkillBondUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillBonds and returns the data updated in the database.
+     * @param {SkillBondUpdateManyAndReturnArgs} args - Arguments to update many SkillBonds.
+     * @example
+     * // Update many SkillBonds
+     * const skillBond = await prisma.skillBond.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more SkillBonds and only return the `id`
+     * const skillBondWithIdOnly = await prisma.skillBond.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends SkillBondUpdateManyAndReturnArgs>(args: SelectSubset<T, SkillBondUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillBondPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SkillBond.
+     * @param {SkillBondUpsertArgs} args - Arguments to update or create a SkillBond.
+     * @example
+     * // Update or create a SkillBond
+     * const skillBond = await prisma.skillBond.upsert({
+     *   create: {
+     *     // ... data to create a SkillBond
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SkillBond we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SkillBondUpsertArgs>(args: SelectSubset<T, SkillBondUpsertArgs<ExtArgs>>): Prisma__SkillBondClient<$Result.GetResult<Prisma.$SkillBondPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SkillBonds.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondCountArgs} args - Arguments to filter SkillBonds to count.
+     * @example
+     * // Count the number of SkillBonds
+     * const count = await prisma.skillBond.count({
+     *   where: {
+     *     // ... the filter for the SkillBonds we want to count
+     *   }
+     * })
+    **/
+    count<T extends SkillBondCountArgs>(
+      args?: Subset<T, SkillBondCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SkillBondCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SkillBond.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SkillBondAggregateArgs>(args: Subset<T, SkillBondAggregateArgs>): Prisma.PrismaPromise<GetSkillBondAggregateType<T>>
+
+    /**
+     * Group by SkillBond.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends SkillBondGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SkillBondGroupByArgs['orderBy'] }
+        : { orderBy?: SkillBondGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SkillBondGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSkillBondGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SkillBond model
+   */
+  readonly fields: SkillBondFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SkillBond.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SkillBondClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    members<T extends SkillBond$membersArgs<ExtArgs> = {}>(args?: Subset<T, SkillBond$membersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillBondMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SkillBond model
+   */
+  interface SkillBondFieldRefs {
+    readonly id: FieldRef<"SkillBond", 'BigInt'>
+    readonly key: FieldRef<"SkillBond", 'String'>
+    readonly tier: FieldRef<"SkillBond", 'String'>
+    readonly jobClassKey: FieldRef<"SkillBond", 'String'>
+    readonly status: FieldRef<"SkillBond", 'String'>
+    readonly note: FieldRef<"SkillBond", 'String'>
+    readonly kind: FieldRef<"SkillBond", 'String'>
+    readonly title: FieldRef<"SkillBond", 'String'>
+    readonly iconSkillIds: FieldRef<"SkillBond", 'String[]'>
+    readonly sinceVersion: FieldRef<"SkillBond", 'String'>
+    readonly untilVersion: FieldRef<"SkillBond", 'String'>
+    readonly createdAt: FieldRef<"SkillBond", 'DateTime'>
+    readonly updatedAt: FieldRef<"SkillBond", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * SkillBond findUnique
+   */
+  export type SkillBondFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBond
+     */
+    select?: SkillBondSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBond
+     */
+    omit?: SkillBondOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillBond to fetch.
+     */
+    where: SkillBondWhereUniqueInput
+  }
+
+  /**
+   * SkillBond findUniqueOrThrow
+   */
+  export type SkillBondFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBond
+     */
+    select?: SkillBondSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBond
+     */
+    omit?: SkillBondOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillBond to fetch.
+     */
+    where: SkillBondWhereUniqueInput
+  }
+
+  /**
+   * SkillBond findFirst
+   */
+  export type SkillBondFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBond
+     */
+    select?: SkillBondSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBond
+     */
+    omit?: SkillBondOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillBond to fetch.
+     */
+    where?: SkillBondWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillBonds to fetch.
+     */
+    orderBy?: SkillBondOrderByWithRelationInput | SkillBondOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for SkillBonds.
+     */
+    cursor?: SkillBondWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillBonds from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillBonds.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of SkillBonds.
+     */
+    distinct?: SkillBondScalarFieldEnum | SkillBondScalarFieldEnum[]
+  }
+
+  /**
+   * SkillBond findFirstOrThrow
+   */
+  export type SkillBondFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBond
+     */
+    select?: SkillBondSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBond
+     */
+    omit?: SkillBondOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillBond to fetch.
+     */
+    where?: SkillBondWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillBonds to fetch.
+     */
+    orderBy?: SkillBondOrderByWithRelationInput | SkillBondOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for SkillBonds.
+     */
+    cursor?: SkillBondWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillBonds from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillBonds.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of SkillBonds.
+     */
+    distinct?: SkillBondScalarFieldEnum | SkillBondScalarFieldEnum[]
+  }
+
+  /**
+   * SkillBond findMany
+   */
+  export type SkillBondFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBond
+     */
+    select?: SkillBondSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBond
+     */
+    omit?: SkillBondOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillBonds to fetch.
+     */
+    where?: SkillBondWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillBonds to fetch.
+     */
+    orderBy?: SkillBondOrderByWithRelationInput | SkillBondOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing SkillBonds.
+     */
+    cursor?: SkillBondWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillBonds from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillBonds.
+     */
+    skip?: number
+    distinct?: SkillBondScalarFieldEnum | SkillBondScalarFieldEnum[]
+  }
+
+  /**
+   * SkillBond create
+   */
+  export type SkillBondCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBond
+     */
+    select?: SkillBondSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBond
+     */
+    omit?: SkillBondOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SkillBond.
+     */
+    data: XOR<SkillBondCreateInput, SkillBondUncheckedCreateInput>
+  }
+
+  /**
+   * SkillBond createMany
+   */
+  export type SkillBondCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SkillBonds.
+     */
+    data: SkillBondCreateManyInput | SkillBondCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SkillBond createManyAndReturn
+   */
+  export type SkillBondCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBond
+     */
+    select?: SkillBondSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBond
+     */
+    omit?: SkillBondOmit<ExtArgs> | null
+    /**
+     * The data used to create many SkillBonds.
+     */
+    data: SkillBondCreateManyInput | SkillBondCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SkillBond update
+   */
+  export type SkillBondUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBond
+     */
+    select?: SkillBondSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBond
+     */
+    omit?: SkillBondOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SkillBond.
+     */
+    data: XOR<SkillBondUpdateInput, SkillBondUncheckedUpdateInput>
+    /**
+     * Choose, which SkillBond to update.
+     */
+    where: SkillBondWhereUniqueInput
+  }
+
+  /**
+   * SkillBond updateMany
+   */
+  export type SkillBondUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SkillBonds.
+     */
+    data: XOR<SkillBondUpdateManyMutationInput, SkillBondUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillBonds to update
+     */
+    where?: SkillBondWhereInput
+    /**
+     * Limit how many SkillBonds to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillBond updateManyAndReturn
+   */
+  export type SkillBondUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBond
+     */
+    select?: SkillBondSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBond
+     */
+    omit?: SkillBondOmit<ExtArgs> | null
+    /**
+     * The data used to update SkillBonds.
+     */
+    data: XOR<SkillBondUpdateManyMutationInput, SkillBondUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillBonds to update
+     */
+    where?: SkillBondWhereInput
+    /**
+     * Limit how many SkillBonds to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillBond upsert
+   */
+  export type SkillBondUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBond
+     */
+    select?: SkillBondSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBond
+     */
+    omit?: SkillBondOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SkillBond to update in case it exists.
+     */
+    where: SkillBondWhereUniqueInput
+    /**
+     * In case the SkillBond found by the `where` argument doesn't exist, create a new SkillBond with this data.
+     */
+    create: XOR<SkillBondCreateInput, SkillBondUncheckedCreateInput>
+    /**
+     * In case the SkillBond was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SkillBondUpdateInput, SkillBondUncheckedUpdateInput>
+  }
+
+  /**
+   * SkillBond delete
+   */
+  export type SkillBondDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBond
+     */
+    select?: SkillBondSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBond
+     */
+    omit?: SkillBondOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondInclude<ExtArgs> | null
+    /**
+     * Filter which SkillBond to delete.
+     */
+    where: SkillBondWhereUniqueInput
+  }
+
+  /**
+   * SkillBond deleteMany
+   */
+  export type SkillBondDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillBonds to delete
+     */
+    where?: SkillBondWhereInput
+    /**
+     * Limit how many SkillBonds to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillBond.members
+   */
+  export type SkillBond$membersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondMember
+     */
+    select?: SkillBondMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondMember
+     */
+    omit?: SkillBondMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondMemberInclude<ExtArgs> | null
+    where?: SkillBondMemberWhereInput
+    orderBy?: SkillBondMemberOrderByWithRelationInput | SkillBondMemberOrderByWithRelationInput[]
+    cursor?: SkillBondMemberWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SkillBondMemberScalarFieldEnum | SkillBondMemberScalarFieldEnum[]
+  }
+
+  /**
+   * SkillBond without action
+   */
+  export type SkillBondDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBond
+     */
+    select?: SkillBondSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBond
+     */
+    omit?: SkillBondOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SkillBondMember
+   */
+
+  export type AggregateSkillBondMember = {
+    _count: SkillBondMemberCountAggregateOutputType | null
+    _avg: SkillBondMemberAvgAggregateOutputType | null
+    _sum: SkillBondMemberSumAggregateOutputType | null
+    _min: SkillBondMemberMinAggregateOutputType | null
+    _max: SkillBondMemberMaxAggregateOutputType | null
+  }
+
+  export type SkillBondMemberAvgAggregateOutputType = {
+    bondId: number | null
+    position: number | null
+  }
+
+  export type SkillBondMemberSumAggregateOutputType = {
+    bondId: bigint | null
+    position: number | null
+  }
+
+  export type SkillBondMemberMinAggregateOutputType = {
+    bondId: bigint | null
+    skillId: string | null
+    skillName: string | null
+    jobId: string | null
+    position: number | null
+  }
+
+  export type SkillBondMemberMaxAggregateOutputType = {
+    bondId: bigint | null
+    skillId: string | null
+    skillName: string | null
+    jobId: string | null
+    position: number | null
+  }
+
+  export type SkillBondMemberCountAggregateOutputType = {
+    bondId: number
+    skillId: number
+    skillName: number
+    jobId: number
+    position: number
+    _all: number
+  }
+
+
+  export type SkillBondMemberAvgAggregateInputType = {
+    bondId?: true
+    position?: true
+  }
+
+  export type SkillBondMemberSumAggregateInputType = {
+    bondId?: true
+    position?: true
+  }
+
+  export type SkillBondMemberMinAggregateInputType = {
+    bondId?: true
+    skillId?: true
+    skillName?: true
+    jobId?: true
+    position?: true
+  }
+
+  export type SkillBondMemberMaxAggregateInputType = {
+    bondId?: true
+    skillId?: true
+    skillName?: true
+    jobId?: true
+    position?: true
+  }
+
+  export type SkillBondMemberCountAggregateInputType = {
+    bondId?: true
+    skillId?: true
+    skillName?: true
+    jobId?: true
+    position?: true
+    _all?: true
+  }
+
+  export type SkillBondMemberAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillBondMember to aggregate.
+     */
+    where?: SkillBondMemberWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillBondMembers to fetch.
+     */
+    orderBy?: SkillBondMemberOrderByWithRelationInput | SkillBondMemberOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: SkillBondMemberWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillBondMembers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillBondMembers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned SkillBondMembers
+    **/
+    _count?: true | SkillBondMemberCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: SkillBondMemberAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: SkillBondMemberSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: SkillBondMemberMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: SkillBondMemberMaxAggregateInputType
+  }
+
+  export type GetSkillBondMemberAggregateType<T extends SkillBondMemberAggregateArgs> = {
+        [P in keyof T & keyof AggregateSkillBondMember]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSkillBondMember[P]>
+      : GetScalarType<T[P], AggregateSkillBondMember[P]>
+  }
+
+
+
+
+  export type SkillBondMemberGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SkillBondMemberWhereInput
+    orderBy?: SkillBondMemberOrderByWithAggregationInput | SkillBondMemberOrderByWithAggregationInput[]
+    by: SkillBondMemberScalarFieldEnum[] | SkillBondMemberScalarFieldEnum
+    having?: SkillBondMemberScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SkillBondMemberCountAggregateInputType | true
+    _avg?: SkillBondMemberAvgAggregateInputType
+    _sum?: SkillBondMemberSumAggregateInputType
+    _min?: SkillBondMemberMinAggregateInputType
+    _max?: SkillBondMemberMaxAggregateInputType
+  }
+
+  export type SkillBondMemberGroupByOutputType = {
+    bondId: bigint
+    skillId: string
+    skillName: string
+    jobId: string
+    position: number
+    _count: SkillBondMemberCountAggregateOutputType | null
+    _avg: SkillBondMemberAvgAggregateOutputType | null
+    _sum: SkillBondMemberSumAggregateOutputType | null
+    _min: SkillBondMemberMinAggregateOutputType | null
+    _max: SkillBondMemberMaxAggregateOutputType | null
+  }
+
+  type GetSkillBondMemberGroupByPayload<T extends SkillBondMemberGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SkillBondMemberGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SkillBondMemberGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SkillBondMemberGroupByOutputType[P]>
+            : GetScalarType<T[P], SkillBondMemberGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SkillBondMemberSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    bondId?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    jobId?: boolean
+    position?: boolean
+    bond?: boolean | SkillBondDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["skillBondMember"]>
+
+  export type SkillBondMemberSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    bondId?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    jobId?: boolean
+    position?: boolean
+    bond?: boolean | SkillBondDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["skillBondMember"]>
+
+  export type SkillBondMemberSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    bondId?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    jobId?: boolean
+    position?: boolean
+    bond?: boolean | SkillBondDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["skillBondMember"]>
+
+  export type SkillBondMemberSelectScalar = {
+    bondId?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    jobId?: boolean
+    position?: boolean
+  }
+
+  export type SkillBondMemberOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"bondId" | "skillId" | "skillName" | "jobId" | "position", ExtArgs["result"]["skillBondMember"]>
+  export type SkillBondMemberInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    bond?: boolean | SkillBondDefaultArgs<ExtArgs>
+  }
+  export type SkillBondMemberIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    bond?: boolean | SkillBondDefaultArgs<ExtArgs>
+  }
+  export type SkillBondMemberIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    bond?: boolean | SkillBondDefaultArgs<ExtArgs>
+  }
+
+  export type $SkillBondMemberPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SkillBondMember"
+    objects: {
+      bond: Prisma.$SkillBondPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      bondId: bigint
+      skillId: string
+      skillName: string
+      jobId: string
+      position: number
+    }, ExtArgs["result"]["skillBondMember"]>
+    composites: {}
+  }
+
+  type SkillBondMemberGetPayload<S extends boolean | null | undefined | SkillBondMemberDefaultArgs> = $Result.GetResult<Prisma.$SkillBondMemberPayload, S>
+
+  type SkillBondMemberCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SkillBondMemberFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SkillBondMemberCountAggregateInputType | true
+    }
+
+  export interface SkillBondMemberDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SkillBondMember'], meta: { name: 'SkillBondMember' } }
+    /**
+     * Find zero or one SkillBondMember that matches the filter.
+     * @param {SkillBondMemberFindUniqueArgs} args - Arguments to find a SkillBondMember
+     * @example
+     * // Get one SkillBondMember
+     * const skillBondMember = await prisma.skillBondMember.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SkillBondMemberFindUniqueArgs>(args: SelectSubset<T, SkillBondMemberFindUniqueArgs<ExtArgs>>): Prisma__SkillBondMemberClient<$Result.GetResult<Prisma.$SkillBondMemberPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SkillBondMember that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SkillBondMemberFindUniqueOrThrowArgs} args - Arguments to find a SkillBondMember
+     * @example
+     * // Get one SkillBondMember
+     * const skillBondMember = await prisma.skillBondMember.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SkillBondMemberFindUniqueOrThrowArgs>(args: SelectSubset<T, SkillBondMemberFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SkillBondMemberClient<$Result.GetResult<Prisma.$SkillBondMemberPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillBondMember that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondMemberFindFirstArgs} args - Arguments to find a SkillBondMember
+     * @example
+     * // Get one SkillBondMember
+     * const skillBondMember = await prisma.skillBondMember.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SkillBondMemberFindFirstArgs>(args?: SelectSubset<T, SkillBondMemberFindFirstArgs<ExtArgs>>): Prisma__SkillBondMemberClient<$Result.GetResult<Prisma.$SkillBondMemberPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillBondMember that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondMemberFindFirstOrThrowArgs} args - Arguments to find a SkillBondMember
+     * @example
+     * // Get one SkillBondMember
+     * const skillBondMember = await prisma.skillBondMember.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SkillBondMemberFindFirstOrThrowArgs>(args?: SelectSubset<T, SkillBondMemberFindFirstOrThrowArgs<ExtArgs>>): Prisma__SkillBondMemberClient<$Result.GetResult<Prisma.$SkillBondMemberPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SkillBondMembers that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondMemberFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SkillBondMembers
+     * const skillBondMembers = await prisma.skillBondMember.findMany()
+     *
+     * // Get first 10 SkillBondMembers
+     * const skillBondMembers = await prisma.skillBondMember.findMany({ take: 10 })
+     *
+     * // Only select the `bondId`
+     * const skillBondMemberWithBondIdOnly = await prisma.skillBondMember.findMany({ select: { bondId: true } })
+     *
+     */
+    findMany<T extends SkillBondMemberFindManyArgs>(args?: SelectSubset<T, SkillBondMemberFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillBondMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SkillBondMember.
+     * @param {SkillBondMemberCreateArgs} args - Arguments to create a SkillBondMember.
+     * @example
+     * // Create one SkillBondMember
+     * const SkillBondMember = await prisma.skillBondMember.create({
+     *   data: {
+     *     // ... data to create a SkillBondMember
+     *   }
+     * })
+     *
+     */
+    create<T extends SkillBondMemberCreateArgs>(args: SelectSubset<T, SkillBondMemberCreateArgs<ExtArgs>>): Prisma__SkillBondMemberClient<$Result.GetResult<Prisma.$SkillBondMemberPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SkillBondMembers.
+     * @param {SkillBondMemberCreateManyArgs} args - Arguments to create many SkillBondMembers.
+     * @example
+     * // Create many SkillBondMembers
+     * const skillBondMember = await prisma.skillBondMember.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends SkillBondMemberCreateManyArgs>(args?: SelectSubset<T, SkillBondMemberCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SkillBondMembers and returns the data saved in the database.
+     * @param {SkillBondMemberCreateManyAndReturnArgs} args - Arguments to create many SkillBondMembers.
+     * @example
+     * // Create many SkillBondMembers
+     * const skillBondMember = await prisma.skillBondMember.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many SkillBondMembers and only return the `bondId`
+     * const skillBondMemberWithBondIdOnly = await prisma.skillBondMember.createManyAndReturn({
+     *   select: { bondId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends SkillBondMemberCreateManyAndReturnArgs>(args?: SelectSubset<T, SkillBondMemberCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillBondMemberPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SkillBondMember.
+     * @param {SkillBondMemberDeleteArgs} args - Arguments to delete one SkillBondMember.
+     * @example
+     * // Delete one SkillBondMember
+     * const SkillBondMember = await prisma.skillBondMember.delete({
+     *   where: {
+     *     // ... filter to delete one SkillBondMember
+     *   }
+     * })
+     *
+     */
+    delete<T extends SkillBondMemberDeleteArgs>(args: SelectSubset<T, SkillBondMemberDeleteArgs<ExtArgs>>): Prisma__SkillBondMemberClient<$Result.GetResult<Prisma.$SkillBondMemberPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SkillBondMember.
+     * @param {SkillBondMemberUpdateArgs} args - Arguments to update one SkillBondMember.
+     * @example
+     * // Update one SkillBondMember
+     * const skillBondMember = await prisma.skillBondMember.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends SkillBondMemberUpdateArgs>(args: SelectSubset<T, SkillBondMemberUpdateArgs<ExtArgs>>): Prisma__SkillBondMemberClient<$Result.GetResult<Prisma.$SkillBondMemberPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SkillBondMembers.
+     * @param {SkillBondMemberDeleteManyArgs} args - Arguments to filter SkillBondMembers to delete.
+     * @example
+     * // Delete a few SkillBondMembers
+     * const { count } = await prisma.skillBondMember.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends SkillBondMemberDeleteManyArgs>(args?: SelectSubset<T, SkillBondMemberDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillBondMembers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondMemberUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SkillBondMembers
+     * const skillBondMember = await prisma.skillBondMember.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends SkillBondMemberUpdateManyArgs>(args: SelectSubset<T, SkillBondMemberUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillBondMembers and returns the data updated in the database.
+     * @param {SkillBondMemberUpdateManyAndReturnArgs} args - Arguments to update many SkillBondMembers.
+     * @example
+     * // Update many SkillBondMembers
+     * const skillBondMember = await prisma.skillBondMember.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more SkillBondMembers and only return the `bondId`
+     * const skillBondMemberWithBondIdOnly = await prisma.skillBondMember.updateManyAndReturn({
+     *   select: { bondId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends SkillBondMemberUpdateManyAndReturnArgs>(args: SelectSubset<T, SkillBondMemberUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillBondMemberPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SkillBondMember.
+     * @param {SkillBondMemberUpsertArgs} args - Arguments to update or create a SkillBondMember.
+     * @example
+     * // Update or create a SkillBondMember
+     * const skillBondMember = await prisma.skillBondMember.upsert({
+     *   create: {
+     *     // ... data to create a SkillBondMember
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SkillBondMember we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SkillBondMemberUpsertArgs>(args: SelectSubset<T, SkillBondMemberUpsertArgs<ExtArgs>>): Prisma__SkillBondMemberClient<$Result.GetResult<Prisma.$SkillBondMemberPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SkillBondMembers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondMemberCountArgs} args - Arguments to filter SkillBondMembers to count.
+     * @example
+     * // Count the number of SkillBondMembers
+     * const count = await prisma.skillBondMember.count({
+     *   where: {
+     *     // ... the filter for the SkillBondMembers we want to count
+     *   }
+     * })
+    **/
+    count<T extends SkillBondMemberCountArgs>(
+      args?: Subset<T, SkillBondMemberCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SkillBondMemberCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SkillBondMember.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondMemberAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SkillBondMemberAggregateArgs>(args: Subset<T, SkillBondMemberAggregateArgs>): Prisma.PrismaPromise<GetSkillBondMemberAggregateType<T>>
+
+    /**
+     * Group by SkillBondMember.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondMemberGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends SkillBondMemberGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SkillBondMemberGroupByArgs['orderBy'] }
+        : { orderBy?: SkillBondMemberGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SkillBondMemberGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSkillBondMemberGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SkillBondMember model
+   */
+  readonly fields: SkillBondMemberFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SkillBondMember.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SkillBondMemberClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    bond<T extends SkillBondDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SkillBondDefaultArgs<ExtArgs>>): Prisma__SkillBondClient<$Result.GetResult<Prisma.$SkillBondPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SkillBondMember model
+   */
+  interface SkillBondMemberFieldRefs {
+    readonly bondId: FieldRef<"SkillBondMember", 'BigInt'>
+    readonly skillId: FieldRef<"SkillBondMember", 'String'>
+    readonly skillName: FieldRef<"SkillBondMember", 'String'>
+    readonly jobId: FieldRef<"SkillBondMember", 'String'>
+    readonly position: FieldRef<"SkillBondMember", 'Int'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * SkillBondMember findUnique
+   */
+  export type SkillBondMemberFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondMember
+     */
+    select?: SkillBondMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondMember
+     */
+    omit?: SkillBondMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillBondMember to fetch.
+     */
+    where: SkillBondMemberWhereUniqueInput
+  }
+
+  /**
+   * SkillBondMember findUniqueOrThrow
+   */
+  export type SkillBondMemberFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondMember
+     */
+    select?: SkillBondMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondMember
+     */
+    omit?: SkillBondMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillBondMember to fetch.
+     */
+    where: SkillBondMemberWhereUniqueInput
+  }
+
+  /**
+   * SkillBondMember findFirst
+   */
+  export type SkillBondMemberFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondMember
+     */
+    select?: SkillBondMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondMember
+     */
+    omit?: SkillBondMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillBondMember to fetch.
+     */
+    where?: SkillBondMemberWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillBondMembers to fetch.
+     */
+    orderBy?: SkillBondMemberOrderByWithRelationInput | SkillBondMemberOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for SkillBondMembers.
+     */
+    cursor?: SkillBondMemberWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillBondMembers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillBondMembers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of SkillBondMembers.
+     */
+    distinct?: SkillBondMemberScalarFieldEnum | SkillBondMemberScalarFieldEnum[]
+  }
+
+  /**
+   * SkillBondMember findFirstOrThrow
+   */
+  export type SkillBondMemberFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondMember
+     */
+    select?: SkillBondMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondMember
+     */
+    omit?: SkillBondMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillBondMember to fetch.
+     */
+    where?: SkillBondMemberWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillBondMembers to fetch.
+     */
+    orderBy?: SkillBondMemberOrderByWithRelationInput | SkillBondMemberOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for SkillBondMembers.
+     */
+    cursor?: SkillBondMemberWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillBondMembers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillBondMembers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of SkillBondMembers.
+     */
+    distinct?: SkillBondMemberScalarFieldEnum | SkillBondMemberScalarFieldEnum[]
+  }
+
+  /**
+   * SkillBondMember findMany
+   */
+  export type SkillBondMemberFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondMember
+     */
+    select?: SkillBondMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondMember
+     */
+    omit?: SkillBondMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillBondMembers to fetch.
+     */
+    where?: SkillBondMemberWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillBondMembers to fetch.
+     */
+    orderBy?: SkillBondMemberOrderByWithRelationInput | SkillBondMemberOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing SkillBondMembers.
+     */
+    cursor?: SkillBondMemberWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillBondMembers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillBondMembers.
+     */
+    skip?: number
+    distinct?: SkillBondMemberScalarFieldEnum | SkillBondMemberScalarFieldEnum[]
+  }
+
+  /**
+   * SkillBondMember create
+   */
+  export type SkillBondMemberCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondMember
+     */
+    select?: SkillBondMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondMember
+     */
+    omit?: SkillBondMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondMemberInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SkillBondMember.
+     */
+    data: XOR<SkillBondMemberCreateInput, SkillBondMemberUncheckedCreateInput>
+  }
+
+  /**
+   * SkillBondMember createMany
+   */
+  export type SkillBondMemberCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SkillBondMembers.
+     */
+    data: SkillBondMemberCreateManyInput | SkillBondMemberCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SkillBondMember createManyAndReturn
+   */
+  export type SkillBondMemberCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondMember
+     */
+    select?: SkillBondMemberSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondMember
+     */
+    omit?: SkillBondMemberOmit<ExtArgs> | null
+    /**
+     * The data used to create many SkillBondMembers.
+     */
+    data: SkillBondMemberCreateManyInput | SkillBondMemberCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondMemberIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SkillBondMember update
+   */
+  export type SkillBondMemberUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondMember
+     */
+    select?: SkillBondMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondMember
+     */
+    omit?: SkillBondMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondMemberInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SkillBondMember.
+     */
+    data: XOR<SkillBondMemberUpdateInput, SkillBondMemberUncheckedUpdateInput>
+    /**
+     * Choose, which SkillBondMember to update.
+     */
+    where: SkillBondMemberWhereUniqueInput
+  }
+
+  /**
+   * SkillBondMember updateMany
+   */
+  export type SkillBondMemberUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SkillBondMembers.
+     */
+    data: XOR<SkillBondMemberUpdateManyMutationInput, SkillBondMemberUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillBondMembers to update
+     */
+    where?: SkillBondMemberWhereInput
+    /**
+     * Limit how many SkillBondMembers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillBondMember updateManyAndReturn
+   */
+  export type SkillBondMemberUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondMember
+     */
+    select?: SkillBondMemberSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondMember
+     */
+    omit?: SkillBondMemberOmit<ExtArgs> | null
+    /**
+     * The data used to update SkillBondMembers.
+     */
+    data: XOR<SkillBondMemberUpdateManyMutationInput, SkillBondMemberUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillBondMembers to update
+     */
+    where?: SkillBondMemberWhereInput
+    /**
+     * Limit how many SkillBondMembers to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondMemberIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SkillBondMember upsert
+   */
+  export type SkillBondMemberUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondMember
+     */
+    select?: SkillBondMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondMember
+     */
+    omit?: SkillBondMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondMemberInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SkillBondMember to update in case it exists.
+     */
+    where: SkillBondMemberWhereUniqueInput
+    /**
+     * In case the SkillBondMember found by the `where` argument doesn't exist, create a new SkillBondMember with this data.
+     */
+    create: XOR<SkillBondMemberCreateInput, SkillBondMemberUncheckedCreateInput>
+    /**
+     * In case the SkillBondMember was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SkillBondMemberUpdateInput, SkillBondMemberUncheckedUpdateInput>
+  }
+
+  /**
+   * SkillBondMember delete
+   */
+  export type SkillBondMemberDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondMember
+     */
+    select?: SkillBondMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondMember
+     */
+    omit?: SkillBondMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondMemberInclude<ExtArgs> | null
+    /**
+     * Filter which SkillBondMember to delete.
+     */
+    where: SkillBondMemberWhereUniqueInput
+  }
+
+  /**
+   * SkillBondMember deleteMany
+   */
+  export type SkillBondMemberDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillBondMembers to delete
+     */
+    where?: SkillBondMemberWhereInput
+    /**
+     * Limit how many SkillBondMembers to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillBondMember without action
+   */
+  export type SkillBondMemberDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondMember
+     */
+    select?: SkillBondMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondMember
+     */
+    omit?: SkillBondMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillBondMemberInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SkillPart
+   */
+
+  export type AggregateSkillPart = {
+    _count: SkillPartCountAggregateOutputType | null
+    _avg: SkillPartAvgAggregateOutputType | null
+    _sum: SkillPartSumAggregateOutputType | null
+    _min: SkillPartMinAggregateOutputType | null
+    _max: SkillPartMaxAggregateOutputType | null
+  }
+
+  export type SkillPartAvgAggregateOutputType = {
+    id: number | null
+    position: number | null
+  }
+
+  export type SkillPartSumAggregateOutputType = {
+    id: bigint | null
+    position: number | null
+  }
+
+  export type SkillPartMinAggregateOutputType = {
+    id: bigint | null
+    jobClassKey: string | null
+    parentSkillId: string | null
+    source: string | null
+    skillId: string | null
+    skillName: string | null
+    position: number | null
+    sinceVersion: string | null
+    untilVersion: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SkillPartMaxAggregateOutputType = {
+    id: bigint | null
+    jobClassKey: string | null
+    parentSkillId: string | null
+    source: string | null
+    skillId: string | null
+    skillName: string | null
+    position: number | null
+    sinceVersion: string | null
+    untilVersion: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SkillPartCountAggregateOutputType = {
+    id: number
+    jobClassKey: number
+    parentSkillId: number
+    source: number
+    skillId: number
+    skillName: number
+    position: number
+    sinceVersion: number
+    untilVersion: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SkillPartAvgAggregateInputType = {
+    id?: true
+    position?: true
+  }
+
+  export type SkillPartSumAggregateInputType = {
+    id?: true
+    position?: true
+  }
+
+  export type SkillPartMinAggregateInputType = {
+    id?: true
+    jobClassKey?: true
+    parentSkillId?: true
+    source?: true
+    skillId?: true
+    skillName?: true
+    position?: true
+    sinceVersion?: true
+    untilVersion?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SkillPartMaxAggregateInputType = {
+    id?: true
+    jobClassKey?: true
+    parentSkillId?: true
+    source?: true
+    skillId?: true
+    skillName?: true
+    position?: true
+    sinceVersion?: true
+    untilVersion?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SkillPartCountAggregateInputType = {
+    id?: true
+    jobClassKey?: true
+    parentSkillId?: true
+    source?: true
+    skillId?: true
+    skillName?: true
+    position?: true
+    sinceVersion?: true
+    untilVersion?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SkillPartAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillPart to aggregate.
+     */
+    where?: SkillPartWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillParts to fetch.
+     */
+    orderBy?: SkillPartOrderByWithRelationInput | SkillPartOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: SkillPartWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillParts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillParts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned SkillParts
+    **/
+    _count?: true | SkillPartCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: SkillPartAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: SkillPartSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: SkillPartMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: SkillPartMaxAggregateInputType
+  }
+
+  export type GetSkillPartAggregateType<T extends SkillPartAggregateArgs> = {
+        [P in keyof T & keyof AggregateSkillPart]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSkillPart[P]>
+      : GetScalarType<T[P], AggregateSkillPart[P]>
+  }
+
+
+
+
+  export type SkillPartGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SkillPartWhereInput
+    orderBy?: SkillPartOrderByWithAggregationInput | SkillPartOrderByWithAggregationInput[]
+    by: SkillPartScalarFieldEnum[] | SkillPartScalarFieldEnum
+    having?: SkillPartScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SkillPartCountAggregateInputType | true
+    _avg?: SkillPartAvgAggregateInputType
+    _sum?: SkillPartSumAggregateInputType
+    _min?: SkillPartMinAggregateInputType
+    _max?: SkillPartMaxAggregateInputType
+  }
+
+  export type SkillPartGroupByOutputType = {
+    id: bigint
+    jobClassKey: string
+    parentSkillId: string
+    source: string
+    skillId: string
+    skillName: string
+    position: number
+    sinceVersion: string | null
+    untilVersion: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: SkillPartCountAggregateOutputType | null
+    _avg: SkillPartAvgAggregateOutputType | null
+    _sum: SkillPartSumAggregateOutputType | null
+    _min: SkillPartMinAggregateOutputType | null
+    _max: SkillPartMaxAggregateOutputType | null
+  }
+
+  type GetSkillPartGroupByPayload<T extends SkillPartGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SkillPartGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SkillPartGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SkillPartGroupByOutputType[P]>
+            : GetScalarType<T[P], SkillPartGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SkillPartSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jobClassKey?: boolean
+    parentSkillId?: boolean
+    source?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    position?: boolean
+    sinceVersion?: boolean
+    untilVersion?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["skillPart"]>
+
+  export type SkillPartSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jobClassKey?: boolean
+    parentSkillId?: boolean
+    source?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    position?: boolean
+    sinceVersion?: boolean
+    untilVersion?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["skillPart"]>
+
+  export type SkillPartSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jobClassKey?: boolean
+    parentSkillId?: boolean
+    source?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    position?: boolean
+    sinceVersion?: boolean
+    untilVersion?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["skillPart"]>
+
+  export type SkillPartSelectScalar = {
+    id?: boolean
+    jobClassKey?: boolean
+    parentSkillId?: boolean
+    source?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    position?: boolean
+    sinceVersion?: boolean
+    untilVersion?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SkillPartOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobClassKey" | "parentSkillId" | "source" | "skillId" | "skillName" | "position" | "sinceVersion" | "untilVersion" | "createdAt" | "updatedAt", ExtArgs["result"]["skillPart"]>
+
+  export type $SkillPartPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SkillPart"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: bigint
+      jobClassKey: string
+      parentSkillId: string
+      source: string
+      skillId: string
+      skillName: string
+      position: number
+      sinceVersion: string | null
+      untilVersion: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["skillPart"]>
+    composites: {}
+  }
+
+  type SkillPartGetPayload<S extends boolean | null | undefined | SkillPartDefaultArgs> = $Result.GetResult<Prisma.$SkillPartPayload, S>
+
+  type SkillPartCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SkillPartFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SkillPartCountAggregateInputType | true
+    }
+
+  export interface SkillPartDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SkillPart'], meta: { name: 'SkillPart' } }
+    /**
+     * Find zero or one SkillPart that matches the filter.
+     * @param {SkillPartFindUniqueArgs} args - Arguments to find a SkillPart
+     * @example
+     * // Get one SkillPart
+     * const skillPart = await prisma.skillPart.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SkillPartFindUniqueArgs>(args: SelectSubset<T, SkillPartFindUniqueArgs<ExtArgs>>): Prisma__SkillPartClient<$Result.GetResult<Prisma.$SkillPartPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SkillPart that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SkillPartFindUniqueOrThrowArgs} args - Arguments to find a SkillPart
+     * @example
+     * // Get one SkillPart
+     * const skillPart = await prisma.skillPart.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SkillPartFindUniqueOrThrowArgs>(args: SelectSubset<T, SkillPartFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SkillPartClient<$Result.GetResult<Prisma.$SkillPartPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillPart that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillPartFindFirstArgs} args - Arguments to find a SkillPart
+     * @example
+     * // Get one SkillPart
+     * const skillPart = await prisma.skillPart.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SkillPartFindFirstArgs>(args?: SelectSubset<T, SkillPartFindFirstArgs<ExtArgs>>): Prisma__SkillPartClient<$Result.GetResult<Prisma.$SkillPartPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillPart that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillPartFindFirstOrThrowArgs} args - Arguments to find a SkillPart
+     * @example
+     * // Get one SkillPart
+     * const skillPart = await prisma.skillPart.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SkillPartFindFirstOrThrowArgs>(args?: SelectSubset<T, SkillPartFindFirstOrThrowArgs<ExtArgs>>): Prisma__SkillPartClient<$Result.GetResult<Prisma.$SkillPartPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SkillParts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillPartFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SkillParts
+     * const skillParts = await prisma.skillPart.findMany()
+     *
+     * // Get first 10 SkillParts
+     * const skillParts = await prisma.skillPart.findMany({ take: 10 })
+     *
+     * // Only select the `id`
+     * const skillPartWithIdOnly = await prisma.skillPart.findMany({ select: { id: true } })
+     *
+     */
+    findMany<T extends SkillPartFindManyArgs>(args?: SelectSubset<T, SkillPartFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillPartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SkillPart.
+     * @param {SkillPartCreateArgs} args - Arguments to create a SkillPart.
+     * @example
+     * // Create one SkillPart
+     * const SkillPart = await prisma.skillPart.create({
+     *   data: {
+     *     // ... data to create a SkillPart
+     *   }
+     * })
+     *
+     */
+    create<T extends SkillPartCreateArgs>(args: SelectSubset<T, SkillPartCreateArgs<ExtArgs>>): Prisma__SkillPartClient<$Result.GetResult<Prisma.$SkillPartPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SkillParts.
+     * @param {SkillPartCreateManyArgs} args - Arguments to create many SkillParts.
+     * @example
+     * // Create many SkillParts
+     * const skillPart = await prisma.skillPart.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends SkillPartCreateManyArgs>(args?: SelectSubset<T, SkillPartCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SkillParts and returns the data saved in the database.
+     * @param {SkillPartCreateManyAndReturnArgs} args - Arguments to create many SkillParts.
+     * @example
+     * // Create many SkillParts
+     * const skillPart = await prisma.skillPart.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many SkillParts and only return the `id`
+     * const skillPartWithIdOnly = await prisma.skillPart.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends SkillPartCreateManyAndReturnArgs>(args?: SelectSubset<T, SkillPartCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillPartPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SkillPart.
+     * @param {SkillPartDeleteArgs} args - Arguments to delete one SkillPart.
+     * @example
+     * // Delete one SkillPart
+     * const SkillPart = await prisma.skillPart.delete({
+     *   where: {
+     *     // ... filter to delete one SkillPart
+     *   }
+     * })
+     *
+     */
+    delete<T extends SkillPartDeleteArgs>(args: SelectSubset<T, SkillPartDeleteArgs<ExtArgs>>): Prisma__SkillPartClient<$Result.GetResult<Prisma.$SkillPartPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SkillPart.
+     * @param {SkillPartUpdateArgs} args - Arguments to update one SkillPart.
+     * @example
+     * // Update one SkillPart
+     * const skillPart = await prisma.skillPart.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends SkillPartUpdateArgs>(args: SelectSubset<T, SkillPartUpdateArgs<ExtArgs>>): Prisma__SkillPartClient<$Result.GetResult<Prisma.$SkillPartPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SkillParts.
+     * @param {SkillPartDeleteManyArgs} args - Arguments to filter SkillParts to delete.
+     * @example
+     * // Delete a few SkillParts
+     * const { count } = await prisma.skillPart.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends SkillPartDeleteManyArgs>(args?: SelectSubset<T, SkillPartDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillParts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillPartUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SkillParts
+     * const skillPart = await prisma.skillPart.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends SkillPartUpdateManyArgs>(args: SelectSubset<T, SkillPartUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillParts and returns the data updated in the database.
+     * @param {SkillPartUpdateManyAndReturnArgs} args - Arguments to update many SkillParts.
+     * @example
+     * // Update many SkillParts
+     * const skillPart = await prisma.skillPart.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more SkillParts and only return the `id`
+     * const skillPartWithIdOnly = await prisma.skillPart.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends SkillPartUpdateManyAndReturnArgs>(args: SelectSubset<T, SkillPartUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillPartPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SkillPart.
+     * @param {SkillPartUpsertArgs} args - Arguments to update or create a SkillPart.
+     * @example
+     * // Update or create a SkillPart
+     * const skillPart = await prisma.skillPart.upsert({
+     *   create: {
+     *     // ... data to create a SkillPart
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SkillPart we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SkillPartUpsertArgs>(args: SelectSubset<T, SkillPartUpsertArgs<ExtArgs>>): Prisma__SkillPartClient<$Result.GetResult<Prisma.$SkillPartPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SkillParts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillPartCountArgs} args - Arguments to filter SkillParts to count.
+     * @example
+     * // Count the number of SkillParts
+     * const count = await prisma.skillPart.count({
+     *   where: {
+     *     // ... the filter for the SkillParts we want to count
+     *   }
+     * })
+    **/
+    count<T extends SkillPartCountArgs>(
+      args?: Subset<T, SkillPartCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SkillPartCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SkillPart.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillPartAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SkillPartAggregateArgs>(args: Subset<T, SkillPartAggregateArgs>): Prisma.PrismaPromise<GetSkillPartAggregateType<T>>
+
+    /**
+     * Group by SkillPart.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillPartGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends SkillPartGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SkillPartGroupByArgs['orderBy'] }
+        : { orderBy?: SkillPartGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SkillPartGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSkillPartGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SkillPart model
+   */
+  readonly fields: SkillPartFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SkillPart.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SkillPartClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SkillPart model
+   */
+  interface SkillPartFieldRefs {
+    readonly id: FieldRef<"SkillPart", 'BigInt'>
+    readonly jobClassKey: FieldRef<"SkillPart", 'String'>
+    readonly parentSkillId: FieldRef<"SkillPart", 'String'>
+    readonly source: FieldRef<"SkillPart", 'String'>
+    readonly skillId: FieldRef<"SkillPart", 'String'>
+    readonly skillName: FieldRef<"SkillPart", 'String'>
+    readonly position: FieldRef<"SkillPart", 'Int'>
+    readonly sinceVersion: FieldRef<"SkillPart", 'String'>
+    readonly untilVersion: FieldRef<"SkillPart", 'String'>
+    readonly createdAt: FieldRef<"SkillPart", 'DateTime'>
+    readonly updatedAt: FieldRef<"SkillPart", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * SkillPart findUnique
+   */
+  export type SkillPartFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillPart
+     */
+    select?: SkillPartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillPart
+     */
+    omit?: SkillPartOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillPart to fetch.
+     */
+    where: SkillPartWhereUniqueInput
+  }
+
+  /**
+   * SkillPart findUniqueOrThrow
+   */
+  export type SkillPartFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillPart
+     */
+    select?: SkillPartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillPart
+     */
+    omit?: SkillPartOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillPart to fetch.
+     */
+    where: SkillPartWhereUniqueInput
+  }
+
+  /**
+   * SkillPart findFirst
+   */
+  export type SkillPartFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillPart
+     */
+    select?: SkillPartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillPart
+     */
+    omit?: SkillPartOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillPart to fetch.
+     */
+    where?: SkillPartWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillParts to fetch.
+     */
+    orderBy?: SkillPartOrderByWithRelationInput | SkillPartOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for SkillParts.
+     */
+    cursor?: SkillPartWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillParts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillParts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of SkillParts.
+     */
+    distinct?: SkillPartScalarFieldEnum | SkillPartScalarFieldEnum[]
+  }
+
+  /**
+   * SkillPart findFirstOrThrow
+   */
+  export type SkillPartFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillPart
+     */
+    select?: SkillPartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillPart
+     */
+    omit?: SkillPartOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillPart to fetch.
+     */
+    where?: SkillPartWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillParts to fetch.
+     */
+    orderBy?: SkillPartOrderByWithRelationInput | SkillPartOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for SkillParts.
+     */
+    cursor?: SkillPartWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillParts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillParts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of SkillParts.
+     */
+    distinct?: SkillPartScalarFieldEnum | SkillPartScalarFieldEnum[]
+  }
+
+  /**
+   * SkillPart findMany
+   */
+  export type SkillPartFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillPart
+     */
+    select?: SkillPartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillPart
+     */
+    omit?: SkillPartOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillParts to fetch.
+     */
+    where?: SkillPartWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillParts to fetch.
+     */
+    orderBy?: SkillPartOrderByWithRelationInput | SkillPartOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing SkillParts.
+     */
+    cursor?: SkillPartWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillParts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillParts.
+     */
+    skip?: number
+    distinct?: SkillPartScalarFieldEnum | SkillPartScalarFieldEnum[]
+  }
+
+  /**
+   * SkillPart create
+   */
+  export type SkillPartCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillPart
+     */
+    select?: SkillPartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillPart
+     */
+    omit?: SkillPartOmit<ExtArgs> | null
+    /**
+     * The data needed to create a SkillPart.
+     */
+    data: XOR<SkillPartCreateInput, SkillPartUncheckedCreateInput>
+  }
+
+  /**
+   * SkillPart createMany
+   */
+  export type SkillPartCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SkillParts.
+     */
+    data: SkillPartCreateManyInput | SkillPartCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SkillPart createManyAndReturn
+   */
+  export type SkillPartCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillPart
+     */
+    select?: SkillPartSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillPart
+     */
+    omit?: SkillPartOmit<ExtArgs> | null
+    /**
+     * The data used to create many SkillParts.
+     */
+    data: SkillPartCreateManyInput | SkillPartCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SkillPart update
+   */
+  export type SkillPartUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillPart
+     */
+    select?: SkillPartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillPart
+     */
+    omit?: SkillPartOmit<ExtArgs> | null
+    /**
+     * The data needed to update a SkillPart.
+     */
+    data: XOR<SkillPartUpdateInput, SkillPartUncheckedUpdateInput>
+    /**
+     * Choose, which SkillPart to update.
+     */
+    where: SkillPartWhereUniqueInput
+  }
+
+  /**
+   * SkillPart updateMany
+   */
+  export type SkillPartUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SkillParts.
+     */
+    data: XOR<SkillPartUpdateManyMutationInput, SkillPartUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillParts to update
+     */
+    where?: SkillPartWhereInput
+    /**
+     * Limit how many SkillParts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillPart updateManyAndReturn
+   */
+  export type SkillPartUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillPart
+     */
+    select?: SkillPartSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillPart
+     */
+    omit?: SkillPartOmit<ExtArgs> | null
+    /**
+     * The data used to update SkillParts.
+     */
+    data: XOR<SkillPartUpdateManyMutationInput, SkillPartUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillParts to update
+     */
+    where?: SkillPartWhereInput
+    /**
+     * Limit how many SkillParts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillPart upsert
+   */
+  export type SkillPartUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillPart
+     */
+    select?: SkillPartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillPart
+     */
+    omit?: SkillPartOmit<ExtArgs> | null
+    /**
+     * The filter to search for the SkillPart to update in case it exists.
+     */
+    where: SkillPartWhereUniqueInput
+    /**
+     * In case the SkillPart found by the `where` argument doesn't exist, create a new SkillPart with this data.
+     */
+    create: XOR<SkillPartCreateInput, SkillPartUncheckedCreateInput>
+    /**
+     * In case the SkillPart was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SkillPartUpdateInput, SkillPartUncheckedUpdateInput>
+  }
+
+  /**
+   * SkillPart delete
+   */
+  export type SkillPartDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillPart
+     */
+    select?: SkillPartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillPart
+     */
+    omit?: SkillPartOmit<ExtArgs> | null
+    /**
+     * Filter which SkillPart to delete.
+     */
+    where: SkillPartWhereUniqueInput
+  }
+
+  /**
+   * SkillPart deleteMany
+   */
+  export type SkillPartDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillParts to delete
+     */
+    where?: SkillPartWhereInput
+    /**
+     * Limit how many SkillParts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillPart without action
+   */
+  export type SkillPartDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillPart
+     */
+    select?: SkillPartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillPart
+     */
+    omit?: SkillPartOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model JobFifthSkillCore
+   */
+
+  export type AggregateJobFifthSkillCore = {
+    _count: JobFifthSkillCoreCountAggregateOutputType | null
+    _avg: JobFifthSkillCoreAvgAggregateOutputType | null
+    _sum: JobFifthSkillCoreSumAggregateOutputType | null
+    _min: JobFifthSkillCoreMinAggregateOutputType | null
+    _max: JobFifthSkillCoreMaxAggregateOutputType | null
+  }
+
+  export type JobFifthSkillCoreAvgAggregateOutputType = {
+    position: number | null
+  }
+
+  export type JobFifthSkillCoreSumAggregateOutputType = {
+    position: number | null
+  }
+
+  export type JobFifthSkillCoreMinAggregateOutputType = {
+    jobClassKey: string | null
+    skillId: string | null
+    skillName: string | null
+    position: number | null
+    sinceVersion: string | null
+    untilVersion: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type JobFifthSkillCoreMaxAggregateOutputType = {
+    jobClassKey: string | null
+    skillId: string | null
+    skillName: string | null
+    position: number | null
+    sinceVersion: string | null
+    untilVersion: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type JobFifthSkillCoreCountAggregateOutputType = {
+    jobClassKey: number
+    skillId: number
+    skillName: number
+    position: number
+    sinceVersion: number
+    untilVersion: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type JobFifthSkillCoreAvgAggregateInputType = {
+    position?: true
+  }
+
+  export type JobFifthSkillCoreSumAggregateInputType = {
+    position?: true
+  }
+
+  export type JobFifthSkillCoreMinAggregateInputType = {
+    jobClassKey?: true
+    skillId?: true
+    skillName?: true
+    position?: true
+    sinceVersion?: true
+    untilVersion?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type JobFifthSkillCoreMaxAggregateInputType = {
+    jobClassKey?: true
+    skillId?: true
+    skillName?: true
+    position?: true
+    sinceVersion?: true
+    untilVersion?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type JobFifthSkillCoreCountAggregateInputType = {
+    jobClassKey?: true
+    skillId?: true
+    skillName?: true
+    position?: true
+    sinceVersion?: true
+    untilVersion?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type JobFifthSkillCoreAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JobFifthSkillCore to aggregate.
+     */
+    where?: JobFifthSkillCoreWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobFifthSkillCores to fetch.
+     */
+    orderBy?: JobFifthSkillCoreOrderByWithRelationInput | JobFifthSkillCoreOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: JobFifthSkillCoreWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobFifthSkillCores from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobFifthSkillCores.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned JobFifthSkillCores
+    **/
+    _count?: true | JobFifthSkillCoreCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: JobFifthSkillCoreAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: JobFifthSkillCoreSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: JobFifthSkillCoreMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: JobFifthSkillCoreMaxAggregateInputType
+  }
+
+  export type GetJobFifthSkillCoreAggregateType<T extends JobFifthSkillCoreAggregateArgs> = {
+        [P in keyof T & keyof AggregateJobFifthSkillCore]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateJobFifthSkillCore[P]>
+      : GetScalarType<T[P], AggregateJobFifthSkillCore[P]>
+  }
+
+
+
+
+  export type JobFifthSkillCoreGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: JobFifthSkillCoreWhereInput
+    orderBy?: JobFifthSkillCoreOrderByWithAggregationInput | JobFifthSkillCoreOrderByWithAggregationInput[]
+    by: JobFifthSkillCoreScalarFieldEnum[] | JobFifthSkillCoreScalarFieldEnum
+    having?: JobFifthSkillCoreScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: JobFifthSkillCoreCountAggregateInputType | true
+    _avg?: JobFifthSkillCoreAvgAggregateInputType
+    _sum?: JobFifthSkillCoreSumAggregateInputType
+    _min?: JobFifthSkillCoreMinAggregateInputType
+    _max?: JobFifthSkillCoreMaxAggregateInputType
+  }
+
+  export type JobFifthSkillCoreGroupByOutputType = {
+    jobClassKey: string
+    skillId: string
+    skillName: string
+    position: number
+    sinceVersion: string | null
+    untilVersion: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: JobFifthSkillCoreCountAggregateOutputType | null
+    _avg: JobFifthSkillCoreAvgAggregateOutputType | null
+    _sum: JobFifthSkillCoreSumAggregateOutputType | null
+    _min: JobFifthSkillCoreMinAggregateOutputType | null
+    _max: JobFifthSkillCoreMaxAggregateOutputType | null
+  }
+
+  type GetJobFifthSkillCoreGroupByPayload<T extends JobFifthSkillCoreGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<JobFifthSkillCoreGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof JobFifthSkillCoreGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], JobFifthSkillCoreGroupByOutputType[P]>
+            : GetScalarType<T[P], JobFifthSkillCoreGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type JobFifthSkillCoreSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    jobClassKey?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    position?: boolean
+    sinceVersion?: boolean
+    untilVersion?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["jobFifthSkillCore"]>
+
+  export type JobFifthSkillCoreSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    jobClassKey?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    position?: boolean
+    sinceVersion?: boolean
+    untilVersion?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["jobFifthSkillCore"]>
+
+  export type JobFifthSkillCoreSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    jobClassKey?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    position?: boolean
+    sinceVersion?: boolean
+    untilVersion?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["jobFifthSkillCore"]>
+
+  export type JobFifthSkillCoreSelectScalar = {
+    jobClassKey?: boolean
+    skillId?: boolean
+    skillName?: boolean
+    position?: boolean
+    sinceVersion?: boolean
+    untilVersion?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type JobFifthSkillCoreOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"jobClassKey" | "skillId" | "skillName" | "position" | "sinceVersion" | "untilVersion" | "createdAt" | "updatedAt", ExtArgs["result"]["jobFifthSkillCore"]>
+
+  export type $JobFifthSkillCorePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "JobFifthSkillCore"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      jobClassKey: string
+      skillId: string
+      skillName: string
+      position: number
+      sinceVersion: string | null
+      untilVersion: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["jobFifthSkillCore"]>
+    composites: {}
+  }
+
+  type JobFifthSkillCoreGetPayload<S extends boolean | null | undefined | JobFifthSkillCoreDefaultArgs> = $Result.GetResult<Prisma.$JobFifthSkillCorePayload, S>
+
+  type JobFifthSkillCoreCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<JobFifthSkillCoreFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: JobFifthSkillCoreCountAggregateInputType | true
+    }
+
+  export interface JobFifthSkillCoreDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['JobFifthSkillCore'], meta: { name: 'JobFifthSkillCore' } }
+    /**
+     * Find zero or one JobFifthSkillCore that matches the filter.
+     * @param {JobFifthSkillCoreFindUniqueArgs} args - Arguments to find a JobFifthSkillCore
+     * @example
+     * // Get one JobFifthSkillCore
+     * const jobFifthSkillCore = await prisma.jobFifthSkillCore.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends JobFifthSkillCoreFindUniqueArgs>(args: SelectSubset<T, JobFifthSkillCoreFindUniqueArgs<ExtArgs>>): Prisma__JobFifthSkillCoreClient<$Result.GetResult<Prisma.$JobFifthSkillCorePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one JobFifthSkillCore that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {JobFifthSkillCoreFindUniqueOrThrowArgs} args - Arguments to find a JobFifthSkillCore
+     * @example
+     * // Get one JobFifthSkillCore
+     * const jobFifthSkillCore = await prisma.jobFifthSkillCore.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends JobFifthSkillCoreFindUniqueOrThrowArgs>(args: SelectSubset<T, JobFifthSkillCoreFindUniqueOrThrowArgs<ExtArgs>>): Prisma__JobFifthSkillCoreClient<$Result.GetResult<Prisma.$JobFifthSkillCorePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first JobFifthSkillCore that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobFifthSkillCoreFindFirstArgs} args - Arguments to find a JobFifthSkillCore
+     * @example
+     * // Get one JobFifthSkillCore
+     * const jobFifthSkillCore = await prisma.jobFifthSkillCore.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends JobFifthSkillCoreFindFirstArgs>(args?: SelectSubset<T, JobFifthSkillCoreFindFirstArgs<ExtArgs>>): Prisma__JobFifthSkillCoreClient<$Result.GetResult<Prisma.$JobFifthSkillCorePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first JobFifthSkillCore that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobFifthSkillCoreFindFirstOrThrowArgs} args - Arguments to find a JobFifthSkillCore
+     * @example
+     * // Get one JobFifthSkillCore
+     * const jobFifthSkillCore = await prisma.jobFifthSkillCore.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends JobFifthSkillCoreFindFirstOrThrowArgs>(args?: SelectSubset<T, JobFifthSkillCoreFindFirstOrThrowArgs<ExtArgs>>): Prisma__JobFifthSkillCoreClient<$Result.GetResult<Prisma.$JobFifthSkillCorePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more JobFifthSkillCores that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobFifthSkillCoreFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all JobFifthSkillCores
+     * const jobFifthSkillCores = await prisma.jobFifthSkillCore.findMany()
+     *
+     * // Get first 10 JobFifthSkillCores
+     * const jobFifthSkillCores = await prisma.jobFifthSkillCore.findMany({ take: 10 })
+     *
+     * // Only select the `jobClassKey`
+     * const jobFifthSkillCoreWithJobClassKeyOnly = await prisma.jobFifthSkillCore.findMany({ select: { jobClassKey: true } })
+     *
+     */
+    findMany<T extends JobFifthSkillCoreFindManyArgs>(args?: SelectSubset<T, JobFifthSkillCoreFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobFifthSkillCorePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a JobFifthSkillCore.
+     * @param {JobFifthSkillCoreCreateArgs} args - Arguments to create a JobFifthSkillCore.
+     * @example
+     * // Create one JobFifthSkillCore
+     * const JobFifthSkillCore = await prisma.jobFifthSkillCore.create({
+     *   data: {
+     *     // ... data to create a JobFifthSkillCore
+     *   }
+     * })
+     *
+     */
+    create<T extends JobFifthSkillCoreCreateArgs>(args: SelectSubset<T, JobFifthSkillCoreCreateArgs<ExtArgs>>): Prisma__JobFifthSkillCoreClient<$Result.GetResult<Prisma.$JobFifthSkillCorePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many JobFifthSkillCores.
+     * @param {JobFifthSkillCoreCreateManyArgs} args - Arguments to create many JobFifthSkillCores.
+     * @example
+     * // Create many JobFifthSkillCores
+     * const jobFifthSkillCore = await prisma.jobFifthSkillCore.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends JobFifthSkillCoreCreateManyArgs>(args?: SelectSubset<T, JobFifthSkillCoreCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many JobFifthSkillCores and returns the data saved in the database.
+     * @param {JobFifthSkillCoreCreateManyAndReturnArgs} args - Arguments to create many JobFifthSkillCores.
+     * @example
+     * // Create many JobFifthSkillCores
+     * const jobFifthSkillCore = await prisma.jobFifthSkillCore.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many JobFifthSkillCores and only return the `jobClassKey`
+     * const jobFifthSkillCoreWithJobClassKeyOnly = await prisma.jobFifthSkillCore.createManyAndReturn({
+     *   select: { jobClassKey: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends JobFifthSkillCoreCreateManyAndReturnArgs>(args?: SelectSubset<T, JobFifthSkillCoreCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobFifthSkillCorePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a JobFifthSkillCore.
+     * @param {JobFifthSkillCoreDeleteArgs} args - Arguments to delete one JobFifthSkillCore.
+     * @example
+     * // Delete one JobFifthSkillCore
+     * const JobFifthSkillCore = await prisma.jobFifthSkillCore.delete({
+     *   where: {
+     *     // ... filter to delete one JobFifthSkillCore
+     *   }
+     * })
+     *
+     */
+    delete<T extends JobFifthSkillCoreDeleteArgs>(args: SelectSubset<T, JobFifthSkillCoreDeleteArgs<ExtArgs>>): Prisma__JobFifthSkillCoreClient<$Result.GetResult<Prisma.$JobFifthSkillCorePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one JobFifthSkillCore.
+     * @param {JobFifthSkillCoreUpdateArgs} args - Arguments to update one JobFifthSkillCore.
+     * @example
+     * // Update one JobFifthSkillCore
+     * const jobFifthSkillCore = await prisma.jobFifthSkillCore.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends JobFifthSkillCoreUpdateArgs>(args: SelectSubset<T, JobFifthSkillCoreUpdateArgs<ExtArgs>>): Prisma__JobFifthSkillCoreClient<$Result.GetResult<Prisma.$JobFifthSkillCorePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more JobFifthSkillCores.
+     * @param {JobFifthSkillCoreDeleteManyArgs} args - Arguments to filter JobFifthSkillCores to delete.
+     * @example
+     * // Delete a few JobFifthSkillCores
+     * const { count } = await prisma.jobFifthSkillCore.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends JobFifthSkillCoreDeleteManyArgs>(args?: SelectSubset<T, JobFifthSkillCoreDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JobFifthSkillCores.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobFifthSkillCoreUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many JobFifthSkillCores
+     * const jobFifthSkillCore = await prisma.jobFifthSkillCore.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends JobFifthSkillCoreUpdateManyArgs>(args: SelectSubset<T, JobFifthSkillCoreUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JobFifthSkillCores and returns the data updated in the database.
+     * @param {JobFifthSkillCoreUpdateManyAndReturnArgs} args - Arguments to update many JobFifthSkillCores.
+     * @example
+     * // Update many JobFifthSkillCores
+     * const jobFifthSkillCore = await prisma.jobFifthSkillCore.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more JobFifthSkillCores and only return the `jobClassKey`
+     * const jobFifthSkillCoreWithJobClassKeyOnly = await prisma.jobFifthSkillCore.updateManyAndReturn({
+     *   select: { jobClassKey: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends JobFifthSkillCoreUpdateManyAndReturnArgs>(args: SelectSubset<T, JobFifthSkillCoreUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobFifthSkillCorePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one JobFifthSkillCore.
+     * @param {JobFifthSkillCoreUpsertArgs} args - Arguments to update or create a JobFifthSkillCore.
+     * @example
+     * // Update or create a JobFifthSkillCore
+     * const jobFifthSkillCore = await prisma.jobFifthSkillCore.upsert({
+     *   create: {
+     *     // ... data to create a JobFifthSkillCore
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the JobFifthSkillCore we want to update
+     *   }
+     * })
+     */
+    upsert<T extends JobFifthSkillCoreUpsertArgs>(args: SelectSubset<T, JobFifthSkillCoreUpsertArgs<ExtArgs>>): Prisma__JobFifthSkillCoreClient<$Result.GetResult<Prisma.$JobFifthSkillCorePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of JobFifthSkillCores.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobFifthSkillCoreCountArgs} args - Arguments to filter JobFifthSkillCores to count.
+     * @example
+     * // Count the number of JobFifthSkillCores
+     * const count = await prisma.jobFifthSkillCore.count({
+     *   where: {
+     *     // ... the filter for the JobFifthSkillCores we want to count
+     *   }
+     * })
+    **/
+    count<T extends JobFifthSkillCoreCountArgs>(
+      args?: Subset<T, JobFifthSkillCoreCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], JobFifthSkillCoreCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a JobFifthSkillCore.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobFifthSkillCoreAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends JobFifthSkillCoreAggregateArgs>(args: Subset<T, JobFifthSkillCoreAggregateArgs>): Prisma.PrismaPromise<GetJobFifthSkillCoreAggregateType<T>>
+
+    /**
+     * Group by JobFifthSkillCore.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobFifthSkillCoreGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends JobFifthSkillCoreGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: JobFifthSkillCoreGroupByArgs['orderBy'] }
+        : { orderBy?: JobFifthSkillCoreGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, JobFifthSkillCoreGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetJobFifthSkillCoreGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the JobFifthSkillCore model
+   */
+  readonly fields: JobFifthSkillCoreFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for JobFifthSkillCore.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__JobFifthSkillCoreClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the JobFifthSkillCore model
+   */
+  interface JobFifthSkillCoreFieldRefs {
+    readonly jobClassKey: FieldRef<"JobFifthSkillCore", 'String'>
+    readonly skillId: FieldRef<"JobFifthSkillCore", 'String'>
+    readonly skillName: FieldRef<"JobFifthSkillCore", 'String'>
+    readonly position: FieldRef<"JobFifthSkillCore", 'Int'>
+    readonly sinceVersion: FieldRef<"JobFifthSkillCore", 'String'>
+    readonly untilVersion: FieldRef<"JobFifthSkillCore", 'String'>
+    readonly createdAt: FieldRef<"JobFifthSkillCore", 'DateTime'>
+    readonly updatedAt: FieldRef<"JobFifthSkillCore", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * JobFifthSkillCore findUnique
+   */
+  export type JobFifthSkillCoreFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobFifthSkillCore
+     */
+    select?: JobFifthSkillCoreSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobFifthSkillCore
+     */
+    omit?: JobFifthSkillCoreOmit<ExtArgs> | null
+    /**
+     * Filter, which JobFifthSkillCore to fetch.
+     */
+    where: JobFifthSkillCoreWhereUniqueInput
+  }
+
+  /**
+   * JobFifthSkillCore findUniqueOrThrow
+   */
+  export type JobFifthSkillCoreFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobFifthSkillCore
+     */
+    select?: JobFifthSkillCoreSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobFifthSkillCore
+     */
+    omit?: JobFifthSkillCoreOmit<ExtArgs> | null
+    /**
+     * Filter, which JobFifthSkillCore to fetch.
+     */
+    where: JobFifthSkillCoreWhereUniqueInput
+  }
+
+  /**
+   * JobFifthSkillCore findFirst
+   */
+  export type JobFifthSkillCoreFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobFifthSkillCore
+     */
+    select?: JobFifthSkillCoreSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobFifthSkillCore
+     */
+    omit?: JobFifthSkillCoreOmit<ExtArgs> | null
+    /**
+     * Filter, which JobFifthSkillCore to fetch.
+     */
+    where?: JobFifthSkillCoreWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobFifthSkillCores to fetch.
+     */
+    orderBy?: JobFifthSkillCoreOrderByWithRelationInput | JobFifthSkillCoreOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for JobFifthSkillCores.
+     */
+    cursor?: JobFifthSkillCoreWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobFifthSkillCores from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobFifthSkillCores.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of JobFifthSkillCores.
+     */
+    distinct?: JobFifthSkillCoreScalarFieldEnum | JobFifthSkillCoreScalarFieldEnum[]
+  }
+
+  /**
+   * JobFifthSkillCore findFirstOrThrow
+   */
+  export type JobFifthSkillCoreFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobFifthSkillCore
+     */
+    select?: JobFifthSkillCoreSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobFifthSkillCore
+     */
+    omit?: JobFifthSkillCoreOmit<ExtArgs> | null
+    /**
+     * Filter, which JobFifthSkillCore to fetch.
+     */
+    where?: JobFifthSkillCoreWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobFifthSkillCores to fetch.
+     */
+    orderBy?: JobFifthSkillCoreOrderByWithRelationInput | JobFifthSkillCoreOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for JobFifthSkillCores.
+     */
+    cursor?: JobFifthSkillCoreWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobFifthSkillCores from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobFifthSkillCores.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of JobFifthSkillCores.
+     */
+    distinct?: JobFifthSkillCoreScalarFieldEnum | JobFifthSkillCoreScalarFieldEnum[]
+  }
+
+  /**
+   * JobFifthSkillCore findMany
+   */
+  export type JobFifthSkillCoreFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobFifthSkillCore
+     */
+    select?: JobFifthSkillCoreSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobFifthSkillCore
+     */
+    omit?: JobFifthSkillCoreOmit<ExtArgs> | null
+    /**
+     * Filter, which JobFifthSkillCores to fetch.
+     */
+    where?: JobFifthSkillCoreWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of JobFifthSkillCores to fetch.
+     */
+    orderBy?: JobFifthSkillCoreOrderByWithRelationInput | JobFifthSkillCoreOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing JobFifthSkillCores.
+     */
+    cursor?: JobFifthSkillCoreWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` JobFifthSkillCores from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` JobFifthSkillCores.
+     */
+    skip?: number
+    distinct?: JobFifthSkillCoreScalarFieldEnum | JobFifthSkillCoreScalarFieldEnum[]
+  }
+
+  /**
+   * JobFifthSkillCore create
+   */
+  export type JobFifthSkillCoreCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobFifthSkillCore
+     */
+    select?: JobFifthSkillCoreSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobFifthSkillCore
+     */
+    omit?: JobFifthSkillCoreOmit<ExtArgs> | null
+    /**
+     * The data needed to create a JobFifthSkillCore.
+     */
+    data: XOR<JobFifthSkillCoreCreateInput, JobFifthSkillCoreUncheckedCreateInput>
+  }
+
+  /**
+   * JobFifthSkillCore createMany
+   */
+  export type JobFifthSkillCoreCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many JobFifthSkillCores.
+     */
+    data: JobFifthSkillCoreCreateManyInput | JobFifthSkillCoreCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * JobFifthSkillCore createManyAndReturn
+   */
+  export type JobFifthSkillCoreCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobFifthSkillCore
+     */
+    select?: JobFifthSkillCoreSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobFifthSkillCore
+     */
+    omit?: JobFifthSkillCoreOmit<ExtArgs> | null
+    /**
+     * The data used to create many JobFifthSkillCores.
+     */
+    data: JobFifthSkillCoreCreateManyInput | JobFifthSkillCoreCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * JobFifthSkillCore update
+   */
+  export type JobFifthSkillCoreUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobFifthSkillCore
+     */
+    select?: JobFifthSkillCoreSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobFifthSkillCore
+     */
+    omit?: JobFifthSkillCoreOmit<ExtArgs> | null
+    /**
+     * The data needed to update a JobFifthSkillCore.
+     */
+    data: XOR<JobFifthSkillCoreUpdateInput, JobFifthSkillCoreUncheckedUpdateInput>
+    /**
+     * Choose, which JobFifthSkillCore to update.
+     */
+    where: JobFifthSkillCoreWhereUniqueInput
+  }
+
+  /**
+   * JobFifthSkillCore updateMany
+   */
+  export type JobFifthSkillCoreUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update JobFifthSkillCores.
+     */
+    data: XOR<JobFifthSkillCoreUpdateManyMutationInput, JobFifthSkillCoreUncheckedUpdateManyInput>
+    /**
+     * Filter which JobFifthSkillCores to update
+     */
+    where?: JobFifthSkillCoreWhereInput
+    /**
+     * Limit how many JobFifthSkillCores to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobFifthSkillCore updateManyAndReturn
+   */
+  export type JobFifthSkillCoreUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobFifthSkillCore
+     */
+    select?: JobFifthSkillCoreSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobFifthSkillCore
+     */
+    omit?: JobFifthSkillCoreOmit<ExtArgs> | null
+    /**
+     * The data used to update JobFifthSkillCores.
+     */
+    data: XOR<JobFifthSkillCoreUpdateManyMutationInput, JobFifthSkillCoreUncheckedUpdateManyInput>
+    /**
+     * Filter which JobFifthSkillCores to update
+     */
+    where?: JobFifthSkillCoreWhereInput
+    /**
+     * Limit how many JobFifthSkillCores to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobFifthSkillCore upsert
+   */
+  export type JobFifthSkillCoreUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobFifthSkillCore
+     */
+    select?: JobFifthSkillCoreSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobFifthSkillCore
+     */
+    omit?: JobFifthSkillCoreOmit<ExtArgs> | null
+    /**
+     * The filter to search for the JobFifthSkillCore to update in case it exists.
+     */
+    where: JobFifthSkillCoreWhereUniqueInput
+    /**
+     * In case the JobFifthSkillCore found by the `where` argument doesn't exist, create a new JobFifthSkillCore with this data.
+     */
+    create: XOR<JobFifthSkillCoreCreateInput, JobFifthSkillCoreUncheckedCreateInput>
+    /**
+     * In case the JobFifthSkillCore was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<JobFifthSkillCoreUpdateInput, JobFifthSkillCoreUncheckedUpdateInput>
+  }
+
+  /**
+   * JobFifthSkillCore delete
+   */
+  export type JobFifthSkillCoreDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobFifthSkillCore
+     */
+    select?: JobFifthSkillCoreSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobFifthSkillCore
+     */
+    omit?: JobFifthSkillCoreOmit<ExtArgs> | null
+    /**
+     * Filter which JobFifthSkillCore to delete.
+     */
+    where: JobFifthSkillCoreWhereUniqueInput
+  }
+
+  /**
+   * JobFifthSkillCore deleteMany
+   */
+  export type JobFifthSkillCoreDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JobFifthSkillCores to delete
+     */
+    where?: JobFifthSkillCoreWhereInput
+    /**
+     * Limit how many JobFifthSkillCores to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobFifthSkillCore without action
+   */
+  export type JobFifthSkillCoreDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobFifthSkillCore
+     */
+    select?: JobFifthSkillCoreSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobFifthSkillCore
+     */
+    omit?: JobFifthSkillCoreOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SkillBondRevision
+   */
+
+  export type AggregateSkillBondRevision = {
+    _count: SkillBondRevisionCountAggregateOutputType | null
+    _avg: SkillBondRevisionAvgAggregateOutputType | null
+    _sum: SkillBondRevisionSumAggregateOutputType | null
+    _min: SkillBondRevisionMinAggregateOutputType | null
+    _max: SkillBondRevisionMaxAggregateOutputType | null
+  }
+
+  export type SkillBondRevisionAvgAggregateOutputType = {
+    id: number | null
+  }
+
+  export type SkillBondRevisionSumAggregateOutputType = {
+    id: bigint | null
+  }
+
+  export type SkillBondRevisionMinAggregateOutputType = {
+    id: bigint | null
+    target: string | null
+    targetKey: string | null
+    action: string | null
+    createdAt: Date | null
+  }
+
+  export type SkillBondRevisionMaxAggregateOutputType = {
+    id: bigint | null
+    target: string | null
+    targetKey: string | null
+    action: string | null
+    createdAt: Date | null
+  }
+
+  export type SkillBondRevisionCountAggregateOutputType = {
+    id: number
+    target: number
+    targetKey: number
+    action: number
+    before: number
+    after: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type SkillBondRevisionAvgAggregateInputType = {
+    id?: true
+  }
+
+  export type SkillBondRevisionSumAggregateInputType = {
+    id?: true
+  }
+
+  export type SkillBondRevisionMinAggregateInputType = {
+    id?: true
+    target?: true
+    targetKey?: true
+    action?: true
+    createdAt?: true
+  }
+
+  export type SkillBondRevisionMaxAggregateInputType = {
+    id?: true
+    target?: true
+    targetKey?: true
+    action?: true
+    createdAt?: true
+  }
+
+  export type SkillBondRevisionCountAggregateInputType = {
+    id?: true
+    target?: true
+    targetKey?: true
+    action?: true
+    before?: true
+    after?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type SkillBondRevisionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillBondRevision to aggregate.
+     */
+    where?: SkillBondRevisionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillBondRevisions to fetch.
+     */
+    orderBy?: SkillBondRevisionOrderByWithRelationInput | SkillBondRevisionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: SkillBondRevisionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillBondRevisions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillBondRevisions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned SkillBondRevisions
+    **/
+    _count?: true | SkillBondRevisionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: SkillBondRevisionAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: SkillBondRevisionSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: SkillBondRevisionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: SkillBondRevisionMaxAggregateInputType
+  }
+
+  export type GetSkillBondRevisionAggregateType<T extends SkillBondRevisionAggregateArgs> = {
+        [P in keyof T & keyof AggregateSkillBondRevision]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSkillBondRevision[P]>
+      : GetScalarType<T[P], AggregateSkillBondRevision[P]>
+  }
+
+
+
+
+  export type SkillBondRevisionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SkillBondRevisionWhereInput
+    orderBy?: SkillBondRevisionOrderByWithAggregationInput | SkillBondRevisionOrderByWithAggregationInput[]
+    by: SkillBondRevisionScalarFieldEnum[] | SkillBondRevisionScalarFieldEnum
+    having?: SkillBondRevisionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SkillBondRevisionCountAggregateInputType | true
+    _avg?: SkillBondRevisionAvgAggregateInputType
+    _sum?: SkillBondRevisionSumAggregateInputType
+    _min?: SkillBondRevisionMinAggregateInputType
+    _max?: SkillBondRevisionMaxAggregateInputType
+  }
+
+  export type SkillBondRevisionGroupByOutputType = {
+    id: bigint
+    target: string
+    targetKey: string
+    action: string
+    before: JsonValue | null
+    after: JsonValue | null
+    createdAt: Date
+    _count: SkillBondRevisionCountAggregateOutputType | null
+    _avg: SkillBondRevisionAvgAggregateOutputType | null
+    _sum: SkillBondRevisionSumAggregateOutputType | null
+    _min: SkillBondRevisionMinAggregateOutputType | null
+    _max: SkillBondRevisionMaxAggregateOutputType | null
+  }
+
+  type GetSkillBondRevisionGroupByPayload<T extends SkillBondRevisionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SkillBondRevisionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SkillBondRevisionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SkillBondRevisionGroupByOutputType[P]>
+            : GetScalarType<T[P], SkillBondRevisionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SkillBondRevisionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    target?: boolean
+    targetKey?: boolean
+    action?: boolean
+    before?: boolean
+    after?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["skillBondRevision"]>
+
+  export type SkillBondRevisionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    target?: boolean
+    targetKey?: boolean
+    action?: boolean
+    before?: boolean
+    after?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["skillBondRevision"]>
+
+  export type SkillBondRevisionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    target?: boolean
+    targetKey?: boolean
+    action?: boolean
+    before?: boolean
+    after?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["skillBondRevision"]>
+
+  export type SkillBondRevisionSelectScalar = {
+    id?: boolean
+    target?: boolean
+    targetKey?: boolean
+    action?: boolean
+    before?: boolean
+    after?: boolean
+    createdAt?: boolean
+  }
+
+  export type SkillBondRevisionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "target" | "targetKey" | "action" | "before" | "after" | "createdAt", ExtArgs["result"]["skillBondRevision"]>
+
+  export type $SkillBondRevisionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SkillBondRevision"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: bigint
+      target: string
+      targetKey: string
+      action: string
+      before: Prisma.JsonValue | null
+      after: Prisma.JsonValue | null
+      createdAt: Date
+    }, ExtArgs["result"]["skillBondRevision"]>
+    composites: {}
+  }
+
+  type SkillBondRevisionGetPayload<S extends boolean | null | undefined | SkillBondRevisionDefaultArgs> = $Result.GetResult<Prisma.$SkillBondRevisionPayload, S>
+
+  type SkillBondRevisionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SkillBondRevisionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SkillBondRevisionCountAggregateInputType | true
+    }
+
+  export interface SkillBondRevisionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SkillBondRevision'], meta: { name: 'SkillBondRevision' } }
+    /**
+     * Find zero or one SkillBondRevision that matches the filter.
+     * @param {SkillBondRevisionFindUniqueArgs} args - Arguments to find a SkillBondRevision
+     * @example
+     * // Get one SkillBondRevision
+     * const skillBondRevision = await prisma.skillBondRevision.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SkillBondRevisionFindUniqueArgs>(args: SelectSubset<T, SkillBondRevisionFindUniqueArgs<ExtArgs>>): Prisma__SkillBondRevisionClient<$Result.GetResult<Prisma.$SkillBondRevisionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SkillBondRevision that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SkillBondRevisionFindUniqueOrThrowArgs} args - Arguments to find a SkillBondRevision
+     * @example
+     * // Get one SkillBondRevision
+     * const skillBondRevision = await prisma.skillBondRevision.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SkillBondRevisionFindUniqueOrThrowArgs>(args: SelectSubset<T, SkillBondRevisionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SkillBondRevisionClient<$Result.GetResult<Prisma.$SkillBondRevisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillBondRevision that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondRevisionFindFirstArgs} args - Arguments to find a SkillBondRevision
+     * @example
+     * // Get one SkillBondRevision
+     * const skillBondRevision = await prisma.skillBondRevision.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SkillBondRevisionFindFirstArgs>(args?: SelectSubset<T, SkillBondRevisionFindFirstArgs<ExtArgs>>): Prisma__SkillBondRevisionClient<$Result.GetResult<Prisma.$SkillBondRevisionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillBondRevision that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondRevisionFindFirstOrThrowArgs} args - Arguments to find a SkillBondRevision
+     * @example
+     * // Get one SkillBondRevision
+     * const skillBondRevision = await prisma.skillBondRevision.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SkillBondRevisionFindFirstOrThrowArgs>(args?: SelectSubset<T, SkillBondRevisionFindFirstOrThrowArgs<ExtArgs>>): Prisma__SkillBondRevisionClient<$Result.GetResult<Prisma.$SkillBondRevisionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SkillBondRevisions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondRevisionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SkillBondRevisions
+     * const skillBondRevisions = await prisma.skillBondRevision.findMany()
+     *
+     * // Get first 10 SkillBondRevisions
+     * const skillBondRevisions = await prisma.skillBondRevision.findMany({ take: 10 })
+     *
+     * // Only select the `id`
+     * const skillBondRevisionWithIdOnly = await prisma.skillBondRevision.findMany({ select: { id: true } })
+     *
+     */
+    findMany<T extends SkillBondRevisionFindManyArgs>(args?: SelectSubset<T, SkillBondRevisionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillBondRevisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SkillBondRevision.
+     * @param {SkillBondRevisionCreateArgs} args - Arguments to create a SkillBondRevision.
+     * @example
+     * // Create one SkillBondRevision
+     * const SkillBondRevision = await prisma.skillBondRevision.create({
+     *   data: {
+     *     // ... data to create a SkillBondRevision
+     *   }
+     * })
+     *
+     */
+    create<T extends SkillBondRevisionCreateArgs>(args: SelectSubset<T, SkillBondRevisionCreateArgs<ExtArgs>>): Prisma__SkillBondRevisionClient<$Result.GetResult<Prisma.$SkillBondRevisionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SkillBondRevisions.
+     * @param {SkillBondRevisionCreateManyArgs} args - Arguments to create many SkillBondRevisions.
+     * @example
+     * // Create many SkillBondRevisions
+     * const skillBondRevision = await prisma.skillBondRevision.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends SkillBondRevisionCreateManyArgs>(args?: SelectSubset<T, SkillBondRevisionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SkillBondRevisions and returns the data saved in the database.
+     * @param {SkillBondRevisionCreateManyAndReturnArgs} args - Arguments to create many SkillBondRevisions.
+     * @example
+     * // Create many SkillBondRevisions
+     * const skillBondRevision = await prisma.skillBondRevision.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many SkillBondRevisions and only return the `id`
+     * const skillBondRevisionWithIdOnly = await prisma.skillBondRevision.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends SkillBondRevisionCreateManyAndReturnArgs>(args?: SelectSubset<T, SkillBondRevisionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillBondRevisionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SkillBondRevision.
+     * @param {SkillBondRevisionDeleteArgs} args - Arguments to delete one SkillBondRevision.
+     * @example
+     * // Delete one SkillBondRevision
+     * const SkillBondRevision = await prisma.skillBondRevision.delete({
+     *   where: {
+     *     // ... filter to delete one SkillBondRevision
+     *   }
+     * })
+     *
+     */
+    delete<T extends SkillBondRevisionDeleteArgs>(args: SelectSubset<T, SkillBondRevisionDeleteArgs<ExtArgs>>): Prisma__SkillBondRevisionClient<$Result.GetResult<Prisma.$SkillBondRevisionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SkillBondRevision.
+     * @param {SkillBondRevisionUpdateArgs} args - Arguments to update one SkillBondRevision.
+     * @example
+     * // Update one SkillBondRevision
+     * const skillBondRevision = await prisma.skillBondRevision.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends SkillBondRevisionUpdateArgs>(args: SelectSubset<T, SkillBondRevisionUpdateArgs<ExtArgs>>): Prisma__SkillBondRevisionClient<$Result.GetResult<Prisma.$SkillBondRevisionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SkillBondRevisions.
+     * @param {SkillBondRevisionDeleteManyArgs} args - Arguments to filter SkillBondRevisions to delete.
+     * @example
+     * // Delete a few SkillBondRevisions
+     * const { count } = await prisma.skillBondRevision.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends SkillBondRevisionDeleteManyArgs>(args?: SelectSubset<T, SkillBondRevisionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillBondRevisions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondRevisionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SkillBondRevisions
+     * const skillBondRevision = await prisma.skillBondRevision.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends SkillBondRevisionUpdateManyArgs>(args: SelectSubset<T, SkillBondRevisionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillBondRevisions and returns the data updated in the database.
+     * @param {SkillBondRevisionUpdateManyAndReturnArgs} args - Arguments to update many SkillBondRevisions.
+     * @example
+     * // Update many SkillBondRevisions
+     * const skillBondRevision = await prisma.skillBondRevision.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more SkillBondRevisions and only return the `id`
+     * const skillBondRevisionWithIdOnly = await prisma.skillBondRevision.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends SkillBondRevisionUpdateManyAndReturnArgs>(args: SelectSubset<T, SkillBondRevisionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillBondRevisionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SkillBondRevision.
+     * @param {SkillBondRevisionUpsertArgs} args - Arguments to update or create a SkillBondRevision.
+     * @example
+     * // Update or create a SkillBondRevision
+     * const skillBondRevision = await prisma.skillBondRevision.upsert({
+     *   create: {
+     *     // ... data to create a SkillBondRevision
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SkillBondRevision we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SkillBondRevisionUpsertArgs>(args: SelectSubset<T, SkillBondRevisionUpsertArgs<ExtArgs>>): Prisma__SkillBondRevisionClient<$Result.GetResult<Prisma.$SkillBondRevisionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SkillBondRevisions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondRevisionCountArgs} args - Arguments to filter SkillBondRevisions to count.
+     * @example
+     * // Count the number of SkillBondRevisions
+     * const count = await prisma.skillBondRevision.count({
+     *   where: {
+     *     // ... the filter for the SkillBondRevisions we want to count
+     *   }
+     * })
+    **/
+    count<T extends SkillBondRevisionCountArgs>(
+      args?: Subset<T, SkillBondRevisionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SkillBondRevisionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SkillBondRevision.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondRevisionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SkillBondRevisionAggregateArgs>(args: Subset<T, SkillBondRevisionAggregateArgs>): Prisma.PrismaPromise<GetSkillBondRevisionAggregateType<T>>
+
+    /**
+     * Group by SkillBondRevision.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillBondRevisionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends SkillBondRevisionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SkillBondRevisionGroupByArgs['orderBy'] }
+        : { orderBy?: SkillBondRevisionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SkillBondRevisionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSkillBondRevisionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SkillBondRevision model
+   */
+  readonly fields: SkillBondRevisionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SkillBondRevision.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SkillBondRevisionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SkillBondRevision model
+   */
+  interface SkillBondRevisionFieldRefs {
+    readonly id: FieldRef<"SkillBondRevision", 'BigInt'>
+    readonly target: FieldRef<"SkillBondRevision", 'String'>
+    readonly targetKey: FieldRef<"SkillBondRevision", 'String'>
+    readonly action: FieldRef<"SkillBondRevision", 'String'>
+    readonly before: FieldRef<"SkillBondRevision", 'Json'>
+    readonly after: FieldRef<"SkillBondRevision", 'Json'>
+    readonly createdAt: FieldRef<"SkillBondRevision", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * SkillBondRevision findUnique
+   */
+  export type SkillBondRevisionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondRevision
+     */
+    select?: SkillBondRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondRevision
+     */
+    omit?: SkillBondRevisionOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillBondRevision to fetch.
+     */
+    where: SkillBondRevisionWhereUniqueInput
+  }
+
+  /**
+   * SkillBondRevision findUniqueOrThrow
+   */
+  export type SkillBondRevisionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondRevision
+     */
+    select?: SkillBondRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondRevision
+     */
+    omit?: SkillBondRevisionOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillBondRevision to fetch.
+     */
+    where: SkillBondRevisionWhereUniqueInput
+  }
+
+  /**
+   * SkillBondRevision findFirst
+   */
+  export type SkillBondRevisionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondRevision
+     */
+    select?: SkillBondRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondRevision
+     */
+    omit?: SkillBondRevisionOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillBondRevision to fetch.
+     */
+    where?: SkillBondRevisionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillBondRevisions to fetch.
+     */
+    orderBy?: SkillBondRevisionOrderByWithRelationInput | SkillBondRevisionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for SkillBondRevisions.
+     */
+    cursor?: SkillBondRevisionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillBondRevisions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillBondRevisions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of SkillBondRevisions.
+     */
+    distinct?: SkillBondRevisionScalarFieldEnum | SkillBondRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * SkillBondRevision findFirstOrThrow
+   */
+  export type SkillBondRevisionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondRevision
+     */
+    select?: SkillBondRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondRevision
+     */
+    omit?: SkillBondRevisionOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillBondRevision to fetch.
+     */
+    where?: SkillBondRevisionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillBondRevisions to fetch.
+     */
+    orderBy?: SkillBondRevisionOrderByWithRelationInput | SkillBondRevisionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for SkillBondRevisions.
+     */
+    cursor?: SkillBondRevisionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillBondRevisions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillBondRevisions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of SkillBondRevisions.
+     */
+    distinct?: SkillBondRevisionScalarFieldEnum | SkillBondRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * SkillBondRevision findMany
+   */
+  export type SkillBondRevisionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondRevision
+     */
+    select?: SkillBondRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondRevision
+     */
+    omit?: SkillBondRevisionOmit<ExtArgs> | null
+    /**
+     * Filter, which SkillBondRevisions to fetch.
+     */
+    where?: SkillBondRevisionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of SkillBondRevisions to fetch.
+     */
+    orderBy?: SkillBondRevisionOrderByWithRelationInput | SkillBondRevisionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing SkillBondRevisions.
+     */
+    cursor?: SkillBondRevisionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` SkillBondRevisions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` SkillBondRevisions.
+     */
+    skip?: number
+    distinct?: SkillBondRevisionScalarFieldEnum | SkillBondRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * SkillBondRevision create
+   */
+  export type SkillBondRevisionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondRevision
+     */
+    select?: SkillBondRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondRevision
+     */
+    omit?: SkillBondRevisionOmit<ExtArgs> | null
+    /**
+     * The data needed to create a SkillBondRevision.
+     */
+    data: XOR<SkillBondRevisionCreateInput, SkillBondRevisionUncheckedCreateInput>
+  }
+
+  /**
+   * SkillBondRevision createMany
+   */
+  export type SkillBondRevisionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SkillBondRevisions.
+     */
+    data: SkillBondRevisionCreateManyInput | SkillBondRevisionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SkillBondRevision createManyAndReturn
+   */
+  export type SkillBondRevisionCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondRevision
+     */
+    select?: SkillBondRevisionSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondRevision
+     */
+    omit?: SkillBondRevisionOmit<ExtArgs> | null
+    /**
+     * The data used to create many SkillBondRevisions.
+     */
+    data: SkillBondRevisionCreateManyInput | SkillBondRevisionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SkillBondRevision update
+   */
+  export type SkillBondRevisionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondRevision
+     */
+    select?: SkillBondRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondRevision
+     */
+    omit?: SkillBondRevisionOmit<ExtArgs> | null
+    /**
+     * The data needed to update a SkillBondRevision.
+     */
+    data: XOR<SkillBondRevisionUpdateInput, SkillBondRevisionUncheckedUpdateInput>
+    /**
+     * Choose, which SkillBondRevision to update.
+     */
+    where: SkillBondRevisionWhereUniqueInput
+  }
+
+  /**
+   * SkillBondRevision updateMany
+   */
+  export type SkillBondRevisionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SkillBondRevisions.
+     */
+    data: XOR<SkillBondRevisionUpdateManyMutationInput, SkillBondRevisionUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillBondRevisions to update
+     */
+    where?: SkillBondRevisionWhereInput
+    /**
+     * Limit how many SkillBondRevisions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillBondRevision updateManyAndReturn
+   */
+  export type SkillBondRevisionUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondRevision
+     */
+    select?: SkillBondRevisionSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondRevision
+     */
+    omit?: SkillBondRevisionOmit<ExtArgs> | null
+    /**
+     * The data used to update SkillBondRevisions.
+     */
+    data: XOR<SkillBondRevisionUpdateManyMutationInput, SkillBondRevisionUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillBondRevisions to update
+     */
+    where?: SkillBondRevisionWhereInput
+    /**
+     * Limit how many SkillBondRevisions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillBondRevision upsert
+   */
+  export type SkillBondRevisionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondRevision
+     */
+    select?: SkillBondRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondRevision
+     */
+    omit?: SkillBondRevisionOmit<ExtArgs> | null
+    /**
+     * The filter to search for the SkillBondRevision to update in case it exists.
+     */
+    where: SkillBondRevisionWhereUniqueInput
+    /**
+     * In case the SkillBondRevision found by the `where` argument doesn't exist, create a new SkillBondRevision with this data.
+     */
+    create: XOR<SkillBondRevisionCreateInput, SkillBondRevisionUncheckedCreateInput>
+    /**
+     * In case the SkillBondRevision was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SkillBondRevisionUpdateInput, SkillBondRevisionUncheckedUpdateInput>
+  }
+
+  /**
+   * SkillBondRevision delete
+   */
+  export type SkillBondRevisionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondRevision
+     */
+    select?: SkillBondRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondRevision
+     */
+    omit?: SkillBondRevisionOmit<ExtArgs> | null
+    /**
+     * Filter which SkillBondRevision to delete.
+     */
+    where: SkillBondRevisionWhereUniqueInput
+  }
+
+  /**
+   * SkillBondRevision deleteMany
+   */
+  export type SkillBondRevisionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillBondRevisions to delete
+     */
+    where?: SkillBondRevisionWhereInput
+    /**
+     * Limit how many SkillBondRevisions to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillBondRevision without action
+   */
+  export type SkillBondRevisionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillBondRevision
+     */
+    select?: SkillBondRevisionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillBondRevision
+     */
+    omit?: SkillBondRevisionOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -51952,6 +57964,80 @@ export namespace Prisma {
   };
 
   export type HiddenSkillRevisionScalarFieldEnum = (typeof HiddenSkillRevisionScalarFieldEnum)[keyof typeof HiddenSkillRevisionScalarFieldEnum]
+
+
+  export const SkillBondScalarFieldEnum: {
+    id: 'id',
+    key: 'key',
+    tier: 'tier',
+    jobClassKey: 'jobClassKey',
+    status: 'status',
+    note: 'note',
+    kind: 'kind',
+    title: 'title',
+    iconSkillIds: 'iconSkillIds',
+    sinceVersion: 'sinceVersion',
+    untilVersion: 'untilVersion',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SkillBondScalarFieldEnum = (typeof SkillBondScalarFieldEnum)[keyof typeof SkillBondScalarFieldEnum]
+
+
+  export const SkillBondMemberScalarFieldEnum: {
+    bondId: 'bondId',
+    skillId: 'skillId',
+    skillName: 'skillName',
+    jobId: 'jobId',
+    position: 'position'
+  };
+
+  export type SkillBondMemberScalarFieldEnum = (typeof SkillBondMemberScalarFieldEnum)[keyof typeof SkillBondMemberScalarFieldEnum]
+
+
+  export const SkillPartScalarFieldEnum: {
+    id: 'id',
+    jobClassKey: 'jobClassKey',
+    parentSkillId: 'parentSkillId',
+    source: 'source',
+    skillId: 'skillId',
+    skillName: 'skillName',
+    position: 'position',
+    sinceVersion: 'sinceVersion',
+    untilVersion: 'untilVersion',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SkillPartScalarFieldEnum = (typeof SkillPartScalarFieldEnum)[keyof typeof SkillPartScalarFieldEnum]
+
+
+  export const JobFifthSkillCoreScalarFieldEnum: {
+    jobClassKey: 'jobClassKey',
+    skillId: 'skillId',
+    skillName: 'skillName',
+    position: 'position',
+    sinceVersion: 'sinceVersion',
+    untilVersion: 'untilVersion',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type JobFifthSkillCoreScalarFieldEnum = (typeof JobFifthSkillCoreScalarFieldEnum)[keyof typeof JobFifthSkillCoreScalarFieldEnum]
+
+
+  export const SkillBondRevisionScalarFieldEnum: {
+    id: 'id',
+    target: 'target',
+    targetKey: 'targetKey',
+    action: 'action',
+    before: 'before',
+    after: 'after',
+    createdAt: 'createdAt'
+  };
+
+  export type SkillBondRevisionScalarFieldEnum = (typeof SkillBondRevisionScalarFieldEnum)[keyof typeof SkillBondRevisionScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -55273,6 +61359,381 @@ export namespace Prisma {
     before?: JsonNullableWithAggregatesFilter<"HiddenSkillRevision">
     after?: JsonNullableWithAggregatesFilter<"HiddenSkillRevision">
     createdAt?: DateTimeWithAggregatesFilter<"HiddenSkillRevision"> | Date | string
+  }
+
+  export type SkillBondWhereInput = {
+    AND?: SkillBondWhereInput | SkillBondWhereInput[]
+    OR?: SkillBondWhereInput[]
+    NOT?: SkillBondWhereInput | SkillBondWhereInput[]
+    id?: BigIntFilter<"SkillBond"> | bigint | number
+    key?: StringFilter<"SkillBond"> | string
+    tier?: StringFilter<"SkillBond"> | string
+    jobClassKey?: StringFilter<"SkillBond"> | string
+    status?: StringFilter<"SkillBond"> | string
+    note?: StringNullableFilter<"SkillBond"> | string | null
+    kind?: StringFilter<"SkillBond"> | string
+    title?: StringNullableFilter<"SkillBond"> | string | null
+    iconSkillIds?: StringNullableListFilter<"SkillBond">
+    sinceVersion?: StringNullableFilter<"SkillBond"> | string | null
+    untilVersion?: StringNullableFilter<"SkillBond"> | string | null
+    createdAt?: DateTimeFilter<"SkillBond"> | Date | string
+    updatedAt?: DateTimeFilter<"SkillBond"> | Date | string
+    members?: SkillBondMemberListRelationFilter
+  }
+
+  export type SkillBondOrderByWithRelationInput = {
+    id?: SortOrder
+    key?: SortOrder
+    tier?: SortOrder
+    jobClassKey?: SortOrder
+    status?: SortOrder
+    note?: SortOrderInput | SortOrder
+    kind?: SortOrder
+    title?: SortOrderInput | SortOrder
+    iconSkillIds?: SortOrder
+    sinceVersion?: SortOrderInput | SortOrder
+    untilVersion?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    members?: SkillBondMemberOrderByRelationAggregateInput
+  }
+
+  export type SkillBondWhereUniqueInput = Prisma.AtLeast<{
+    id?: bigint | number
+    key?: string
+    AND?: SkillBondWhereInput | SkillBondWhereInput[]
+    OR?: SkillBondWhereInput[]
+    NOT?: SkillBondWhereInput | SkillBondWhereInput[]
+    tier?: StringFilter<"SkillBond"> | string
+    jobClassKey?: StringFilter<"SkillBond"> | string
+    status?: StringFilter<"SkillBond"> | string
+    note?: StringNullableFilter<"SkillBond"> | string | null
+    kind?: StringFilter<"SkillBond"> | string
+    title?: StringNullableFilter<"SkillBond"> | string | null
+    iconSkillIds?: StringNullableListFilter<"SkillBond">
+    sinceVersion?: StringNullableFilter<"SkillBond"> | string | null
+    untilVersion?: StringNullableFilter<"SkillBond"> | string | null
+    createdAt?: DateTimeFilter<"SkillBond"> | Date | string
+    updatedAt?: DateTimeFilter<"SkillBond"> | Date | string
+    members?: SkillBondMemberListRelationFilter
+  }, "id" | "key">
+
+  export type SkillBondOrderByWithAggregationInput = {
+    id?: SortOrder
+    key?: SortOrder
+    tier?: SortOrder
+    jobClassKey?: SortOrder
+    status?: SortOrder
+    note?: SortOrderInput | SortOrder
+    kind?: SortOrder
+    title?: SortOrderInput | SortOrder
+    iconSkillIds?: SortOrder
+    sinceVersion?: SortOrderInput | SortOrder
+    untilVersion?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SkillBondCountOrderByAggregateInput
+    _avg?: SkillBondAvgOrderByAggregateInput
+    _max?: SkillBondMaxOrderByAggregateInput
+    _min?: SkillBondMinOrderByAggregateInput
+    _sum?: SkillBondSumOrderByAggregateInput
+  }
+
+  export type SkillBondScalarWhereWithAggregatesInput = {
+    AND?: SkillBondScalarWhereWithAggregatesInput | SkillBondScalarWhereWithAggregatesInput[]
+    OR?: SkillBondScalarWhereWithAggregatesInput[]
+    NOT?: SkillBondScalarWhereWithAggregatesInput | SkillBondScalarWhereWithAggregatesInput[]
+    id?: BigIntWithAggregatesFilter<"SkillBond"> | bigint | number
+    key?: StringWithAggregatesFilter<"SkillBond"> | string
+    tier?: StringWithAggregatesFilter<"SkillBond"> | string
+    jobClassKey?: StringWithAggregatesFilter<"SkillBond"> | string
+    status?: StringWithAggregatesFilter<"SkillBond"> | string
+    note?: StringNullableWithAggregatesFilter<"SkillBond"> | string | null
+    kind?: StringWithAggregatesFilter<"SkillBond"> | string
+    title?: StringNullableWithAggregatesFilter<"SkillBond"> | string | null
+    iconSkillIds?: StringNullableListFilter<"SkillBond">
+    sinceVersion?: StringNullableWithAggregatesFilter<"SkillBond"> | string | null
+    untilVersion?: StringNullableWithAggregatesFilter<"SkillBond"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"SkillBond"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SkillBond"> | Date | string
+  }
+
+  export type SkillBondMemberWhereInput = {
+    AND?: SkillBondMemberWhereInput | SkillBondMemberWhereInput[]
+    OR?: SkillBondMemberWhereInput[]
+    NOT?: SkillBondMemberWhereInput | SkillBondMemberWhereInput[]
+    bondId?: BigIntFilter<"SkillBondMember"> | bigint | number
+    skillId?: StringFilter<"SkillBondMember"> | string
+    skillName?: StringFilter<"SkillBondMember"> | string
+    jobId?: StringFilter<"SkillBondMember"> | string
+    position?: IntFilter<"SkillBondMember"> | number
+    bond?: XOR<SkillBondScalarRelationFilter, SkillBondWhereInput>
+  }
+
+  export type SkillBondMemberOrderByWithRelationInput = {
+    bondId?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    jobId?: SortOrder
+    position?: SortOrder
+    bond?: SkillBondOrderByWithRelationInput
+  }
+
+  export type SkillBondMemberWhereUniqueInput = Prisma.AtLeast<{
+    bondId_position?: SkillBondMemberBondIdPositionCompoundUniqueInput
+    bondId_skillId?: SkillBondMemberBondIdSkillIdCompoundUniqueInput
+    AND?: SkillBondMemberWhereInput | SkillBondMemberWhereInput[]
+    OR?: SkillBondMemberWhereInput[]
+    NOT?: SkillBondMemberWhereInput | SkillBondMemberWhereInput[]
+    bondId?: BigIntFilter<"SkillBondMember"> | bigint | number
+    skillId?: StringFilter<"SkillBondMember"> | string
+    skillName?: StringFilter<"SkillBondMember"> | string
+    jobId?: StringFilter<"SkillBondMember"> | string
+    position?: IntFilter<"SkillBondMember"> | number
+    bond?: XOR<SkillBondScalarRelationFilter, SkillBondWhereInput>
+  }, "bondId_skillId" | "bondId_position">
+
+  export type SkillBondMemberOrderByWithAggregationInput = {
+    bondId?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    jobId?: SortOrder
+    position?: SortOrder
+    _count?: SkillBondMemberCountOrderByAggregateInput
+    _avg?: SkillBondMemberAvgOrderByAggregateInput
+    _max?: SkillBondMemberMaxOrderByAggregateInput
+    _min?: SkillBondMemberMinOrderByAggregateInput
+    _sum?: SkillBondMemberSumOrderByAggregateInput
+  }
+
+  export type SkillBondMemberScalarWhereWithAggregatesInput = {
+    AND?: SkillBondMemberScalarWhereWithAggregatesInput | SkillBondMemberScalarWhereWithAggregatesInput[]
+    OR?: SkillBondMemberScalarWhereWithAggregatesInput[]
+    NOT?: SkillBondMemberScalarWhereWithAggregatesInput | SkillBondMemberScalarWhereWithAggregatesInput[]
+    bondId?: BigIntWithAggregatesFilter<"SkillBondMember"> | bigint | number
+    skillId?: StringWithAggregatesFilter<"SkillBondMember"> | string
+    skillName?: StringWithAggregatesFilter<"SkillBondMember"> | string
+    jobId?: StringWithAggregatesFilter<"SkillBondMember"> | string
+    position?: IntWithAggregatesFilter<"SkillBondMember"> | number
+  }
+
+  export type SkillPartWhereInput = {
+    AND?: SkillPartWhereInput | SkillPartWhereInput[]
+    OR?: SkillPartWhereInput[]
+    NOT?: SkillPartWhereInput | SkillPartWhereInput[]
+    id?: BigIntFilter<"SkillPart"> | bigint | number
+    jobClassKey?: StringFilter<"SkillPart"> | string
+    parentSkillId?: StringFilter<"SkillPart"> | string
+    source?: StringFilter<"SkillPart"> | string
+    skillId?: StringFilter<"SkillPart"> | string
+    skillName?: StringFilter<"SkillPart"> | string
+    position?: IntFilter<"SkillPart"> | number
+    sinceVersion?: StringNullableFilter<"SkillPart"> | string | null
+    untilVersion?: StringNullableFilter<"SkillPart"> | string | null
+    createdAt?: DateTimeFilter<"SkillPart"> | Date | string
+    updatedAt?: DateTimeFilter<"SkillPart"> | Date | string
+  }
+
+  export type SkillPartOrderByWithRelationInput = {
+    id?: SortOrder
+    jobClassKey?: SortOrder
+    parentSkillId?: SortOrder
+    source?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    position?: SortOrder
+    sinceVersion?: SortOrderInput | SortOrder
+    untilVersion?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SkillPartWhereUniqueInput = Prisma.AtLeast<{
+    id?: bigint | number
+    jobClassKey_parentSkillId_skillId?: SkillPartJobClassKeyParentSkillIdSkillIdCompoundUniqueInput
+    AND?: SkillPartWhereInput | SkillPartWhereInput[]
+    OR?: SkillPartWhereInput[]
+    NOT?: SkillPartWhereInput | SkillPartWhereInput[]
+    jobClassKey?: StringFilter<"SkillPart"> | string
+    parentSkillId?: StringFilter<"SkillPart"> | string
+    source?: StringFilter<"SkillPart"> | string
+    skillId?: StringFilter<"SkillPart"> | string
+    skillName?: StringFilter<"SkillPart"> | string
+    position?: IntFilter<"SkillPart"> | number
+    sinceVersion?: StringNullableFilter<"SkillPart"> | string | null
+    untilVersion?: StringNullableFilter<"SkillPart"> | string | null
+    createdAt?: DateTimeFilter<"SkillPart"> | Date | string
+    updatedAt?: DateTimeFilter<"SkillPart"> | Date | string
+  }, "id" | "jobClassKey_parentSkillId_skillId">
+
+  export type SkillPartOrderByWithAggregationInput = {
+    id?: SortOrder
+    jobClassKey?: SortOrder
+    parentSkillId?: SortOrder
+    source?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    position?: SortOrder
+    sinceVersion?: SortOrderInput | SortOrder
+    untilVersion?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SkillPartCountOrderByAggregateInput
+    _avg?: SkillPartAvgOrderByAggregateInput
+    _max?: SkillPartMaxOrderByAggregateInput
+    _min?: SkillPartMinOrderByAggregateInput
+    _sum?: SkillPartSumOrderByAggregateInput
+  }
+
+  export type SkillPartScalarWhereWithAggregatesInput = {
+    AND?: SkillPartScalarWhereWithAggregatesInput | SkillPartScalarWhereWithAggregatesInput[]
+    OR?: SkillPartScalarWhereWithAggregatesInput[]
+    NOT?: SkillPartScalarWhereWithAggregatesInput | SkillPartScalarWhereWithAggregatesInput[]
+    id?: BigIntWithAggregatesFilter<"SkillPart"> | bigint | number
+    jobClassKey?: StringWithAggregatesFilter<"SkillPart"> | string
+    parentSkillId?: StringWithAggregatesFilter<"SkillPart"> | string
+    source?: StringWithAggregatesFilter<"SkillPart"> | string
+    skillId?: StringWithAggregatesFilter<"SkillPart"> | string
+    skillName?: StringWithAggregatesFilter<"SkillPart"> | string
+    position?: IntWithAggregatesFilter<"SkillPart"> | number
+    sinceVersion?: StringNullableWithAggregatesFilter<"SkillPart"> | string | null
+    untilVersion?: StringNullableWithAggregatesFilter<"SkillPart"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"SkillPart"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SkillPart"> | Date | string
+  }
+
+  export type JobFifthSkillCoreWhereInput = {
+    AND?: JobFifthSkillCoreWhereInput | JobFifthSkillCoreWhereInput[]
+    OR?: JobFifthSkillCoreWhereInput[]
+    NOT?: JobFifthSkillCoreWhereInput | JobFifthSkillCoreWhereInput[]
+    jobClassKey?: StringFilter<"JobFifthSkillCore"> | string
+    skillId?: StringFilter<"JobFifthSkillCore"> | string
+    skillName?: StringFilter<"JobFifthSkillCore"> | string
+    position?: IntFilter<"JobFifthSkillCore"> | number
+    sinceVersion?: StringNullableFilter<"JobFifthSkillCore"> | string | null
+    untilVersion?: StringNullableFilter<"JobFifthSkillCore"> | string | null
+    createdAt?: DateTimeFilter<"JobFifthSkillCore"> | Date | string
+    updatedAt?: DateTimeFilter<"JobFifthSkillCore"> | Date | string
+  }
+
+  export type JobFifthSkillCoreOrderByWithRelationInput = {
+    jobClassKey?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    position?: SortOrder
+    sinceVersion?: SortOrderInput | SortOrder
+    untilVersion?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type JobFifthSkillCoreWhereUniqueInput = Prisma.AtLeast<{
+    jobClassKey_skillId?: JobFifthSkillCoreJobClassKeySkillIdCompoundUniqueInput
+    AND?: JobFifthSkillCoreWhereInput | JobFifthSkillCoreWhereInput[]
+    OR?: JobFifthSkillCoreWhereInput[]
+    NOT?: JobFifthSkillCoreWhereInput | JobFifthSkillCoreWhereInput[]
+    jobClassKey?: StringFilter<"JobFifthSkillCore"> | string
+    skillId?: StringFilter<"JobFifthSkillCore"> | string
+    skillName?: StringFilter<"JobFifthSkillCore"> | string
+    position?: IntFilter<"JobFifthSkillCore"> | number
+    sinceVersion?: StringNullableFilter<"JobFifthSkillCore"> | string | null
+    untilVersion?: StringNullableFilter<"JobFifthSkillCore"> | string | null
+    createdAt?: DateTimeFilter<"JobFifthSkillCore"> | Date | string
+    updatedAt?: DateTimeFilter<"JobFifthSkillCore"> | Date | string
+  }, "jobClassKey_skillId">
+
+  export type JobFifthSkillCoreOrderByWithAggregationInput = {
+    jobClassKey?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    position?: SortOrder
+    sinceVersion?: SortOrderInput | SortOrder
+    untilVersion?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: JobFifthSkillCoreCountOrderByAggregateInput
+    _avg?: JobFifthSkillCoreAvgOrderByAggregateInput
+    _max?: JobFifthSkillCoreMaxOrderByAggregateInput
+    _min?: JobFifthSkillCoreMinOrderByAggregateInput
+    _sum?: JobFifthSkillCoreSumOrderByAggregateInput
+  }
+
+  export type JobFifthSkillCoreScalarWhereWithAggregatesInput = {
+    AND?: JobFifthSkillCoreScalarWhereWithAggregatesInput | JobFifthSkillCoreScalarWhereWithAggregatesInput[]
+    OR?: JobFifthSkillCoreScalarWhereWithAggregatesInput[]
+    NOT?: JobFifthSkillCoreScalarWhereWithAggregatesInput | JobFifthSkillCoreScalarWhereWithAggregatesInput[]
+    jobClassKey?: StringWithAggregatesFilter<"JobFifthSkillCore"> | string
+    skillId?: StringWithAggregatesFilter<"JobFifthSkillCore"> | string
+    skillName?: StringWithAggregatesFilter<"JobFifthSkillCore"> | string
+    position?: IntWithAggregatesFilter<"JobFifthSkillCore"> | number
+    sinceVersion?: StringNullableWithAggregatesFilter<"JobFifthSkillCore"> | string | null
+    untilVersion?: StringNullableWithAggregatesFilter<"JobFifthSkillCore"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"JobFifthSkillCore"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"JobFifthSkillCore"> | Date | string
+  }
+
+  export type SkillBondRevisionWhereInput = {
+    AND?: SkillBondRevisionWhereInput | SkillBondRevisionWhereInput[]
+    OR?: SkillBondRevisionWhereInput[]
+    NOT?: SkillBondRevisionWhereInput | SkillBondRevisionWhereInput[]
+    id?: BigIntFilter<"SkillBondRevision"> | bigint | number
+    target?: StringFilter<"SkillBondRevision"> | string
+    targetKey?: StringFilter<"SkillBondRevision"> | string
+    action?: StringFilter<"SkillBondRevision"> | string
+    before?: JsonNullableFilter<"SkillBondRevision">
+    after?: JsonNullableFilter<"SkillBondRevision">
+    createdAt?: DateTimeFilter<"SkillBondRevision"> | Date | string
+  }
+
+  export type SkillBondRevisionOrderByWithRelationInput = {
+    id?: SortOrder
+    target?: SortOrder
+    targetKey?: SortOrder
+    action?: SortOrder
+    before?: SortOrderInput | SortOrder
+    after?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SkillBondRevisionWhereUniqueInput = Prisma.AtLeast<{
+    id?: bigint | number
+    AND?: SkillBondRevisionWhereInput | SkillBondRevisionWhereInput[]
+    OR?: SkillBondRevisionWhereInput[]
+    NOT?: SkillBondRevisionWhereInput | SkillBondRevisionWhereInput[]
+    target?: StringFilter<"SkillBondRevision"> | string
+    targetKey?: StringFilter<"SkillBondRevision"> | string
+    action?: StringFilter<"SkillBondRevision"> | string
+    before?: JsonNullableFilter<"SkillBondRevision">
+    after?: JsonNullableFilter<"SkillBondRevision">
+    createdAt?: DateTimeFilter<"SkillBondRevision"> | Date | string
+  }, "id">
+
+  export type SkillBondRevisionOrderByWithAggregationInput = {
+    id?: SortOrder
+    target?: SortOrder
+    targetKey?: SortOrder
+    action?: SortOrder
+    before?: SortOrderInput | SortOrder
+    after?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: SkillBondRevisionCountOrderByAggregateInput
+    _avg?: SkillBondRevisionAvgOrderByAggregateInput
+    _max?: SkillBondRevisionMaxOrderByAggregateInput
+    _min?: SkillBondRevisionMinOrderByAggregateInput
+    _sum?: SkillBondRevisionSumOrderByAggregateInput
+  }
+
+  export type SkillBondRevisionScalarWhereWithAggregatesInput = {
+    AND?: SkillBondRevisionScalarWhereWithAggregatesInput | SkillBondRevisionScalarWhereWithAggregatesInput[]
+    OR?: SkillBondRevisionScalarWhereWithAggregatesInput[]
+    NOT?: SkillBondRevisionScalarWhereWithAggregatesInput | SkillBondRevisionScalarWhereWithAggregatesInput[]
+    id?: BigIntWithAggregatesFilter<"SkillBondRevision"> | bigint | number
+    target?: StringWithAggregatesFilter<"SkillBondRevision"> | string
+    targetKey?: StringWithAggregatesFilter<"SkillBondRevision"> | string
+    action?: StringWithAggregatesFilter<"SkillBondRevision"> | string
+    before?: JsonNullableWithAggregatesFilter<"SkillBondRevision">
+    after?: JsonNullableWithAggregatesFilter<"SkillBondRevision">
+    createdAt?: DateTimeWithAggregatesFilter<"SkillBondRevision"> | Date | string
   }
 
   export type RankingRunCreateInput = {
@@ -58728,6 +65189,422 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SkillBondCreateInput = {
+    id?: bigint | number
+    key: string
+    tier: string
+    jobClassKey: string
+    status: string
+    note?: string | null
+    kind: string
+    title?: string | null
+    iconSkillIds?: SkillBondCreateiconSkillIdsInput | string[]
+    sinceVersion?: string | null
+    untilVersion?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: SkillBondMemberCreateNestedManyWithoutBondInput
+  }
+
+  export type SkillBondUncheckedCreateInput = {
+    id?: bigint | number
+    key: string
+    tier: string
+    jobClassKey: string
+    status: string
+    note?: string | null
+    kind: string
+    title?: string | null
+    iconSkillIds?: SkillBondCreateiconSkillIdsInput | string[]
+    sinceVersion?: string | null
+    untilVersion?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: SkillBondMemberUncheckedCreateNestedManyWithoutBondInput
+  }
+
+  export type SkillBondUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    tier?: StringFieldUpdateOperationsInput | string
+    jobClassKey?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    iconSkillIds?: SkillBondUpdateiconSkillIdsInput | string[]
+    sinceVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    untilVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: SkillBondMemberUpdateManyWithoutBondNestedInput
+  }
+
+  export type SkillBondUncheckedUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    tier?: StringFieldUpdateOperationsInput | string
+    jobClassKey?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    iconSkillIds?: SkillBondUpdateiconSkillIdsInput | string[]
+    sinceVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    untilVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: SkillBondMemberUncheckedUpdateManyWithoutBondNestedInput
+  }
+
+  export type SkillBondCreateManyInput = {
+    id?: bigint | number
+    key: string
+    tier: string
+    jobClassKey: string
+    status: string
+    note?: string | null
+    kind: string
+    title?: string | null
+    iconSkillIds?: SkillBondCreateiconSkillIdsInput | string[]
+    sinceVersion?: string | null
+    untilVersion?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SkillBondUpdateManyMutationInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    tier?: StringFieldUpdateOperationsInput | string
+    jobClassKey?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    iconSkillIds?: SkillBondUpdateiconSkillIdsInput | string[]
+    sinceVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    untilVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillBondUncheckedUpdateManyInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    tier?: StringFieldUpdateOperationsInput | string
+    jobClassKey?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    iconSkillIds?: SkillBondUpdateiconSkillIdsInput | string[]
+    sinceVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    untilVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillBondMemberCreateInput = {
+    skillId: string
+    skillName: string
+    jobId: string
+    position: number
+    bond: SkillBondCreateNestedOneWithoutMembersInput
+  }
+
+  export type SkillBondMemberUncheckedCreateInput = {
+    bondId: bigint | number
+    skillId: string
+    skillName: string
+    jobId: string
+    position: number
+  }
+
+  export type SkillBondMemberUpdateInput = {
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    bond?: SkillBondUpdateOneRequiredWithoutMembersNestedInput
+  }
+
+  export type SkillBondMemberUncheckedUpdateInput = {
+    bondId?: BigIntFieldUpdateOperationsInput | bigint | number
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SkillBondMemberCreateManyInput = {
+    bondId: bigint | number
+    skillId: string
+    skillName: string
+    jobId: string
+    position: number
+  }
+
+  export type SkillBondMemberUpdateManyMutationInput = {
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SkillBondMemberUncheckedUpdateManyInput = {
+    bondId?: BigIntFieldUpdateOperationsInput | bigint | number
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SkillPartCreateInput = {
+    id?: bigint | number
+    jobClassKey: string
+    parentSkillId: string
+    source: string
+    skillId: string
+    skillName: string
+    position: number
+    sinceVersion?: string | null
+    untilVersion?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SkillPartUncheckedCreateInput = {
+    id?: bigint | number
+    jobClassKey: string
+    parentSkillId: string
+    source: string
+    skillId: string
+    skillName: string
+    position: number
+    sinceVersion?: string | null
+    untilVersion?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SkillPartUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    jobClassKey?: StringFieldUpdateOperationsInput | string
+    parentSkillId?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    sinceVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    untilVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillPartUncheckedUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    jobClassKey?: StringFieldUpdateOperationsInput | string
+    parentSkillId?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    sinceVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    untilVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillPartCreateManyInput = {
+    id?: bigint | number
+    jobClassKey: string
+    parentSkillId: string
+    source: string
+    skillId: string
+    skillName: string
+    position: number
+    sinceVersion?: string | null
+    untilVersion?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SkillPartUpdateManyMutationInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    jobClassKey?: StringFieldUpdateOperationsInput | string
+    parentSkillId?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    sinceVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    untilVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillPartUncheckedUpdateManyInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    jobClassKey?: StringFieldUpdateOperationsInput | string
+    parentSkillId?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    sinceVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    untilVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobFifthSkillCoreCreateInput = {
+    jobClassKey: string
+    skillId: string
+    skillName: string
+    position: number
+    sinceVersion?: string | null
+    untilVersion?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type JobFifthSkillCoreUncheckedCreateInput = {
+    jobClassKey: string
+    skillId: string
+    skillName: string
+    position: number
+    sinceVersion?: string | null
+    untilVersion?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type JobFifthSkillCoreUpdateInput = {
+    jobClassKey?: StringFieldUpdateOperationsInput | string
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    sinceVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    untilVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobFifthSkillCoreUncheckedUpdateInput = {
+    jobClassKey?: StringFieldUpdateOperationsInput | string
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    sinceVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    untilVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobFifthSkillCoreCreateManyInput = {
+    jobClassKey: string
+    skillId: string
+    skillName: string
+    position: number
+    sinceVersion?: string | null
+    untilVersion?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type JobFifthSkillCoreUpdateManyMutationInput = {
+    jobClassKey?: StringFieldUpdateOperationsInput | string
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    sinceVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    untilVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type JobFifthSkillCoreUncheckedUpdateManyInput = {
+    jobClassKey?: StringFieldUpdateOperationsInput | string
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    sinceVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    untilVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillBondRevisionCreateInput = {
+    id?: bigint | number
+    target: string
+    targetKey: string
+    action: string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type SkillBondRevisionUncheckedCreateInput = {
+    id?: bigint | number
+    target: string
+    targetKey: string
+    action: string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type SkillBondRevisionUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    target?: StringFieldUpdateOperationsInput | string
+    targetKey?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillBondRevisionUncheckedUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    target?: StringFieldUpdateOperationsInput | string
+    targetKey?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillBondRevisionCreateManyInput = {
+    id?: bigint | number
+    target: string
+    targetKey: string
+    action: string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type SkillBondRevisionUpdateManyMutationInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    target?: StringFieldUpdateOperationsInput | string
+    targetKey?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillBondRevisionUncheckedUpdateManyInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    target?: StringFieldUpdateOperationsInput | string
+    targetKey?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    before?: NullableJsonNullValueInput | InputJsonValue
+    after?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type BigIntFilter<$PrismaModel = never> = {
     equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
     in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
@@ -61460,6 +68337,257 @@ export namespace Prisma {
     id?: SortOrder
   }
 
+  export type SkillBondMemberListRelationFilter = {
+    every?: SkillBondMemberWhereInput
+    some?: SkillBondMemberWhereInput
+    none?: SkillBondMemberWhereInput
+  }
+
+  export type SkillBondMemberOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SkillBondCountOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    tier?: SortOrder
+    jobClassKey?: SortOrder
+    status?: SortOrder
+    note?: SortOrder
+    kind?: SortOrder
+    title?: SortOrder
+    iconSkillIds?: SortOrder
+    sinceVersion?: SortOrder
+    untilVersion?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SkillBondAvgOrderByAggregateInput = {
+    id?: SortOrder
+  }
+
+  export type SkillBondMaxOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    tier?: SortOrder
+    jobClassKey?: SortOrder
+    status?: SortOrder
+    note?: SortOrder
+    kind?: SortOrder
+    title?: SortOrder
+    sinceVersion?: SortOrder
+    untilVersion?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SkillBondMinOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    tier?: SortOrder
+    jobClassKey?: SortOrder
+    status?: SortOrder
+    note?: SortOrder
+    kind?: SortOrder
+    title?: SortOrder
+    sinceVersion?: SortOrder
+    untilVersion?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SkillBondSumOrderByAggregateInput = {
+    id?: SortOrder
+  }
+
+  export type SkillBondScalarRelationFilter = {
+    is?: SkillBondWhereInput
+    isNot?: SkillBondWhereInput
+  }
+
+  export type SkillBondMemberBondIdPositionCompoundUniqueInput = {
+    bondId: bigint | number
+    position: number
+  }
+
+  export type SkillBondMemberBondIdSkillIdCompoundUniqueInput = {
+    bondId: bigint | number
+    skillId: string
+  }
+
+  export type SkillBondMemberCountOrderByAggregateInput = {
+    bondId?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    jobId?: SortOrder
+    position?: SortOrder
+  }
+
+  export type SkillBondMemberAvgOrderByAggregateInput = {
+    bondId?: SortOrder
+    position?: SortOrder
+  }
+
+  export type SkillBondMemberMaxOrderByAggregateInput = {
+    bondId?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    jobId?: SortOrder
+    position?: SortOrder
+  }
+
+  export type SkillBondMemberMinOrderByAggregateInput = {
+    bondId?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    jobId?: SortOrder
+    position?: SortOrder
+  }
+
+  export type SkillBondMemberSumOrderByAggregateInput = {
+    bondId?: SortOrder
+    position?: SortOrder
+  }
+
+  export type SkillPartJobClassKeyParentSkillIdSkillIdCompoundUniqueInput = {
+    jobClassKey: string
+    parentSkillId: string
+    skillId: string
+  }
+
+  export type SkillPartCountOrderByAggregateInput = {
+    id?: SortOrder
+    jobClassKey?: SortOrder
+    parentSkillId?: SortOrder
+    source?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    position?: SortOrder
+    sinceVersion?: SortOrder
+    untilVersion?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SkillPartAvgOrderByAggregateInput = {
+    id?: SortOrder
+    position?: SortOrder
+  }
+
+  export type SkillPartMaxOrderByAggregateInput = {
+    id?: SortOrder
+    jobClassKey?: SortOrder
+    parentSkillId?: SortOrder
+    source?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    position?: SortOrder
+    sinceVersion?: SortOrder
+    untilVersion?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SkillPartMinOrderByAggregateInput = {
+    id?: SortOrder
+    jobClassKey?: SortOrder
+    parentSkillId?: SortOrder
+    source?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    position?: SortOrder
+    sinceVersion?: SortOrder
+    untilVersion?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SkillPartSumOrderByAggregateInput = {
+    id?: SortOrder
+    position?: SortOrder
+  }
+
+  export type JobFifthSkillCoreJobClassKeySkillIdCompoundUniqueInput = {
+    jobClassKey: string
+    skillId: string
+  }
+
+  export type JobFifthSkillCoreCountOrderByAggregateInput = {
+    jobClassKey?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    position?: SortOrder
+    sinceVersion?: SortOrder
+    untilVersion?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type JobFifthSkillCoreAvgOrderByAggregateInput = {
+    position?: SortOrder
+  }
+
+  export type JobFifthSkillCoreMaxOrderByAggregateInput = {
+    jobClassKey?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    position?: SortOrder
+    sinceVersion?: SortOrder
+    untilVersion?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type JobFifthSkillCoreMinOrderByAggregateInput = {
+    jobClassKey?: SortOrder
+    skillId?: SortOrder
+    skillName?: SortOrder
+    position?: SortOrder
+    sinceVersion?: SortOrder
+    untilVersion?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type JobFifthSkillCoreSumOrderByAggregateInput = {
+    position?: SortOrder
+  }
+
+  export type SkillBondRevisionCountOrderByAggregateInput = {
+    id?: SortOrder
+    target?: SortOrder
+    targetKey?: SortOrder
+    action?: SortOrder
+    before?: SortOrder
+    after?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SkillBondRevisionAvgOrderByAggregateInput = {
+    id?: SortOrder
+  }
+
+  export type SkillBondRevisionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    target?: SortOrder
+    targetKey?: SortOrder
+    action?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SkillBondRevisionMinOrderByAggregateInput = {
+    id?: SortOrder
+    target?: SortOrder
+    targetKey?: SortOrder
+    action?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SkillBondRevisionSumOrderByAggregateInput = {
+    id?: SortOrder
+  }
+
   export type RankingRawPageCreateNestedManyWithoutRunInput = {
     create?: XOR<RankingRawPageCreateWithoutRunInput, RankingRawPageUncheckedCreateWithoutRunInput> | RankingRawPageCreateWithoutRunInput[] | RankingRawPageUncheckedCreateWithoutRunInput[]
     connectOrCreate?: RankingRawPageCreateOrConnectWithoutRunInput | RankingRawPageCreateOrConnectWithoutRunInput[]
@@ -63225,6 +70353,71 @@ export namespace Prisma {
     upsert?: LinkSkillUpsertWithoutMembersInput
     connect?: LinkSkillWhereUniqueInput
     update?: XOR<XOR<LinkSkillUpdateToOneWithWhereWithoutMembersInput, LinkSkillUpdateWithoutMembersInput>, LinkSkillUncheckedUpdateWithoutMembersInput>
+  }
+
+  export type SkillBondCreateiconSkillIdsInput = {
+    set: string[]
+  }
+
+  export type SkillBondMemberCreateNestedManyWithoutBondInput = {
+    create?: XOR<SkillBondMemberCreateWithoutBondInput, SkillBondMemberUncheckedCreateWithoutBondInput> | SkillBondMemberCreateWithoutBondInput[] | SkillBondMemberUncheckedCreateWithoutBondInput[]
+    connectOrCreate?: SkillBondMemberCreateOrConnectWithoutBondInput | SkillBondMemberCreateOrConnectWithoutBondInput[]
+    createMany?: SkillBondMemberCreateManyBondInputEnvelope
+    connect?: SkillBondMemberWhereUniqueInput | SkillBondMemberWhereUniqueInput[]
+  }
+
+  export type SkillBondMemberUncheckedCreateNestedManyWithoutBondInput = {
+    create?: XOR<SkillBondMemberCreateWithoutBondInput, SkillBondMemberUncheckedCreateWithoutBondInput> | SkillBondMemberCreateWithoutBondInput[] | SkillBondMemberUncheckedCreateWithoutBondInput[]
+    connectOrCreate?: SkillBondMemberCreateOrConnectWithoutBondInput | SkillBondMemberCreateOrConnectWithoutBondInput[]
+    createMany?: SkillBondMemberCreateManyBondInputEnvelope
+    connect?: SkillBondMemberWhereUniqueInput | SkillBondMemberWhereUniqueInput[]
+  }
+
+  export type SkillBondUpdateiconSkillIdsInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type SkillBondMemberUpdateManyWithoutBondNestedInput = {
+    create?: XOR<SkillBondMemberCreateWithoutBondInput, SkillBondMemberUncheckedCreateWithoutBondInput> | SkillBondMemberCreateWithoutBondInput[] | SkillBondMemberUncheckedCreateWithoutBondInput[]
+    connectOrCreate?: SkillBondMemberCreateOrConnectWithoutBondInput | SkillBondMemberCreateOrConnectWithoutBondInput[]
+    upsert?: SkillBondMemberUpsertWithWhereUniqueWithoutBondInput | SkillBondMemberUpsertWithWhereUniqueWithoutBondInput[]
+    createMany?: SkillBondMemberCreateManyBondInputEnvelope
+    set?: SkillBondMemberWhereUniqueInput | SkillBondMemberWhereUniqueInput[]
+    disconnect?: SkillBondMemberWhereUniqueInput | SkillBondMemberWhereUniqueInput[]
+    delete?: SkillBondMemberWhereUniqueInput | SkillBondMemberWhereUniqueInput[]
+    connect?: SkillBondMemberWhereUniqueInput | SkillBondMemberWhereUniqueInput[]
+    update?: SkillBondMemberUpdateWithWhereUniqueWithoutBondInput | SkillBondMemberUpdateWithWhereUniqueWithoutBondInput[]
+    updateMany?: SkillBondMemberUpdateManyWithWhereWithoutBondInput | SkillBondMemberUpdateManyWithWhereWithoutBondInput[]
+    deleteMany?: SkillBondMemberScalarWhereInput | SkillBondMemberScalarWhereInput[]
+  }
+
+  export type SkillBondMemberUncheckedUpdateManyWithoutBondNestedInput = {
+    create?: XOR<SkillBondMemberCreateWithoutBondInput, SkillBondMemberUncheckedCreateWithoutBondInput> | SkillBondMemberCreateWithoutBondInput[] | SkillBondMemberUncheckedCreateWithoutBondInput[]
+    connectOrCreate?: SkillBondMemberCreateOrConnectWithoutBondInput | SkillBondMemberCreateOrConnectWithoutBondInput[]
+    upsert?: SkillBondMemberUpsertWithWhereUniqueWithoutBondInput | SkillBondMemberUpsertWithWhereUniqueWithoutBondInput[]
+    createMany?: SkillBondMemberCreateManyBondInputEnvelope
+    set?: SkillBondMemberWhereUniqueInput | SkillBondMemberWhereUniqueInput[]
+    disconnect?: SkillBondMemberWhereUniqueInput | SkillBondMemberWhereUniqueInput[]
+    delete?: SkillBondMemberWhereUniqueInput | SkillBondMemberWhereUniqueInput[]
+    connect?: SkillBondMemberWhereUniqueInput | SkillBondMemberWhereUniqueInput[]
+    update?: SkillBondMemberUpdateWithWhereUniqueWithoutBondInput | SkillBondMemberUpdateWithWhereUniqueWithoutBondInput[]
+    updateMany?: SkillBondMemberUpdateManyWithWhereWithoutBondInput | SkillBondMemberUpdateManyWithWhereWithoutBondInput[]
+    deleteMany?: SkillBondMemberScalarWhereInput | SkillBondMemberScalarWhereInput[]
+  }
+
+  export type SkillBondCreateNestedOneWithoutMembersInput = {
+    create?: XOR<SkillBondCreateWithoutMembersInput, SkillBondUncheckedCreateWithoutMembersInput>
+    connectOrCreate?: SkillBondCreateOrConnectWithoutMembersInput
+    connect?: SkillBondWhereUniqueInput
+  }
+
+  export type SkillBondUpdateOneRequiredWithoutMembersNestedInput = {
+    create?: XOR<SkillBondCreateWithoutMembersInput, SkillBondUncheckedCreateWithoutMembersInput>
+    connectOrCreate?: SkillBondCreateOrConnectWithoutMembersInput
+    upsert?: SkillBondUpsertWithoutMembersInput
+    connect?: SkillBondWhereUniqueInput
+    update?: XOR<XOR<SkillBondUpdateToOneWithWhereWithoutMembersInput, SkillBondUpdateWithoutMembersInput>, SkillBondUncheckedUpdateWithoutMembersInput>
   }
 
   export type NestedBigIntFilter<$PrismaModel = never> = {
@@ -67728,6 +74921,137 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SkillBondMemberCreateWithoutBondInput = {
+    skillId: string
+    skillName: string
+    jobId: string
+    position: number
+  }
+
+  export type SkillBondMemberUncheckedCreateWithoutBondInput = {
+    skillId: string
+    skillName: string
+    jobId: string
+    position: number
+  }
+
+  export type SkillBondMemberCreateOrConnectWithoutBondInput = {
+    where: SkillBondMemberWhereUniqueInput
+    create: XOR<SkillBondMemberCreateWithoutBondInput, SkillBondMemberUncheckedCreateWithoutBondInput>
+  }
+
+  export type SkillBondMemberCreateManyBondInputEnvelope = {
+    data: SkillBondMemberCreateManyBondInput | SkillBondMemberCreateManyBondInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SkillBondMemberUpsertWithWhereUniqueWithoutBondInput = {
+    where: SkillBondMemberWhereUniqueInput
+    update: XOR<SkillBondMemberUpdateWithoutBondInput, SkillBondMemberUncheckedUpdateWithoutBondInput>
+    create: XOR<SkillBondMemberCreateWithoutBondInput, SkillBondMemberUncheckedCreateWithoutBondInput>
+  }
+
+  export type SkillBondMemberUpdateWithWhereUniqueWithoutBondInput = {
+    where: SkillBondMemberWhereUniqueInput
+    data: XOR<SkillBondMemberUpdateWithoutBondInput, SkillBondMemberUncheckedUpdateWithoutBondInput>
+  }
+
+  export type SkillBondMemberUpdateManyWithWhereWithoutBondInput = {
+    where: SkillBondMemberScalarWhereInput
+    data: XOR<SkillBondMemberUpdateManyMutationInput, SkillBondMemberUncheckedUpdateManyWithoutBondInput>
+  }
+
+  export type SkillBondMemberScalarWhereInput = {
+    AND?: SkillBondMemberScalarWhereInput | SkillBondMemberScalarWhereInput[]
+    OR?: SkillBondMemberScalarWhereInput[]
+    NOT?: SkillBondMemberScalarWhereInput | SkillBondMemberScalarWhereInput[]
+    bondId?: BigIntFilter<"SkillBondMember"> | bigint | number
+    skillId?: StringFilter<"SkillBondMember"> | string
+    skillName?: StringFilter<"SkillBondMember"> | string
+    jobId?: StringFilter<"SkillBondMember"> | string
+    position?: IntFilter<"SkillBondMember"> | number
+  }
+
+  export type SkillBondCreateWithoutMembersInput = {
+    id?: bigint | number
+    key: string
+    tier: string
+    jobClassKey: string
+    status: string
+    note?: string | null
+    kind: string
+    title?: string | null
+    iconSkillIds?: SkillBondCreateiconSkillIdsInput | string[]
+    sinceVersion?: string | null
+    untilVersion?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SkillBondUncheckedCreateWithoutMembersInput = {
+    id?: bigint | number
+    key: string
+    tier: string
+    jobClassKey: string
+    status: string
+    note?: string | null
+    kind: string
+    title?: string | null
+    iconSkillIds?: SkillBondCreateiconSkillIdsInput | string[]
+    sinceVersion?: string | null
+    untilVersion?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SkillBondCreateOrConnectWithoutMembersInput = {
+    where: SkillBondWhereUniqueInput
+    create: XOR<SkillBondCreateWithoutMembersInput, SkillBondUncheckedCreateWithoutMembersInput>
+  }
+
+  export type SkillBondUpsertWithoutMembersInput = {
+    update: XOR<SkillBondUpdateWithoutMembersInput, SkillBondUncheckedUpdateWithoutMembersInput>
+    create: XOR<SkillBondCreateWithoutMembersInput, SkillBondUncheckedCreateWithoutMembersInput>
+    where?: SkillBondWhereInput
+  }
+
+  export type SkillBondUpdateToOneWithWhereWithoutMembersInput = {
+    where?: SkillBondWhereInput
+    data: XOR<SkillBondUpdateWithoutMembersInput, SkillBondUncheckedUpdateWithoutMembersInput>
+  }
+
+  export type SkillBondUpdateWithoutMembersInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    tier?: StringFieldUpdateOperationsInput | string
+    jobClassKey?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    iconSkillIds?: SkillBondUpdateiconSkillIdsInput | string[]
+    sinceVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    untilVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillBondUncheckedUpdateWithoutMembersInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    key?: StringFieldUpdateOperationsInput | string
+    tier?: StringFieldUpdateOperationsInput | string
+    jobClassKey?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    iconSkillIds?: SkillBondUpdateiconSkillIdsInput | string[]
+    sinceVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    untilVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type RankingRawPageCreateManyRunInput = {
     id?: bigint | number
     rankingDate: string
@@ -69148,6 +76472,34 @@ export namespace Prisma {
     jobId?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     variant?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type SkillBondMemberCreateManyBondInput = {
+    skillId: string
+    skillName: string
+    jobId: string
+    position: number
+  }
+
+  export type SkillBondMemberUpdateWithoutBondInput = {
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SkillBondMemberUncheckedUpdateWithoutBondInput = {
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SkillBondMemberUncheckedUpdateManyWithoutBondInput = {
+    skillId?: StringFieldUpdateOperationsInput | string
+    skillName?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
   }
 
 

@@ -35,6 +35,8 @@
     "seed:job-classes": "tsx src/seed-job-classes.ts",
     "preseed:link-skills": "pnpm --filter @maple/db run build",
     "seed:link-skills": "tsx src/seed-link-skills.ts",
+    "preseed:skill-bonds": "pnpm --filter @maple/db run build",
+    "seed:skill-bonds": "tsx src/seed-skill-bonds.ts",
     "preinfer:skill-bonds": "pnpm --filter @maple/data-core run build && pnpm --filter @maple/data-class run build && pnpm --filter @maple/data-skill run build && pnpm --filter @maple/db run build",
     "infer:skill-bonds": "tsx src/infer-skill-bonds.ts --version 1.2.419 --no-report --allow-problems && tsx src/infer-skill-bonds.ts --version 1.2.421 --no-report --allow-problems && tsx src/infer-skill-bonds.ts --version 1.2.422",
     "test:skill-signals": "tsx --test src/skill-signals.test.ts src/mastery-doc.test.ts",

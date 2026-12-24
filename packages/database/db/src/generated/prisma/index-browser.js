@@ -604,6 +604,65 @@ exports.Prisma.HiddenSkillRevisionScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.SkillBondScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  tier: 'tier',
+  jobClassKey: 'jobClassKey',
+  status: 'status',
+  note: 'note',
+  kind: 'kind',
+  title: 'title',
+  iconSkillIds: 'iconSkillIds',
+  sinceVersion: 'sinceVersion',
+  untilVersion: 'untilVersion',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SkillBondMemberScalarFieldEnum = {
+  bondId: 'bondId',
+  skillId: 'skillId',
+  skillName: 'skillName',
+  jobId: 'jobId',
+  position: 'position'
+};
+
+exports.Prisma.SkillPartScalarFieldEnum = {
+  id: 'id',
+  jobClassKey: 'jobClassKey',
+  parentSkillId: 'parentSkillId',
+  source: 'source',
+  skillId: 'skillId',
+  skillName: 'skillName',
+  position: 'position',
+  sinceVersion: 'sinceVersion',
+  untilVersion: 'untilVersion',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.JobFifthSkillCoreScalarFieldEnum = {
+  jobClassKey: 'jobClassKey',
+  skillId: 'skillId',
+  skillName: 'skillName',
+  position: 'position',
+  sinceVersion: 'sinceVersion',
+  untilVersion: 'untilVersion',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SkillBondRevisionScalarFieldEnum = {
+  id: 'id',
+  target: 'target',
+  targetKey: 'targetKey',
+  action: 'action',
+  before: 'before',
+  after: 'after',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -675,7 +734,12 @@ exports.Prisma.ModelName = {
   SkillMemo: 'SkillMemo',
   HiddenSkill: 'HiddenSkill',
   SkillGroupRevision: 'SkillGroupRevision',
-  HiddenSkillRevision: 'HiddenSkillRevision'
+  HiddenSkillRevision: 'HiddenSkillRevision',
+  SkillBond: 'SkillBond',
+  SkillBondMember: 'SkillBondMember',
+  SkillPart: 'SkillPart',
+  JobFifthSkillCore: 'JobFifthSkillCore',
+  SkillBondRevision: 'SkillBondRevision'
 };
 
 /**

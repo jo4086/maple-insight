@@ -15173,6 +15173,7 @@
    "jobName": "비숍",
    "parent": "2341002",
    "parentName": "빅뱅 VI",
+   "source": "doc",
    "members": [
     {
      "skillId": "2341004",
@@ -15186,6 +15187,7 @@
    "jobName": "블래스터",
    "parent": "37141002",
    "parentName": "릴리즈 파일 벙커 VI",
+   "source": "doc",
    "members": [
     {
      "skillId": "37141007",
@@ -15495,6 +15497,7 @@
    "jobName": "호영",
    "parent": "164141000",
    "parentName": "멸화염 : 천 VI",
+   "source": "doc",
    "members": [
     {
      "skillId": "164140001",
@@ -15508,6 +15511,7 @@
    "jobName": "호영",
    "parent": "164141005",
    "parentName": "지진쇄 : 지 VI",
+   "source": "doc",
    "members": [
     {
      "skillId": "164140006",
@@ -15521,6 +15525,7 @@
    "jobName": "호영",
    "parent": "164141029",
    "parentName": "천지만물",
+   "source": "doc",
    "members": [
     {
      "skillId": "164141013",
@@ -15640,6 +15645,7 @@
    "jobName": "렌",
    "parent": "161141009",
    "parentName": "매화검 3초식 : 예인 VI",
+   "source": "doc",
    "members": [
     {
      "skillId": "161141013",
@@ -15786,6 +15792,7 @@
    "jobName": "미하일",
    "parent": "51141000",
    "parentName": "샤이닝 크로스 VI",
+   "source": "doc",
    "members": [
     {
      "skillId": "51141001",
@@ -15864,6 +15871,7 @@
    "jobName": "팔라딘",
    "parent": "1241003",
    "parentName": "디바인 차지 VI",
+   "source": "doc",
    "members": [
     {
      "skillId": "1241004",
@@ -15890,6 +15898,7 @@
    "jobName": "패스파인더",
    "parent": "3341010",
    "parentName": "에인션트 아스트라 VI",
+   "source": "doc",
    "members": [
     {
      "skillId": "3341011",
@@ -15913,6 +15922,7 @@
    "jobName": "패스파인더",
    "parent": "3341016",
    "parentName": "콤보 어썰트 VI",
+   "source": "doc",
    "members": [
     {
      "skillId": "3341018",
@@ -15980,6 +15990,7 @@
    "jobName": "섀도어",
    "parent": "4241000",
    "parentName": "암살 VI",
+   "source": "doc",
    "members": [
     {
      "skillId": "4241002",
@@ -16032,6 +16043,7 @@
    "jobName": "소울마스터",
    "parent": "11141200",
    "parentName": "솔라 슬래시 VI",
+   "source": "doc",
    "members": [
     {
      "skillId": "11141100",
@@ -16058,6 +16070,7 @@
    "jobName": "스트라이커",
    "parent": "15141003",
    "parentName": "벽력 VI",
+   "source": "doc",
    "members": [
     {
      "skillId": "15141001",
@@ -16071,6 +16084,7 @@
    "jobName": "스트라이커",
    "parent": "15140008",
    "parentName": "해파 VI",
+   "source": "doc",
    "members": [
     {
      "skillId": "15140010",

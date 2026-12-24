@@ -100,7 +100,8 @@ export function dummySkills(rows: RawSkill[], help: Map<string, RawHelp>): strin
 
 /** variant: 부모와 이름이 같은 변형(설명이 다 차 있고 텍스트가 조금 다르다: 소드 오브 버닝 소울 고정 상태). 이름이 같아도 사본이 아니라 부속 */
 export type PartMember = { skillId: string; skillName: string; show: boolean; note?: string; variant?: boolean };
-export type SixthPart = { parent: string; parentName: string; promoted?: boolean; members: PartMember[] };
+/** source doc: 문서(mastery-core.md)가 정한 부속(DB seed 대상). 없으면 원본에서 추론한 부속 */
+export type SixthPart = { parent: string; parentName: string; promoted?: boolean; source?: 'doc'; members: PartMember[] };
 
 /** 6차 직업 jobID에서 스킬 코어가 시작하는 skillID */
 export const sixthSkillCoreStart = (jobId: string) => Number(jobId + '1500');

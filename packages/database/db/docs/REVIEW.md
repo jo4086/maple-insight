@@ -314,3 +314,11 @@
 - repository `admin/skill-memo.repo.ts`: `listSkillMemos`, `saveSkillMemo`(앞뒤 공백 제거, 200자 제한, 비우면 행 삭제).
 - 검증: 단위 2개. 임시 DB에 `migrate deploy`, `migrate diff`는 기존 `game_data_versions.updated_at` 차이만.
 - 개발 DB: 사용자 승인으로 `migrate deploy`(미적용은 이 migration 하나), `migrate status` 최신, 메모 목록 조회 0건 확인.
+
+## REQ004 스킬 결합 DB 1단계 (2026-12-24)
+
+- 개정안([skill-bonds.md](REQUESTS/REQ004/skill-bonds.md) 「개정안」)으로 모델 5개: `skill_bonds`(kind · title · icon_skill_ids · since/until), `skill_bond_members`, `skill_parts`, `job_fifth_skill_cores`, `skill_bond_revisions`. migration `20261224000000_add_skill_bonds`(additive, 손으로 쓴 SQL).
+- repository `admin/skill-bond.repo.ts`: `validateSkillBondSeed`(열거값 · skillID · 버전 형식 · since < until · 중복), `listSkillBonds({ version })`(구간 필터), `seedSkillBonds(input, { update })`(한 transaction, 같으면 unchanged · 다르면 update일 때만 고침, 입력에 없는 행은 지우지 않음, 넣거나 고친 행마다 revision `seed`).
+- seed 입력 `data-admin/src/seed-skill-bonds-input.ts`: 생성 JSON(1.2.419 · 1.2.421 · 1.2.422)을 연속 구간으로 묶는다. 결합 500(버전 구간 key `@1.2.422` 5개, 메카닉 리마스터), 문서 부속 23, 5차 스킬 코어 194(비숍 엔젤 오브 제미니 포함). 부속 · 5차 코어는 같은 key가 끊겼다 다시 나오면 오류(지금 입력은 없음).
+- 검증: db typecheck · lint · build, data-admin tsc, 단위 3개(검사 실패 · 멱등 · update · revision, 메카닉 구간 · 제미니), `git diff --check`.
+- 미검증: 임시 DB `migrate deploy`와 seed. 개발 DB 적용과 함께 사용자 승인 후 진행.
