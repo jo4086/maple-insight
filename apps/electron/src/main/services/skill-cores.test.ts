@@ -60,9 +60,10 @@ it('splits 5th-job cores by the skillID digit after the jobID and keeps the file
   expect(branch.rows.map((r) => r.group)).toEqual(['전사', '전사'])
 })
 
-it('splits 6th-job cores into job, common, enhancement kinds and merged copies', () => {
-  const [job, common, enhance, merged] = classifyCores(skills, helps, jobs, 'sixth')
-  expect(job.rows.map((r) => [r.skillId, r.group])).toEqual([['1141000', '히어로']])
+it('splits 6th cores into common, enhancement kinds and merged copies (job cores live in the skill list)', () => {
+  const sections = classifyCores(skills, helps, jobs, 'sixth')
+  expect(sections.map((s) => s.id)).toEqual(['common', 'enhance', 'merged'])
+  const [common, enhance, merged] = sections
   expect(common.rows.map((r) => r.skillName)).toEqual(['솔 야누스'])
   expect(enhance.rows.map((r) => [r.skillName, r.group, r.source])).toEqual([
     ['소드 오브 버닝 소울 강화', '단순형', '전사'],

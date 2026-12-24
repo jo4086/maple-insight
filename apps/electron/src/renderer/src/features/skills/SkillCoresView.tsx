@@ -6,8 +6,6 @@ import { PageTabs, WorkspacePage } from '../../shared/ui/page'
 import { panelColumns, usePanelSplit } from '../../shared/ui/panel'
 import { useVirtualRows, VirtualPad } from '../../shared/ui/table'
 
-import { bondTitle, orderByBonds, useSkillBonds, type BondMark } from './bond-model'
-import { BondStripe } from './BondStripe'
 import { useSkillCompare } from './skill-compare'
 import { SkillInspectContext } from './skill-inspect'
 import { useSkillMemos, type Memos } from './skill-memos'
@@ -47,7 +45,6 @@ function useGroupStatus() {
 /** 표 한 행. 정보 보기·비교·검색이 바뀌어도 내용이 같은 행은 다시 그리지 않는다(1000행 이상). */
 const CoreTableRow = memo(function CoreTableRow({
   row: r,
-  bond,
   selected,
   status,
   memo,
@@ -55,7 +52,6 @@ const CoreTableRow = memo(function CoreTableRow({
   loaded
 }: {
   row: CoreRow
-  bond?: BondMark
   selected: boolean
   status?: string
   memo: string
@@ -64,10 +60,7 @@ const CoreTableRow = memo(function CoreTableRow({
 }): React.JSX.Element {
   return (
     <tr className={selected ? 'bg-app-accent-bg' : 'hover:bg-app-surface-hover'}>
-      <td className="relative font-mono" title={bond ? bondTitle(bond) : undefined}>
-        <BondStripe mark={bond} />
-        {r.skillId}
-      </td>
+      <td className="font-mono">{r.skillId}</td>
       <td className="font-semibold">{r.skillName || '(이름 없음)'}</td>
       <td>{r.jobId}</td>
       <td className="text-app-muted">{r.group}</td>
@@ -137,16 +130,10 @@ export function SkillCoresView({
   }, [current])
   // 검색은 입력보다 한 박자 늦게 걸러 입력창이 먼저 반응하게 한다.
   const q = useDeferredValue(query).trim().toLowerCase()
-  const bonds = useSkillBonds(version)
-  // 결합 띠: 5차는 강화 코어 탭, 6차는 직업별 6차 탭. 대표 아래 구성이 연달아 온다.
-  const bondTab = tier === 'fifth' ? 'enhance' : 'job'
-  const tierBonds = useMemo(
-    () => (current?.id === bondTab ? bonds.filter((b) => b.tier === tier) : []),
-    [bonds, current, bondTab, tier]
-  )
   const memoValues = memos.values
-  const { rows, marks } = useMemo(() => {
-    const filtered =
+  // 결합 · 부속은 스킬 목록에서 본다. 여기는 직업에 매이지 않은 코어 전체 표(2026-12-24).
+  const rows = useMemo(
+    () =>
       current?.rows.filter(
         (r) =>
           (!group || r.group === group) &&
@@ -154,9 +141,9 @@ export function SkillCoresView({
             [r.skillId, r.skillName, r.jobId, r.source ?? '', memoValues[r.skillId] ?? ''].some(
               (v) => v.toLowerCase().includes(q)
             ))
-      ) ?? []
-    return orderByBonds(filtered, (r) => r.skillId, tierBonds)
-  }, [current, group, q, memoValues, tierBonds])
+      ) ?? [],
+    [current, group, q, memoValues]
+  )
   // 1000행 넘는 표: 보이는 행만 그린다.
   const virtual = useVirtualRows(rows)
 
@@ -242,7 +229,6 @@ export function SkillCoresView({
                       <CoreTableRow
                         key={r.skillId}
                         row={r}
-                        bond={marks.get(r.skillId)}
                         selected={selection === r.skillId}
                         status={status[r.skillId]}
                         memo={memos.values[r.skillId] ?? ''}
