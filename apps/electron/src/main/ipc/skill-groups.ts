@@ -1,4 +1,4 @@
-import type { CoreTier } from '../../shared/skill-cores'
+import type { CoreAssignRequest, CoreTier } from '../../shared/skill-cores'
 import {
   type GroupAction,
   type SkillDetailRequest,
@@ -7,8 +7,8 @@ import {
   type GroupListOptions,
   type MemberInfo
 } from '../../shared/skill-groups'
-import { listSkillBonds } from '../services/skill-bonds'
-import { classifyCores, coreJobs, coreSource } from '../services/skill-cores'
+import { listSkillBondsWithDb } from '../services/skill-bonds'
+import { classifyCores, coreCandidates, coreJobs, coreSource } from '../services/skill-cores'
 import { candidates, detailSource, skillSource } from '../services/skill-groups'
 
 import type { MainIpcContext } from './register'
@@ -66,7 +66,13 @@ export function registerSkillGroupHandlers(
     Pick<typeof import('@maple/db/admin/skill-memo'), 'listSkillMemos' | 'saveSkillMemo'>
   > = () => import('@maple/db/admin/skill-memo'),
   cores = coreSource(),
-  jobClasses = async () => (await import('@maple/db/admin')).listJobClasses()
+  jobClasses = async () => (await import('@maple/db/admin')).listJobClasses(),
+  bondDb: () => Promise<
+    Pick<
+      typeof import('@maple/db/admin/skill-bond'),
+      'assignJobFifthSkillCore' | 'unassignJobFifthSkillCore'
+    >
+  > = () => import('@maple/db/admin/skill-bond')
 ) {
   const list = 'skill-groups:list',
     apply = 'skill-groups:apply'
@@ -178,9 +184,11 @@ export function registerSkillGroupHandlers(
       throw new Error('링크 스킬 DB에 접근하지 못했습니다. 연결과 테이블을 확인하세요.')
     }
   })
-  // 스킬 결합(DB 전: 추론 결과 JSON)
+  // 스킬 결합: DB(사람이 정한 것) + 생성 JSON(원본에서 다시 계산되는 것). DB를 못 읽으면 JSON만.
   context.ipcMain.handle('skill-bonds:list', (_, version: unknown) =>
-    listSkillBonds(typeof version === 'string' && /^\d+(\.\d+)+$/.test(version) ? version : '')
+    listSkillBondsWithDb(
+      typeof version === 'string' && /^\d+(\.\d+)+$/.test(version) ? version : ''
+    )
   )
   // skillID별 사용자 메모
   const memoList = 'skill-groups:memos',
@@ -219,5 +227,70 @@ export function registerSkillGroupHandlers(
       jobsLoaded: jobs.sixth.length > 0
     }
   })
-  return [list, apply, detail, links, memoList, memoSave, coreList]
+  // 코어 점검 > 미배정 후보와 직업 배정(DB job_fifth_skill_cores)
+  const coreCandidateList = 'skill-cores:candidates',
+    coreAssign = 'skill-cores:assign',
+    coreUnassign = 'skill-cores:unassign'
+  context.ipcMain.handle(coreCandidateList, async (_, version: unknown) => {
+    if (typeof version !== 'string' || !/^\d+(\.\d+)+$/.test(version))
+      throw new Error('잘못된 후보 요청입니다.')
+    let source
+    try {
+      source = await cores(context.resolveManagedDataRoot(), version, context.resolveVisibleVersion)
+    } catch {
+      throw new Error('선택한 버전의 스킬 원본(ms_skill, ms_skillH)을 읽을 수 없습니다.')
+    }
+    const bonds = await listSkillBondsWithDb(version)
+    const used = new Set(
+      Object.values(bonds.jobCores).flatMap((c) => [...c.fifthSkill, ...c.fifthCommon])
+    )
+    return {
+      candidates: coreCandidates(
+        source.skills,
+        used,
+        new Set([...(bonds.dummies ?? []), ...(bonds.retired ?? [])])
+      ),
+      origin: bonds.origin ?? 'json'
+    }
+  })
+  const assignInput = (value: unknown): CoreAssignRequest => {
+    const v = (value ?? {}) as Partial<CoreAssignRequest>
+    if (
+      typeof v.jobClassKey !== 'string' ||
+      !v.jobClassKey.trim() ||
+      typeof v.skillId !== 'string' ||
+      !/^\d+$/.test(v.skillId) ||
+      typeof v.skillName !== 'string'
+    )
+      throw new Error('잘못된 배정 요청입니다.')
+    return { jobClassKey: v.jobClassKey, skillId: v.skillId, skillName: v.skillName }
+  }
+  context.ipcMain.handle(coreAssign, async (_, value: unknown) => {
+    const input = assignInput(value)
+    try {
+      return await (await bondDb()).assignJobFifthSkillCore(input)
+    } catch {
+      throw new Error('스킬 결합 DB에 접근하지 못했습니다. 연결과 테이블을 확인하세요.')
+    }
+  })
+  context.ipcMain.handle(coreUnassign, async (_, value: unknown) => {
+    const input = assignInput(value)
+    try {
+      return await (await bondDb()).unassignJobFifthSkillCore(input)
+    } catch {
+      throw new Error('스킬 결합 DB에 접근하지 못했습니다. 연결과 테이블을 확인하세요.')
+    }
+  })
+  return [
+    list,
+    apply,
+    detail,
+    links,
+    memoList,
+    memoSave,
+    coreList,
+    coreCandidateList,
+    coreAssign,
+    coreUnassign
+  ]
 }

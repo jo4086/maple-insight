@@ -38,8 +38,7 @@ it('places groups, cores, links and common skills after the skill list', () => {
   expect(item && 'children' in item && item.children.map((i) => i.id)).toEqual([
     'skill-list',
     'skill-groups',
-    'skill-fifth',
-    'skill-sixth',
+    'skill-cores',
     'skill-links',
     'skill-common',
     'skill-editor'

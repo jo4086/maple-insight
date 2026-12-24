@@ -198,3 +198,25 @@ export function coreJobs(
   }
   return result
 }
+
+/**
+ * 미배정 후보(코어 점검): 직업군 코어 jobID(40001~40005)의 보이는 스킬 중 어느 직업의 5차 스킬 코어 · 공용에도 없고
+ * 더미도 아닌 것. 이름이 같은 행은 첫 행만. 새 직업 · 리마스터 때 직접 입력하지 않고 여기서 골라 배정한다.
+ */
+export function coreCandidates(skills: Row[], used: Set<string>, dummies: Set<string>) {
+  const usedNames = new Set(
+    skills.filter((r) => used.has(String(r.skillID))).map((r) => (r.skillName ?? '').trim())
+  )
+  const seen = new Set<string>()
+  const out: { skillId: string; skillName: string; jobId: string; branch: string }[] = []
+  for (const r of skills) {
+    const jobId = String(r.jobID)
+    const skillId = String(r.skillID)
+    const name = (r.skillName ?? '').trim()
+    if (!BRANCH_JOB[jobId] || String(r.invisible) === 'True' || !name) continue
+    if (used.has(skillId) || usedNames.has(name) || dummies.has(skillId) || seen.has(name)) continue
+    seen.add(name)
+    out.push({ skillId, skillName: name, jobId, branch: BRANCH_JOB[jobId] })
+  }
+  return out
+}

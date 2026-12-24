@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router'
 
-import type { CoreTier } from '../../../shared/skill-cores'
 import { useWorkspace } from '../app/WorkspaceContext'
 import { CompareView } from '../features/compare/CompareView'
 import { VersionPreviewView } from '../features/compare/VersionPreviewView'
@@ -103,15 +102,9 @@ export function SkillGroupsPage(): React.JSX.Element {
   return <SkillGroupsView key={version.currentVersion} version={version.currentVersion} />
 }
 
-export function SkillCoresPage({ tier }: { tier: CoreTier }): React.JSX.Element {
+export function SkillCoresPage(): React.JSX.Element {
   const { version } = useWorkspace()
-  return (
-    <SkillCoresView
-      key={tier + version.currentVersion}
-      version={version.currentVersion}
-      tier={tier}
-    />
-  )
+  return <SkillCoresView key={version.currentVersion} version={version.currentVersion} />
 }
 
 export function SkillLinksPage(): React.JSX.Element {

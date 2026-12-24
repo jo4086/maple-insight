@@ -4,17 +4,25 @@ import { useSearchParams } from 'react-router'
 import type { CoreList, CoreRow, CoreTier } from '../../../../shared/skill-cores'
 import { PageTabs, WorkspacePage } from '../../shared/ui/page'
 import { panelColumns, usePanelSplit } from '../../shared/ui/panel'
+import { Select } from '../../shared/ui/select'
 import { useVirtualRows, VirtualPad } from '../../shared/ui/table'
 
+import { CoreCandidates } from './CoreCandidates'
 import { useSkillCompare } from './skill-compare'
 import { SkillInspectContext } from './skill-inspect'
 import { useSkillMemos, type Memos } from './skill-memos'
 import { InspectButtons } from './SkillCompareArea'
+import { SkillIcon } from './SkillIcon'
 import { SkillInspectPanels } from './SkillInspectPanels'
 import { SkillMemoInput } from './SkillMemoInput'
 import type { SkillSourceSection as Section } from './source/skill-markup'
+import { useSkillIcons } from './use-skill-icons'
 
-const TITLE: Record<CoreTier, string> = { fifth: '5차 스킬', sixth: '6차 스킬' }
+const TIERS: [CoreTier, string][] = [
+  ['fifth', '5차'],
+  ['sixth', '6차']
+]
+const CANDIDATES = 'candidates'
 
 /** skillID → 스킬 묶음 화면에서의 상태(제외 사유, 묶음 이름, 단독). 바꾸는 버튼은 없다. */
 function useGroupStatus() {
@@ -45,6 +53,7 @@ function useGroupStatus() {
 /** 표 한 행. 정보 보기·비교·검색이 바뀌어도 내용이 같은 행은 다시 그리지 않는다(1000행 이상). */
 const CoreTableRow = memo(function CoreTableRow({
   row: r,
+  icon,
   selected,
   status,
   memo,
@@ -52,6 +61,7 @@ const CoreTableRow = memo(function CoreTableRow({
   loaded
 }: {
   row: CoreRow
+  icon: string | null
   selected: boolean
   status?: string
   memo: string
@@ -60,6 +70,9 @@ const CoreTableRow = memo(function CoreTableRow({
 }): React.JSX.Element {
   return (
     <tr className={selected ? 'bg-app-accent-bg' : 'hover:bg-app-surface-hover'}>
+      <td>
+        <SkillIcon src={icon} />
+      </td>
       <td className="font-mono">{r.skillId}</td>
       <td className="font-semibold">{r.skillName || '(이름 없음)'}</td>
       <td>{r.jobId}</td>
@@ -84,16 +97,12 @@ const CoreTableRow = memo(function CoreTableRow({
 })
 
 /**
- * 스킬 데이터 > 5차·6차 스킬. 코어 스킬을 jobID 규칙으로 나눠 보여 준다(조회·정보 보기·비교 보기·메모).
- * 분류는 버전 원본에서 매번 계산하고 DB에 저장하지 않는다.
+ * 스킬 데이터 > 코어 점검(5차 · 6차 스킬 페이지를 합침, 2026-12-24).
+ * - 미배정 후보: 직업군 코어 중 직업에 배정 안 된 스킬을 골라 직업에 추가(DB).
+ * - 5차 · 6차 코어 전체 표: 직업에 매이지 않은 코어를 jobID 규칙으로 나눠 보여 준다(조회 · 정보 보기 · 비교 · 메모).
+ *   직업별 코어 · 결합 · 부속은 스킬 목록에서 본다. 분류는 버전 원본에서 매번 계산한다.
  */
-export function SkillCoresView({
-  version,
-  tier
-}: {
-  version: string
-  tier: CoreTier
-}): React.JSX.Element {
+export function SkillCoresView({ version }: { version: string }): React.JSX.Element {
   const [data, setData] = useState<CoreList>()
   const [error, setError] = useState('')
   const [params, setParams] = useSearchParams()
@@ -112,17 +121,30 @@ export function SkillCoresView({
   useEffect(() => {
     if (!version) return
     let active = true
-    window.api.listSkillCores(version, tier).then(
-      (result) => active && setData(result),
+    Promise.all(TIERS.map(([tier]) => window.api.listSkillCores(version, tier))).then(
+      (lists) =>
+        active &&
+        setData({
+          // 5차 · 6차 구분을 한 줄 탭으로: id에 차수를 붙인다(fifth-enhance).
+          sections: lists.flatMap((list, i) =>
+            list.sections.map((s) => ({
+              ...s,
+              id: TIERS[i][0] + '-' + s.id,
+              label: TIERS[i][1] + ' ' + s.label
+            }))
+          ),
+          jobsLoaded: lists.every((list) => list.jobsLoaded)
+        }),
       (e: unknown) => active && setError(e instanceof Error ? e.message : String(e))
     )
     return () => {
       active = false
     }
-  }, [version, tier])
+  }, [version])
 
   const sections = data?.sections ?? []
-  const current = sections.find((s) => s.id === params.get('section')) ?? sections[0]
+  const section = params.get('section') ?? CANDIDATES
+  const current = sections.find((s) => s.id === section)
   const groups = useMemo(() => {
     const counts = new Map<string, number>()
     for (const r of current?.rows ?? []) counts.set(r.group, (counts.get(r.group) ?? 0) + 1)
@@ -146,9 +168,13 @@ export function SkillCoresView({
   )
   // 1000행 넘는 표: 보이는 행만 그린다.
   const virtual = useVirtualRows(rows)
+  const icons = useSkillIcons(
+    version,
+    virtual.items.map((r) => ({ jobId: r.jobId, skillId: r.skillId }))
+  )
 
   function tab(id: string) {
-    setParams(id === sections[0]?.id ? {} : { section: id })
+    setParams(id === CANDIDATES ? {} : { section: id })
     setGroup('')
     setQuery('')
   }
@@ -156,12 +182,15 @@ export function SkillCoresView({
   return (
     <SkillInspectContext.Provider value={inspectValue}>
       <WorkspacePage
-        title={TITLE[tier]}
+        title="코어 점검"
         tabs={
           <PageTabs
-            name={TITLE[tier] + ' 구분'}
-            tabs={sections.map((s) => ({ id: s.id, label: s.label + ' ' + s.rows.length }))}
-            active={current?.id}
+            name="코어 점검 구분"
+            tabs={[
+              { id: CANDIDATES, label: '미배정 후보' },
+              ...sections.map((s) => ({ id: s.id, label: s.label + ' ' + s.rows.length }))
+            ]}
+            active={current?.id ?? CANDIDATES}
             onSelect={tab}
           />
         }
@@ -174,6 +203,7 @@ export function SkillCoresView({
             직업 DB를 읽지 못해 직업 이름과 6차 jobID 없이 분류했습니다.
           </p>
         )}
+        {!current && <CoreCandidates version={version} />}
         {current && (
           <>
             <div className="toolbar">
@@ -184,19 +214,15 @@ export function SkillCoresView({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
-              <select
+              <Select
                 aria-label="세부 구분"
-                className="field-input"
                 value={group}
-                onChange={(e) => setGroup(e.target.value)}
-              >
-                <option value="">전체 {current.rows.length}</option>
-                {groups.map(([g, n]) => (
-                  <option key={g} value={g}>
-                    {g} {n}
-                  </option>
-                ))}
-              </select>
+                onChange={setGroup}
+                options={[
+                  { value: '', label: `전체 ${current.rows.length}` },
+                  ...groups.map(([g, n]) => ({ value: g, label: `${g} ${n}` }))
+                ]}
+              />
               <span className="text-app-muted">{rows.length}개</span>
             </div>
             <div
@@ -209,14 +235,15 @@ export function SkillCoresView({
               }}
             >
               <div ref={virtual.scrollRef} className="overflow-auto [scrollbar-gutter:stable]">
-                <table className="data-table min-w-[1392px]">
+                <table className="data-table min-w-[1448px]">
                   <thead>
                     <tr>
+                      <th className="w-16 text-center whitespace-nowrap">아이콘</th>
                       <th className="w-28">skillID</th>
                       <th className="w-60">스킬 이름</th>
                       <th className="w-20">jobID</th>
                       <th className="w-28">세부 구분</th>
-                      <th className="w-40">{current.id === 'enhance' ? '대상 직업' : ''}</th>
+                      <th className="w-40">{current.id === 'fifth-enhance' ? '대상 직업' : ''}</th>
                       <th className="w-20">invisible</th>
                       <th className="w-40">상태</th>
                       <th className="w-40">메모</th>
@@ -224,11 +251,12 @@ export function SkillCoresView({
                     </tr>
                   </thead>
                   <tbody>
-                    <VirtualPad height={virtual.padTop} colSpan={9} />
+                    <VirtualPad height={virtual.padTop} colSpan={10} />
                     {virtual.items.map((r) => (
                       <CoreTableRow
                         key={r.skillId}
                         row={r}
+                        icon={icons[r.skillId] ?? null}
                         selected={selection === r.skillId}
                         status={status[r.skillId]}
                         memo={memos.values[r.skillId] ?? ''}
@@ -236,7 +264,7 @@ export function SkillCoresView({
                         loaded={memos.loaded}
                       />
                     ))}
-                    <VirtualPad height={virtual.padBottom} colSpan={9} />
+                    <VirtualPad height={virtual.padBottom} colSpan={10} />
                   </tbody>
                 </table>
                 {!rows.length && (

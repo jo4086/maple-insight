@@ -33,8 +33,10 @@ const routes: RouteObject[] = [
       { path: 'class/edit/:jobId', element: <JobEditPage /> },
       { path: 'skill', element: <SkillListPage /> },
       { path: 'skill-groups', element: <SkillGroupsPage /> },
-      { path: 'skill/fifth', element: <SkillCoresPage tier="fifth" /> },
-      { path: 'skill/sixth', element: <SkillCoresPage tier="sixth" /> },
+      { path: 'skill/cores', element: <SkillCoresPage /> },
+      // 5차 · 6차 스킬은 코어 점검 한 페이지로 합쳤다(2026-12-24).
+      { path: 'skill/fifth', element: <Navigate replace to="/skill/cores" /> },
+      { path: 'skill/sixth', element: <Navigate replace to="/skill/cores" /> },
       { path: 'skill/links', element: <SkillLinksPage /> },
       { path: 'skill/common', element: <SkillCommonPage /> },
       { path: 'skill/editor', element: null },
