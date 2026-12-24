@@ -18,6 +18,11 @@ export type SkillLinkedGroups = {
     source: string;
     skills: readonly string[];
   }[];
+  /** 그 버전부터 바뀐 skills(메카닉 1.2.422 리마스터). 이 버전 이하에서 가장 늦은 것을 쓴다. */
+  since?: readonly {
+    version: string;
+    skills: readonly string[];
+  }[];
 };
 
 type LinkedGroup<TSource extends string> = {

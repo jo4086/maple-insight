@@ -2,7 +2,8 @@
  * 결합(5차 강화 코어·6차 마스터리 코어) 추론 — 분석용, DB에 쓰지 않는다.
  * 근거: 사용자 정리 문서 packages/game-data/skill/src/fifth/md/enhancement-core.md(2026-12-22, 직업마다 코어 6개)
  *       + 1.2.422 ms_skill.json + 직업 DB(읽기).
- * 실행(파이프라인): `pnpm --filter @maple/data-admin run infer:skill-bonds [-- --version 1.2.422 --out <JSON> --report <MD>]`
+ * 실행(파이프라인): `pnpm --filter @maple/data-admin run infer:skill-bonds`(1.2.419 · 1.2.421 · 1.2.422 모두, 보고서는 1.2.422)
+ *   한 버전만: `pnpm --filter @maple/data-admin exec tsx src/infer-skill-bonds.ts --version 1.2.422 [--out <JSON> --report <MD> --no-report]`
  *   1) 원본 신호 모으기(skill-signals.ts: invisible·설명·레벨 설명·아이콘) 2) 5차 강화 코어·6차 결합 3) 직업별 코어 목록
  *   4) 6차 스킬 코어 부속 5) 결합 JSON(Electron 임시 데이터)과 검증 보고서(apps/electron/docs/REQUESTS/skill-bonds-report.md) 쓰기
  *   문제가 있으면 종료 코드 1(--allow-problems로 무시).
@@ -14,19 +15,40 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { fifthAdventurerClassGroupSkillMap, fifthClassGroupSkillMap, fifthClassSkillCoreMap, fifthCommonSkills, fifthLineageBlessingSkillMap, fifthLineageCommonSkillMap } from '@maple/data-skill/fifth';
+import {
+  fifthAdventurerClassGroupSkillMap,
+  fifthClassGroupSkillMap,
+  fifthClassSkillCoreMap,
+  fifthCommonSkills,
+  fifthLineageBlessingSkillMap,
+  fifthLineageCommonSkillMap,
+} from '@maple/data-skill/fifth';
 import { listJobClasses } from '@maple/db/admin';
 
-import { type MasteryResult, parseMasteryDoc, resolveMastery } from './mastery-doc';
-import { inferParts, inferSixthParts, loadSkillSignals, type SixthPart, type SkillSignal, sixthSkillCoreStart } from './skill-signals';
+import {
+  iconOrder,
+  type MasteryResult,
+  parseMasteryDoc,
+  parseMasteryIcons,
+  parseSkillCoreGroups,
+  resolveMastery,
+  sameSkillName,
+  sectionApplies,
+  compareVersion,
+} from './mastery-doc';
+import { inferParts, inferSixthParts, isDerivedAttack, loadSkillSignals, sameNameVariants, type SixthPart, type SkillSignal, sixthSkillCoreStart } from './skill-signals';
 
-const arg = (name: string) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : undefined; };
+const arg = (name: string) => {
+  const i = process.argv.indexOf('--' + name);
+  return i > 0 ? process.argv[i + 1] : undefined;
+};
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const VERSION = arg('version') ?? '1.2.422';
 const dataRoot = join(repo, 'data/production', VERSION, 'json');
 /** 아이콘 추출본: 이 버전에 없으면 앞 버전(추출이 일부만 된 버전이 있다) */
 const ICON_VERSIONS = [VERSION, '1.2.421', '1.2.419'];
-const output = resolve(arg('out') ?? join(repo, 'apps/electron/src/main/services/skill-bonds/inferred-bonds.json'));
+// 버전마다 결합이 다를 수 있다(메카닉 1.2.422 리마스터): 버전별 JSON. 앱은 고른 버전(없으면 가까운 버전)을 읽는다.
+const output = resolve(arg('out') ?? join(repo, 'apps/electron/src/main/services/skill-bonds/versions', VERSION + '.json'));
 const reportPath = process.argv.includes('--no-report') ? undefined : resolve(arg('report') ?? join(repo, 'apps/electron/docs/REQUESTS/skill-bonds-report.md'));
 const uncertain: string[] = [];
 
@@ -34,7 +56,16 @@ type Row = { skillID: string; jobID: string; skillName: string; invisible: strin
 type Enh = Row & { pos: number };
 type Job = { key: string; displayName: string; affiliationKey: string | null; classGroupKeys: string[]; advancements: { jobId: string; stage: unknown }[] };
 type Member = { skillId: string; skillName: string; jobId: string };
-type Bond = { key: string; tier: 'fifth' | 'sixth'; job: string; jobName: string; status: 'inferred' | 'rep_pending' | 'confirmed'; core?: string; members: Member[] };
+type Bond = {
+  key: string;
+  tier: 'fifth' | 'sixth';
+  job: string;
+  jobName: string;
+  status: 'inferred' | 'rep_pending' | 'confirmed';
+  core?: string;
+  icons?: string[];
+  members: Member[];
+};
 
 const skills: Row[] = JSON.parse(readFileSync(join(dataRoot, 'ms_skill.json'), 'utf8'));
 const md = readFileSync(join(repo, 'packages/game-data/skill/src/fifth/md/enhancement-core.md'), 'utf8');
@@ -46,10 +77,14 @@ const clean = (s: string) => s.replace(/\[\d+\]/g, '').trim();
 type Core = { core: string; skills: string[] };
 const doc: { name: string; cores: Core[]; skip?: boolean }[] = [];
 for (const line of md.split('\n')) {
-  // 「리마스터 이전」 같은 지난 버전 절은 건너뛴다(다음 ## 까지 버리는 자리).
-  if (line.startsWith('## ')) doc.push({ name: line.slice(3).trim(), cores: [], ...(/이전/.test(line) ? { skip: true } : {}) });
+  // 버전이 붙은 절은 그 버전에만 쓴다(「(1.2.422 리마스터 이전)」은 1.2.422 미만, mastery-doc.ts sectionApplies). 안 쓰는 절은 다음 ## 까지 버린다.
+  if (line.startsWith('## ')) doc.push({ name: line.slice(3).trim(), cores: [], ...(!sectionApplies(line.slice(3), VERSION) ? { skip: true } : {}) });
   else if (line.startsWith('|') && doc.length && !/^\|\s*:?-/.test(line)) {
-    const c = line.trim().replace(/^\||\|$/g, '').split('|').map(clean);
+    const c = line
+      .trim()
+      .replace(/^\||\|$/g, '')
+      .split('|')
+      .map(clean);
     if (c[0] === '코어') continue;
     const job = doc[doc.length - 1];
     const core = job.cores.find((x) => x.core === c[0]) ?? (job.cores.push({ core: c[0], skills: [] }), job.cores[job.cores.length - 1]);
@@ -107,8 +142,7 @@ for (const d of doc.filter((x) => !x.skip)) {
   const cores = d.cores.map((c) => {
     let ts = [...new Set([...targets(c.core), ...c.skills.flatMap((s) => s.split('/').map(norm))])];
     // 「탤런트 오브 팬텀 시프 I~IV」 → I·II·III·IV
-    if (ts.some((t) => t.includes('탤런트')))
-      ts = [...ts.filter((t) => !t.includes('탤런트')), ...['I', 'II', 'III', 'IV'].map((x) => norm('탤런트 오브 팬텀시프 ' + x))];
+    if (ts.some((t) => t.includes('탤런트'))) ts = [...ts.filter((t) => !t.includes('탤런트')), ...['I', 'II', 'III', 'IV'].map((x) => norm('탤런트 오브 팬텀시프 ' + x))];
     const named = new Set(targets(c.core));
     const found = ts.filter((t) => {
       const cands = find(t);
@@ -148,9 +182,7 @@ reqs.forEach((r, i) => {
   if (dist(x.pos, r.seg) > 3) problems.push(`${r.job.displayName} 「${r.core}」: ${r.target} → ${x.skillID} 직업 구간 밖`);
 });
 
-const fifthOf = (job: Job, core: string) => [
-  ...new Map(reqs.flatMap((r, i) => (r.job === job && r.core === core ? [got.get(i)!] : [])).map((x) => [x.skillID, x])).values(),
-];
+const fifthOf = (job: Job, core: string) => [...new Map(reqs.flatMap((r, i) => (r.job === job && r.core === core ? [got.get(i)!] : [])).map((x) => [x.skillID, x])).values()];
 const member = (r: Row): Member => ({ skillId: String(r.skillID), skillName: r.skillName.trim(), jobId: String(r.jobID) });
 const bonds: Bond[] = [];
 // 직업마다 5차 강화 코어 6개(원본 강화 skillID, 코어 이름 순). 스킬 목록 5차에 보인다.
@@ -166,7 +198,8 @@ for (const { job, cores } of plan) {
     const fifth = fifthOf(job, core).sort((a, b) => at(a) - at(b));
     fifthCores.push({ job: job.key, core, skillIds: fifth.map((x) => String(x.skillID)) });
     // 구성이 하나인 코어도 결합으로 둔다(띠 하나, 사용자 결정 2026-12-23).
-    if (fifth.length >= 1) bonds.push({ key: `fifth:${job.key}:${fifth[0].skillID}`, tier: 'fifth', job: job.key, jobName: job.displayName, status: 'inferred', core, members: fifth.map(member) });
+    if (fifth.length >= 1)
+      bonds.push({ key: `fifth:${job.key}:${fifth[0].skillID}`, tier: 'fifth', job: job.key, jobName: job.displayName, status: 'inferred', core, members: fifth.map(member) });
     // 6차: 대상 이름 + ' VI'. 5차 강화가 하나뿐인데 대상이 여럿이면(「A/B 강화」 한 스킬) 대표 미정.
     if (!sixthJob) continue;
     // 대상 이름: 원본 5차 강화 이름(게임 표기) 다음에 문서 이름. 코어 이름 순서대로.
@@ -174,7 +207,15 @@ for (const { job, cores } of plan) {
     const order = names.sort((a, b) => (nc.includes(a) ? nc.indexOf(a) : 999) - (nc.includes(b) ? nc.indexOf(b) : 999));
     const vi = [...new Map(order.flatMap((t) => (pick(t + 'VI') ? [pick(t + 'VI')!] : [])).map((r) => [r.skillID, r])).values()];
     if (vi.length > 1)
-      bonds.push({ key: `sixth:${job.key}:${vi[0].skillID}`, tier: 'sixth', job: job.key, jobName: job.displayName, status: fifth.length > 1 ? 'inferred' : 'rep_pending', core, members: vi.map(member) });
+      bonds.push({
+        key: `sixth:${job.key}:${vi[0].skillID}`,
+        tier: 'sixth',
+        job: job.key,
+        jobName: job.displayName,
+        status: fifth.length > 1 ? 'inferred' : 'rep_pending',
+        core,
+        members: vi.map(member),
+      });
   }
 }
 
@@ -191,17 +232,60 @@ for (const job of jobs) {
     if (!found.length) problems.push(`${job.displayName} ${what}: ${name} 없음`);
     list.push(...found);
   };
-  const map = (fifthClassSkillCoreMap as Record<string, { skills: readonly string[]; internalSkills?: readonly string[]; linkedGroups?: readonly { linkedSkills: readonly string[] }[] }>)[job.key];
+  const map0 = (
+    fifthClassSkillCoreMap as Record<
+      string,
+      {
+        skills: readonly string[];
+        internalSkills?: readonly string[];
+        linkedGroups?: readonly { source: string; linkedSkills: readonly string[] }[];
+        since?: readonly { version: string; skills: readonly string[] }[];
+      }
+    >
+  )[job.key];
+  // 버전마다 바뀐 목록(since: 메카닉 1.2.422 리마스터): 이 버전 이하에서 가장 늦은 것을 쓴다.
+  const versioned = map0?.since
+    ?.filter((x) => compareVersion(x.version, VERSION) <= 0)
+    .sort((a, b) => compareVersion(a.version, b.version))
+    .pop();
+  const map = map0 && versioned ? { ...map0, skills: versioned.skills } : map0;
   if (!map) problems.push(`${job.displayName}: fifth/skill-core.ts에 직업 없음`);
   else {
     const names = [...new Set([...map.skills, ...(map.linkedGroups ?? []).flatMap((g) => g.linkedSkills)])];
     for (const n of names) need(lists.fifthSkill, CORE5, n, '5차 스킬 코어');
+    // 함께 배우는 스킬 묶음(linkedGroups: 일리움 크리스탈 이그니션 ← 리액션:스펙트럼): 목록에서 한 묶음으로 접는다. 대표는 source.
+    for (const group of map.linkedGroups ?? []) {
+      const found = [group.source, ...group.linkedSkills]
+        .map((n) => skills.filter((r) => CORE5.test(String(r.jobID)) && r.skillName.trim() === n))
+        .filter((rows) => rows.length)
+        .map((rows) => rows.find((r) => r.invisible !== 'True') ?? rows[0]);
+      if (found.length > 1)
+        bonds.push({
+          key: `fifth-core:${job.key}:${found[0].skillID}`,
+          tier: 'fifth',
+          job: job.key,
+          jobName: job.displayName,
+          status: 'confirmed',
+          core: '스킬 코어 · ' + found.map((r) => r.skillName.trim()).join('/'),
+          members: found.map((r) => ({ skillId: String(r.skillID), skillName: r.skillName.trim(), jobId: String(r.jobID) })),
+        });
+    }
     // 내부 스킬(예: 소드 오브 버닝 소울 - 고정)은 원본 이름이 달라 있으면 넣고 없으면 넘어간다.
     for (const n of map.internalSkills ?? []) lists.fifthSkill.push(...ids(CORE5, n));
     // 6차 강화: 「A/B 강화」의 대상 중 하나가 5차 스킬 코어 이름(앞 [발현]·[처형] 표시는 뗀다).
     const bare = (n: string) => n.replace(/^\[[^\]]+\]\s*/, '').trim();
     for (const n of map.skills) {
-      const found = skills.filter((r) => String(r.jobID) === '50000' && / 강화$/.test(r.skillName.trim()) && r.skillName.trim().replace(/ 강화$/, '').split('/').map(bare).includes(bare(n)));
+      const found = skills.filter(
+        (r) =>
+          String(r.jobID) === '50000' &&
+          / 강화$/.test(r.skillName.trim()) &&
+          r.skillName
+            .trim()
+            .replace(/ 강화$/, '')
+            .split('/')
+            .map(bare)
+            .includes(bare(n)),
+      );
       if (!found.length) problems.push(`${job.displayName} 6차 강화 코어: ${n} 강화 없음`);
       lists.sixthEnhance.push(...found.map((r) => String(r.skillID)));
     }
@@ -211,7 +295,10 @@ for (const job of jobs) {
     ...fifthCommonSkills,
     ...((fifthLineageBlessingSkillMap as Record<string, readonly string[]>)[lineage] ?? []),
     ...((fifthLineageCommonSkillMap as Record<string, readonly string[]>)[lineage] ?? []),
-    ...job.classGroupKeys.flatMap((k) => [...(lineage === 'adventurer' ? ((fifthAdventurerClassGroupSkillMap as Record<string, readonly string[]>)[k] ?? []) : []), ...((fifthClassGroupSkillMap as Record<string, readonly string[]>)[k] ?? [])]),
+    ...job.classGroupKeys.flatMap((k) => [
+      ...(lineage === 'adventurer' ? ((fifthAdventurerClassGroupSkillMap as Record<string, readonly string[]>)[k] ?? []) : []),
+      ...((fifthClassGroupSkillMap as Record<string, readonly string[]>)[k] ?? []),
+    ]),
   ];
   if (!(lineage in fifthLineageBlessingSkillMap)) problems.push(`${job.displayName}: 소속군 ${lineage}의 5차 축복 없음`);
   for (const n of new Set(common)) need(lists.fifthCommon, CORE5, n, '5차 공용');
@@ -222,9 +309,16 @@ for (const job of jobs) {
 }
 
 // ── 6차 마스터리 코어: 사용자 문서 sixth/md/mastery-core.md(mastery-doc.ts). 직업마다 정확히 4개.
-const { signals } = loadSkillSignals(dataRoot, ICON_VERSIONS.map((v) => join(repo, 'tools/maple-skill-extractor/output/skills', v)));
-const signalList = [...signals.values()];
-const masteryDoc = parseMasteryDoc(readFileSync(join(repo, 'packages/game-data/skill/src/sixth/md/mastery-core.md'), 'utf8'));
+const { signals } = loadSkillSignals(
+  dataRoot,
+  ICON_VERSIONS.map((v) => join(repo, 'tools/maple-skill-extractor/output/skills', v)),
+);
+// 더미(설명이 빈 같은 이름 행)는 결합 · 부속 후보에서 뺀다(쉐도우 배트 VI 14141006 · 14141007).
+const signalList = [...signals.values()].filter((x) => !x.dummy);
+const dummies = [...signals.values()].filter((x) => x.dummy).map((x) => x.skillId);
+const masteryDoc = parseMasteryDoc(readFileSync(join(repo, 'packages/game-data/skill/src/sixth/md/mastery-core.md'), 'utf8'), VERSION);
+const skillCoreGroups = parseSkillCoreGroups(readFileSync(join(repo, 'packages/game-data/skill/src/sixth/md/skill-core.md'), 'utf8'));
+const masteryIcons = parseMasteryIcons(readFileSync(join(repo, 'packages/game-data/skill/src/sixth/md/mastery-icon.md'), 'utf8'));
 const mastery = new Map<string, MasteryResult>();
 const masteryPending: string[] = [];
 for (const job of jobs) {
@@ -254,7 +348,24 @@ for (const job of jobs) {
   const m = mastery.get(job.key);
   const extras = m?.skillCoreExtras ?? [];
   const { parents, parts } = inferSixthParts(signalList, sixthJob, extras);
-  if (parents.length !== 3) problems.push(`${job.displayName} 6차 스킬 코어: ${parents.length}개(${parents.map((p) => p.name).join(', ')})`);
+  // 스킬 코어 묶음(skill-core.md): 묶인 스킬은 한 묶음으로 센다. 직업마다 묶음 3개.
+  const groups = ([...skillCoreGroups].find(([name]) => jobOf(name)?.key === job.key)?.[1] ?? []).map((names) => names.map((n) => parents.find((p) => sameSkillName(p.name, n))));
+  for (const [i, group] of groups.entries()) {
+    const found = group.filter((x): x is SkillSignal => !!x);
+    if (found.length !== group.length) problems.push(`${job.displayName} 스킬 코어 묶음 ${i + 1}: 스킬 코어에 없는 이름이 있다`);
+    if (found.length > 1)
+      bonds.push({
+        key: `sixth:${job.key}:${found[0].skillId}`,
+        tier: 'sixth',
+        job: job.key,
+        jobName: job.displayName,
+        status: 'confirmed',
+        core: '스킬 코어 · ' + found.map((x) => x.name).join('/'),
+        members: found.map((x) => ({ skillId: x.skillId, skillName: x.name, jobId: sixthJob })),
+      });
+  }
+  const groupCount = parents.length - groups.reduce((n, g) => n + Math.max(0, g.filter(Boolean).length - 1), 0);
+  if (groupCount !== 3) problems.push(`${job.displayName} 6차 스킬 코어: 묶음 ${groupCount}개(${parents.map((p) => p.name).join(', ')})`);
   for (const p of parts) {
     sixthParts.push({ job: job.key, jobName: job.displayName, ...p });
     for (const x of p.members) if (x.note) uncertain.push(`${job.displayName} ${p.parentName} → ${x.skillId} ${x.skillName}: ${x.note}`);
@@ -265,29 +376,48 @@ for (const job of jobs) {
   const start = sixthSkillCoreStart(sixthJob);
   sixthTable.push({
     job: `${job.displayName} (${sixthJob})`,
-    rows: [...extras.map((signal) => ({ signal, role: role.get(signal.skillId) ?? '' })), ...signalList.filter((x) => x.jobId === sixthJob && Number(x.skillId) >= start).sort((x, y) => Number(x.skillId) - Number(y.skillId)).map((signal) => ({ signal, role: role.get(signal.skillId) ?? '' }))],
+    rows: [
+      ...extras.map((signal) => ({ signal, role: role.get(signal.skillId) ?? '' })),
+      ...signalList
+        .filter((x) => x.jobId === sixthJob && Number(x.skillId) >= start)
+        .sort((x, y) => Number(x.skillId) - Number(y.skillId))
+        .map((signal) => ({ signal, role: role.get(signal.skillId) ?? '' })),
+    ],
   });
 
   // 마스터리: 문서 결합(확정)이 이 직업의 자동 6차 결합(5차 강화 문서 기반)을 대신한다.
   if (!m) continue;
-  for (let i = bonds.length - 1; i >= 0; i--) if (bonds[i].tier === 'sixth' && bonds[i].job === job.key) bonds.splice(i, 1);
+  for (let i = bonds.length - 1; i >= 0; i--) if (bonds[i].tier === 'sixth' && bonds[i].job === job.key && !bonds[i].core?.startsWith('스킬 코어')) bonds.splice(i, 1);
   const taken = new Set<string>();
   for (const core of m.cores) {
     core.members.forEach((x) => taken.add(x.skillId));
     core.parts.forEach((x) => taken.add(x.part.skillId));
     if (core.members.length >= 1)
-      bonds.push({ key: `sixth:${job.key}:${core.members[0].skillId}`, tier: 'sixth', job: job.key, jobName: job.displayName, status: 'confirmed', core: '마스터리 · ' + core.title, members: core.members.map((x) => ({ skillId: x.skillId, skillName: x.name, jobId: sixthJob })) });
+      bonds.push({
+        key: `sixth:${job.key}:${core.members[0].skillId}`,
+        tier: 'sixth',
+        job: job.key,
+        jobName: job.displayName,
+        status: 'confirmed',
+        core: '마스터리 · ' + core.title,
+        icons: iconOrder(core, [...masteryIcons].find(([name]) => jobOf(name)?.key === job.key)?.[1]),
+        members: core.members.map((x) => ({ skillId: x.skillId, skillName: x.name, jobId: sixthJob })),
+      });
     const byParent = new Map<string, SkillSignal[]>();
     for (const { parent, part } of core.parts) byParent.set(parent.skillId, [...(byParent.get(parent.skillId) ?? []), part]);
     for (const [parent, list] of byParent) {
       const ps = signals.get(parent)!;
       sixthParts.push({ job: job.key, jobName: job.displayName, parent, parentName: ps.name, members: list.map((x) => ({ skillId: x.skillId, skillName: x.name, show: true })) });
     }
-    masteryTable.push(`| ${job.displayName} | ${core.title.replace(/\|/g, '\\|')} | ${core.members.map((x) => x.name).join(' · ')} | ${core.parts.map((x) => `${x.part.name}(← ${x.parent.name})`).join(' · ')} |`);
+    masteryTable.push(
+      `| ${job.displayName} | ${core.title.replace(/\|/g, '\\|')} | ${core.members.map((x) => x.name).join(' · ')} | ${core.parts.map((x) => `${x.part.name}(← ${x.parent.name})`).join(' · ')} |`,
+    );
   }
   if (extras.length) masteryTable.push(`| ${job.displayName} | (스킬 코어 예외) | ${extras.map((x) => `${x.name} ${x.skillId}`).join(' · ')} | |`);
   // 문서에 없는 조건부 부속(히어로 파이널 블레이드): 설명에 나오고 아이콘이 따로 있음
-  for (const p of inferParts(signalList, sixthJob, 'mastery').parts) {
+  // invisible 구성(제논 퍼지롭 매스커레이드 VI : 폭격)도 제 부속의 부모가 될 수 있다.
+  const hiddenMembers = m.cores.flatMap((c) => c.members.filter((x) => x.invisible));
+  for (const p of inferParts(signalList, sixthJob, 'mastery', hiddenMembers).parts) {
     const members = p.members.filter((x) => x.show && !taken.has(x.skillId));
     if (!members.length) continue;
     sixthParts.push({ job: job.key, jobName: job.displayName, ...p, members });
@@ -295,7 +425,51 @@ for (const job of jobs) {
   }
 }
 
-writeFileSync(output, JSON.stringify({ source: `infer-skill-bonds.ts ${VERSION} + fifth/md/enhancement-core.md + sixth/md/mastery-core.md, DB 전 임시`, bonds, fifthCores, jobCores, sixthParts, problems, uncertain }, null, 1) + '\n');
+// 같은 이름 변형(모든 차수): 6차 부속 추론이 이미 잡은 행은 빼고, 부모 아래 부속(variant)으로 둔다.
+{
+  const taken = new Set(sixthParts.flatMap((p) => [p.parent, ...p.members.map((m) => m.skillId)]));
+  const helpRows = new Map(
+    (JSON.parse(readFileSync(join(dataRoot, 'ms_skillH.json'), 'utf8')) as { skillID: string; desc?: string; h?: string }[]).map((r) => [String(r.skillID), r]),
+  );
+  const jobOfId = new Map<string, Job>();
+  for (const job of jobs) for (const a of job.advancements) jobOfId.set(String(a.jobId), job);
+  for (const v of sameNameVariants(skills, helpRows, new Set(dummies), taken)) {
+    // 5차 공용 jobID(4000x)처럼 직업이 하나로 정해지지 않으면 job은 빈 값(앱은 모든 직업에 적용, 부모가 목록에 있을 때만 쓰인다).
+    const job = jobOfId.get(v.jobId) ?? jobOfId.get(v.jobId.replace(/^0+/, ''));
+    sixthParts.push({
+      job: job?.key ?? '',
+      jobName: job?.displayName ?? '',
+      parent: String(v.parent.skillID),
+      parentName: (v.parent.skillName ?? '').trim(),
+      members: v.variants.map((r) => ({ skillId: String(r.skillID), skillName: (r.skillName ?? '').trim(), show: true, variant: true })),
+    });
+  }
+}
+
+// 지속 공격 같은 파생 행은 같은 이름 부속에서 뺀다(skill-signals.ts isDerivedAttack).
+for (const p of sixthParts) {
+  const parent = signals.get(p.parent);
+  p.members = p.members.filter((m) => !(parent && m.skillName.trim() === p.parentName.trim() && isDerivedAttack(parent.help, signals.get(m.skillId)?.help ?? '')));
+}
+for (let i = sixthParts.length - 1; i >= 0; i--) if (!sixthParts[i].members.length) sixthParts.splice(i, 1);
+
+writeFileSync(
+  output,
+  JSON.stringify(
+    {
+      source: `infer-skill-bonds.ts ${VERSION} + fifth/md/enhancement-core.md + sixth/md/mastery-core.md, DB 전 임시`,
+      bonds,
+      fifthCores,
+      jobCores,
+      sixthParts,
+      dummies,
+      problems,
+      uncertain,
+    },
+    null,
+    1,
+  ) + '\n',
+);
 
 // ── 검증 보고서(사람이 읽는 판단 근거). 버전이 바뀌면 다시 만들어 비교한다.
 const yn = (v: boolean) => (v ? 'O' : '·');
@@ -329,7 +503,10 @@ const report = [
     '',
     '| skillID | 이름 | i | 설명 | 레벨 설명 | 아이콘 | 판정 |',
     '| --- | --- | --- | --- | --- | --- | --- |',
-    ...rows.map(({ signal: x, role }) => `| ${x.skillId} | ${x.name.replace(/\|/g, '\\|')} | ${yn(x.invisible)} | ${yn(x.hasHelp)} | ${yn(x.hasLevelDesc)} | ${x.icon.slice(0, 6) || '없음'} | ${role} |`),
+    ...rows.map(
+      ({ signal: x, role }) =>
+        `| ${x.skillId} | ${x.name.replace(/\|/g, '\\|')} | ${yn(x.invisible)} | ${yn(x.hasHelp)} | ${yn(x.hasLevelDesc)} | ${x.icon.slice(0, 6) || '없음'} | ${role} |`,
+    ),
     '',
   ]),
 ].join('\n');
