@@ -407,7 +407,15 @@ for (const job of jobs) {
     for (const { parent, part } of core.parts) byParent.set(parent.skillId, [...(byParent.get(parent.skillId) ?? []), part]);
     for (const [parent, list] of byParent) {
       const ps = signals.get(parent)!;
-      sixthParts.push({ job: job.key, jobName: job.displayName, parent, parentName: ps.name, members: list.map((x) => ({ skillId: x.skillId, skillName: x.name, show: true })) });
+      // 문서(mastery-core.md)가 정한 부속: DB seed는 이것만 넣는다(나머지 부속은 원본에서 다시 계산).
+      sixthParts.push({
+        job: job.key,
+        jobName: job.displayName,
+        parent,
+        parentName: ps.name,
+        source: 'doc',
+        members: list.map((x) => ({ skillId: x.skillId, skillName: x.name, show: true })),
+      });
     }
     masteryTable.push(
       `| ${job.displayName} | ${core.title.replace(/\|/g, '\\|')} | ${core.members.map((x) => x.name).join(' · ')} | ${core.parts.map((x) => `${x.part.name}(← ${x.parent.name})`).join(' · ')} |`,
