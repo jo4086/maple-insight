@@ -9,7 +9,7 @@ import type {
   SkillDetail
 } from '../shared/skill-groups'
 import type { SkillBondData } from '../shared/skill-bonds'
-import type { CoreList, CoreTier } from '../shared/skill-cores'
+import type { CoreAssignRequest, CoreCandidate, CoreList, CoreTier } from '../shared/skill-cores'
 import type { ReadContext } from '../shared/compare-context'
 import type {
   JobEditorDraft,
@@ -82,6 +82,13 @@ type MapleAdminApi = {
   listSkillMemos: () => Promise<SkillMemo[]>
   listSkillBonds: (version: string) => Promise<SkillBondData>
   saveSkillMemo: (skillId: string, memo: string) => Promise<SkillMemo | null>
+  /** 코어 점검 > 미배정 후보(직업군 코어 중 직업에 배정 안 된 것) */
+  listCoreCandidates: (
+    version: string
+  ) => Promise<{ candidates: CoreCandidate[]; origin: 'db' | 'json' }>
+  /** 직업에 5차 스킬 코어 배정 · 취소(DB, revision 기록) */
+  assignFifthSkillCore: (request: CoreAssignRequest) => Promise<{ created: boolean }>
+  unassignFifthSkillCore: (request: CoreAssignRequest) => Promise<{ deleted: boolean }>
   listSkillCores: (version: string, tier: CoreTier) => Promise<CoreList>
   listSkillGroups: (version?: string, options?: GroupListOptions) => Promise<GroupData>
   applySkillGroupChanges: (version: string, action: GroupAction) => Promise<GroupResult>

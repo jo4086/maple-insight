@@ -26,7 +26,7 @@
   }
 
   .level-stepper > button {
-    @apply whitespace-nowrap rounded border border-app-border-strong bg-app-input px-2 py-1;
+    @apply whitespace-nowrap rounded-app border border-app-border-strong bg-app-input px-2 py-1;
   }
 
   .level-stepper > button:disabled {

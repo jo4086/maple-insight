@@ -131,8 +131,7 @@ export function ClassJobTable({
             const missing = describeConfirmationMissing(row.confirmationMissing)
             const confirmationLabel = row.confirmed ? '확정 해제' : '정식 확정'
             const ConfirmationIcon = row.confirmed ? LockOpen : Check
-            const actionClass =
-              'inline-grid size-8 place-items-center rounded text-app-muted enabled:hover:bg-app-surface-hover enabled:hover:text-app-accent disabled:opacity-60'
+            const actionClass = 'action-icon-ghost'
             const demoteLabel = `${jobName} 내리기`
             const editable = canEdit(jobId)
             const active = selectedId === jobId
@@ -208,7 +207,7 @@ export function ClassJobTable({
                   <div className="inline-flex gap-1 align-middle" data-cell-content={8}>
                     {linkedJobIds.slice(0, 6).map((id) => (
                       <code
-                        className="rounded bg-app-surface-2 px-1 font-mono text-micro text-app-muted"
+                        className="rounded-app bg-app-surface-2 px-1 font-mono text-micro text-app-muted"
                         key={id}
                       >
                         {id}
@@ -280,7 +279,7 @@ export function ClassJobTable({
                   <button
                     data-cell-content={10}
                     aria-label={`${jobName} 편집`}
-                    className="inline-grid size-8 place-items-center rounded text-app-muted hover:bg-app-surface-hover hover:text-app-accent disabled:opacity-40"
+                    className="action-icon-ghost"
                     data-row-action
                     disabled={!editable}
                     type="button"

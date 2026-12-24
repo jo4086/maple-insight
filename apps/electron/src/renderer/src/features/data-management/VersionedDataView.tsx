@@ -26,7 +26,7 @@ export function VersionedDataView({
           onChange={onCurrentVersionChange}
         />
       </div>
-      <section className="flex items-center justify-between gap-8 rounded-md border-l-[3px] border-app-accent bg-app-accent-bg px-5 py-4">
+      <section className="flex items-center justify-between gap-8 rounded-app border-l-[3px] border-app-accent bg-app-accent-bg px-5 py-4">
         <div>
           <span className="block text-caption text-app-muted">현재 데이터 컨텍스트</span>
           <strong className="mt-1 block font-mono text-[15px] font-bold text-app-accent">

@@ -21,7 +21,7 @@ export function ResultToolbar({
         <label className="grid min-w-0 flex-1 gap-1 text-caption text-app-muted">
           결과 검색
           <input
-            className="h-9 min-w-0 rounded border border-app-border bg-app-input px-2 text-small text-app-text outline-none focus:border-app-accent"
+            className="h-9 min-w-0 rounded-app border border-app-border bg-app-input px-2 text-small text-app-text outline-none focus:border-app-accent"
             value={query}
             onChange={(event) => {
               onQuery(event.target.value)

@@ -39,8 +39,10 @@ function readVersion(directory: string, version: string): SkillBondSeed {
     .flatMap((p) =>
       p.members.map(({ skillId, skillName }, position) => ({ ...unbounded, jobClassKey: p.job, parentSkillId: p.parent, source: 'doc' as const, skillId, skillName, position })),
     );
+  // 문서 부속(스킬 전환 트리거 살생유택 등)은 코어 탭에 보이려고 5차 스킬 코어 목록에 있지만 코어 배정이 아니다.
+  const partIds = new Set(parts.map((p) => p.skillId));
   const fifthCores = Object.entries(data.jobCores).flatMap(([jobClassKey, { fifthSkill }]) =>
-    fifthSkill.filter((id) => visible.has(id)).map((skillId, position) => ({ ...unbounded, jobClassKey, skillId, skillName: visible.get(skillId)!, position })),
+    fifthSkill.filter((id) => visible.has(id) && !partIds.has(id)).map((skillId, position) => ({ ...unbounded, jobClassKey, skillId, skillName: visible.get(skillId)!, position })),
   );
   return { bonds, parts, fifthCores };
 }

@@ -1,4 +1,7 @@
 @theme {
+  /* 모서리(사용자 2026-12-25): 거의 직각. 버튼 · 입력 · 탭 · 카드 · 배지 모두 rounded-app. 점 · 스피너만 rounded-full */
+  --radius-app: 3px;
+
   --color-app-bg: #0b0f14;
   --color-app-surface: #10171f;
   --color-app-surface-2: #151e28;

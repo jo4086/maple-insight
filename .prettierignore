@@ -3,3 +3,13 @@ dist
 build
 coverage
 pnpm-lock.yaml
+
+# 생성 파일: 직접 고치지 않고 생성기 출력 형식을 그대로 둔다(Prettier로 바꾸면 다음 생성 때 diff가 크게 난다)
+# - 스킬 결합 JSON: pnpm --filter @maple/data-admin run infer:skill-bonds
+# - 검증 보고서: 같은 명령
+apps/electron/src/main/services/skill-bonds/versions/*.json
+apps/electron/docs/REQUESTS/skill-bonds-report.md
+# Prisma 생성 클라이언트
+**/generated/**
+# Electron 문서(md)는 Prettier 범위 밖(apps/electron/.prettierignore와 같게)
+apps/electron/docs/

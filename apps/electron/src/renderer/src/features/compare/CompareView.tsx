@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import type { RawDataComparison } from '../../../../shared/raw-data-diff'
 import { VersionSelect } from '../../components/ui/VersionSelect'
+import { Select } from '../../shared/ui/select'
 import type { VersionContextValue } from '../version/model'
 
 import { CompareDetailView } from './CompareDetailView'
@@ -416,11 +417,14 @@ function CompareViewComponent({
         <div className="border-t border-app-border pt-5">
           <label className="grid gap-1.5">
             <span className="field-label">파일 선택</span>
-            <select
-              className="h-10 w-full rounded-lg border border-app-border-strong bg-app-input px-3 font-mono text-xs font-semibold text-app-text outline-none focus:border-app-accent"
+            <Select
+              aria-label="비교 파일"
+              size="lg"
+              mono
+              className="w-full"
               value={selectedFile}
-              onChange={(event) => {
-                const filename = event.target.value as ComparisonFilename
+              onChange={(value) => {
+                const filename = value as ComparisonFilename
                 const key = makeSelectionKey(baseVersion, targetVersion, filename)
                 const state = fileStates[filename]
                 ++loadId.current
@@ -431,16 +435,11 @@ function CompareViewComponent({
                 setCategory('all')
                 setSelectedFile(filename)
               }}
-            >
-              <option value="" disabled>
-                파일 선택
-              </option>
-              {comparisonFiles.map((filename) => (
-                <option key={filename} value={filename}>
-                  {filename}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: '', label: '파일 선택', disabled: true },
+                ...comparisonFiles.map((filename) => ({ value: filename, label: filename }))
+              ]}
+            />
           </label>
         </div>
 
@@ -456,7 +455,7 @@ function CompareViewComponent({
               ] as const
             ).map(([value, label]) => (
               <button
-                className={`flex min-h-10 items-center justify-between rounded-md border px-3 text-left text-small ${
+                className={`flex min-h-10 items-center justify-between rounded-app border px-3 text-left text-small ${
                   category === value
                     ? 'border-app-accent bg-app-accent-bg text-app-text'
                     : 'border-app-border bg-app-input text-app-muted'
@@ -477,7 +476,7 @@ function CompareViewComponent({
             {exceptionalFiles.map((filename) => {
               const state = fileStates[filename]
               return (
-                <div className="grid gap-2 rounded-md border border-app-border p-3" key={filename}>
+                <div className="grid gap-2 rounded-app border border-app-border p-3" key={filename}>
                   <strong className="break-all font-mono text-caption text-app-text">
                     {filename}
                   </strong>

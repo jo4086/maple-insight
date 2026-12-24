@@ -168,3 +168,60 @@ export async function seedSkillBonds(input: SkillBondSeed, { update = false } = 
     { timeout: 60000 },
   );
 }
+
+/**
+ * 화면에서 직업에 5차 스킬 코어를 배정한다(코어 점검 > 미배정 후보). 버전 구간 없이(모든 버전) 맨 뒤 순서로 넣고 revision `create`를 남긴다.
+ * 이미 배정돼 있으면 그대로 돌려준다(멱등).
+ */
+export async function assignJobFifthSkillCore(input: { jobClassKey: string; skillId: string; skillName: string }) {
+  const jobClassKey = String(input.jobClassKey ?? '').trim();
+  const skillName = String(input.skillName ?? '').trim();
+  if (!jobClassKey || !skillName) throw new Error('직업과 스킬 이름이 필요합니다.');
+  checkId(input.skillId);
+  return prisma.$transaction(async (tx) => {
+    const where = { jobClassKey_skillId: { jobClassKey, skillId: input.skillId } };
+    const existing = await tx.jobFifthSkillCore.findUnique({ where });
+    if (existing) return { created: false };
+    const last = await tx.jobFifthSkillCore.aggregate({ where: { jobClassKey }, _max: { position: true } });
+    const after = { jobClassKey, skillId: input.skillId, skillName, position: (last._max.position ?? -1) + 1, sinceVersion: null, untilVersion: null };
+    await tx.jobFifthSkillCore.create({ data: after });
+    await tx.skillBondRevision.create({ data: { target: 'fifth_core', targetKey: coreKey(after), action: 'create', after } });
+    return { created: true };
+  });
+}
+
+/** 배정 취소(되돌리기). revision `delete`에 지운 행을 남긴다. */
+export async function unassignJobFifthSkillCore(input: { jobClassKey: string; skillId: string }) {
+  checkId(input.skillId);
+  return prisma.$transaction(async (tx) => {
+    const where = { jobClassKey_skillId: { jobClassKey: String(input.jobClassKey), skillId: input.skillId } };
+    const before = await tx.jobFifthSkillCore.findUnique({
+      where,
+      select: { jobClassKey: true, skillId: true, skillName: true, position: true, sinceVersion: true, untilVersion: true },
+    });
+    if (!before) return { deleted: false };
+    await tx.jobFifthSkillCore.delete({ where });
+    await tx.skillBondRevision.create({ data: { target: 'fifth_core', targetKey: coreKey(before), action: 'delete', before } });
+    return { deleted: true };
+  });
+}
+
+/**
+ * 부속 행을 지운다(규칙이 바뀌어 더 이상 부속이 아닌 행: 전환 트리거 · 레벨 공유, 2026-12-24). revision `delete`에 지운 행을 남긴다.
+ * 없으면 그대로 돌려준다(멱등).
+ */
+export async function removeSkillPart(input: { jobClassKey: string; parentSkillId: string; skillId: string }) {
+  checkId(input.parentSkillId);
+  checkId(input.skillId);
+  return prisma.$transaction(async (tx) => {
+    const where = { jobClassKey_parentSkillId_skillId: { jobClassKey: String(input.jobClassKey), parentSkillId: input.parentSkillId, skillId: input.skillId } };
+    const before = await tx.skillPart.findUnique({
+      where,
+      select: { jobClassKey: true, skillId: true, skillName: true, position: true, sinceVersion: true, untilVersion: true, parentSkillId: true, source: true },
+    });
+    if (!before) return { deleted: false };
+    await tx.skillPart.delete({ where });
+    await tx.skillBondRevision.create({ data: { target: 'part', targetKey: partKey(before as Part), action: 'delete', before } });
+    return { deleted: true };
+  });
+}

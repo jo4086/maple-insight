@@ -50,14 +50,14 @@ export function UploadView({
   return (
     <>
       <section
-        className={`flex min-h-[330px] flex-col items-center justify-center rounded-xl border border-dashed p-11 text-center ${directory ? 'border-app-accent-border' : 'border-app-border-strong'} bg-[radial-gradient(circle_at_50%_45%,var(--color-app-accent-bg),var(--color-app-surface)_58%)]`}
+        className={`flex min-h-[330px] flex-col items-center justify-center rounded-app border border-dashed p-11 text-center ${directory ? 'border-app-accent-border' : 'border-app-border-strong'} bg-[radial-gradient(circle_at_50%_45%,var(--color-app-accent-bg),var(--color-app-surface)_58%)]`}
       >
-        <div className="mb-4 grid h-14 w-14 place-items-center rounded-[14px] border border-app-accent-border bg-app-accent-bg text-[26px] text-app-accent">
+        <div className="mb-4 grid h-14 w-14 place-items-center rounded-app border border-app-accent-border bg-app-accent-bg text-[26px] text-app-accent">
           ⇧
         </div>
         {directory ? (
           <>
-            <span className="mb-2 rounded bg-app-accent-bg px-2 py-1 text-caption font-bold text-app-accent">
+            <span className="mb-2 rounded-app bg-app-accent-bg px-2 py-1 text-caption font-bold text-app-accent">
               CSV {directory.fileCount}개
             </span>
             <h2 className="mb-1 text-[17px] font-bold">{directory.name}</h2>
@@ -102,7 +102,7 @@ export function UploadView({
       </section>
 
       {directory && (
-        <section className="mt-4 rounded-[9px] border border-app-border bg-app-surface p-5">
+        <section className="mt-4 rounded-app border border-app-border bg-app-surface p-5">
           <div className="flex items-end justify-between gap-4">
             <div>
               <span className="page-eyebrow">DISCOVERED CSV</span>
@@ -110,7 +110,7 @@ export function UploadView({
             </div>
             <span className="text-small text-app-muted">총 {formatBytes(directory.size)}</span>
           </div>
-          <div className="mt-3 max-h-56 overflow-auto rounded-md border border-app-border bg-app-input">
+          <div className="mt-3 max-h-56 overflow-auto rounded-app border border-app-border bg-app-input">
             {directory.files.map((file) => (
               <div
                 className="flex items-center justify-between gap-5 border-b border-app-border px-3 py-2.5 last:border-b-0"
@@ -126,7 +126,7 @@ export function UploadView({
           <div className="mt-4 grid items-start gap-3 border-t border-app-border pt-4 sm:grid-cols-[minmax(0,160px)_minmax(0,1fr)_auto]">
             <label className="grid self-start gap-1.5">
               <span className="field-label">서버 환경</span>
-              <span className="flex h-10 items-center rounded-lg border border-app-border-strong bg-app-input px-3 text-body text-app-text">
+              <span className="flex h-10 items-center rounded-app border border-app-border-strong bg-app-input px-3 text-body text-app-text">
                 {directory.environment === 'test' ? '테스트 서버' : '실제 서버'}
               </span>
             </label>
@@ -146,15 +146,12 @@ export function UploadView({
                   DB 등록 중…
                 </button>
               ) : isConverting ? (
-                <button
-                  className="h-10 rounded-lg border border-app-danger-border bg-app-danger-bg px-4 text-body font-bold text-app-danger hover:brightness-105"
-                  onClick={onCancelConversion}
-                >
+                <button className="action-danger min-h-10" onClick={onCancelConversion}>
                   저장 중 · 취소
                 </button>
               ) : (
                 <button
-                  className="h-10 whitespace-nowrap rounded-lg border border-app-info-border bg-app-info-bg px-4 text-body font-bold text-app-info hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="h-10 whitespace-nowrap rounded-app border border-app-info-border bg-app-info-bg px-4 text-body font-bold text-app-info hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
                   disabled={!targetVersion || isExportingClient}
                   onClick={onConvert}
                 >
@@ -167,7 +164,7 @@ export function UploadView({
       )}
 
       {isConverting && conversionProgress && (
-        <section className="mt-4 rounded-[9px] border border-app-info-border bg-app-info-bg p-5">
+        <section className="mt-4 rounded-app border border-app-info-border bg-app-info-bg p-5">
           <div className="flex items-center justify-between gap-4">
             <span className="page-eyebrow">
               저장 중 · {conversionProgress.processedFiles}/{conversionProgress.totalFiles}
@@ -179,9 +176,9 @@ export function UploadView({
           <code className="mt-2 block truncate text-small text-app-info">
             {conversionProgress.currentFile}
           </code>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-app-border">
+          <div className="mt-3 h-2 overflow-hidden rounded-app bg-app-border">
             <div
-              className="h-full rounded-full bg-app-info transition-[width]"
+              className="h-full rounded-app bg-app-info transition-[width]"
               style={{ width: `${conversionProgress.percent}%` }}
             />
           </div>
@@ -194,7 +191,7 @@ export function UploadView({
       )}
 
       {conversionResult?.status === 'success' && (
-        <section className="mt-4 rounded-[9px] border border-app-accent-border bg-app-accent-bg p-5">
+        <section className="mt-4 rounded-app border border-app-accent-border bg-app-accent-bg p-5">
           <span className="page-eyebrow">
             {conversionResult.summary.versionRegistration?.alreadySaved
               ? '이미 저장됨'
@@ -256,7 +253,7 @@ export function UploadView({
           </div>
           <details className="mt-4 text-body text-app-muted">
             <summary className="cursor-pointer font-semibold text-app-text">파일별 결과</summary>
-            <div className="mt-3 max-h-72 overflow-auto rounded-md border border-app-accent-border bg-app-input">
+            <div className="mt-3 max-h-72 overflow-auto rounded-app border border-app-accent-border bg-app-input">
               {conversionResult.summary.files.map((file) => (
                 <div
                   className="border-b border-app-border px-3 py-2.5 last:border-b-0"
@@ -279,7 +276,7 @@ export function UploadView({
       )}
 
       {conversionResult && conversionResult.status !== 'success' && (
-        <section className="mt-4 rounded-[9px] border border-app-danger-border bg-app-danger-bg p-5">
+        <section className="mt-4 rounded-app border border-app-danger-border bg-app-danger-bg p-5">
           <span className="page-eyebrow text-app-danger">
             {conversionResult.status === 'cancelled' ? 'CONVERSION CANCELLED' : 'CONVERSION FAILED'}
           </span>
@@ -297,8 +294,8 @@ export function UploadView({
         </section>
       )}
 
-      <div className="mt-4 flex items-center gap-3 rounded-md border-l-[3px] border-app-warning-border bg-app-warning-bg px-4 py-3.5">
-        <span className="grid h-5 w-5 place-items-center rounded-full border border-app-warning-border font-serif text-body text-app-warning">
+      <div className="mt-4 flex items-center gap-3 rounded-app border-l-[3px] border-app-warning-border bg-app-warning-bg px-4 py-3.5">
+        <span className="grid h-5 w-5 place-items-center rounded-app border border-app-warning-border font-serif text-body text-app-warning">
           i
         </span>
         <p className="m-0 text-small text-app-muted">
@@ -347,7 +344,7 @@ function ClientExportStatus({
           aria-valuemax={100}
           aria-valuemin={0}
           aria-valuenow={percent}
-          className="h-2 overflow-hidden rounded-full bg-app-surface-hover"
+          className="h-2 overflow-hidden rounded-app bg-app-surface-hover"
           role="progressbar"
         >
           <div

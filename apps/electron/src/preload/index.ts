@@ -54,7 +54,7 @@ import type {
 import type { ListPreviewFiles, ReadPreview } from '../shared/raw-data-preview'
 import type { ScreenshotCaptureEvent, ScreenshotCaptureResult } from '../shared/screenshot'
 import type { SkillBondData } from '../shared/skill-bonds'
-import type { CoreList, CoreTier } from '../shared/skill-cores'
+import type { CoreAssignRequest, CoreCandidate, CoreList, CoreTier } from '../shared/skill-cores'
 import type {
   ListSkillDataRequest,
   ListSkillLevelsRequest,
@@ -164,6 +164,14 @@ const api = {
     ipcRenderer.invoke('skill-bonds:list', version),
   saveSkillMemo: (skillId: string, memo: string): Promise<SkillMemo | null> =>
     ipcRenderer.invoke('skill-groups:save-memo', skillId, memo),
+  listCoreCandidates: (
+    version: string
+  ): Promise<{ candidates: CoreCandidate[]; origin: 'db' | 'json' }> =>
+    ipcRenderer.invoke('skill-cores:candidates', version),
+  assignFifthSkillCore: (request: CoreAssignRequest): Promise<{ created: boolean }> =>
+    ipcRenderer.invoke('skill-cores:assign', request),
+  unassignFifthSkillCore: (request: CoreAssignRequest): Promise<{ deleted: boolean }> =>
+    ipcRenderer.invoke('skill-cores:unassign', request),
   listSkillCores: (version: string, tier: CoreTier): Promise<CoreList> =>
     ipcRenderer.invoke('skill-cores:list', version, tier),
   listSkillGroups: (version?: string, options?: GroupListOptions): Promise<GroupData> =>

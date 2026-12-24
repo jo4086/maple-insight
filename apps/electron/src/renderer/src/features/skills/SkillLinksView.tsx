@@ -36,7 +36,7 @@ function Icon({ src, size = 32 }: { src?: string | null; size?: number }): React
     <span
       aria-hidden
       style={{ width: size, height: size }}
-      className="block shrink-0 rounded border border-dashed border-app-border-strong"
+      className="block shrink-0 rounded-app border border-dashed border-app-border-strong"
     />
   )
 }

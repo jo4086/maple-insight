@@ -164,12 +164,11 @@ export function resolveMastery(job: MasteryDocJob, signals: SkillSignal[], sixth
   const guessed: string[] = [];
   for (const s of rows) {
     if (s.invisible || used.has(s.skillId)) continue;
-    // 이름 앞부분(「 : 」 앞)이 같은 구성이 있으면 그 코어의 구성(호영 파초풍 : 허/실 VI ← 파초풍 : 천 VI)
+    // 구성과 스킬 레벨을 공유하는 독립 스킬(호영 파초풍 : 허/실 VI ← 파초풍 : 천 VI, 설명 「…와 스킬 레벨을 공유」)은
+    // 코어 구성이 아니라 레벨 공유 관계(infer-skill-bonds.ts links level)로 둔다(사용자 2026-12-24).
     const kin = s.name.includes(' : ') ? cores.find((c) => c.members.some((m) => m.name.includes(' : ') && base(m.name) === base(s.name))) : undefined;
     if (kin) {
-      kin.members.push(s);
       used.add(s.skillId);
-      guessed.push(`${job.name} 마스터리 「${kin.title}」에 ${s.name}(${s.skillId}) 넣음: 문서에 없고 이름 앞부분이 같음`);
       continue;
     }
     const owner = cores.flatMap((c) => c.members.map((m) => ({ c, m }))).find(({ m }) => m.help.includes(s.name));

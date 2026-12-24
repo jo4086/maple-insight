@@ -54,7 +54,7 @@ export function CoreDetailPanel({
         </div>
       </div>
 
-      <ul className="mt-4 space-y-1 rounded-lg border border-app-border bg-app-surface p-3 leading-6">
+      <ul className="mt-4 space-y-1 rounded-app border border-app-border bg-app-surface p-3 leading-6">
         {members.map((m) => (
           <li className="whitespace-pre-wrap break-words" key={m.skillId}>
             <button

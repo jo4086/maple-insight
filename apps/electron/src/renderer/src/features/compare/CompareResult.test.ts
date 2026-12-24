@@ -73,10 +73,10 @@ describe('integrated comparison workspace', () => {
     expect(comparisonFiles).toHaveLength(4)
     expect(markup).not.toContain('ms_skillLevel.json')
     expect(markup).toContain('jobID나 skillID를 누르면 관련 정보가 여기에 표시됩니다.')
-    for (const filename of comparisonFiles) expect(markup).toContain(filename)
+    // 파일 목록은 상자를 열 때 그린다(공용 Select). 닫힌 상자는 「파일 선택」을 보인다.
     expect(markup).toContain('비교 버전')
     expect(markup).toContain('파일 선택')
-    expect(markup).toContain('<option value="" disabled="" selected="">파일 선택</option>')
+    expect(markup).toMatch(/role="combobox" aria-label="비교 파일"[^>]*><span[^>]*>파일 선택</)
     expect(markup).toContain('4개 파일 비교·저장')
     expect(markup).not.toContain('현재 버전')
     expect(markup).not.toContain('선택 파일 저장 결과 열기')

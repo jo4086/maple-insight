@@ -19,11 +19,34 @@ export type SkillBond = {
   core?: string
   /** 6차 마스터리 코어 합성 아이콘 skillID(조각 순서, 사용자 문서 sixth/md/mastery-icon.md). 없으면 앱이 제목 순서로 채운다 */
   icons?: string[]
-  /** part: 6차 스킬 코어의 부속(invisible이지만 조건부로 인게임에 보임, 주황 띠) */
-  kind?: 'part'
+  /** part: 6차 스킬 코어의 부속(invisible이지만 조건부로 인게임에 보임, 주황 띠). link: 짝 스킬과 관계(SkillLink)만 있는 묶음 */
+  kind?: 'part' | 'link'
   /** 0번이 대표 */
   /** part: 조건부로 인게임에 보이는 invisible 부속(주황 띠) */
-  members: { skillId: string; skillName: string; jobId: string; part?: boolean }[]
+  /** link: 앞 스킬과의 관계(레벨 공유 · 전환 트리거). 접지 않고 짝 바로 아래 나열한다 */
+  members: {
+    skillId: string
+    skillName: string
+    jobId: string
+    part?: boolean
+    link?: { kind: SkillLinkKind; partnerName: string }
+  }[]
+}
+
+/**
+ * 스킬 사이 관계(사용자 2026-12-24 규칙, data-admin infer-skill-bonds.ts links). 부속(형태 · 펼치기)과 다르다:
+ * 스킬창에 따로 보이는 독립 스킬이라 접지 않고 짝(partner) 바로 아래에 붙여 나열한다.
+ * - level: 스킬 레벨을 공유(호영 토파류 : 허/실 ← 토파류 : 지, 카인 [발현] 스캐터링 샷 ← 스캐터링 샷)
+ * - trigger: 짝 스킬의 형태를 바꾸는 트리거(살생유택 → 절개)
+ */
+export type SkillLinkKind = 'level' | 'trigger'
+export type SkillLink = {
+  job: string
+  skillId: string
+  skillName: string
+  partnerId: string
+  partnerName: string
+  kind: SkillLinkKind
 }
 
 /** 직업의 5차 강화 코어 하나(직업마다 6개). skillIds는 jobID 40000 강화 스킬, 코어 이름 순. */
@@ -66,4 +89,10 @@ export type SkillBondData = {
   sixthParts: SixthPart[]
   /** 더미 skillID: 같은 이름 묶음에서 설명이 빈 행(data-admin skill-signals.ts dummySkills). 목록에서 숨김으로 본다 */
   dummies?: string[]
+  /** 더 이상 쓰지 않는 구버전 skillID(game-data fifthRetiredSkills): 코어 점검 미배정 후보에서 뺀다 */
+  retired?: string[]
+  /** 스킬 사이 관계(레벨 공유 · 전환 트리거). 원본에서 다시 계산되므로 생성 JSON에서 온다 */
+  links?: SkillLink[]
+  /** db: DB(결합 · 문서 부속 · 5차 스킬 코어 배정)와 생성 JSON을 합침, json: DB를 못 읽어 생성 JSON만 */
+  origin?: 'db' | 'json'
 }

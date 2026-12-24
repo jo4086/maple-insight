@@ -340,7 +340,9 @@ it('shows each link skill with its owner, merged, receiver and dummy skillIDs', 
     expect(row.textContent).toContain('팬텀')
     expect(row.textContent).toContain('20030204')
     expect(row.textContent).toContain('80000002')
-    await act(async () => host.querySelector<HTMLElement>('[aria-expanded]')!.click())
+    await act(async () =>
+      host.querySelector<HTMLElement>('[aria-expanded]:not([role="combobox"])')!.click()
+    )
     const members = host.querySelector('[data-link-members]')!.textContent
     expect(members).toContain('본인용')
     expect(members).toContain('링크용')
@@ -394,7 +396,9 @@ it('shows a saved memo per skillID and saves edits on blur', async () => {
         </MemoryRouter>
       )
     )
-    await act(async () => host.querySelector<HTMLElement>('[aria-expanded]')!.click())
+    await act(async () =>
+      host.querySelector<HTMLElement>('[aria-expanded]:not([role="combobox"])')!.click()
+    )
     const inputs = host.querySelectorAll<HTMLInputElement>('[data-memo]')
     expect([...inputs].map((i) => i.value)).toEqual(['본체', ''])
     const input = inputs[1]

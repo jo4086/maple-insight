@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { classifyCores, coreJobs } from './skill-cores'
+import { classifyCores, coreCandidates, coreJobs } from './skill-cores'
 
 const skill = (skillID: string, jobID: string, skillName: string, invisible = 'False') => ({
   skillID,
@@ -71,4 +71,26 @@ it('splits 6th cores into common, enhancement kinds and merged copies (job cores
     ['프라이멀 블룸 강화', '기타', undefined]
   ])
   expect(merged.rows.map((r) => r.skillId)).toEqual(['500061010'])
+})
+
+it('lists unassigned branch cores once per name, skipping used, dummy and invisible rows', () => {
+  const r = (skillID: string, jobID: string, skillName: string, invisible = 'False') => ({
+    skillID,
+    jobID,
+    skillName,
+    invisible
+  })
+  const rows = [
+    r('400021032', '40002', '엔젤 오브 제미니'),
+    r('400021033', '40002', '엔젤 오브 제미니', 'True'),
+    r('400021171', '40002', '체인 커맨드'),
+    r('400021173', '40002', '체인 커맨드', 'True'),
+    r('400021177', '40002', '언홀리 팩트'),
+    r('400021999', '40002', '더미'),
+    r('400001008', '40000', '에르다 노바')
+  ]
+  expect(coreCandidates(rows, new Set(['400021032']), new Set(['400021999']))).toEqual([
+    { skillId: '400021171', skillName: '체인 커맨드', jobId: '40002', branch: '마법사' },
+    { skillId: '400021177', skillName: '언홀리 팩트', jobId: '40002', branch: '마법사' }
+  ])
 })

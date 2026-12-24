@@ -21,7 +21,11 @@
   }
 
   .page-tab {
-    @apply -mb-px h-9 min-w-28 shrink-0 rounded-t-md border border-app-border-strong bg-app-surface-2 px-4 text-app-muted hover:text-app-text;
+    @apply -mb-px h-9 min-w-28 shrink-0 rounded-t-app border border-app-border-strong bg-app-surface-2 px-4 text-app-muted hover:text-app-text;
+  }
+
+  .page-tab-sm {
+    @apply min-w-16 px-3 text-small;
   }
 
   .page-tab[aria-selected='true'] {
@@ -34,6 +38,6 @@
   }
 
   .field-input {
-    @apply h-9 rounded-md border border-app-border-strong bg-app-input px-3;
+    @apply h-9 rounded-app border border-app-border-strong bg-app-input px-3;
   }
 }

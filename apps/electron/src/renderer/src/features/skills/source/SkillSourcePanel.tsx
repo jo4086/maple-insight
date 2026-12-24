@@ -41,8 +41,8 @@ export function SkillMarkup({
             data-constant={values?.(token.name).constant || undefined}
             className={
               values?.(token.name).constant
-                ? 'rounded-sm bg-app-accent-bg px-0.5 font-mono text-app-accent'
-                : 'rounded-sm bg-app-info-bg px-0.5 font-mono text-app-info'
+                ? 'rounded-app bg-app-accent-bg px-0.5 font-mono text-app-accent'
+                : 'rounded-app bg-app-info-bg px-0.5 font-mono text-app-info'
             }
           >
             {values && values(token.name).value !== undefined
@@ -117,7 +117,7 @@ export function LevelStepper({
         &lt;
       </button>
       <input
-        className="w-12 [appearance:textfield] rounded border border-app-border-strong bg-app-input p-1 text-center [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="w-12 [appearance:textfield] rounded-app border border-app-border-strong bg-app-input p-1 text-center [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         type="number"
         aria-label="스킬 레벨"
         min={1}
@@ -147,7 +147,7 @@ export function LevelText({
   /** false면 계산 설명과 원문이 달라도 원문 안내를 보이지 않는다. */
   showRaw?: boolean
 }): React.JSX.Element {
-  const { template, common, vars, raw, plain } = levelText(detail, level)
+  const { template, common, vars, raw, differs } = levelText(detail, level)
   return (
     <>
       {template && (
@@ -163,7 +163,7 @@ export function LevelText({
           />
         </p>
       )}
-      {(!template || (showRaw && plain !== raw)) && (
+      {(!template || (showRaw && differs)) && (
         <>
           {template && (
             <p className="mt-3 text-caption text-app-muted">

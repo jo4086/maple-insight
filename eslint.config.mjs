@@ -74,7 +74,8 @@ export default defineConfig([
 
   {
     // COMMENT: Front-End
-    files: ['apps/frontend/**/*.{ts,tsx}', 'apps/ricemc/**/*.{ts,tsx}'],
+    // Electron renderer도 React라 루트(CI가 쓰는 설정)에서 react-hooks 규칙을 적용한다.
+    files: ['apps/frontend/**/*.{ts,tsx}', 'apps/ricemc/**/*.{ts,tsx}', 'apps/electron/src/renderer/**/*.{ts,tsx}'],
     languageOptions: {
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },

@@ -63,3 +63,9 @@ export type FifthLineageCommonSkill = (typeof fifthLineageCommonSkills)[number];
 export type FifthAdventurerClassGroupSkill = (typeof fifthAdventurerClassGroupSkills)[number];
 export type FifthClassGroupSkill = (typeof fifthClassGroupSkills)[number];
 export type FifthCommonSkill = (typeof fifthCommonSkills)[number];
+
+/**
+ * 더 이상 쓰지 않는 5차 구버전 스킬(사용자 2026-12-24). 원본에 남아 있지만 어느 직업에도 배정하지 않는다:
+ * 코어 점검 미배정 후보에서 뺀다.
+ */
+export const fifthRetiredSkills = ['셀레스티얼 댄스'] as const;

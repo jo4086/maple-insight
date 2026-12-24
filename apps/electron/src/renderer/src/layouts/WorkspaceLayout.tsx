@@ -52,7 +52,7 @@ export function WorkspaceLayout(): React.JSX.Element {
     >
       {error && (
         <div
-          className="mb-5 flex justify-between rounded-lg border border-app-danger-border bg-app-danger-bg px-3.5 py-3 text-small text-app-danger"
+          className="mb-5 flex justify-between rounded-app border border-app-danger-border bg-app-danger-bg px-3.5 py-3 text-small text-app-danger"
           role="alert"
         >
           {error}

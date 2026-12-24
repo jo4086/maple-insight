@@ -46,3 +46,27 @@ it('keeps variables inside #c emphasis and skill references', () => {
     '최종 데미지 #[400011003]x%, #c일반 상태# : #time초'
   )
 })
+
+it('matches the raw text for raw-style emphasis, lone # before digits or a newline and a trailing #', () => {
+  // h가 이미 원문식으로 쓴 강조(#c15마리#, #cNPC…#)는 닫는 #에 c를 붙이지 않는다.
+  expect(emphasisLikeRaw('최대 #c15마리#의 적을 #c1000%의 데미지#로')).toBe(
+    '최대 #c15마리#의 적을 #c1000%의 데미지#로'
+  )
+  expect(emphasisLikeRaw('#cNPC대화/채집 단축키#로 사용, #cCtrl#로')).toBe(
+    '#cNPC대화/채집 단축키#로 사용, #cCtrl#로'
+  )
+  // 짝 없는 #은 숫자 · 줄바꿈 앞에서도 #c가 된다(코스믹 매터, 프리드의 가호).
+  expect(emphasisLikeRaw('#c암흑 물질# : #x%의 데미지로 #u2번 공격#\\n재사용')).toBe(
+    '#c암흑 물질# : #x%의 데미지로 #u2번 공격#c\\n재사용'
+  )
+  expect(emphasisLikeRaw('#4중첩# : 공격력 증가')).toBe('#c4중첩# : 공격력 증가')
+  // 맨 끝의 짝 없는 #은 빠진다(서클 오브 마나Ⅱ).
+  expect(emphasisLikeRaw('3번 공격#')).toBe('3번 공격')
+  // 끝 공백은 비교하지 않는다.
+  const detail = {
+    h: { h: '공격 횟수 1 증가\t' },
+    common: [],
+    levels: [{ level: 1, desc: '공격 횟수 1 증가 ' }]
+  } as unknown as SkillDetail
+  expect(levelText(detail, 1).differs).toBe(false)
+})

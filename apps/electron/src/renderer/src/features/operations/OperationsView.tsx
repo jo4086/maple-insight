@@ -46,7 +46,7 @@ export function OperationsView({
 
   return (
     <>
-      <section className="mb-4 rounded-[9px] border border-app-border bg-app-surface p-5">
+      <section className="mb-4 rounded-app border border-app-border bg-app-surface p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <span className="page-eyebrow">VALIDATION · {currentVersion || '버전 미선택'}</span>
@@ -71,7 +71,7 @@ export function OperationsView({
         </div>
 
         {isCurrentValidation && validationProgress && (
-          <div className="mt-4 rounded-md border border-app-info-border bg-app-info-bg p-4">
+          <div className="mt-4 rounded-app border border-app-info-border bg-app-info-bg p-4">
             <div className="flex items-center justify-between gap-4 text-small text-app-info">
               <strong>
                 {validationProgress.stage === 'preparing'
@@ -87,9 +87,9 @@ export function OperationsView({
                 {validationProgress.currentFile}
               </code>
             )}
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-app-border">
+            <div className="mt-3 h-2 overflow-hidden rounded-app bg-app-border">
               <div
-                className="h-full rounded-full bg-app-info transition-[width]"
+                className="h-full rounded-app bg-app-info transition-[width]"
                 style={{ width: `${validationProgress.percent}%` }}
               />
             </div>
@@ -99,7 +99,7 @@ export function OperationsView({
         {validation && (
           <div className="mt-4">
             <div
-              className={`rounded-md border p-4 ${validation.publishable ? 'border-app-accent-border bg-app-accent-bg' : 'border-app-warning-border bg-app-warning-bg'}`}
+              className={`rounded-app border p-4 ${validation.publishable ? 'border-app-accent-border bg-app-accent-bg' : 'border-app-warning-border bg-app-warning-bg'}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <strong className="text-body">
@@ -119,7 +119,7 @@ export function OperationsView({
             <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {validation.files.map((file) => (
                 <div
-                  className="rounded-md border border-app-border bg-app-input p-3"
+                  className="rounded-app border border-app-border bg-app-input p-3"
                   key={file.file}
                 >
                   <code className="block truncate text-small text-app-text">{file.file}</code>
@@ -132,7 +132,7 @@ export function OperationsView({
             </div>
 
             {validation.issues.length > 0 && (
-              <details className="mt-3 rounded-md border border-app-border bg-app-input p-3">
+              <details className="mt-3 rounded-app border border-app-border bg-app-input p-3">
                 <summary className="cursor-pointer text-body font-semibold">
                   오류 및 경고 {validation.issues.length}개
                 </summary>
@@ -183,7 +183,7 @@ export function OperationsView({
                             <label className="flex min-w-56 flex-1 flex-col gap-1 text-caption">
                               예외 사유 (선택)
                               <input
-                                className="rounded border border-app-border bg-app-surface px-2 py-1 text-small text-app-text"
+                                className="rounded-app border border-app-border bg-app-surface px-2 py-1 text-small text-app-text"
                                 defaultValue={issue.acknowledgement?.exceptionReason ?? ''}
                                 maxLength={1000}
                                 name="exceptionReason"
@@ -216,7 +216,7 @@ export function OperationsView({
         )}
 
         {validationResult && validationResult.status !== 'success' && !isValidating && (
-          <div className="mt-4 rounded-md border border-app-danger-border bg-app-danger-bg p-4 text-body text-app-danger">
+          <div className="mt-4 rounded-app border border-app-danger-border bg-app-danger-bg p-4 text-body text-app-danger">
             {validationResult.message}
           </div>
         )}
@@ -224,7 +224,7 @@ export function OperationsView({
       <div className="grid grid-cols-4 gap-[13px] max-[1200px]:grid-cols-2">
         {operations.map((operation, index) => (
           <article
-            className="min-h-[175px] rounded-[9px] border border-app-border bg-app-surface p-5"
+            className="min-h-[175px] rounded-app border border-app-border bg-app-surface p-5"
             key={operation.title}
           >
             <span className="font-mono text-small text-app-accent">
@@ -234,7 +234,7 @@ export function OperationsView({
             <p className="min-h-12 text-body leading-relaxed text-app-muted">
               {operation.description}
             </p>
-            <small className="mt-3 inline-block rounded bg-app-surface-2 px-2 py-1 text-caption text-app-muted">
+            <small className="mt-3 inline-block rounded-app bg-app-surface-2 px-2 py-1 text-caption text-app-muted">
               {operation.state}
             </small>
           </article>

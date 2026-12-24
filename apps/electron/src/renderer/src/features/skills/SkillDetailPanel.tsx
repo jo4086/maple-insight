@@ -58,7 +58,7 @@ export function SkillDetailPanel({
                 ))}
               </dl>
               <h3 className="mt-6 text-small font-semibold">설명</h3>
-              <p className="whitespace-pre-wrap break-words rounded-lg border border-app-border bg-app-surface p-3 text-small leading-6 text-app-muted">
+              <p className="whitespace-pre-wrap break-words rounded-app border border-app-border bg-app-surface p-3 text-small leading-6 text-app-muted">
                 {skill.skillDesc ? (
                   <SkillMarkup text={descText(skill.skillDesc)} vars={noVars} />
                 ) : (
@@ -108,7 +108,7 @@ function SkillLevels({
       ) : detail ? (
         <>
           <LevelStepper max={max} setValue={setValue} value={value} />
-          <div className="rounded-lg border border-app-border bg-app-surface p-3">
+          <div className="rounded-app border border-app-border bg-app-surface p-3">
             <LevelText detail={detail} level={level} />
           </div>
         </>

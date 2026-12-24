@@ -41,7 +41,7 @@ export function ResultCard({
   const owner = columns.find((column) => column.side === (deleted ? 'before' : 'after'))!
   return (
     <article
-      className={`relative min-w-0 rounded-md border bg-app-input p-4 ${
+      className={`relative min-w-0 rounded-app border bg-app-input p-4 ${
         deleted ? 'border-app-danger-border' : 'border-app-accent-border'
       }`}
     >
@@ -74,7 +74,7 @@ function ModifyCard({
   const changedPaths = getChangedLeafPaths(change)
 
   return (
-    <article className="@container min-w-0 rounded-md border border-app-warning-border bg-app-input p-3">
+    <article className="@container min-w-0 rounded-app border border-app-warning-border bg-app-input p-3">
       <div className="grid min-w-0 gap-x-3 gap-y-1 @[720px]:grid-flow-col @[720px]:grid-cols-2 @[720px]:grid-rows-[auto_1fr]">
         {columns.map((column, index) => (
           <Fragment key={column.side}>
@@ -122,7 +122,7 @@ function JsonCodeBox({
   return (
     <pre
       aria-label={label}
-      className="h-full min-w-0 overflow-x-auto whitespace-pre-wrap break-all rounded border border-app-border bg-app-surface p-3 font-mono text-caption text-app-text"
+      className="h-full min-w-0 overflow-x-auto whitespace-pre-wrap break-all rounded-app border border-app-border bg-app-surface p-3 font-mono text-caption text-app-text"
     >
       {renderJson(record, [], changedPaths)}
     </pre>
@@ -193,7 +193,7 @@ function highlightChangedValue(
   if (!changedPaths.has(pathKey(path))) return text
   return (
     <mark
-      className="rounded-sm bg-app-warning-bg text-app-text underline decoration-app-warning underline-offset-2"
+      className="rounded-app bg-app-warning-bg text-app-text underline decoration-app-warning underline-offset-2"
       data-changed="true"
     >
       {text}
@@ -337,7 +337,7 @@ function ReferenceButton({
 
 export function PreviewCard({ value }: { value: JsonValue }): React.JSX.Element {
   return (
-    <article className="min-w-0 rounded-md border border-app-border bg-app-input p-4">
+    <article className="min-w-0 rounded-app border border-app-border bg-app-input p-4">
       <pre className="overflow-x-auto whitespace-pre-wrap break-all font-mono text-caption text-app-text">
         {renderJson(value, [], new Set())}
       </pre>

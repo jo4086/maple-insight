@@ -8,7 +8,7 @@ import type { VersionContextValue } from '../version/model'
 const workflow = ['파일 수집', '형식 검증', '버전 비교', '변경 검토', 'DB 반영', '타입 생성']
 
 const metricClass =
-  'min-h-[121px] rounded-[9px] border border-app-border bg-linear-145 from-app-surface-2 to-app-surface p-[18px]'
+  'min-h-[121px] rounded-app border border-app-border bg-linear-145 from-app-surface-2 to-app-surface p-[18px]'
 
 export function Dashboard({
   onNavigate,
@@ -21,7 +21,7 @@ export function Dashboard({
 }: VersionContextValue & { onNavigate: (view: View) => void }): React.JSX.Element {
   return (
     <>
-      <section className="mb-3.5 flex items-center justify-between gap-8 rounded-[10px] border border-app-accent-border bg-linear-to-r from-app-accent-bg to-app-surface p-5 max-[1200px]:flex-col max-[1200px]:items-start">
+      <section className="mb-3.5 flex items-center justify-between gap-8 rounded-app border border-app-accent-border bg-linear-to-r from-app-accent-bg to-app-surface p-5 max-[1200px]:flex-col max-[1200px]:items-start">
         <div>
           <span className="page-eyebrow">VERSION CONTEXT</span>
           <h2 className="my-1.5 text-[16px] font-bold">작업할 데이터 버전</h2>
@@ -89,10 +89,10 @@ export function Dashboard({
         <h2 className="section-title">안전한 데이터 처리 흐름</h2>
         <p className="section-description">모든 변경은 검증과 비교를 통과한 뒤 적용됩니다.</p>
       </div>
-      <div className="grid grid-cols-6 rounded-[9px] border border-app-border bg-app-surface px-2.5 py-5">
+      <div className="grid grid-cols-6 rounded-app border border-app-border bg-app-surface px-2.5 py-5">
         {workflow.map((label, index) => (
           <div className="relative flex flex-col items-center gap-2" key={label}>
-            <span className="grid h-[29px] w-[29px] place-items-center rounded-full border border-app-accent-border bg-app-accent-bg font-mono text-caption text-app-accent">
+            <span className="grid h-[29px] w-[29px] place-items-center rounded-app border border-app-accent-border bg-app-accent-bg font-mono text-caption text-app-accent">
               {String(index + 1).padStart(2, '0')}
             </span>
             <strong className="text-small font-semibold text-app-text">{label}</strong>
@@ -108,7 +108,7 @@ export function Dashboard({
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-4">
-        <section className="rounded-[9px] border border-app-border bg-app-surface p-5">
+        <section className="rounded-app border border-app-border bg-app-surface p-5">
           <PanelTitle title="빠른 작업" description="자주 사용하는 데이터 관리 기능" />
           <div className="grid gap-1.5">
             <QuickAction
@@ -137,7 +137,7 @@ export function Dashboard({
             />
           </div>
         </section>
-        <section className="rounded-[9px] border border-app-border bg-app-surface p-5">
+        <section className="rounded-app border border-app-border bg-app-surface p-5">
           <PanelTitle title="관리 기능 준비 상태" description="초기 애플리케이션 구축 현황" />
           <div className="grid gap-1.5">
             <StatusRow label="Electron 보안 경계" state="done" detail="완료" />
@@ -215,10 +215,10 @@ function QuickAction({
 }): React.JSX.Element {
   return (
     <button
-      className="group grid grid-cols-[43px_1fr_18px] items-center gap-3 rounded-lg border-0 bg-app-surface-2 p-3 text-left text-app-text hover:bg-app-surface-hover"
+      className="group grid grid-cols-[43px_1fr_18px] items-center gap-3 rounded-app border-0 bg-app-surface-2 p-3 text-left text-app-text hover:bg-app-surface-hover"
       onClick={onClick}
     >
-      <b className="grid h-[31px] w-[35px] place-items-center rounded-md bg-app-accent-bg font-mono text-micro text-app-accent">
+      <b className="grid h-[31px] w-[35px] place-items-center rounded-app bg-app-accent-bg font-mono text-micro text-app-accent">
         {badge}
       </b>
       <span>
@@ -244,7 +244,7 @@ function StatusRow({
   detail: string
 }): React.JSX.Element {
   return (
-    <div className="grid grid-cols-[12px_1fr_auto] items-center rounded-lg bg-app-surface-2 px-2.5 py-3">
+    <div className="grid grid-cols-[12px_1fr_auto] items-center rounded-app bg-app-surface-2 px-2.5 py-3">
       <StatusDot state={state} />
       <strong className="text-small font-semibold">{label}</strong>
       <small className="text-caption text-app-muted">{detail}</small>

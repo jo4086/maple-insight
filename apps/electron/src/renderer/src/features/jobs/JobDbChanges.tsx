@@ -123,7 +123,7 @@ export function JobDbChanges({
         <dialog
           ref={dialog}
           aria-labelledby="job-db-preview-title"
-          className="m-auto w-[min(36rem,92vw)] rounded-lg border border-app-border bg-app-surface p-5 text-app-text shadow-lg backdrop:bg-black/50"
+          className="m-auto w-[min(36rem,92vw)] rounded-app border border-app-border bg-app-surface p-5 text-app-text shadow-lg backdrop:bg-black/50"
           onCancel={(event) => {
             event.preventDefault()
             if (!busy) close()

@@ -4,12 +4,7 @@ export type ValidationSeverity = 'error' | 'warning'
 export type ValidationSource = 'common' | 'domain'
 export type ValidationDataDomain = 'class' | 'skill' | 'equipment' | 'monster' | 'unknown'
 export type ValidationWorkspaceStatus =
-  | 'pending'
-  | 'validating'
-  | 'invalid'
-  | 'review'
-  | 'ready'
-  | 'failed'
+  'pending' | 'validating' | 'invalid' | 'review' | 'ready' | 'failed'
 
 export type ValidationIssueLocation = {
   file: string

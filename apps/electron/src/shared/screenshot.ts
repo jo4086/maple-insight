@@ -4,5 +4,4 @@ export type ScreenshotCaptureResult = {
 }
 
 export type ScreenshotCaptureEvent =
-  | { status: 'success'; result: ScreenshotCaptureResult }
-  | { status: 'failed'; message: string }
+  { status: 'success'; result: ScreenshotCaptureResult } | { status: 'failed'; message: string }

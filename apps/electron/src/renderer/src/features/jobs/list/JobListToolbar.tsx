@@ -33,7 +33,7 @@ export function JobListToolbar({
         <label className="relative min-w-0 flex-1 basis-44 md:max-w-80">
           <span className="sr-only">직업 검색</span>
           <input
-            className="h-9 w-full rounded-md border border-app-border-strong bg-app-input pr-9 pl-3 text-app-text"
+            className="h-9 w-full rounded-app border border-app-border-strong bg-app-input pr-9 pl-3 text-app-text"
             placeholder={searchPlaceholder}
             value={filters.search}
             onChange={(event) => onFiltersChange({ ...filters, search: event.target.value })}

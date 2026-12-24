@@ -118,7 +118,7 @@ export function UnclassifiedJobTable({
                 <button
                   aria-label={action}
                   aria-pressed={hidden}
-                  className="inline-grid size-8 place-items-center rounded text-app-muted hover:bg-app-surface-hover hover:text-app-accent disabled:opacity-40"
+                  className="action-icon-ghost"
                   data-row-action
                   disabled={!canSetHidden || !validId}
 
@@ -131,7 +131,7 @@ export function UnclassifiedJobTable({
               <td className="text-center">
                 <button
                   aria-label={`${jobName} 올리기`}
-                  className="inline-flex h-8 items-center rounded px-2 whitespace-nowrap text-app-muted hover:bg-app-surface-hover hover:text-app-accent disabled:opacity-40"
+                  className="inline-flex h-8 items-center rounded-app px-2 whitespace-nowrap text-app-muted hover:bg-app-surface-hover hover:text-app-accent disabled:opacity-40"
                   data-row-action
                   disabled={
                     !promotionRows.every(({ jobId }) => isCatalogJobId(jobId) && canPromote(jobId))

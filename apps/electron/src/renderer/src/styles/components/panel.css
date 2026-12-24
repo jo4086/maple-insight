@@ -38,7 +38,7 @@
   }
 
   .scroll-jump-button {
-    @apply absolute left-1/2 z-10 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full border border-app-border-strong bg-app-surface text-app-accent shadow hover:bg-app-surface-hover;
+    @apply absolute left-1/2 z-10 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-app border border-app-border-strong bg-app-surface text-app-accent shadow hover:bg-app-surface-hover;
   }
 
   /* 접힌 패널의 32px 세로 줄 */
@@ -51,7 +51,7 @@
   }
 
   .collapsed-strip-count {
-    @apply rounded-full bg-app-accent-bg px-1.5 text-caption font-semibold leading-5 text-app-accent;
+    @apply rounded-app bg-app-accent-bg px-1.5 text-caption font-semibold leading-5 text-app-accent;
   }
 
   /* 표 | 패널 폭 조절 손잡이 */

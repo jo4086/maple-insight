@@ -42,7 +42,7 @@ export function Wcr2Panel({
   return (
     <section
       aria-label="위컴알 버전"
-      className={`mb-4 rounded-[9px] border p-4 ${updateAvailable ? 'border-app-warning-border bg-app-warning-bg' : 'border-app-border bg-app-surface'}`}
+      className={`mb-4 rounded-app border p-4 ${updateAvailable ? 'border-app-warning-border bg-app-warning-bg' : 'border-app-border bg-app-surface'}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
@@ -79,7 +79,7 @@ export function Wcr2Panel({
         <div className="flex gap-2">
           <button
             aria-label="위컴알 릴리스 다시 확인"
-            className="grid h-9 w-9 place-items-center rounded-lg border border-app-border-strong bg-app-input text-app-muted hover:border-app-accent hover:text-app-text disabled:cursor-not-allowed disabled:opacity-60"
+            className="action-icon h-9 w-9"
             disabled={isUpdating}
             title="다시 확인"
             type="button"
@@ -89,7 +89,7 @@ export function Wcr2Panel({
           </button>
           {status?.updateSupported && (
             <button
-              className="h-9 rounded-lg border border-app-warning-border bg-app-warning-bg px-4 text-body font-bold text-app-warning hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+              className="action-warning min-h-9"
               disabled={!updateAvailable || isUpdating}
               type="button"
               onClick={() => void update()}
@@ -115,7 +115,7 @@ export function Wcr2Panel({
             aria-valuemax={100}
             aria-valuemin={0}
             aria-valuenow={percent}
-            className="h-2 overflow-hidden rounded-full bg-app-surface-hover"
+            className="h-2 overflow-hidden rounded-app bg-app-surface-hover"
             role="progressbar"
           >
             <div

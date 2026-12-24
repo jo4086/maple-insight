@@ -4,3 +4,11 @@ pnpm-lock.yaml
 LICENSE.md
 tsconfig.json
 tsconfig.*.json
+
+# 생성 파일: 직접 고치지 않고 생성기 출력 형식을 그대로 둔다(Prettier로 바꾸면 다음 생성 때 diff가 크게 난다)
+# - 스킬 결합 JSON: pnpm --filter @maple/data-admin run infer:skill-bonds
+# - 검증 보고서: 같은 명령
+src/main/services/skill-bonds/versions/*.json
+docs/REQUESTS/skill-bonds-report.md
+# 문서(md)는 손으로 정렬한 표가 많아 Prettier 범위에서 뺀다(코드 · 설정만 포맷)
+docs/

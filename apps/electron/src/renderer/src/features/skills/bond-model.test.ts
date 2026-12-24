@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { SkillBond } from '../../../../shared/skill-bonds'
 
-import { orderByBonds, partPinned, withParts } from './bond-model'
+import { orderByBonds, partPinned, withLinks, withParts } from './bond-model'
 
 const bond = (key: string, ids: string[], status: SkillBond['status'] = 'inferred'): SkillBond => ({
   key,
@@ -136,5 +136,88 @@ describe('같은 이름 사본과 띠 색', () => {
     expect(marks.get('1003')?.first && marks.get('1005')?.last && !marks.get('1006')?.last).toBe(
       true
     )
+  })
+})
+
+describe('withLinks', () => {
+  const rows = ['1', '2', '3', '4', '5'].map((skillId) => ({ skillId }))
+  const core: SkillBond = {
+    key: 'sixth:hoyoung:1',
+    tier: 'sixth',
+    job: 'hoyoung',
+    jobName: '호영',
+    status: 'confirmed',
+    core: '마스터리 · 토파류 : 지 VI / 여의선 : 인 VI',
+    members: [
+      { skillId: '1', skillName: '토파류 : 지 VI', jobId: '' },
+      { skillId: '3', skillName: '여의선 : 인 VI', jobId: '' },
+      // 예전 추측: 허/실을 코어 구성으로 넣음
+      { skillId: '2', skillName: '토파류 : 허/실 VI', jobId: '' }
+    ]
+  }
+  const link = (skillId: string, partnerId: string, kind: 'level' | 'trigger' = 'level') => ({
+    job: 'hoyoung',
+    skillId,
+    skillName: 's' + skillId,
+    partnerId,
+    partnerName: 'p' + partnerId,
+    kind
+  })
+
+  it('관계 스킬을 다른 자리에서 빼고 짝 바로 아래에 접지 않는 행으로 놓는다', () => {
+    const bonds = withLinks([core], [link('2', '1')])
+    expect(bonds[0].members.map((m) => m.skillId)).toEqual(['1', '2', '3'])
+    const { marks } = orderByBonds(rows, (r) => r.skillId, bonds)
+    expect(marks.get('2')).toMatchObject({
+      part: false,
+      link: { kind: 'level', partnerName: 'p1' }
+    })
+  })
+
+  it('짝이 결합에 없으면 link 결합을 만들고 대표 띠 색을 쓰지 않는다', () => {
+    const bonds = withLinks([], [link('5', '4', 'trigger')])
+    expect(bonds[0]).toMatchObject({ key: 'link:4', kind: 'link' })
+    const { rows: out, marks } = orderByBonds(rows, (r) => r.skillId, bonds)
+    expect(out.map((r) => r.skillId)).toEqual(['1', '2', '3', '4', '5'])
+    expect(marks.get('4')?.tone).toBe('member')
+    expect(marks.get('5')?.link?.kind).toBe('trigger')
+  })
+
+  it('짝의 부속 뒤에 놓는다', () => {
+    const bonds = withLinks(
+      withParts(
+        [],
+        [
+          {
+            job: 'shadower',
+            jobName: '',
+            parent: '1',
+            parentName: '절개',
+            members: [{ skillId: '3', skillName: '절개 : 멸', show: true }]
+          }
+        ]
+      ),
+      [link('2', '1', 'trigger')]
+    )
+    expect(bonds[0].members.map((m) => m.skillId)).toEqual(['1', '3', '2'])
+  })
+
+  it('관계 스킬의 부속은 관계 스킬과 함께 옮긴다', () => {
+    const bonds = withLinks(
+      withParts(
+        [core],
+        [
+          {
+            job: 'hoyoung',
+            jobName: '',
+            parent: '2',
+            parentName: '토파류 : 허/실 VI',
+            members: [{ skillId: '5', skillName: '강화형', show: true }]
+          }
+        ]
+      ),
+      [link('2', '1')]
+    )
+    expect(bonds.map((b) => b.members.map((m) => m.skillId))).toEqual([['1', '2', '5', '3']])
   })
 })

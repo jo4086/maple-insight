@@ -86,7 +86,7 @@ function NotificationCenter({
         aria-controls="global-notifications"
         aria-expanded={open}
         aria-label={`알림${unreadCount ? `, 읽지 않음 ${unreadCount}개` : ''}`}
-        className="relative grid h-8 w-8 place-items-center rounded-lg border border-app-border-strong bg-app-input text-app-muted hover:border-app-accent hover:text-app-accent"
+        className="action-icon relative h-8 w-8"
         ref={bellRef}
         title="알림"
         type="button"
@@ -94,7 +94,7 @@ function NotificationCenter({
       >
         <Bell aria-hidden="true" size={15} />
         {unreadCount > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 min-w-4 rounded-full bg-app-danger px-1 text-center text-[8px] leading-4 font-bold text-white">
+          <span className="absolute -top-1.5 -right-1.5 min-w-4 rounded-app bg-app-danger px-1 text-center text-[8px] leading-4 font-bold text-white">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
@@ -102,7 +102,7 @@ function NotificationCenter({
       {open && (
         <section
           aria-label="전체 알림"
-          className="absolute top-10 right-0 z-30 w-[min(390px,calc(100vw-32px))] overflow-hidden rounded-xl border border-app-border-strong bg-app-surface shadow-2xl"
+          className="absolute top-10 right-0 z-30 w-[min(390px,calc(100vw-32px))] overflow-hidden rounded-app border border-app-border-strong bg-app-surface shadow-2xl"
           id="global-notifications"
         >
           <header className="flex items-center justify-between border-b border-app-border px-4 py-3">
@@ -139,7 +139,7 @@ function NotificationCenter({
                     </p>
                     {notification.action && (
                       <button
-                        className="mt-2 rounded-md border border-app-accent-border bg-app-accent-bg px-2 py-1 text-[10px] font-semibold text-app-accent hover:brightness-105"
+                        className="mt-2 rounded-app border border-app-accent-border bg-app-accent-bg px-2 py-1 text-[10px] font-semibold text-app-accent hover:brightness-105"
                         type="button"
                         onClick={() => {
                           onClose()
@@ -232,7 +232,7 @@ export function AppShell({
         <div
           className={`flex items-center pb-8 ${sidebarCollapsed ? 'flex-col gap-4' : 'gap-3 px-2.5'}`}
         >
-          <div className="grid h-[38px] w-[38px] place-items-center rounded-xl bg-app-accent text-[13px] font-extrabold text-app-accent-contrast">
+          <div className="grid h-[38px] w-[38px] place-items-center rounded-app bg-app-accent text-[13px] font-extrabold text-app-accent-contrast">
             MI
           </div>
           {!sidebarCollapsed && (
@@ -246,7 +246,7 @@ export function AppShell({
           <button
             aria-label={sidebarCollapsed ? '사이드바 펼치기' : '사이드바 접기'}
             aria-pressed={sidebarCollapsed}
-            className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-app-border-strong bg-app-input text-app-muted hover:text-app-accent"
+            className="action-icon h-7 w-7"
             type="button"
             onClick={() => setSidebarCollapsed((current) => !current)}
           >
@@ -279,7 +279,7 @@ export function AppShell({
                         aria-current={active ? 'page' : undefined}
                         aria-haspopup="menu"
                         aria-label={item.label}
-                        className={`grid h-11 w-full place-items-center rounded-lg border-0 ${active ? 'bg-app-accent-bg text-app-accent' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
+                        className={`grid h-11 w-full place-items-center rounded-app border-0 ${active ? 'bg-app-accent-bg text-app-accent' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
                         type="button"
                         onClick={() => onNavigate(item.children[0].id)}
                       >
@@ -320,7 +320,7 @@ export function AppShell({
                     <button
                       aria-controls={childrenId}
                       aria-expanded={expanded}
-                      className={`group flex w-full items-center gap-[13px] rounded-lg border-0 px-[13px] py-3 text-left text-[12px] font-semibold transition-colors ${active ? 'text-app-text' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
+                      className={`group flex w-full items-center gap-[13px] rounded-app border-0 px-[13px] py-3 text-left text-[12px] font-semibold transition-colors ${active ? 'text-app-text' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
                       type="button"
                       onClick={() =>
                         isVersionGroup
@@ -357,7 +357,7 @@ export function AppShell({
                         return (
                           <button
                             aria-current={childActive ? 'page' : undefined}
-                            className={`rounded-lg border-0 px-3 py-2 text-left text-[11px] font-semibold transition-colors ${childActive ? 'bg-app-accent-bg text-app-text' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
+                            className={`rounded-app border-0 px-3 py-2 text-left text-[11px] font-semibold transition-colors ${childActive ? 'bg-app-accent-bg text-app-text' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
                             key={child.id}
                             type="button"
                             onClick={() => onNavigate(child.id)}
@@ -378,7 +378,7 @@ export function AppShell({
               <button
                 aria-current={active ? 'page' : undefined}
                 aria-label={sidebarCollapsed ? item.label : undefined}
-                className={`${sidebarCollapsed ? 'grid h-11 place-items-center' : 'flex items-center gap-[13px] px-[13px] py-3 text-left text-[12px] font-semibold'} w-full rounded-lg border-0 transition-colors ${active ? 'bg-app-accent-bg text-app-text' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
+                className={`${sidebarCollapsed ? 'grid h-11 place-items-center' : 'flex items-center gap-[13px] px-[13px] py-3 text-left text-[12px] font-semibold'} w-full rounded-app border-0 transition-colors ${active ? 'bg-app-accent-bg text-app-text' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
                 key={item.id}
                 title={sidebarCollapsed ? item.label : undefined}
                 type="button"
@@ -429,7 +429,7 @@ export function AppShell({
               onNavigate={onNavigate}
             />
             <button
-              className="h-8 rounded-lg border border-app-border-strong bg-app-input px-3 text-[10px] font-semibold text-app-muted hover:border-app-accent hover:text-app-accent disabled:cursor-wait disabled:opacity-60"
+              className="action-chip"
               disabled={isCapturingScreenshot}
               title="스크롤 전체 화면을 screenshots/manual/electron에 저장 (Ctrl+Shift+S)"
               type="button"
@@ -438,7 +438,7 @@ export function AppShell({
               {isCapturingScreenshot ? '저장 중...' : '전체 스크린샷 Ctrl+Shift+S'}
             </button>
             <button
-              className="h-8 rounded-lg border border-app-border-strong bg-app-input px-3 text-[10px] font-semibold text-app-muted hover:border-app-accent hover:text-app-accent"
+              className="action-chip"
               title={theme === 'dark' ? '라이트 모드로 변경' : '다크 모드로 변경'}
               type="button"
               onClick={onToggleTheme}
@@ -454,10 +454,10 @@ export function AppShell({
             />
             <div className="flex items-center gap-2">
               <small>환경</small>
-              <strong className="rounded-md border border-app-accent-border bg-app-accent-bg px-2 py-1 text-[9px] font-bold tracking-[0.12em] text-app-accent">
+              <strong className="rounded-app border border-app-accent-border bg-app-accent-bg px-2 py-1 text-[9px] font-bold tracking-[0.12em] text-app-accent">
                 LOCAL
               </strong>
-              <i className="ml-2 grid h-[30px] w-[30px] place-items-center rounded-full border border-app-border-strong bg-app-surface-2 text-[10px] font-bold text-app-muted not-italic">
+              <i className="ml-2 grid h-[30px] w-[30px] place-items-center rounded-app border border-app-border-strong bg-app-surface-2 text-[10px] font-bold text-app-muted not-italic">
                 AD
               </i>
             </div>
