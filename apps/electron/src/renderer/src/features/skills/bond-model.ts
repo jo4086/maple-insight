@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import type { SixthPart, SkillBond, SkillBondData } from '../../../../shared/skill-bonds'
+import type { SixthPart, SkillBond, SkillBondData, SkillLink } from '../../../../shared/skill-bonds'
 
 /** 한 행의 결합 띠. first·last는 정렬 뒤 이어진 결합 구간의 처음·끝(띠 위아래 여백). */
 /** part: 조건부 부속 행(주황 띠). tone: 첫째 띠 색(대표 녹색 → 부속 주황 → 구성 연두). copyOf: 같은 이름 invisible 사본이면 원본 skillID */
@@ -12,6 +12,8 @@ export type BondMark = {
   part: boolean
   tone?: 'rep' | 'part' | 'member'
   copyOf?: string
+  /** 짝 스킬과의 관계(레벨 공유 · 전환 트리거): 접지 않는 행, 스킬명 옆에 표시 */
+  link?: SkillBond['members'][number]['link']
 }
 
 /** 같은 이름 묶음: visible = 사본을 가진 원본, invisible = 원본 바로 아래 들여 쓴 invisible 사본 행 */
@@ -21,7 +23,8 @@ export type OrderOptions<T> = { nameOf: (row: T) => string; invisibleOf: (row: T
 
 const sameName = (name: string) => name.replace(/\s+/g, '')
 
-const toneOf = (m: BondMark): BondMark['tone'] => (m.part ? 'part' : m.rep ? 'rep' : 'member')
+const toneOf = (m: BondMark): BondMark['tone'] =>
+  m.part ? 'part' : m.rep && m.bond.kind !== 'link' ? 'rep' : 'member'
 
 /**
  * 같은 이름의 invisible True 행을 invisible False 원본 바로 아래로 옮긴다(invisible 숨기기로 사라지는 행이 무엇의 사본인지 보이게).
@@ -117,9 +120,10 @@ export function orderByBonds<T>(
       run.forEach((s, i) => {
         placed.add(s)
         out.push(byId.get(s) as T)
-        const part = bond.kind === 'part' || !!bond.members.find((m) => m.skillId === s)?.part
+        const member = bond.members.find((m) => m.skillId === s)
+        const part = !member?.link && (bond.kind === 'part' || !!member?.part)
         const m = { bond, rep: i === 0, first: i === 0, last: i === run.length - 1, part }
-        marks.set(s, { ...m, tone: toneOf(m) })
+        marks.set(s, { ...m, tone: toneOf(m), ...(member?.link ? { link: member.link } : {}) })
       })
       continue
     }
@@ -128,14 +132,16 @@ export function orderByBonds<T>(
     placed.add(id)
     out.push(row)
     if (bond) {
-      const part = bond.kind === 'part' || !!bond.members.find((m) => m.skillId === id)?.part
+      const member = bond.members.find((m) => m.skillId === id)
+      const part = !member?.link && (bond.kind === 'part' || !!member?.part)
       marks.set(id, {
         bond,
         rep: false,
         first: true,
         last: true,
         part,
-        tone: part ? 'part' : 'member'
+        tone: part ? 'part' : 'member',
+        ...(member?.link ? { link: member.link } : {})
       })
     }
   }
@@ -143,17 +149,20 @@ export function orderByBonds<T>(
 }
 
 /** 띠 툴팁: 「결합 · 대표 발할라 VI · 구성 2개 · 추론」 */
-export function bondTitle({ bond, rep, part, copyOf }: BondMark): string {
+export function bondTitle({ bond, rep, part, copyOf, link }: BondMark): string {
   if (copyOf) {
     const owner = bond.members.find((m) => m.skillId === copyOf)
     return `${owner?.skillName ?? copyOf}의 invisible 사본 · invisible 숨기기로 숨겨짐`
   }
+  if (link) return linkTitle(link)
+  if (bond.kind === 'link')
+    return `${bond.members[0].skillName} · 관계 스킬 ${bond.members.length - 1}개(레벨 공유 · 전환 트리거)`
   if (part && bond.kind !== 'part')
-    return `${bond.members[0].skillName}의 부속 · invisible이지만 조건부로 인게임에 보임`
+    return `${bond.members[0].skillName}의 부속 · 조건부로 인게임에 보이거나 함께 배우는 스킬`
   if (bond.kind === 'part')
     return rep
-      ? `6차 스킬 코어 · 부속 ${bond.members.length - 1}개(조건부로 인게임에 보임)`
-      : `${bond.members[0].skillName}의 부속 · invisible이지만 조건부로 인게임에 보임`
+      ? `${bond.members[0].skillName} · 부속 ${bond.members.length - 1}개(조건부로 인게임에 보임)`
+      : `${bond.members[0].skillName}의 부속 · 조건부로 인게임에 보이거나 함께 배우는 스킬`
   const status =
     bond.status === 'confirmed'
       ? '확정'
@@ -168,6 +177,10 @@ export function bondTitle({ bond, rep, part, copyOf }: BondMark): string {
 }
 
 const cache = new Map<string, SkillBondData>()
+/** 코어 배정처럼 DB가 바뀌면 다음에 다시 읽도록 캐시를 비운다(모든 버전: 배정은 버전 구간 없이 들어간다). */
+export function clearSkillBondCache() {
+  cache.clear()
+}
 const empty: SkillBondData = { bonds: [], fifthCores: [], jobCores: {}, sixthParts: [] }
 
 /** 버전의 결합과 직업별 코어(버전마다 앱 실행 중 한 번 읽는다, 메카닉 리마스터처럼 버전마다 다르다). 못 읽으면 비어 있다. */
@@ -217,6 +230,73 @@ export function withParts(bonds: SkillBond[], parts: SixthPart[]): SkillBond[] {
         status: 'inferred',
         kind: 'part',
         members: [{ skillId: p.parent, skillName: p.parentName, jobId: '' }, ...shown]
+      })
+  }
+  return out
+}
+
+/** 관계 표시 툴팁: 「토파류 : 지와 스킬 레벨 공유」 · 「절개의 형태를 바꾸는 전환 트리거」 */
+export function linkTitle(link: NonNullable<BondMark['link']>): string {
+  return link.kind === 'level'
+    ? `${link.partnerName}와(과) 스킬 레벨 공유 · 따로 쓰는 스킬`
+    : `${link.partnerName}의 형태를 바꾸는 전환 트리거`
+}
+
+/**
+ * 스킬 사이 관계(레벨 공유 · 전환 트리거)를 결합에 넣는다. 부속과 달리 접지 않는다.
+ * 관계 스킬은 짝 바로 아래(짝의 부속 · 앞선 관계 스킬 뒤)에 놓고, 다른 결합에 있으면 그 자리에서 뺀다
+ * (호영 토파류 : 허/실 VI는 마스터리 코어 구성이 아니라 토파류 : 지 VI의 레벨 공유).
+ * 짝이 결합에 없으면 짝 → 관계 스킬의 link 결합을 만든다.
+ */
+export function withLinks(bonds: SkillBond[], links: readonly SkillLink[]): SkillBond[] {
+  if (!links.length) return bonds
+  const linked = new Set(links.map((l) => l.skillId))
+  // 다른 결합 안의 관계 스킬은 바로 뒤 제 부속과 함께 뺀다(관계 스킬 아래로 옮긴다).
+  const moved = new Map<string, SkillBond['members']>()
+  const out = bonds
+    .map((b) => {
+      const members: SkillBond['members'] = []
+      let carrier: string | undefined
+      b.members.forEach((m, i) => {
+        if (i > 0 && linked.has(m.skillId)) {
+          carrier = m.skillId
+          moved.set(carrier, [])
+        } else if (carrier && m.part) moved.get(carrier)?.push(m)
+        else {
+          carrier = undefined
+          members.push(m)
+        }
+      })
+      return { ...b, members }
+    })
+    .filter((b) => b.members.length > 1 || b.kind === 'part' || !linked.has(b.members[0].skillId))
+  for (const l of links) {
+    const member = {
+      skillId: l.skillId,
+      skillName: l.skillName,
+      jobId: '',
+      link: { kind: l.kind, partnerName: l.partnerName }
+    }
+    // 관계 스킬이 제 부속을 가지면(멸화염 : 허/실 VI의 천지만물 강화형) 부속도 함께 옮긴다.
+    const own = out.findIndex((b) => b.kind === 'part' && b.members[0].skillId === l.skillId)
+    const carried = [
+      ...(moved.get(l.skillId) ?? []),
+      ...(own >= 0 ? out.splice(own, 1)[0].members.slice(1) : [])
+    ]
+    const host = out.find((b) => b.members.some((m) => m.skillId === l.partnerId))
+    if (host) {
+      let at = host.members.findIndex((m) => m.skillId === l.partnerId) + 1
+      while (at < host.members.length && (host.members[at].part || host.members[at].link)) at++
+      host.members.splice(at, 0, member, ...carried)
+    } else
+      out.push({
+        key: 'link:' + l.partnerId,
+        tier: 'sixth',
+        job: l.job,
+        jobName: '',
+        status: 'confirmed',
+        kind: 'link',
+        members: [{ skillId: l.partnerId, skillName: l.partnerName, jobId: '' }, member, ...carried]
       })
   }
   return out

@@ -23,7 +23,9 @@ export function levelText(detail: SkillDetail, level: number) {
         return mark
       })
     : raw
-  return { template, common, vars, raw, plain }
+  // 끝의 공백 · 탭은 h에만 있거나(시프 커닝) 원문에만 있어서(크리스탈 스로우) 비교에서 뺀다.
+  const differs = plain.trimEnd() !== raw.trimEnd()
+  return { template, common, vars, raw, plain, differs }
 }
 
 /**
@@ -34,7 +36,12 @@ export function levelText(detail: SkillDetail, level: number) {
 export function emphasisLikeRaw(h: string): string {
   let open = false
   return h.replace(/#c(?![A-Za-z0-9_])|#[A-Za-z][A-Za-z0-9_]*|#/g, (mark, at: number) => {
-    if (mark === '#c' && !/[A-Za-z0-9_]/.test(h[at + 2] ?? '')) {
+    // 여는 `#c`: 뒤가 단어 문자가 아니거나(`#c[소용돌이]`), 숫자 · 대문자로 시작하는 원문식 강조(`#c15마리#`, `#cNPC…#`).
+    // 변수는 소문자로 시작한다(#cooltime, #cr).
+    if (
+      mark.startsWith('#c') &&
+      (mark === '#c' ? !/[A-Za-z0-9_]/.test(h[at + 2] ?? '') : /[0-9A-Z]/.test(mark[2]))
+    ) {
       open = true
       return mark
     }
@@ -44,7 +51,10 @@ export function emphasisLikeRaw(h: string): string {
       return mark
     }
     const next = h.slice(at + 1, at + 3)
-    if (!next || /^[\s#A-Za-z0-9\\]/.test(next) || /^\[\d/.test(next)) return mark
+    // 맨 끝의 짝 없는 #은 원문에서 빠진다(서클 오브 마나Ⅱ 「…공격#」).
+    if (!next) return ''
+    // 짝 없는 #은 원문에서 #c가 된다(「공격#\n」 → 「공격#c\n」, 「#4중첩#」). 공백 · # · 영문자 앞과 스킬 참조 #[숫자]는 그대로.
+    if (/^[\s#A-Za-z]/.test(next) || /^\[\d/.test(next)) return mark
     open = true
     return '#c'
   })

@@ -19,8 +19,10 @@ export type CoreRow = {
   iconIds: string[]
 }
 
+/** inCore: 펼친 코어 안의 행(last: 그 코어의 마지막 행). 표가 들여쓰기 · 안내선으로 묶음 범위를 보인다 */
 export type TableItem<T> =
-  { type: 'core'; core: CoreRow; open: boolean } | { type: 'skill'; skill: T }
+  | { type: 'core'; core: CoreRow; open: boolean }
+  | { type: 'skill'; skill: T; inCore?: 'mid' | 'last' }
 
 export const CORE_PREFIX = '마스터리 · '
 export const SKILL_CORE_PREFIX = '스킬 코어 · '
@@ -92,16 +94,19 @@ export function coreItems<T>(
       items.push({ type: 'core', core: entry.core, open: forceOpen || open.has(bond.key) })
     }
     entry.core.memberIds.push(idOf(row))
-    if (!marks.get(idOf(row))?.copyOf) entry.core.skillCount += 1
+    // 사본 · 부속 · 관계 스킬(레벨 공유 허/실)은 구성 수에 넣지 않는다(부속을 펼쳐도 수가 그대로).
+    const mark = marks.get(idOf(row))
+    if (!mark?.copyOf && !mark?.link && !mark?.part) entry.core.skillCount += 1
     entry.rows.push(row)
   }
   return items.flatMap((item) =>
     item.type === 'core' && item.open
       ? [
           item,
-          ...(cores.get(item.core.key)?.rows ?? []).map((skill) => ({
+          ...(cores.get(item.core.key)?.rows ?? []).map((skill, i, all) => ({
             type: 'skill' as const,
-            skill
+            skill,
+            inCore: i === all.length - 1 ? ('last' as const) : ('mid' as const)
           }))
         ]
       : [item]

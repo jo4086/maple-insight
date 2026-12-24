@@ -11,8 +11,9 @@ import type {
   SkillImageExtractionProgress
 } from '../../../../shared/skill-images'
 import { getErrorMessage } from '../../shared/lib/error-message'
+import { PageTabs } from '../../shared/ui/page'
 
-import { orderByBonds, partPinned, useSkillBondData, withParts } from './bond-model'
+import { orderByBonds, partPinned, useSkillBondData, withLinks, withParts } from './bond-model'
 import { coreItems, coreSelection } from './core-rows'
 import { CORE_TABS, coreTab, coreTabRows } from './core-tabs'
 import { CoreDetailPanel } from './CoreDetailPanel'
@@ -227,11 +228,12 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
       (skill) =>
         matchingJobIds.has(skill.jobId) &&
         (selectedStage === 'all' ||
+          // 하이퍼: 원본 hyper 2(액티브 3개) · 1(패시브 9개). 다른 차수 탭에는 하이퍼 스킬을 넣지 않는다.
           (selectedStage === 'hyper'
             ? transcendent
               ? transcendent.includes(skill.skillName.trim())
-              : skill.hyper === 1
-            : skill.hyper !== 1)) &&
+              : skill.hyper === 1 || skill.hyper === 2
+            : !skill.hyper)) &&
         (!query ||
           skill.skillId.includes(query) ||
           skill.skillName.toLocaleLowerCase().includes(query))
@@ -288,21 +290,28 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
   // 결합(6차, 이 직업의 5차 강화 코어)과 6차 부속(주황 띠): 대표 아래 구성이 연달아 오게 놓는다(쪽 나누기 전).
   const jobBonds = useMemo(
     () =>
-      withParts(
-        bondData.bonds.filter((b) => b.tier === 'sixth' || b.job === selectedGroup?.classKey),
-        jobParts
+      withLinks(
+        withParts(
+          bondData.bonds.filter((b) => b.tier === 'sixth' || b.job === selectedGroup?.classKey),
+          jobParts
+        ),
+        // 레벨 공유 · 전환 트리거는 짝 바로 아래 나열(접지 않음)
+        (bondData.links ?? []).filter((l) => l.job === selectedGroup?.classKey)
       ),
     [bondData, selectedGroup, jobParts]
   )
   const bonded = useMemo(() => {
     // 초월자 탭은 사용자 목록 순서(래피드 타임 → 인탠시브 타임)
+    // 하이퍼 탭은 액티브(hyper 2) → 패시브(hyper 1) 순(표에 구분 행)
     const rows =
       selectedStage === 'hyper' && transcendent
         ? [...filteredSkills].sort(
             (a, b) =>
               transcendent.indexOf(a.skillName.trim()) - transcendent.indexOf(b.skillName.trim())
           )
-        : filteredSkills
+        : selectedStage === 'hyper'
+          ? [...filteredSkills].sort((a, b) => (b.hyper ?? 0) - (a.hyper ?? 0))
+          : filteredSkills
     return orderByBonds(rows, (s) => s.skillId, jobBonds, {
       nameOf: (s) => s.skillName,
       // 더미(invisible False여도 설명이 빈 같은 이름 행)도 같은 이름 스킬 아래 사본(└)으로 모은다.
@@ -426,7 +435,10 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     const bond = bonded.marks.get(core.memberIds[0])?.bond
     const icons = new Set(core.iconIds)
     const ids = bond
-      ? bond.members.filter((m) => !m.part || icons.has(m.skillId)).map((m) => m.skillId)
+      ? bond.members
+          // 관계 스킬(호영 허/실)은 구성이 아니라 짝의 레벨 공유다.
+          .filter((m) => (!m.part && !m.link) || icons.has(m.skillId))
+          .map((m) => m.skillId)
       : core.memberIds
     return [...new Set([...ids, ...core.iconIds])]
       .filter((id) => !bonded.marks.get(id)?.copyOf)
@@ -675,20 +687,17 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
             {/* 위 줄: 차수 필터 | 버전 경고 아이콘 · 이미지 추출. 직업 이름·버전은 사이드바와 상단 바에 있어 따로 두지 않는다. */}
             <div className="flex flex-wrap items-end gap-2 border-b border-app-border">
               {/* 차수 탭(직각). 「전체」는 숨겨 두었다(URL stage 없이 들어오면 전체가 보인다). */}
-              <div aria-label="차수 필터" className="flex flex-wrap items-end gap-1" role="tablist">
-                {availableStages.map((stage) => (
-                  <button
-                    aria-selected={selectedStage === stage}
-                    className={`-mb-px min-w-16 border px-3 text-small ${selectedStage === stage ? 'h-10 border-app-border-strong border-t-2 border-t-app-text border-b-app-bg bg-app-bg font-bold text-app-text' : 'h-9 border-app-border-strong bg-app-surface-2 text-app-muted hover:text-app-text'}`}
-                    key={stage}
-                    role="tab"
-                    type="button"
-                    onClick={() => selectedGroup && selectGroup(selectedGroup, stage)}
-                  >
-                    {stageLabel(stage, selectedGroup)}
-                  </button>
-                ))}
-              </div>
+              <PageTabs
+                active={selectedStage}
+                className="flex-wrap"
+                name="차수 필터"
+                size="sm"
+                tabs={availableStages.map((stage) => ({
+                  id: stage,
+                  label: stageLabel(stage, selectedGroup)
+                }))}
+                onSelect={(stage) => selectedGroup && selectGroup(selectedGroup, stage)}
+              />
               <div className="mb-1.5 ml-auto flex items-center gap-2 [&_button]:h-8 [&_button]:py-0">
                 <ClientVersionStatus
                   clientVersion={clientVersion}
@@ -992,7 +1001,7 @@ function ClientVersionStatus({
   return (
     <span
       aria-label={message}
-      className={`inline-flex h-8 w-8 items-center justify-center rounded-md ${mismatch ? 'bg-app-warning-bg text-app-warning' : 'text-app-muted'}`}
+      className={`inline-flex h-8 w-8 items-center justify-center rounded-app ${mismatch ? 'bg-app-warning-bg text-app-warning' : 'text-app-muted'}`}
       role={mismatch ? 'alert' : 'status'}
       title={message}
     >
@@ -1012,7 +1021,7 @@ function SkillExtractionProgress({
   return (
     <section
       aria-label="전체 이미지 추출 진행"
-      className="mt-3 rounded-[9px] border border-app-info-border bg-app-info-bg p-4"
+      className="mt-3 rounded-app border border-app-info-border bg-app-info-bg p-4"
     >
       <div className="flex items-center justify-between gap-4">
         <span className="page-eyebrow">
@@ -1028,11 +1037,11 @@ function SkillExtractionProgress({
         aria-valuemax={100}
         aria-valuemin={0}
         aria-valuenow={Math.round(percent)}
-        className="mt-3 h-2 overflow-hidden rounded-full bg-app-border"
+        className="mt-3 h-2 overflow-hidden rounded-app bg-app-border"
         role="progressbar"
       >
         <div
-          className={`h-full rounded-full bg-app-info transition-[width] ${loading ? 'w-1/4 animate-pulse' : ''}`}
+          className={`h-full rounded-app bg-app-info transition-[width] ${loading ? 'w-1/4 animate-pulse' : ''}`}
           style={loading ? undefined : { width: `${percent}%` }}
         />
       </div>
