@@ -45,7 +45,7 @@ import type {
   JobEditorDraftSummary
 } from '../shared/job-editor-drafts'
 import type { TaxonomyOption } from '../shared/job-taxonomy-options'
-import type { UpdateOptions, UpdateResult } from '../shared/news'
+import type { DetailResult, UpdateOptions, UpdateResult } from '../shared/news'
 import type {
   CompareRawDataRequest,
   ListComparableFilesRequest,
@@ -86,6 +86,8 @@ import type { Wcr2Status, Wcr2UpdateProgress, Wcr2UpdateResult } from '../shared
 const api = {
   listUpdateNotices: (options?: UpdateOptions): Promise<UpdateResult> =>
     ipcRenderer.invoke('news:list-updates', options),
+  getUpdateNoticeDetail: (noticeId: number): Promise<DetailResult> =>
+    ipcRenderer.invoke('news:get-update-detail', noticeId),
   openOfficialPage: (url: string): Promise<void> => ipcRenderer.invoke('news:open-official', url),
   openDataFile: () => ipcRenderer.invoke('data-file:open'),
   openDataDirectory: () => ipcRenderer.invoke('data-directory:open'),
