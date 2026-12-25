@@ -1,4 +1,4 @@
-import type { UpdateOptions, UpdateResult } from '../shared/news'
+import type { DetailResult, UpdateOptions, UpdateResult } from '../shared/news'
 import type {
   GroupAction,
   GroupResult,
@@ -62,6 +62,8 @@ type MapleAdminApi = {
     listener: (progress: DataDirectoryConversionProgress) => void
   ) => () => void
   listUpdateNotices: (options?: UpdateOptions) => Promise<UpdateResult>
+  /** 공지 본문(앱 안에서 보기) */
+  getUpdateNoticeDetail: (noticeId: number) => Promise<DetailResult>
   openOfficialPage: (url: string) => Promise<void>
   listDataVersions: () => Promise<string[]>
   listJobData: (version: string) => Promise<JobDataSnapshot>
