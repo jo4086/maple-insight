@@ -18,7 +18,9 @@ it('places preview after comparison in version management', () => {
     children: [
       { id: 'version-list' },
       { id: 'compare' },
-      { id: 'version-preview', label: '미리보기' }
+      { id: 'version-preview', label: '미리보기' },
+      // 비교 2단계 시안(테스트 페이지, 확정되면 지운다)
+      { id: 'compare-mock' }
     ]
   })
   expect(viewFromPath('/version-preview')).toBe('version-preview')
