@@ -7,7 +7,10 @@ import { panelColumns, usePanelSplit } from '../../shared/ui/panel'
 import { Select } from '../../shared/ui/select'
 import { useVirtualRows, VirtualPad } from '../../shared/ui/table'
 
+import { useSkillBondData } from './bond-model'
 import { CoreCandidates } from './CoreCandidates'
+import { reviewParts } from './review-parts'
+import { ReviewParts } from './ReviewParts'
 import { useSkillCompare } from './skill-compare'
 import { SkillInspectContext } from './skill-inspect'
 import { useSkillMemos, type Memos } from './skill-memos'
@@ -23,6 +26,8 @@ const TIERS: [CoreTier, string][] = [
   ['sixth', '6차']
 ]
 const CANDIDATES = 'candidates'
+/** 추론이 확신하지 못한 부속(아이콘만 다름 등)을 보는 탭 */
+const REVIEW = 'review'
 
 /** skillID → 스킬 묶음 화면에서의 상태(제외 사유, 묶음 이름, 단독). 바꾸는 버튼은 없다. */
 function useGroupStatus() {
@@ -145,6 +150,7 @@ export function SkillCoresView({ version }: { version: string }): React.JSX.Elem
   const sections = data?.sections ?? []
   const section = params.get('section') ?? CANDIDATES
   const current = sections.find((s) => s.id === section)
+  const reviewCount = reviewParts(useSkillBondData(version).sixthParts).length
   const groups = useMemo(() => {
     const counts = new Map<string, number>()
     for (const r of current?.rows ?? []) counts.set(r.group, (counts.get(r.group) ?? 0) + 1)
@@ -173,6 +179,22 @@ export function SkillCoresView({ version }: { version: string }): React.JSX.Elem
     virtual.items.map((r) => ({ jobId: r.jobId, skillId: r.skillId }))
   )
 
+  // 오른쪽 정보 · 비교 패널(코어 표와 확인 필요 표가 같이 쓴다)
+  const panels = selection && (
+    <SkillInspectPanels
+      version={version}
+      selection={selection}
+      close={() => inspect(undefined)}
+      compare={compare}
+      split={split}
+      open={openSections}
+      setOpen={setOpenSections}
+    />
+  )
+  const gridStyle = {
+    gridTemplateColumns: !selection ? 'minmax(0,1fr)' : panelColumns(split.width, layout)
+  }
+
   function tab(id: string) {
     setParams(id === CANDIDATES ? {} : { section: id })
     setGroup('')
@@ -188,9 +210,10 @@ export function SkillCoresView({ version }: { version: string }): React.JSX.Elem
             name="코어 점검 구분"
             tabs={[
               { id: CANDIDATES, label: '미배정 후보' },
+              { id: REVIEW, label: '확인 필요 ' + reviewCount },
               ...sections.map((s) => ({ id: s.id, label: s.label + ' ' + s.rows.length }))
             ]}
-            active={current?.id ?? CANDIDATES}
+            active={section === REVIEW ? REVIEW : (current?.id ?? CANDIDATES)}
             onSelect={tab}
           />
         }
@@ -203,7 +226,19 @@ export function SkillCoresView({ version }: { version: string }): React.JSX.Elem
             직업 DB를 읽지 못해 직업 이름과 6차 jobID 없이 분류했습니다.
           </p>
         )}
-        {!current && <CoreCandidates version={version} />}
+        {section === REVIEW && (
+          <div
+            ref={split.gridRef}
+            className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]"
+            style={gridStyle}
+          >
+            <div className="overflow-auto [scrollbar-gutter:stable]">
+              <ReviewParts version={version} />
+            </div>
+            {panels}
+          </div>
+        )}
+        {!current && section !== REVIEW && <CoreCandidates version={version} />}
         {current && (
           <>
             <div className="toolbar">
@@ -228,11 +263,7 @@ export function SkillCoresView({ version }: { version: string }): React.JSX.Elem
             <div
               ref={split.gridRef}
               className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]"
-              style={{
-                gridTemplateColumns: !selection
-                  ? 'minmax(0,1fr)'
-                  : panelColumns(split.width, layout)
-              }}
+              style={gridStyle}
             >
               <div ref={virtual.scrollRef} className="overflow-auto [scrollbar-gutter:stable]">
                 <table className="data-table min-w-[1448px]">
@@ -271,17 +302,7 @@ export function SkillCoresView({ version }: { version: string }): React.JSX.Elem
                   <p className="py-6 text-center text-app-muted">표시할 스킬이 없습니다.</p>
                 )}
               </div>
-              {selection && (
-                <SkillInspectPanels
-                  version={version}
-                  selection={selection}
-                  close={() => inspect(undefined)}
-                  compare={compare}
-                  split={split}
-                  open={openSections}
-                  setOpen={setOpenSections}
-                />
-              )}
+              {panels}
             </div>
           </>
         )}
