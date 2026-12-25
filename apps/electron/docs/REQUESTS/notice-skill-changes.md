@@ -67,7 +67,9 @@
      - 저장 위치: `MAPLE_TOOLTIP_OUTPUT_DIR` → `D:\Game\wzCompare`(환경설정 화면이 생기면 옮긴다). 같은 이름 결과가 있으면 덮어쓰지 않고 멈춘다. 추출기 · 위컴알 업데이트와 같은 잠금을 쓴다.
      - 두 폴더가 같은 버전으로 읽히면 경고한다. 실제로 MapleT(1.2.193)의 `Patcher.log`가 2025-08-16 뒤로 갱신되지 않아 백업과 같은 1.2.192로 읽혔다.
      - REQ005 짝(본섭 ↔ 테섭)으로 이름을 제안하는 것은 하지 않았다. 비교는 대개 같은 서버의 앞뒤 버전이고, 버전은 폴더에서 읽기 때문이다.
-     - 배포본에서는 `resources/tooltip-compare`에 도구를 넣어야 한다(Windows 배포 작업과 함께, 미착수).
+     - 고를 폴더는 클라이언트 폴더(`Patcher.log`와 `Data`가 있는 곳, 예 `D:\Game\MapleT`). `Data`나 `Data\Base`를 골라도 클라이언트 폴더로 올린다(2026-12-26 사용자 질문).
+     - 배포본(2026-12-26): `pnpm build:tools`(`scripts/build-tools.mjs`)가 스킬 추출기와 이 도구를 `dist-tools/`에 publish하고, electron-builder `extraResources`가 `resources/skill-extractor` · `resources/tooltip-compare`에 넣는다. `build:win` · `build:unpack`이 함께 돈다. Linux `--dir` 빌드로 두 폴더가 들어가고 `app.asar`에는 안 들어가는 것을 확인했다. Windows 설치 파일 자체는 아직 만들어 보지 않았다(Windows 배포 작업, 환경설정 화면과 함께).
+     - 추출기 빌드가 WSL 경로에서 멈추던 문제: 프로젝트 폴더의 `output/`(스킬 PNG 약 67,000개)을 MSBuild 기본 glob이 훑었다. `DefaultItemExcludes`에 `output/**` · `references/**`를 넣어 빌드가 4초로 돌아왔다.
   3. 3단계 패치 보기에서 공지 언급 스킬을 먼저 보여 주고 툴팁 이미지를 붙인다(미착수)
 - 과거 클라이언트는 패치를 되돌릴 수 없어 미리 백업한 것만 비교할 수 있다(`E:\MapleArchive\<KMS|KMST>\<버전>`).
 
