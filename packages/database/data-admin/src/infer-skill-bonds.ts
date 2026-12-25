@@ -565,12 +565,19 @@ for (const p of sixthParts) {
 }
 // 설명(desc)은 있는데 h가 빈 부속은 숨긴다(사용자 2026-12-24: 퀴버 카트리지 (마법 화살) · 홀리 어드밴트 : 대천사 등 14개). 문서 부속은 둔다.
 {
-  const hOf = new Map(
-    (JSON.parse(readFileSync(join(dataRoot, 'ms_skillH.json'), 'utf8')) as { skillID: string; h?: string }[]).map((r) => [String(r.skillID), (r.h ?? '').trim()]),
+  // 설명(desc)이 없는 부속(아이콘만 다름 등)은 여기서 숨기지 않는다: 추론 note로 코어 점검 > 확인 필요에 보인다.
+  const helpOf = new Map(
+    (JSON.parse(readFileSync(join(dataRoot, 'ms_skillH.json'), 'utf8')) as { skillID: string; desc?: string; h?: string }[]).map((r) => [
+      String(r.skillID),
+      { desc: (r.desc ?? '').trim(), h: (r.h ?? '').trim() },
+    ]),
   );
   for (const p of sixthParts) {
     if (p.source === 'doc') continue;
-    const empty = p.members.filter((m) => hOf.has(m.skillId) && !hOf.get(m.skillId));
+    const empty = p.members.filter((m) => {
+      const help = helpOf.get(m.skillId);
+      return !!help && !!help.desc && !help.h;
+    });
     if (!empty.length) continue;
     dummies.push(...empty.map((m) => m.skillId).filter((id) => !dummies.includes(id)));
     p.members = p.members.filter((m) => !empty.includes(m));

@@ -15106,6 +15106,24 @@
   {
    "job": "angelic-buster",
    "jobName": "엔젤릭버스터",
+   "parent": "65141500",
+   "parentName": "그랜드 피날레",
+   "members": [
+    {
+     "skillId": "65141502",
+     "skillName": "그랜드 피날레 : 응원 풍선",
+     "show": false
+    },
+    {
+     "skillId": "65141503",
+     "skillName": "그랜드 피날레 : 응원 풍선",
+     "show": false
+    }
+   ]
+  },
+  {
+   "job": "angelic-buster",
+   "jobName": "엔젤릭버스터",
    "parent": "65141504",
    "parentName": "제뉴인 앙코르",
    "members": [
@@ -15145,6 +15163,26 @@
    ]
   },
   {
+   "job": "aran",
+   "jobName": "아란",
+   "parent": "21141014",
+   "parentName": "아드레날린 맥시멈 VI",
+   "members": [
+    {
+     "skillId": "21141015",
+     "skillName": "아드레날린 맥시멈 VI : 얼음 파동",
+     "show": true,
+     "note": "설명 없음: 아이콘만 다름"
+    },
+    {
+     "skillId": "21141017",
+     "skillName": "아드레날린 맥시멈 VI : 금빛 섬광",
+     "show": true,
+     "note": "설명 없음: 아이콘만 다름"
+    }
+   ]
+  },
+  {
    "job": "battle-mage",
    "jobName": "배틀메이지",
    "parent": "32141008",
@@ -15154,6 +15192,24 @@
      "skillId": "32141009",
      "skillName": "다크 제네시스 VI",
      "show": true
+    }
+   ]
+  },
+  {
+   "job": "bishop",
+   "jobName": "비숍",
+   "parent": "2341500",
+   "parentName": "홀리 어드밴트",
+   "members": [
+    {
+     "skillId": "2341502",
+     "skillName": "홀리 어드밴트 : 대천사",
+     "show": false
+    },
+    {
+     "skillId": "2341503",
+     "skillName": "홀리 어드밴트 : 대천사",
+     "show": false
     }
    ]
   },
@@ -15273,6 +15329,17 @@
      "skillId": "1341505",
      "skillName": "다크니스 오브 그레이스 : 비홀더 데버스테이션",
      "show": true
+    },
+    {
+     "skillId": "1341507",
+     "skillName": "다크니스 오브 그레이스 : 비홀더 쇼크",
+     "show": true,
+     "note": "설명 없음: 아이콘만 다름"
+    },
+    {
+     "skillId": "1341508",
+     "skillName": "다크니스 오브 그레이스 : 비홀더스 퍼니시먼트",
+     "show": false
     }
    ]
   },
@@ -15476,6 +15543,25 @@
   {
    "job": "kain",
    "jobName": "카인",
+   "parent": "63141500",
+   "parentName": "어나일레이션",
+   "members": [
+    {
+     "skillId": "63141501",
+     "skillName": "어나일레이션 : 데스 블레싱",
+     "show": true,
+     "note": "설명 없음: 아이콘만 다름"
+    },
+    {
+     "skillId": "63141505",
+     "skillName": "어나일레이션 : 데스 블레싱",
+     "show": false
+    }
+   ]
+  },
+  {
+   "job": "kain",
+   "jobName": "카인",
    "parent": "63141506",
    "parentName": "[발현/처형] 맬리셔스 플리커",
    "members": [
@@ -15658,6 +15744,20 @@
      "skillId": "23141507",
      "skillName": "베리안 서지 : 글로리",
      "show": true
+    }
+   ]
+  },
+  {
+   "job": "mercedes",
+   "jobName": "메르세데스",
+   "parent": "23141000",
+   "parentName": "이슈타르의 링 VI",
+   "members": [
+    {
+     "skillId": "23141001",
+     "skillName": "이슈타르의 링 VI : 이슈타르의 낙인",
+     "show": true,
+     "note": "설명 없음: 아이콘만 다름"
     }
    ]
   },
@@ -15996,6 +16096,26 @@
   {
    "job": "viper",
    "jobName": "바이퍼",
+   "parent": "5140004",
+   "parentName": "씨 서펜트 VI",
+   "members": [
+    {
+     "skillId": "5141006",
+     "skillName": "씨 서펜트 인레이지 VI",
+     "show": true,
+     "note": "설명 없음: 아이콘만 다름"
+    },
+    {
+     "skillId": "5141008",
+     "skillName": "씨 서펜트 버스트 VI",
+     "show": true,
+     "note": "설명 없음: 아이콘만 다름"
+    }
+   ]
+  },
+  {
+   "job": "viper",
+   "jobName": "바이퍼",
    "parent": "5141000",
    "parentName": "피스트 인레이지 VI",
    "members": [
@@ -16003,6 +16123,26 @@
      "skillId": "5141002",
      "skillName": "슈퍼 피스트 인레이지",
      "show": true
+    }
+   ]
+  },
+  {
+   "job": "viper",
+   "jobName": "바이퍼",
+   "parent": "5141011",
+   "parentName": "서펜트 스톤 VI",
+   "members": [
+    {
+     "skillId": "5141013",
+     "skillName": "서펜트 어썰트 VI",
+     "show": true,
+     "note": "설명 없음: 아이콘만 다름"
+    },
+    {
+     "skillId": "5141014",
+     "skillName": "서펜트 어썰트 인레이지 VI",
+     "show": true,
+     "note": "설명 없음: 아이콘만 다름"
     }
    ]
   },
@@ -18870,30 +19010,15 @@
   "80004362",
   "80004363",
   "80004409",
-  "65141502",
-  "65141503",
-  "21141015",
   "21141016",
-  "21141017",
   "2341501",
-  "2341502",
-  "2341503",
   "3140007",
   "3140008",
   "3140010",
   "3140011",
   "5341008",
-  "1341507",
-  "1341508",
   "31141006",
-  "63141501",
-  "63141505",
-  "23141001",
   "4241010",
-  "5141006",
-  "5141008",
-  "5141013",
-  "5141014",
   "36141502",
   "3101012",
   "3101013",

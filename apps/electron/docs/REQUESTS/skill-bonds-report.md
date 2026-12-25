@@ -2,7 +2,7 @@
 
 > 자동 생성: `pnpm --filter @maple/data-admin run infer:skill-bonds`. 직접 고치지 않는다. 규칙: [skill-bonds](./skill-bonds.md), `data-admin/src/skill-signals.ts`.
 
-- 5차 결합 297 · 6차 결합 194 · 6차 부속 묶음 155
+- 5차 결합 297 · 6차 결합 194 · 6차 부속 묶음 160
 
 ## 문제 (1)
 
