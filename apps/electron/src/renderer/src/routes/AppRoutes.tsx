@@ -1,5 +1,6 @@
 import { Navigate, useRoutes, type RouteObject } from 'react-router'
 
+import { CompareGroupingMock } from '../features/compare/CompareGroupingMock'
 import { WorkspaceLayout } from '../layouts/WorkspaceLayout'
 import {
   DashboardPage,
@@ -26,6 +27,7 @@ const routes: RouteObject[] = [
       { path: 'version-list', element: <VersionListPage /> },
       { path: 'compare', element: null },
       { path: 'version-preview', element: <VersionPreviewPage /> },
+      { path: 'compare-mock', element: <CompareGroupingMock /> },
       { path: 'compare-results', element: <Navigate replace to="/compare" /> },
       { path: 'equipment', element: <VersionedDataPage kind="equipment" /> },
       { path: 'class', element: <JobDataPage /> },
