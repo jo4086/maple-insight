@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { useJobEditorDraftNotice } from '../features/jobs/use-job-editor-draft-notice'
+import { useClientReleaseNotice } from '../features/news/useClientReleaseNotice'
 import { useNotifications } from '../features/notifications/useNotifications'
 import { useValidation } from '../features/operations/useValidation'
 import { useScreenshot } from '../features/screenshot/useScreenshot'
@@ -63,6 +64,7 @@ export function AppWorkspace(): React.JSX.Element {
   const appearance = useTheme()
   const wcr2 = useWcr2(notifications.push)
   useClientVersionNotice(version, dataImport.clientVersion, notifications.push)
+  useClientReleaseNotice(notifications.push)
   useJobEditorDraftNotice(version, notifications.push, runWithNavigationGuard, navigate, setError)
 
   return (

@@ -331,3 +331,10 @@
 - 개발 DB(2026-12-26, 사용자 승인): `migrate deploy`(미적용은 이 migration 하나), `migrate status` 최신.
 - seed: repository `admin/client-release.repo.ts`(`validateClientReleaseSeed` · `seedClientReleases` 빈 열만 채움 · 다른 값은 `differing`으로 보고 · 공지는 없는 것만 · `listClientReleases`), 단위 2개. data-admin `client-releases.ts` 단위 3개. `seed:client-releases` → 128 inserted · 공지 115, 다시 실행 → 128 unchanged · differing 0. 행: 본섭 59(짝 43) · 테섭 69(짝 52). 테섭 1.2.171~174 공지 · CDN 번호 불일치는 note로 남김(미확인).
 - 기존 문제(이번 변경 아님): data-admin `tsc --noEmit`이 `infer-skill-bonds.ts:273` 타입 오류 1개를 낸다.
+
+## REQ005 Electron 감지 · 기록 (2026-12-26)
+
+- 입력 만들기를 data-admin에서 `db/src/admin/client-release-sources.ts`로 옮겨 `@maple/db/admin/client-release`(새 subpath)로 Electron과 같이 쓴다. db 단위 5개(입력 3 · repository 2).
+- Electron: `client-release-watch.ts`(다음 CDN 파일 · 공지 → 새 패치만 기록), `useClientReleaseNotice`(알림 종). 단위 4개, 전체 572 통과, typecheck · eslint · prettier.
+- 실제 앱(Playwright, 개발 DB): `checkClientReleases()` → `{ status: 'ok', added: [] }`(아직 본섭 1.2.423 · 테섭 1.2.210 없음), 경고 없음, 콘솔 오류 0, 행 128 · `updated_at` 그대로.
+- 새 패치가 실제로 들어가는 경로는 단위 테스트로만 확인(다음 패치 때 실제 확인).

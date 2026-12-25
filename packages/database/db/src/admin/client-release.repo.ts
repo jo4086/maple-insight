@@ -1,5 +1,7 @@
 import { prisma } from '@/lib/prisma';
 
+export * from './client-release-sources';
+
 /**
  * REQ005 클라이언트 패치 기록(본섭 kms · 테섭 kmst) repository.
  *

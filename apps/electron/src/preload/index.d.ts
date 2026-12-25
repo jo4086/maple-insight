@@ -1,4 +1,4 @@
-import type { DetailResult, UpdateOptions, UpdateResult } from '../shared/news'
+import type { DetailResult, ReleaseCheckResult, UpdateOptions, UpdateResult } from '../shared/news'
 import type {
   GroupAction,
   GroupResult,
@@ -64,6 +64,8 @@ type MapleAdminApi = {
   listUpdateNotices: (options?: UpdateOptions) => Promise<UpdateResult>
   /** 공지 본문(앱 안에서 보기) */
   getUpdateNoticeDetail: (noticeId: number) => Promise<DetailResult>
+  /** 새 패치를 찾아 기록하고 새로 넣은 것을 돌려준다(REQ005) */
+  checkClientReleases: () => Promise<ReleaseCheckResult>
   /** 테스트월드 소식(공식 홈페이지 HTML) */
   listTestworldNotices: (options?: UpdateOptions) => Promise<UpdateResult>
   getTestworldNoticeDetail: (noticeId: number) => Promise<DetailResult>

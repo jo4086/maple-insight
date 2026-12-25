@@ -2,6 +2,7 @@ import { BrowserWindow } from 'electron'
 
 import type { UpdateOptions } from '../../shared/news'
 import { openOfficialPage } from '../app/official-page-window'
+import { createClientReleaseWatch } from '../services/news/client-release-watch'
 import { createNoticeDetailService, createNoticeService } from '../services/news/nexon-notices'
 import { createTestworldService } from '../services/news/testworld-notices'
 
@@ -11,6 +12,12 @@ export function registerNewsHandlers({ ipcMain }: MainIpcContext): string[] {
   const list = createNoticeService()
   const detail = createNoticeDetailService()
   const testworld = createTestworldService()
+  const checkReleases = createClientReleaseWatch({
+    loadDb: () => import('@maple/db/admin/client-release'),
+    liveNotices: () => list({ refresh: true }),
+    testNotices: () => testworld.list({ refresh: true })
+  })
+  ipcMain.handle('news:check-releases', () => checkReleases())
   ipcMain.handle('news:list-updates', (_, options?: UpdateOptions) => list(options))
   ipcMain.handle('news:list-testworld', (_, options?: UpdateOptions) => testworld.list(options))
   ipcMain.handle('news:get-testworld-detail', (_, noticeId: unknown) =>
@@ -30,6 +37,7 @@ export function registerNewsHandlers({ ipcMain }: MainIpcContext): string[] {
     'news:get-update-detail',
     'news:list-testworld',
     'news:get-testworld-detail',
+    'news:check-releases',
     'news:open-official'
   ]
 }
