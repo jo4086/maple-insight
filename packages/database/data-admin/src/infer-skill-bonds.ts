@@ -25,7 +25,7 @@ import {
   fifthRetiredSkills,
 } from '@maple/data-skill/fifth';
 import { toggleSkills } from '@maple/data-skill/rule';
-import { listJobClasses } from '@maple/db/admin';
+import { listJobClasses, listSkillBonds } from '@maple/db/admin';
 
 import {
   iconOrder,
@@ -73,6 +73,17 @@ const skills: Row[] = JSON.parse(readFileSync(join(dataRoot, 'ms_skill.json'), '
 const md = readFileSync(join(repo, 'packages/game-data/skill/src/fifth/md/enhancement-core.md'), 'utf8');
 const jobs = (await listJobClasses()) as unknown as Job[];
 const problems: string[] = [];
+// 직업별 5차 스킬 코어 = fifth/skill-core.ts 목록 + DB 배정(REQ004 4단계, 2026-12-25). 화면(코어 점검 > 미배정 후보)에서 더한 것이
+// 다음 추론에 들어간다(레테). DB는 보이는 스킬만 저장하므로(invisible 전용 코어: 스트라이커 뇌신창격) 정의 파일을 대신하지 않고 더한다.
+const db = await listSkillBonds({ version: VERSION });
+const dbFifthCores = new Map<string, { skillId: string; skillName: string }[]>();
+for (const c of [...db.fifthCores].sort((a, b) => a.position - b.position)) {
+  const list = dbFifthCores.get(c.jobClassKey) ?? [];
+  list.push({ skillId: c.skillId, skillName: c.skillName });
+  dbFifthCores.set(c.jobClassKey, list);
+}
+// 5차 스킬 코어 묶음(일리움 크리스탈 이그니션 ← 리액션:스펙트럼)의 딸린 스킬: 6차 강화 대상이 아니다.
+const dbLinkedFifth = new Set(db.bonds.filter((b) => b.kind === 'fifth_skill').flatMap((b) => b.members.slice(1).map((m) => m.skillId)));
 
 // ── 문서 읽기: `## 직업` 아래 표 `| 코어 | 차수 | 스킬 | …`. [n]은 각주 표시라 지운다.
 const clean = (s: string) => s.replace(/\[\d+\]/g, '').trim();
@@ -251,12 +262,19 @@ for (const job of jobs) {
     .sort((a, b) => compareVersion(a.version, b.version))
     .pop();
   const map = map0 && versioned ? { ...map0, skills: versioned.skills } : map0;
-  if (!map) problems.push(`${job.displayName}: fifth/skill-core.ts에 직업 없음`);
-  else {
-    const names = [...new Set([...map.skills, ...(map.linkedGroups ?? []).flatMap((g) => g.linkedSkills)])];
-    for (const n of names) need(lists.fifthSkill, CORE5, n, '5차 스킬 코어');
+  const assigned = dbFifthCores.get(job.key) ?? [];
+  if (!map && !assigned.length) problems.push(`${job.displayName}: 5차 스킬 코어 배정 없음(fifth/skill-core.ts · DB)`);
+  const fileNames = [...new Set([...(map?.skills ?? []), ...(map?.linkedGroups ?? []).flatMap((g) => g.linkedSkills)])];
+  // DB에만 있는 배정(같은 이름 invisible 사본도 ids로 함께 잡힌다)
+  const added = assigned.filter((c) => !fileNames.includes(c.skillName));
+  const coreNames = [...fileNames, ...added.map((c) => c.skillName)];
+  // 6차 강화 대상: 정의 파일의 코어 + DB에만 있는 코어 중 묶음 딸린 스킬 · 스킬 전환 트리거(살생유택)를 뺀 것
+  const triggers = new Set(toggleSkills.map((t) => t.trigger));
+  const enhanceNames = [...(map?.skills ?? []), ...added.filter((c) => !dbLinkedFifth.has(c.skillId) && !triggers.has(c.skillName)).map((c) => c.skillName)];
+  for (const n of coreNames) need(lists.fifthSkill, CORE5, n, '5차 스킬 코어');
+  {
     // 함께 배우는 스킬 묶음(linkedGroups: 일리움 크리스탈 이그니션 ← 리액션:스펙트럼): 목록에서 한 묶음으로 접는다. 대표는 source.
-    for (const group of map.linkedGroups ?? []) {
+    for (const group of map?.linkedGroups ?? []) {
       const found = [group.source, ...group.linkedSkills]
         .map((n) => skills.filter((r) => CORE5.test(String(r.jobID)) && r.skillName.trim() === n))
         .filter((rows) => rows.length)
@@ -273,20 +291,22 @@ for (const job of jobs) {
         });
     }
     // 내부 스킬(예: 소드 오브 버닝 소울 - 고정)은 원본 이름이 달라 있으면 넣고 없으면 넘어간다.
-    for (const n of map.internalSkills ?? []) lists.fifthSkill.push(...ids(CORE5, n));
+    for (const n of map?.internalSkills ?? []) lists.fifthSkill.push(...ids(CORE5, n));
     // 6차 강화: 「A/B 강화」의 대상 중 하나가 5차 스킬 코어 이름(앞 [발현]·[처형] 표시는 뗀다).
     const bare = (n: string) => n.replace(/^\[[^\]]+\]\s*/, '').trim();
-    for (const n of map.skills) {
+    for (const n of enhanceNames) {
       const found = skills.filter(
         (r) =>
           String(r.jobID) === '50000' &&
           / 강화$/.test(r.skillName.trim()) &&
-          r.skillName
-            .trim()
-            .replace(/ 강화$/, '')
-            .split('/')
-            .map(bare)
-            .includes(bare(n)),
+          // 이름 자체에 「/」가 있는 스킬(레테 인보크/오버로드 : 아즈라스)은 통째로도 맞춘다.
+          (bare(r.skillName.trim().replace(/ 강화$/, '')) === bare(n) ||
+            r.skillName
+              .trim()
+              .replace(/ 강화$/, '')
+              .split('/')
+              .map(bare)
+              .includes(bare(n))),
       );
       if (!found.length) problems.push(`${job.displayName} 6차 강화 코어: ${n} 강화 없음`);
       lists.sixthEnhance.push(...found.map((r) => String(r.skillID)));
@@ -462,8 +482,7 @@ for (const toggle of toggleSkills) {
   if (!parent || !trigger || !members.length) continue;
   const parentId = String(parent.skillID);
   const lists = jobCores[job.key];
-  if (lists?.fifthSkill.includes(parentId))
-    for (const r of [trigger, ...members]) if (!lists.fifthSkill.includes(String(r.skillID))) lists.fifthSkill.push(String(r.skillID));
+  if (lists?.fifthSkill.includes(parentId)) for (const r of [trigger, ...members]) if (!lists.fifthSkill.includes(String(r.skillID))) lists.fifthSkill.push(String(r.skillID));
   links.push({ job: job.key, skillId: String(trigger.skillID), skillName: trigger.skillName.trim(), partnerId: parentId, partnerName: parent.skillName.trim(), kind: 'trigger' });
   sixthParts.push({
     job: job.key,

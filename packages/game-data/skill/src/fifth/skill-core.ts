@@ -2,6 +2,10 @@ import type { FinalClassNameKey } from '@maple/data-core';
 
 import type { SkillLinkedGroups } from '@/types';
 
+/**
+ * 직업별 5차 스킬 코어(첫 seed 입력, REQ004 4단계 2026-12-25).
+ * 추론은 이 목록에 DB 배정(코어 점검 > 미배정 후보에서 더한 것)을 더해 쓴다. 새 배정은 화면에서 하고, 여기는 invisible 전용 코어 · 버전별 목록(since) · 묶음(linkedGroups) · 내부 스킬처럼 DB가 담지 못하는 것과 배정 삭제에만 고친다.
+ */
 export const fifthClassSkillCoreMap = {
   hero: {
     skills: ['소드 오브 버닝 소울', '콤보 데스폴트', '콤보 인스팅트', '소드 일루전'],
