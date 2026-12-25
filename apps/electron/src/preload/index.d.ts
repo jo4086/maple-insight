@@ -1,3 +1,4 @@
+import type { UpdateOptions, UpdateResult } from '../shared/news'
 import type {
   GroupAction,
   GroupResult,
@@ -60,6 +61,8 @@ type MapleAdminApi = {
   onDataDirectoryConversionProgress: (
     listener: (progress: DataDirectoryConversionProgress) => void
   ) => () => void
+  listUpdateNotices: (options?: UpdateOptions) => Promise<UpdateResult>
+  openOfficialPage: (url: string) => Promise<void>
   listDataVersions: () => Promise<string[]>
   listJobData: (version: string) => Promise<JobDataSnapshot>
   /** 스킬 페이지용 직업 목록(버전별 로컬 캐시 우선) */

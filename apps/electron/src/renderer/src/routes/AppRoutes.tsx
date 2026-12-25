@@ -1,6 +1,7 @@
 import { Navigate, useRoutes, type RouteObject } from 'react-router'
 
 import { CompareGroupingMock } from '../features/compare/CompareGroupingMock'
+import { NewsView } from '../features/news/NewsView'
 import { WorkspaceLayout } from '../layouts/WorkspaceLayout'
 import {
   DashboardPage,
@@ -43,6 +44,7 @@ const routes: RouteObject[] = [
       { path: 'skill/common', element: <SkillCommonPage /> },
       { path: 'skill/editor', element: null },
       { path: 'operations', element: <OperationsPage /> },
+      { path: 'news', element: <NewsView /> },
       { path: '*', element: <DashboardPage /> }
     ]
   }
