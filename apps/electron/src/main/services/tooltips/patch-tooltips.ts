@@ -23,6 +23,7 @@ import { resolveWcr2InstallDir } from '../wcr2/wcr2-update'
 
 import {
   clientLabel,
+  clientRoot,
   isValidResultName,
   parseProgressLine,
   parseTooltipImage
@@ -50,12 +51,15 @@ function baseWzPath(folder: string): string {
 
 /** 클라이언트 폴더(Data/Base/Base.wz가 있는 곳)의 서버 · 버전 */
 export async function describeClient(folder: string): Promise<TooltipClient> {
-  const windowsFolder = await pathForWindows(folder)
+  // Data나 Data\Base를 골라도 클라이언트 폴더로 올린다.
+  const windowsFolder = clientRoot(await pathForWindows(folder))
   const wz = baseWzPath(windowsFolder)
   try {
     await stat(await pathForLocal(wz))
   } catch {
-    throw new Error('고른 폴더에 Data\\Base\\Base.wz가 없습니다. 클라이언트 폴더를 고르세요.')
+    throw new Error(
+      '고른 폴더에서 Data\\Base\\Base.wz를 찾지 못했습니다. 클라이언트 폴더(예: D:\\Game\\MapleT)를 고르세요.'
+    )
   }
   const detected = await detectInstalledClientVersion(wz)
   if (detected.status !== 'detected')

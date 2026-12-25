@@ -46,3 +46,10 @@ export function clientLabel(
   if (!server || !version) return win32.basename(folder.replace(/[\\/]+$/, '')) || folder
   return `${server === 'test' ? 'KMST' : 'KMS'}-${version}`
 }
+
+/** 클라이언트 폴더 아래 `Data` 또는 `Data\\Base`를 골랐으면 클라이언트 폴더로 올린다. */
+export function clientRoot(folder: string): string {
+  const trimmed = folder.replace(/[\\/]+$/, '')
+  const match = /^(.*?)[\\/]Data(?:[\\/]Base)?$/i.exec(trimmed)
+  return match && match[1] ? match[1] : trimmed
+}

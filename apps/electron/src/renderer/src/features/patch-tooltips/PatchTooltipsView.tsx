@@ -101,8 +101,10 @@ export function PatchTooltipsView(): React.JSX.Element {
           새로 만들기
         </h2>
         <p className="mb-3 text-app-muted">
-          두 클라이언트 폴더를 고르면 바뀐 스킬의 툴팁을 위컴알과 같은 그림으로 만듭니다. 테섭은
-          패치 전에 폴더를 백업해 두어야 이전 버전과 비교할 수 있습니다.
+          두 클라이언트 폴더를 고르면 바뀐 스킬의 툴팁을 위컴알과 같은 그림으로 만듭니다. 클라이언트
+          폴더는 Patcher.log와 Data 폴더가 있는 곳입니다(예: D:\Game\MapleT, 백업
+          E:\MapleArchive\KMST\1.2.192). 테섭은 패치 전에 폴더를 백업해 두어야 이전 버전과 비교할 수
+          있습니다.
         </p>
         <ClientRow
           label="이전 클라이언트"

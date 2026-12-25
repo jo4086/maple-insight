@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   clientLabel,
+  clientRoot,
   isValidResultName,
   parseProgressLine,
   parseTooltipImage
@@ -45,5 +46,15 @@ describe('patch tooltips', () => {
     expect(isValidResultName('KMST-1.2.192_vs_KMST-1.2.193')).toBe(true)
     for (const bad of ['..', '../x', 'a\\b', 'C:x', '', ' a', '.hidden'])
       expect(isValidResultName(bad)).toBe(false)
+  })
+
+  it('moves Data or Data\\Base up to the client folder', () => {
+    expect(clientRoot('D:\\Game\\MapleT')).toBe('D:\\Game\\MapleT')
+    expect(clientRoot('D:\\Game\\MapleT\\')).toBe('D:\\Game\\MapleT')
+    expect(clientRoot('D:\\Game\\MapleT\\Data')).toBe('D:\\Game\\MapleT')
+    expect(clientRoot('D:\\Game\\MapleT\\Data\\Base')).toBe('D:\\Game\\MapleT')
+    expect(clientRoot('E:\\MapleArchive\\KMST\\1.2.192\\data\\base')).toBe(
+      'E:\\MapleArchive\\KMST\\1.2.192'
+    )
   })
 })
