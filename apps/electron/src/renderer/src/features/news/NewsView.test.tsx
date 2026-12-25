@@ -14,6 +14,8 @@ const notice = {
 }
 const list = vi.fn<typeof window.api.listUpdateNotices>()
 const detail = vi.fn<typeof window.api.getUpdateNoticeDetail>()
+const testList = vi.fn<typeof window.api.listTestworldNotices>()
+const testDetail = vi.fn<typeof window.api.getTestworldNoticeDetail>()
 const open = vi.fn().mockResolvedValue(undefined)
 const container = document.createElement('div')
 let root: ReturnType<typeof createRoot>
@@ -23,6 +25,8 @@ async function render(): Promise<void> {
   vi.stubGlobal('api', {
     listUpdateNotices: list,
     getUpdateNoticeDetail: detail,
+    listTestworldNotices: testList,
+    getTestworldNoticeDetail: testDetail,
     openOfficialPage: open
   })
   root = createRoot(container)
@@ -38,6 +42,7 @@ afterEach(() => {
   act(() => root.unmount())
   vi.unstubAllGlobals()
   vi.clearAllMocks()
+  vi.useRealTimers()
 })
 it('목록 날짜와 제목을 표시하고 공식 페이지와 행 버튼을 연결한다', async () => {
   list
@@ -99,4 +104,58 @@ it('본문 실패에서 다시 시도한다', async () => {
   expect(container.textContent).toContain('본문 실패')
   await click('다시 시도')
   expect(container.querySelector('iframe')?.getAttribute('srcdoc')).toContain('재시도')
+})
+const testNotice = {
+  noticeId: 209,
+  title: '클라이언트 1.2.209 릴리즈(메카닉 리마스터)',
+  url: 'https://maplestory.nexon.com/testworld/news/all/209',
+  date: '2026-12-12'
+}
+async function tab(label: string): Promise<void> {
+  const button = Array.from(container.querySelectorAll('[role="tab"]')).find(
+    (b) => b.textContent === label
+  )
+  await act(async () => (button as HTMLButtonElement).click())
+}
+it('테섭 탭은 테스트월드 목록 · 본문 · 공식 페이지를 쓴다', async () => {
+  list.mockResolvedValue({ status: 'ok', notices: [notice], fetchedAt: 1 })
+  testList.mockResolvedValue({ status: 'ok', notices: [testNotice], fetchedAt: 2 })
+  testDetail.mockResolvedValue({
+    status: 'ok',
+    detail: { ...testNotice, contents: '<p>테섭 본문</p>' }
+  })
+  await render()
+  expect(container.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('본섭')
+  await tab('테섭')
+  expect(testList).toHaveBeenCalledWith({ refresh: false })
+  expect(container.textContent).toContain(testNotice.title)
+  expect(container.textContent).not.toContain(notice.title)
+  await click('테스트월드 소식')
+  expect(open).toHaveBeenLastCalledWith('https://maplestory.nexon.com/Testworld/News/All')
+  await click('보기')
+  expect(testDetail).toHaveBeenCalledWith(209)
+  expect(detail).not.toHaveBeenCalled()
+  expect(container.querySelector('iframe')?.getAttribute('srcdoc')).toContain('테섭 본문')
+  await tab('본섭')
+  expect(container.querySelector('iframe')).toBeNull()
+  expect(container.textContent).toContain(notice.title)
+})
+it('켜져 있는 동안 주기적으로 다시 확인하고, 실패하면 보던 목록을 둔다', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  vi.setSystemTime(new Date('2026-12-24T03:00:00Z')) // 목요일 12:00 KST → 30분 간격
+  list
+    .mockResolvedValueOnce({ status: 'ok', notices: [notice], fetchedAt: 1 })
+    .mockResolvedValueOnce({ status: 'error', message: '실패' })
+    .mockResolvedValueOnce({
+      status: 'ok',
+      notices: [{ ...notice, noticeId: 817, title: '새 공지' }],
+      fetchedAt: 3
+    })
+  await render()
+  await act(async () => vi.advanceTimersByTime(30 * 60_000))
+  expect(list).toHaveBeenLastCalledWith({ refresh: true })
+  expect(container.textContent).toContain(notice.title)
+  await act(async () => vi.advanceTimersByTime(30 * 60_000))
+  expect(list).toHaveBeenCalledTimes(3)
+  expect(container.textContent).toContain('새 공지')
 })

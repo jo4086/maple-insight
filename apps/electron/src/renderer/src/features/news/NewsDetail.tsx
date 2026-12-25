@@ -17,10 +17,13 @@ html,body{margin:0;background:#fff;color:#000}body{padding:24px 32px}img{max-wid
 
 export function NewsDetail({
   notice,
+  load,
   onBack,
   onOpenOfficial
 }: {
   notice: UpdateNotice
+  /** 본문 불러오기(본섭: 상세 API, 테섭: 테스트월드 페이지) */
+  load: (noticeId: number) => Promise<DetailResult>
   onBack: () => void
   onOpenOfficial: (url: string) => void
 }): React.JSX.Element {
@@ -28,8 +31,7 @@ export function NewsDetail({
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let active = true
-    window.api
-      .getUpdateNoticeDetail(notice.noticeId)
+    load(notice.noticeId)
       .then((data) => {
         if (active) setResult(data)
       })
@@ -39,7 +41,7 @@ export function NewsDetail({
     return () => {
       active = false
     }
-  }, [notice.noticeId, attempt])
+  }, [notice.noticeId, load, attempt])
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

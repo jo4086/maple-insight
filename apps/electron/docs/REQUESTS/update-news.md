@@ -63,3 +63,23 @@
 - [x] 화면: 보기 · 제목으로 본문 열기, sandbox · srcdoc, 목록 복귀, 실패 다시 시도
 - [x] 실제 앱(Playwright): 1.2.421 공지 본문 7만 자 · 이미지 표시, 목차 클릭 시 해당 위치로 이동, 콘솔 오류 0
 - [ ] 본문 외부 링크가 기본 브라우저로 열리는지(사용자 확인)
+
+## 테섭 소식 (2026-12-26 추가)
+
+사용자: 테섭은 Open API가 없으니 테스트월드 소식(`https://maplestory.nexon.com/Testworld/News/All`)을 직접 확인한다. 패치는 거의 목요일이다. 앱을 켤 때와 켜져 있는 동안 주기적으로 확인한다(개발 중에는 오래 켜져 있다).
+
+- 화면: 「업데이트 및 소식」 제목 옆 페이지 탭 「본섭 / 테섭」. 테섭 목록 행(날짜 · 제목 · 보기 · 공홈에서 보기), 오른쪽 위 「테스트월드 소식」 버튼. 본문 보기는 본섭과 같은 `NewsDetail`(불러오기 함수만 다름).
+- 데이터(`main/services/news/testworld-notices.ts`): 공식 홈페이지 HTML을 읽는다.
+  - 목록: `<a href="/testworld/news/all/<번호>">…<span>제목</span>…<dd>2026.12.15</dd>`, 제목 앞 「수정」 표시는 뗀다. 5분 기억.
+  - 본문: `<p class="qs_title">` 제목, 「작성 시간」 날짜, `<div class="new_board_con">` 안쪽(본섭 상세 API와 같은 형식) → `prepareContents`로 고친다. 최근 10개 기억.
+  - 행을 하나도 못 읽으면 빈 목록 대신 「페이지 구조가 바뀌어 읽지 못했습니다」 오류.
+- 주기 확인(`features/news/check-schedule.ts`): 한국 시간 목요일 30분, 그 밖 3시간. 켜진 탭의 목록을 조용히 다시 받고, 실패하면 보던 목록을 둔다.
+- IPC `news:list-testworld` · `news:get-testworld-detail`, preload `listTestworldNotices` · `getTestworldNoticeDetail`.
+- 아직 안 한 것: 새 버전 알림(종)과 패치 기록 저장 — DB 설계 [REQ005 클라이언트 패치 기록](../../../../packages/database/db/docs/REQUESTS/REQ005/client-releases.md) 승인 뒤. 테섭 공지 이미지가 `file.nexon.com` · `storage.nexon.com` 밖에 있으면 CSP에 막힌다(확인한 공지에는 이미지가 없었다).
+
+검증:
+
+- [x] 서비스: 목록(「수정」 표시 제거 · 엔티티) · 본문(안쪽 div 깊이) · 구조 변경 오류 · HTTP 실패 · 시간 초과 · 기억
+- [x] 주기: 목요일 KST 경계(00:00 · 23:59 · 금 00:00)
+- [x] 화면: 탭 전환 시 목록 · 본문 · 공식 페이지 출처가 바뀜, 주기 확인(실패 시 목록 유지)
+- [x] 실제 앱(Playwright 2026-12-26): 테섭 10행, 릴리즈 공지 본문 13만 자, 콘솔 오류 0

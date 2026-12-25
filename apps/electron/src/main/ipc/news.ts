@@ -3,13 +3,19 @@ import { BrowserWindow } from 'electron'
 import type { UpdateOptions } from '../../shared/news'
 import { openOfficialPage } from '../app/official-page-window'
 import { createNoticeDetailService, createNoticeService } from '../services/news/nexon-notices'
+import { createTestworldService } from '../services/news/testworld-notices'
 
 import type { MainIpcContext } from './register'
 
 export function registerNewsHandlers({ ipcMain }: MainIpcContext): string[] {
   const list = createNoticeService()
   const detail = createNoticeDetailService()
+  const testworld = createTestworldService()
   ipcMain.handle('news:list-updates', (_, options?: UpdateOptions) => list(options))
+  ipcMain.handle('news:list-testworld', (_, options?: UpdateOptions) => testworld.list(options))
+  ipcMain.handle('news:get-testworld-detail', (_, noticeId: unknown) =>
+    testworld.detail(typeof noticeId === 'number' ? noticeId : NaN)
+  )
   ipcMain.handle('news:get-update-detail', (_, noticeId: unknown) =>
     detail(typeof noticeId === 'number' ? noticeId : NaN)
   )
@@ -19,5 +25,11 @@ export function registerNewsHandlers({ ipcMain }: MainIpcContext): string[] {
       throw new Error('잘못된 창 요청입니다.')
     return openOfficialPage(parent, url)
   })
-  return ['news:list-updates', 'news:get-update-detail', 'news:open-official']
+  return [
+    'news:list-updates',
+    'news:get-update-detail',
+    'news:list-testworld',
+    'news:get-testworld-detail',
+    'news:open-official'
+  ]
 }
