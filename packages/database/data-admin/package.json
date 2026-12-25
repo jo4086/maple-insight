@@ -41,7 +41,11 @@
     "infer:skill-bonds": "tsx src/infer-skill-bonds.ts --version 1.2.419 --no-report --allow-problems && tsx src/infer-skill-bonds.ts --version 1.2.421 --no-report --allow-problems && tsx src/infer-skill-bonds.ts --version 1.2.422",
     "test:skill-signals": "tsx --test src/skill-signals.test.ts src/mastery-doc.test.ts",
     "prisma:generate": "prisma generate",
-    "lint": "eslint src --ext .ts"
+    "lint": "eslint src --ext .ts",
+    "collect:client-releases": "tsx src/collect-client-releases.ts",
+    "preseed:client-releases": "pnpm --filter @maple/db run build",
+    "seed:client-releases": "tsx src/seed-client-releases.ts",
+    "test:client-releases": "tsx --test src/client-releases.test.ts"
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.cjs",

@@ -1,0 +1,2280 @@
+{
+  "collectedAt": "2026-12-25T18:40:24.441Z",
+  "cdn": [
+    {
+      "server": "kms",
+      "version": "1.2.368",
+      "path": "Patch/00368/00367to00368.patch",
+      "lastModified": "Wed, 24 Aug 2022 22:46:06 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.369",
+      "path": "Patch/00369/00368to00369.patch",
+      "lastModified": "Wed, 28 Sep 2022 22:46:48 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.370",
+      "path": "Patch/00370/00369to00370.patch",
+      "lastModified": "Wed, 26 Oct 2022 23:32:00 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.371",
+      "path": "Patch/00371/00370to00371.patch",
+      "lastModified": "Wed, 23 Nov 2022 22:53:43 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.372",
+      "path": "Patch/00372/00371to00372.patch",
+      "lastModified": "Wed, 21 Dec 2022 22:53:13 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.373",
+      "path": "Patch/00373/00372to00373.patch",
+      "lastModified": "Wed, 18 Jan 2023 22:54:41 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.374",
+      "path": "Patch/00374/00373to00374.patch",
+      "lastModified": "Wed, 22 Feb 2023 22:54:27 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.375",
+      "path": "Patch/00375/00374to00375.patch",
+      "lastModified": "Wed, 22 Mar 2023 22:49:02 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.376",
+      "path": "Patch/00376/00375to00376.patch",
+      "lastModified": "Wed, 19 Apr 2023 22:53:12 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.377",
+      "path": "Patch/00377/00376to00377.patch",
+      "lastModified": "Wed, 17 May 2023 22:48:23 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.378",
+      "path": "Patch/00378/00377to00378.patch",
+      "lastModified": "Wed, 14 Jun 2023 21:59:50 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.379",
+      "path": "Patch/00379/00378to00379.patch",
+      "lastModified": "Wed, 12 Jul 2023 21:11:34 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.380",
+      "path": "Patch/00380/00379to00380.patch",
+      "lastModified": "Wed, 09 Aug 2023 21:48:26 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.381",
+      "path": "Patch/00381/00380to00381.patch",
+      "lastModified": "Wed, 30 Aug 2023 22:38:12 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.382",
+      "path": "Patch/00382/00381to00382.patch",
+      "lastModified": "Wed, 20 Sep 2023 22:43:51 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.383",
+      "path": "Patch/00383/00382to00383.patch",
+      "lastModified": "Wed, 25 Oct 2023 22:55:08 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.384",
+      "path": "Patch/00384/00383to00384.patch",
+      "lastModified": "Wed, 22 Nov 2023 22:57:46 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.385",
+      "path": "Patch/00385/00384to00385.patch",
+      "lastModified": "Wed, 20 Dec 2023 21:44:20 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.386",
+      "path": "Patch/00386/00385to00386.patch",
+      "lastModified": "Wed, 17 Jan 2024 21:34:18 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.387",
+      "path": "Patch/00387/00386to00387.patch",
+      "lastModified": "Wed, 24 Jan 2024 22:09:19 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.388",
+      "path": "Patch/00388/00387to00388.patch",
+      "lastModified": "Wed, 21 Feb 2024 22:58:57 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.389",
+      "path": "Patch/00389/00388to00389.patch",
+      "lastModified": "Wed, 20 Mar 2024 22:42:37 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.390",
+      "path": "Patch/00390/00389to00390.patch",
+      "lastModified": "Wed, 17 Apr 2024 22:51:55 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.391",
+      "path": "Patch/00391/00390to00391.patch",
+      "lastModified": "Wed, 22 May 2024 22:48:50 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.392",
+      "path": "Patch/00392/00391to00392.patch",
+      "lastModified": "Wed, 19 Jun 2024 21:46:04 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.393",
+      "path": "Patch/00393/00392to00393.patch",
+      "lastModified": "Wed, 17 Jul 2024 22:42:29 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.394",
+      "path": "Patch/00394/00393to00394.patch",
+      "lastModified": "Mon, 12 Aug 2024 22:33:40 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.395",
+      "path": "Patch/00395/00394to00395.patch",
+      "lastModified": "Wed, 11 Sep 2024 22:43:06 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.396",
+      "path": "Patch/00396/00395to00396.patch",
+      "lastModified": "Wed, 16 Oct 2024 22:50:15 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.397",
+      "path": "Patch/00397/00396to00397.patch",
+      "lastModified": "Wed, 20 Nov 2024 22:52:04 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.398",
+      "path": "Patch/00398/00397to00398.patch",
+      "lastModified": "Wed, 18 Dec 2024 22:01:08 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.399",
+      "path": "Patch/00399/00398to00399.patch",
+      "lastModified": "Wed, 15 Jan 2025 22:40:44 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.400",
+      "path": "Patch/00400/00399to00400.patch",
+      "lastModified": "Wed, 19 Feb 2025 21:57:48 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.401",
+      "path": "Patch/00401/00400to00401.patch",
+      "lastModified": "Wed, 19 Mar 2025 22:34:50 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.402",
+      "path": "Patch/00402/00401to00402.patch",
+      "lastModified": "Wed, 16 Apr 2025 22:52:03 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.403",
+      "path": "Patch/00403/00402to00403.patch",
+      "lastModified": "Wed, 21 May 2025 22:44:04 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.404",
+      "path": "Patch/00404/00403to00404.patch",
+      "lastModified": "Wed, 18 Jun 2025 22:04:28 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.405",
+      "path": "Patch/00405/00404to00405.patch",
+      "lastModified": "Wed, 16 Jul 2025 22:38:28 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.406",
+      "path": "Patch/00406/00405to00406.patch",
+      "lastModified": "Wed, 20 Aug 2025 22:52:34 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.407",
+      "path": "Patch/00407/00406to00407.patch",
+      "lastModified": "Wed, 17 Sep 2025 22:40:47 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.408",
+      "path": "Patch/00408/00407to00408.patch",
+      "lastModified": "Wed, 22 Oct 2025 21:53:32 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.409",
+      "path": "Patch/00409/00408to00409.patch",
+      "lastModified": "Wed, 19 Nov 2025 22:53:21 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.410",
+      "path": "Patch/00410/00409to00410.patch",
+      "lastModified": "Wed, 17 Dec 2025 22:51:23 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.411",
+      "path": "Patch/00411/00410to00411.patch",
+      "lastModified": "Wed, 14 Jan 2026 22:47:04 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.412",
+      "path": "Patch/00412/00411to00412.patch",
+      "lastModified": "Wed, 11 Feb 2026 22:52:52 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.413",
+      "path": "Patch/00413/00412to00413.patch",
+      "lastModified": "Wed, 18 Mar 2026 22:51:41 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.414",
+      "path": "Patch/00414/00413to00414.patch",
+      "lastModified": "Wed, 15 Apr 2026 22:55:19 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.415",
+      "path": "Patch/00415/00414to00415.patch",
+      "lastModified": "Wed, 13 May 2026 22:40:12 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.416",
+      "path": "Patch/00416/00415to00416.patch",
+      "lastModified": "Wed, 17 Jun 2026 22:52:33 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.417",
+      "path": "Patch/00417/00416to00417.patch",
+      "lastModified": "Wed, 22 Jul 2026 22:41:00 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.418",
+      "path": "Patch/00418/00417to00418.patch",
+      "lastModified": "Wed, 19 Aug 2026 22:52:23 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.419",
+      "path": "Patch/00419/00418to00419.patch",
+      "lastModified": "Wed, 16 Sep 2026 22:22:42 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.420",
+      "path": "Patch/00420/00419to00420.patch",
+      "lastModified": "Wed, 21 Oct 2026 23:26:53 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.421",
+      "path": "Patch/00421/00420to00421.patch",
+      "lastModified": "Wed, 18 Nov 2026 22:49:13 GMT"
+    },
+    {
+      "server": "kms",
+      "version": "1.2.422",
+      "path": "Patch/00422/00421to00422.patch",
+      "lastModified": "Wed, 16 Dec 2026 21:57:20 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.158",
+      "path": "PatchT/01158/01157to01158.patch",
+      "lastModified": "Thu, 03 Aug 2023 07:21:43 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.159",
+      "path": "PatchT/01159/01158to01159.patch",
+      "lastModified": "Thu, 17 Aug 2023 04:22:19 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.160",
+      "path": "PatchT/01160/01159to01160.patch",
+      "lastModified": "Thu, 24 Aug 2023 07:02:41 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.161",
+      "path": "PatchT/01161/01160to01161.patch",
+      "lastModified": "Thu, 14 Sep 2023 07:31:56 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.162",
+      "path": "PatchT/01162/01161to01162.patch",
+      "lastModified": "Thu, 19 Oct 2023 06:03:46 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.163",
+      "path": "PatchT/01163/01162to01163.patch",
+      "lastModified": "Thu, 09 Nov 2023 05:32:00 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.164",
+      "path": "PatchT/01164/01163to01164.patch",
+      "lastModified": "Thu, 16 Nov 2023 07:01:38 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.165",
+      "path": "PatchT/01165/01164to01165.patch",
+      "lastModified": "Fri, 15 Dec 2023 11:00:34 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.166",
+      "path": "PatchT/01166/01165to01166.patch",
+      "lastModified": "Thu, 28 Dec 2023 08:15:39 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.167",
+      "path": "PatchT/01167/01166to01167.patch",
+      "lastModified": "Thu, 11 Jan 2024 10:14:29 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.168",
+      "path": "PatchT/01168/01167to01168.patch",
+      "lastModified": "Fri, 19 Jan 2024 05:27:58 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.169",
+      "path": "PatchT/01169/01168to01169.patch",
+      "lastModified": "Thu, 15 Feb 2024 08:05:44 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.170",
+      "path": "PatchT/01170/01169to01170.patch",
+      "lastModified": "Thu, 14 Mar 2024 08:11:41 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.171",
+      "path": "PatchT/01171/01170to01171.patch",
+      "lastModified": "Mon, 18 Mar 2024 04:04:12 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.172",
+      "path": "PatchT/01172/01171to01172.patch",
+      "lastModified": "Thu, 11 Apr 2024 09:03:08 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.173",
+      "path": "PatchT/01173/01172to01173.patch",
+      "lastModified": "Thu, 16 May 2024 06:47:51 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.174",
+      "path": "PatchT/01174/01173to01174.patch",
+      "lastModified": "Sat, 08 Jun 2024 11:01:05 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.175",
+      "path": "PatchT/01175/01174to01175.patch",
+      "lastModified": "Thu, 13 Jun 2024 10:29:19 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.176",
+      "path": "PatchT/01176/01175to01176.patch",
+      "lastModified": "Thu, 11 Jul 2024 09:31:10 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.177",
+      "path": "PatchT/01177/01176to01177.patch",
+      "lastModified": "Thu, 08 Aug 2024 06:01:23 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.178",
+      "path": "PatchT/01178/01177to01178.patch",
+      "lastModified": "Thu, 05 Sep 2024 06:29:35 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.179",
+      "path": "PatchT/01179/01178to01179.patch",
+      "lastModified": "Thu, 10 Oct 2024 08:32:42 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.180",
+      "path": "PatchT/01180/01179to01180.patch",
+      "lastModified": "Thu, 14 Nov 2024 07:54:44 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.181",
+      "path": "PatchT/01181/01180to01181.patch",
+      "lastModified": "Sat, 07 Dec 2024 10:24:22 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.182",
+      "path": "PatchT/01182/01181to01182.patch",
+      "lastModified": "Thu, 12 Dec 2024 10:34:47 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.183",
+      "path": "PatchT/01183/01182to01183.patch",
+      "lastModified": "Thu, 09 Jan 2025 08:44:10 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.184",
+      "path": "PatchT/01184/01183to01184.patch",
+      "lastModified": "Thu, 13 Feb 2025 08:51:41 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.185",
+      "path": "PatchT/01185/01184to01185.patch",
+      "lastModified": "Thu, 13 Mar 2025 07:31:16 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.186",
+      "path": "PatchT/01186/01185to01186.patch",
+      "lastModified": "Thu, 10 Apr 2025 08:50:59 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.187",
+      "path": "PatchT/01187/01186to01187.patch",
+      "lastModified": "Thu, 15 May 2025 08:38:05 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.188",
+      "path": "PatchT/01188/01187to01188.patch",
+      "lastModified": "Sat, 07 Jun 2025 09:31:44 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.189",
+      "path": "PatchT/01189/01188to01189.patch",
+      "lastModified": "Thu, 12 Jun 2025 08:42:43 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.190",
+      "path": "PatchT/01190/01189to01190.patch",
+      "lastModified": "Thu, 03 Jul 2025 07:50:53 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.191",
+      "path": "PatchT/01191/01190to01191.patch",
+      "lastModified": "Thu, 10 Jul 2025 07:26:51 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.192",
+      "path": "PatchT/01192/01191to01192.patch",
+      "lastModified": "Thu, 14 Aug 2025 07:59:13 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.193",
+      "path": "PatchT/01193/01192to01193.patch",
+      "lastModified": "Thu, 11 Sep 2025 07:43:03 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.194",
+      "path": "PatchT/01194/01193to01194.patch",
+      "lastModified": "Thu, 16 Oct 2025 08:12:57 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.195",
+      "path": "PatchT/01195/01194to01195.patch",
+      "lastModified": "Thu, 13 Nov 2025 06:41:19 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.196",
+      "path": "PatchT/01196/01195to01196.patch",
+      "lastModified": "Sat, 13 Dec 2025 10:32:07 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.197",
+      "path": "PatchT/01197/01196to01197.patch",
+      "lastModified": "Thu, 08 Jan 2026 07:41:13 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.198",
+      "path": "PatchT/01198/01197to01198.patch",
+      "lastModified": "Thu, 05 Feb 2026 06:51:17 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.199",
+      "path": "PatchT/01199/01198to01199.patch",
+      "lastModified": "Sat, 14 Mar 2026 10:41:45 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.200",
+      "path": "PatchT/01200/01199to01200.patch",
+      "lastModified": "Thu, 09 Apr 2026 07:11:33 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.201",
+      "path": "PatchT/01201/01200to01201.patch",
+      "lastModified": "Thu, 07 May 2026 07:11:18 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.202",
+      "path": "PatchT/01202/01201to01202.patch",
+      "lastModified": "Sat, 13 Jun 2026 09:41:58 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.203",
+      "path": "PatchT/01203/01202to01203.patch",
+      "lastModified": "Thu, 09 Jul 2026 06:49:53 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.204",
+      "path": "PatchT/01204/01203to01204.patch",
+      "lastModified": "Thu, 16 Jul 2026 07:41:09 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.205",
+      "path": "PatchT/01205/01204to01205.patch",
+      "lastModified": "Thu, 13 Aug 2026 06:42:02 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.206",
+      "path": "PatchT/01206/01205to01206.patch",
+      "lastModified": "Thu, 10 Sep 2026 07:39:33 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.207",
+      "path": "PatchT/01207/01206to01207.patch",
+      "lastModified": "Thu, 15 Oct 2026 06:43:32 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.208",
+      "path": "PatchT/01208/01207to01208.patch",
+      "lastModified": "Thu, 12 Nov 2026 07:43:11 GMT"
+    },
+    {
+      "server": "kmst",
+      "version": "1.2.209",
+      "path": "PatchT/01209/01208to01209.patch",
+      "lastModified": "Sat, 12 Dec 2026 10:48:22 GMT"
+    }
+  ],
+  "notices": [
+    {
+      "source": "openapi",
+      "noticeId": 819,
+      "title": "클라이언트 1.2.422 업데이트 안내 (이벤트)",
+      "url": "https://maplestory.nexon.com/news/update/819",
+      "date": "2026-12-17"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 818,
+      "title": "클라이언트 1.2.422 업데이트 안내 (컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/news/update/818",
+      "date": "2026-12-17"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 817,
+      "title": "클라이언트 1.2.422 업데이트 안내 (메카닉 리마스터)",
+      "url": "https://maplestory.nexon.com/news/update/817",
+      "date": "2026-12-17"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 816,
+      "title": "클라이언트 1.2.421 업데이트 안내",
+      "url": "https://maplestory.nexon.com/news/update/816",
+      "date": "2026-11-19"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 815,
+      "title": "클라이언트 1.2.420 업데이트 안내",
+      "url": "https://maplestory.nexon.com/news/update/815",
+      "date": "2026-10-22"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 814,
+      "title": "클라이언트 1.2.419(5) 업데이트 안내",
+      "url": "https://maplestory.nexon.com/news/update/814",
+      "date": "2026-09-22"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 813,
+      "title": "클라이언트 1.2.419 업데이트 안내 (이벤트, 컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/news/update/813",
+      "date": "2026-09-17"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 812,
+      "title": "클라이언트 1.2.419 업데이트 안내 (스킬 조정)",
+      "url": "https://maplestory.nexon.com/news/update/812",
+      "date": "2026-09-17"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 811,
+      "title": "클라이언트 1.2.418 업데이트 안내",
+      "url": "https://maplestory.nexon.com/news/update/811",
+      "date": "2026-08-20"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 810,
+      "title": "클라이언트 1.2.417(3) 업데이트 안내",
+      "url": "https://maplestory.nexon.com/news/update/810",
+      "date": "2026-07-24"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 809,
+      "title": "클라이언트 1.2.417 업데이트 안내 (신규 HEXA 스킬 및 개선사항)",
+      "url": "https://maplestory.nexon.com/news/update/809",
+      "date": "2026-07-23"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 808,
+      "title": "클라이언트 1.2.417 업데이트 안내 (컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/news/update/808",
+      "date": "2026-07-23"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 807,
+      "title": "클라이언트 1.2.416 업데이트 안내 (신규 직업 레테)",
+      "url": "https://maplestory.nexon.com/news/update/807",
+      "date": "2026-06-18"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 806,
+      "title": "클라이언트 1.2.416 업데이트 안내 (컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/news/update/806",
+      "date": "2026-06-18"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 805,
+      "title": "클라이언트 1.2.416 업데이트 안내 (이벤트)",
+      "url": "https://maplestory.nexon.com/news/update/805",
+      "date": "2026-06-18"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 804,
+      "title": "클라이언트 1.2.415 업데이트 안내",
+      "url": "https://maplestory.nexon.com/news/update/804",
+      "date": "2026-05-14"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 803,
+      "title": "클라이언트 1.2.414(3) 업데이트 안내",
+      "url": "https://maplestory.nexon.com/news/update/803",
+      "date": "2026-04-21"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 802,
+      "title": "클라이언트 1.2.414 업데이트 안내 (이벤트, 컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/news/update/802",
+      "date": "2026-04-16"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 801,
+      "title": "클라이언트 1.2.414 업데이트 안내 (공용 코어, 스킬 조정)",
+      "url": "https://maplestory.nexon.com/news/update/801",
+      "date": "2026-04-16"
+    },
+    {
+      "source": "openapi",
+      "noticeId": 800,
+      "title": "클라이언트 1.2.413(4) 업데이트 안내",
+      "url": "https://maplestory.nexon.com/news/update/800",
+      "date": "2026-03-24"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 1,
+      "title": "[종료] 테스트월드 운영기간 안내(2023.10.19~2023.10.26)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/1",
+      "date": "2023-10-24"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 2,
+      "title": "클라이언트 1.2.162 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/2",
+      "date": "2023-10-24"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 3,
+      "title": "Tver.1.2.162 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/3",
+      "date": "2023-11-06"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 4,
+      "title": "(수정)[종료] 테스트월드 운영기간 안내(2023.11.9~11.15)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/4",
+      "date": "2023-11-09"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 5,
+      "title": "클라이언트 1.2.163 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/5",
+      "date": "2023-11-09"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 6,
+      "title": "[종료] 테스트월드 운영기간 안내(2023.11.16~11.23)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/6",
+      "date": "2023-11-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 7,
+      "title": "클라이언트 1.2.164 릴리즈(이벤트, 오류수정 및 개선)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/7",
+      "date": "2023-11-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 8,
+      "title": "클라이언트 1.2.164 릴리즈(엔젤릭버스터 리마스터)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/8",
+      "date": "2023-11-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 9,
+      "title": "Tver.1.2.163~164 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/9",
+      "date": "2023-12-06"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 10,
+      "title": "클라이언트 1.2.165 릴리즈(이벤트)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/10",
+      "date": "2023-12-15"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 11,
+      "title": "(수정)클라이언트 1.2.165 릴리즈(컨텐츠, 공용코어, 개선 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/11",
+      "date": "2023-12-15"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 12,
+      "title": "[종료] 테스트월드 운영기간 안내(2023.12.15~12.21)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/12",
+      "date": "2023-12-15"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 13,
+      "title": "(완료)12/15(금) 테스트월드 접속 및 가져오기 지연 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/13",
+      "date": "2023-12-15"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 14,
+      "title": "[점검완료] 12/15(금) 테스트월드1 서버점검",
+      "url": "https://maplestory.nexon.com/testworld/news/all/14",
+      "date": "2023-12-15"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 15,
+      "title": "(수정) 클라이언트 1.2.385 정식 업데이트 시 변경될 주요사항 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/15",
+      "date": "2023-12-19"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 16,
+      "title": "[종료] 테스트월드 운영기간 안내(2023.12.28~2024.1.10)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/16",
+      "date": "2023-12-28"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 17,
+      "title": "클라이언트 1.2.166 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/17",
+      "date": "2023-12-28"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 18,
+      "title": "[점검완료] 12/28(목) 테스트월드 서버점검",
+      "url": "https://maplestory.nexon.com/testworld/news/all/18",
+      "date": "2023-12-28"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 19,
+      "title": "Tver.1.2.165 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/19",
+      "date": "2024-01-08"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 20,
+      "title": "[종료] 테스트월드 운영기간 안내(2024.1.11~2024.1.18)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/20",
+      "date": "2024-01-11"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 21,
+      "title": "(수정)클라이언트 1.2.167 릴리즈 (이벤트 및 컨텐츠, 오류 및 개선사항)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/21",
+      "date": "2024-01-11"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 22,
+      "title": "(수정) 클라이언트 1.2.167 릴리즈 (마스터리 코어 및 스킬 수정사항)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/22",
+      "date": "2024-01-11"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 23,
+      "title": "클라이언트 1.2.168 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/23",
+      "date": "2024-01-19"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 24,
+      "title": "(수정)[종료] 테스트월드 운영기간 안내(2024.1.19~2024.1.25)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/24",
+      "date": "2024-01-19"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 25,
+      "title": "(수정)Tver.1.2.166~167 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/25",
+      "date": "2024-01-25"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 26,
+      "title": "[종료] 테스트월드 운영기간 안내(2024.2.15~2024.2.22)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/26",
+      "date": "2024-02-15"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 27,
+      "title": "(수정2) 클라이언트 1.2.169 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/27",
+      "date": "2024-02-15"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 28,
+      "title": "(수정)Tver.1.2.168 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/28",
+      "date": "2024-02-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 29,
+      "title": "Tver.1.2.169 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/29",
+      "date": "2024-02-27"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 30,
+      "title": "[종료] 테스트월드 운영기간 안내(2024.3.14~2024.3.21)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/30",
+      "date": "2024-03-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 31,
+      "title": "(수정)클라이언트 1.2.170 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/31",
+      "date": "2024-03-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 32,
+      "title": "(수정)[점검완료] 3/18(월) 테스트월드 서버점검",
+      "url": "https://maplestory.nexon.com/testworld/news/all/32",
+      "date": "2024-03-18"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 33,
+      "title": "Tver.1.2.170 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/33",
+      "date": "2024-03-22"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 34,
+      "title": "[종료] 테스트월드 운영기간 안내(2024.4.11~2024.4.18)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/34",
+      "date": "2024-04-11"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 35,
+      "title": "(수정2)클라이언트 1.2.171 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/35",
+      "date": "2024-04-11"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 36,
+      "title": "[패치완료] 4/16(화) 테스트월드 클라이언트 패치",
+      "url": "https://maplestory.nexon.com/testworld/news/all/36",
+      "date": "2024-04-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 37,
+      "title": "클라이언트 1.2.171(2) 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/37",
+      "date": "2024-04-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 38,
+      "title": "테스트월드 각 직업별 특별 테스터 보상 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/38",
+      "date": "2024-04-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 39,
+      "title": "Tver.1.2.171 우수테스터, 특별테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/39",
+      "date": "2024-04-23"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 40,
+      "title": "[종료] 테스트월드 운영기간 안내(2024.5.16~2024.5.23)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/40",
+      "date": "2024-05-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 41,
+      "title": "(수정)클라이언트 1.2.172 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/41",
+      "date": "2024-05-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 42,
+      "title": "Tver.1.2.172 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/42",
+      "date": "2024-05-27"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 43,
+      "title": "[종료] 테스트월드 운영기간 안내(2024.6.8~2024.6.13)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/43",
+      "date": "2024-06-08"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 44,
+      "title": "클라이언트 1.2.173 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/44",
+      "date": "2024-06-08"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 45,
+      "title": "[종료] 테스트월드 운영기간 안내(2024.6.13~2024.6.20)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/45",
+      "date": "2024-06-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 46,
+      "title": "클라이언트 1.2.174 릴리즈 (이벤트)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/46",
+      "date": "2024-06-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 47,
+      "title": "클라이언트 1.2.174 릴리즈 (컨텐츠, 개선 사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/47",
+      "date": "2024-06-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 48,
+      "title": "클라이언트 1.2.174 릴리즈 (아란, 은월 리마스터)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/48",
+      "date": "2024-06-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 49,
+      "title": "Tver.1.2.173~174 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/49",
+      "date": "2024-06-24"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 50,
+      "title": "[종료] 테스트월드 운영기간 안내(2024.6.27~2024.7.4)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/50",
+      "date": "2024-06-27"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 51,
+      "title": "macOS 버전 테스트월드 오류 수정 내용 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/51",
+      "date": "2024-06-28"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 52,
+      "title": "[종료] 테스트월드 운영기간 안내(2024.7.11~2024.7.18)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/52",
+      "date": "2024-07-11"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 53,
+      "title": "클라이언트 1.2.176 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/53",
+      "date": "2024-07-11"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 54,
+      "title": "하드 림보 최초 격파 시스템 메세지 관련 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/54",
+      "date": "2026-06-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 55,
+      "title": "Tver.1.2.175(macOS 환경) 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/55",
+      "date": "2024-07-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 56,
+      "title": "Tver.1.2.176 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/56",
+      "date": "2024-07-22"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 57,
+      "title": "[종료] 테스트월드 운영기간 안내(2024.8.8~2024.8.13)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/57",
+      "date": "2024-08-08"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 58,
+      "title": "(수정2) 클라이언트 1.2.177 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/58",
+      "date": "2024-08-08"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 59,
+      "title": "[패치완료] 8/8(목) ver1.2.177 마이너버전(3) 패치 (18:57적용)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/59",
+      "date": "2024-08-08"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 60,
+      "title": "Tver.1.2.177 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/60",
+      "date": "2024-08-19"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 61,
+      "title": "[종료] 테스트월드 운영기간 안내(2024.9.5~2024.9.12)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/61",
+      "date": "2024-09-05"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 62,
+      "title": "(수정)클라이언트 1.2.178 릴리즈 (이벤트 및 컨텐츠, 개선 및 오류수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/62",
+      "date": "2024-09-05"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 63,
+      "title": "(수정3) 클라이언트 1.2.178 릴리즈 (스킬 수정 사항)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/63",
+      "date": "2024-09-05"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 64,
+      "title": "클라이언트 1.2.178 릴리즈 (리부트 월드 변경사항)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/64",
+      "date": "2024-09-05"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 65,
+      "title": "Tver.1.2.178 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/65",
+      "date": "2024-10-07"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 66,
+      "title": "[종료] 테스트월드 운영기간 안내(2024.10.10~2024.10.17)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/66",
+      "date": "2024-10-10"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 67,
+      "title": "클라이언트 1.2.179 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/67",
+      "date": "2024-10-10"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 68,
+      "title": "Tver.1.2.179 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/68",
+      "date": "2024-11-04"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 69,
+      "title": "[종료] 테스트월드 운영기간 안내(2024.11.14~2024.11.21)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/69",
+      "date": "2024-11-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 70,
+      "title": "클라이언트 1.2.180 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/70",
+      "date": "2024-11-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 71,
+      "title": "Tver.1.2.180 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/71",
+      "date": "2024-11-29"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 72,
+      "title": "[종료] 테스트월드 운영기간 안내(2024.12.7~2024.12.12)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/72",
+      "date": "2024-12-07"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 73,
+      "title": "(수정) 클라이언트 1.2.181 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/73",
+      "date": "2024-12-07"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 74,
+      "title": "[종료] 테스트월드 운영기간 안내(2024.12.12~2024.12.19)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/74",
+      "date": "2024-12-12"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 75,
+      "title": "(수정) 클라이언트 1.2.182 릴리즈 (마스터리 코어 & 스킬 시퀀스)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/75",
+      "date": "2024-12-12"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 76,
+      "title": "(수정) 클라이언트 1.2.182 릴리즈 (이벤트)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/76",
+      "date": "2024-12-12"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 77,
+      "title": "(수정) 클라이언트 1.2.182 릴리즈 (시스템 개선 및 오류수정 & 캐시)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/77",
+      "date": "2024-12-12"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 78,
+      "title": "Tver.1.2.181~182 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/78",
+      "date": "2024-12-30"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 79,
+      "title": "(수정) 클라이언트 1.2.183 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/79",
+      "date": "2025-01-09"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 80,
+      "title": "[종료] 테스트월드 운영기간 안내(2025.1.9~2025.1.16)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/80",
+      "date": "2025-01-09"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 81,
+      "title": "[점검완료] 1/14(화) 테스트월드 서버점검",
+      "url": "https://maplestory.nexon.com/testworld/news/all/81",
+      "date": "2025-01-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 82,
+      "title": "Tver.1.2.183 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/82",
+      "date": "2025-01-23"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 83,
+      "title": "(수정2) 클라이언트 1.2.184 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/83",
+      "date": "2025-02-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 84,
+      "title": "[종료] 테스트월드 운영기간 안내(2025.2.13~2025.2.20)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/84",
+      "date": "2025-02-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 85,
+      "title": "[점검완료] 2/14(금) 테스트월드 서버점검 (13:00 ~ 13:30)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/85",
+      "date": "2025-02-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 86,
+      "title": "Tver.1.2.184 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/86",
+      "date": "2025-03-04"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 87,
+      "title": "[종료] 테스트월드 운영기간 안내(2025.3.13~2025.3.20)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/87",
+      "date": "2025-03-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 88,
+      "title": "(수정2) 클라이언트 1.2.185 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/88",
+      "date": "2025-03-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 89,
+      "title": "(수정2) 3/13(목) 테스트 월드 Mac 버전 이용 불가 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/89",
+      "date": "2025-03-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 90,
+      "title": "[패치완료] 3/17(월) ver1.2.185 마이너버전(2) 패치 (16:35 적용)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/90",
+      "date": "2025-03-17"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 91,
+      "title": "Tver.1.2.185 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/91",
+      "date": "2025-04-02"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 92,
+      "title": "[종료] 테스트월드 운영기간 안내(2025.4.10~2025.4.17)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/92",
+      "date": "2025-04-10"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 93,
+      "title": "(수정4) 클라이언트 1.2.186 릴리즈(이벤트, 컨텐츠, 개선사항 및 오류수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/93",
+      "date": "2025-04-10"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 94,
+      "title": "(수정4) 클라이언트 1.2.186 릴리즈(스킬 조정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/94",
+      "date": "2025-04-10"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 95,
+      "title": "클라이언트 1.2.402 정식 업데이트 시 변경될 주요사항 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/95",
+      "date": "2025-04-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 96,
+      "title": "Tver.1.2.186 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/96",
+      "date": "2025-04-30"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 97,
+      "title": "[종료] 테스트월드 운영기간 안내(2025.5.15~2025.5.22)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/97",
+      "date": "2025-05-15"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 98,
+      "title": "(수정2) 클라이언트 1.2.187 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/98",
+      "date": "2025-05-15"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 99,
+      "title": "[패치완료] 5/15(목) ver1.2.187 마이너버전(2) 패치 (20:42 적용)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/99",
+      "date": "2025-05-15"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 100,
+      "title": "[패치완료] 5/20(화) ver1.2.187 마이너버전(3) 패치 (13:33 적용)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/100",
+      "date": "2025-05-20"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 101,
+      "title": "Tver.1.2.187 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/101",
+      "date": "2025-06-04"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 102,
+      "title": "[종료] 테스트월드 운영기간 안내(2025.6.7~2025.6.12)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/102",
+      "date": "2025-06-07"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 103,
+      "title": "(수정) 클라이언트 1.2.188 릴리즈(컨텐츠, 개선사항 및 오류수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/103",
+      "date": "2025-06-07"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 104,
+      "title": "클라이언트 1.2.188 릴리즈(신규 직업 렌)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/104",
+      "date": "2025-06-07"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 105,
+      "title": "[패치완료] 6/7(토) ver1.2.188 마이너버전(2) 패치 (20:05 적용)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/105",
+      "date": "2025-06-07"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 106,
+      "title": "[종료] 테스트월드 운영기간 안내(2025.6.12~2025.6.19)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/106",
+      "date": "2025-06-12"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 107,
+      "title": "클라이언트 1.2.189 릴리즈(이벤트)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/107",
+      "date": "2025-06-12"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 108,
+      "title": "(수정) 클라이언트 1.2.189 릴리즈(컨텐츠, 개선사항 및 오류수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/108",
+      "date": "2025-06-12"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 109,
+      "title": "클라이언트 1.2.189 릴리즈(신규 직업 렌)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/109",
+      "date": "2025-06-12"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 110,
+      "title": "Tver.1.2.188~189 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/110",
+      "date": "2025-06-26"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 111,
+      "title": "[종료] 테스트월드 운영기간 안내(2025.7.3~2025.7.10)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/111",
+      "date": "2025-07-03"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 112,
+      "title": "클라이언트 1.2.190 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/112",
+      "date": "2025-07-03"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 113,
+      "title": "[점검완료] 7/3(목) 챌린저스, 챌린저스2 월드 서버점검(19:45~20:00)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/113",
+      "date": "2025-07-03"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 114,
+      "title": "[점검완료] 7/3(목) 전체 테스트월드 채널 점검 (22:30~22:50)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/114",
+      "date": "2025-07-03"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 115,
+      "title": "[종료] 테스트월드 운영기간 안내(2025.7.10~2025.7.17)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/115",
+      "date": "2025-07-10"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 116,
+      "title": "(수정) 클라이언트 1.2.191 릴리즈(이벤트, 컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/116",
+      "date": "2025-07-10"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 117,
+      "title": "(수정) 클라이언트 1.2.191 릴리즈(어센트 스킬 수정 사항)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/117",
+      "date": "2025-07-10"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 118,
+      "title": "Tver.1.2.190~191 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/118",
+      "date": "2025-08-07"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 119,
+      "title": "[종료] 테스트월드 운영기간 안내(2025.8.14~2025.8.21)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/119",
+      "date": "2025-08-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 120,
+      "title": "클라이언트 1.2.192 릴리즈(이벤트, 컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/120",
+      "date": "2025-08-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 121,
+      "title": "(수정2) 클라이언트 1.2.192 릴리즈(스킬 조정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/121",
+      "date": "2025-08-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 122,
+      "title": "[패치완료] 8/14(목) ver1.2.192 마이너버전(2) 패치 (19:02 적용)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/122",
+      "date": "2025-08-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 123,
+      "title": "[점검완료] 8/14(목) 전체 테스트월드 채널 점검 (19:40~20:00)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/123",
+      "date": "2025-08-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 124,
+      "title": "[패치완료] 8/18(월) ver1.2.192 마이너버전(3) 패치 (11:37 적용)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/124",
+      "date": "2025-08-18"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 125,
+      "title": "(수정) 클라이언트 1.2.406 정식 업데이트 시 변경될 주요사항 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/125",
+      "date": "2025-08-19"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 126,
+      "title": "Tver.1.2.192 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/126",
+      "date": "2025-09-01"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 127,
+      "title": "[종료] 테스트월드 운영기간 안내(2025.9.11~2025.9.18)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/127",
+      "date": "2025-09-11"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 128,
+      "title": "클라이언트 1.2.193 릴리즈(이벤트, 컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/128",
+      "date": "2025-09-11"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 129,
+      "title": "(수정) 클라이언트 1.2.193 릴리즈(스킬 조정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/129",
+      "date": "2025-09-11"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 130,
+      "title": "[패치완료] 9/11(목) ver1.2.193 마이너버전(2) 패치 (19:23 적용)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/130",
+      "date": "2025-09-11"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 131,
+      "title": "Tver.1.2.193 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/131",
+      "date": "2025-09-23"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 132,
+      "title": "[종료] 테스트월드 운영기간 안내(2025.10.16~2025.10.23)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/132",
+      "date": "2025-10-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 133,
+      "title": "(수정2) 클라이언트 1.2.194 릴리즈(이벤트, 컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/133",
+      "date": "2025-10-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 134,
+      "title": "(수정3) 클라이언트 1.2.194 릴리즈(스킬 조정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/134",
+      "date": "2025-10-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 135,
+      "title": "(수정) 클라이언트 1.2.194 릴리즈(와일드헌터 리마스터)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/135",
+      "date": "2025-10-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 136,
+      "title": "Tver.1.2.194 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/136",
+      "date": "2025-10-31"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 137,
+      "title": "[종료] 테스트월드 운영기간 안내(2025.11.13~2025.11.20)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/137",
+      "date": "2025-11-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 138,
+      "title": "클라이언트 1.2.195 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/138",
+      "date": "2025-11-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 139,
+      "title": "[패치완료] 11/13(목) ver1.2.195 마이너버전(2) 패치 (19:20 적용)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/139",
+      "date": "2025-11-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 140,
+      "title": "[패치완료] 11/18(화) ver1.2.195 마이너(4) 패치 (10:00~11:00)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/140",
+      "date": "2025-11-17"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 141,
+      "title": "클라이언트 1.2.195(4) 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/141",
+      "date": "2025-11-18"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 142,
+      "title": "Tver.1.2.195 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/142",
+      "date": "2025-11-21"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 143,
+      "title": "[종료] 테스트월드 운영기간 안내(2025.12.13~2025.12.18)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/143",
+      "date": "2025-12-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 144,
+      "title": "클라이언트 1.2.196 릴리즈(이벤트)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/144",
+      "date": "2025-12-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 145,
+      "title": "클라이언트 1.2.196 릴리즈(컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/145",
+      "date": "2025-12-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 146,
+      "title": "클라이언트 1.2.196 릴리즈(키네시스 리마스터)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/146",
+      "date": "2025-12-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 147,
+      "title": "[점검완료] 12/13(토) 전체 테스트월드 채널 점검 (22:30~22:50)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/147",
+      "date": "2025-12-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 148,
+      "title": "클라이언트 1.2.410 정식 업데이트 시 변경될 주요사항 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/148",
+      "date": "2025-12-15"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 149,
+      "title": "[종료] 테스트월드 운영기간 안내(2026.01.08~2026.01.15)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/149",
+      "date": "2026-01-08"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 150,
+      "title": "클라이언트 1.2.197 릴리즈(솔 헤카테, 스킬 조정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/150",
+      "date": "2026-01-08"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 151,
+      "title": "클라이언트 1.2.197 릴리즈(아스트라 보조무기)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/151",
+      "date": "2026-01-08"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 152,
+      "title": "클라이언트 1.2.197 릴리즈(이벤트, 컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/152",
+      "date": "2026-01-08"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 153,
+      "title": "Tver.1.2.196 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/153",
+      "date": "2026-01-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 154,
+      "title": "Tver.1.2.197 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/154",
+      "date": "2026-01-30"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 155,
+      "title": "[종료] 테스트월드 운영기간 안내(2026.2.5~2026.2.12)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/155",
+      "date": "2026-02-05"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 156,
+      "title": "클라이언트 1.2.198 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/156",
+      "date": "2026-02-05"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 157,
+      "title": "[패치완료] 2/5(목) ver1.2.198 마이너(2) 패치 (17:03 적용)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/157",
+      "date": "2026-02-05"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 158,
+      "title": "클라이언트 1.2.412 정식 업데이트 시 변경될 주요사항 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/158",
+      "date": "2026-02-06"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 159,
+      "title": "[패치완료] 2/9(월) ver1.2.198 마이너(3) 패치 (13:58 적용)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/159",
+      "date": "2026-02-09"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 160,
+      "title": "Tver.1.2.198 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/160",
+      "date": "2026-03-05"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 161,
+      "title": "[종료] 테스트월드 운영기간 안내(2026.3.14~2026.3.19)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/161",
+      "date": "2026-03-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 162,
+      "title": "클라이언트 1.2.199 릴리즈(이벤트)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/162",
+      "date": "2026-03-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 163,
+      "title": "클라이언트 1.2.199 릴리즈(컨텐츠, 개선사항 및 오류수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/163",
+      "date": "2026-03-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 164,
+      "title": "3/14(토) 테스트 월드 알려진 오류 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/164",
+      "date": "2026-03-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 165,
+      "title": "[점검완료] 3/16(월) 월드 통합 파티 컨텐츠, 챔피언 레이드, 연무장 컨텐츠 점검",
+      "url": "https://maplestory.nexon.com/testworld/news/all/165",
+      "date": "2026-03-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 166,
+      "title": "[패치완료] 3/16(월) ver1.2.199 마이너(2) 패치 (18:20 적용)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/166",
+      "date": "2026-03-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 167,
+      "title": "클라이언트 1.2.413 정식 업데이트 시 변경될 주요사항 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/167",
+      "date": "2026-03-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 168,
+      "title": "[종료] 테스트월드 운영기간 안내(2026.4.9~2026.4.16)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/168",
+      "date": "2026-04-09"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 169,
+      "title": "클라이언트 1.2.200 릴리즈(공용 코어, 스킬 조정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/169",
+      "date": "2026-04-09"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 170,
+      "title": "클라이언트 1.2.200 릴리즈(이벤트, 컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/170",
+      "date": "2026-04-09"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 171,
+      "title": "Tver.1.2.199 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/171",
+      "date": "2026-04-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 172,
+      "title": "Tver.1.2.200 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/172",
+      "date": "2026-04-22"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 173,
+      "title": "[종료] 테스트월드 운영기간 안내(2026.5.7~2026.5.14)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/173",
+      "date": "2026-05-07"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 174,
+      "title": "클라이언트 1.2.201 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/174",
+      "date": "2026-05-07"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 175,
+      "title": "클라이언트 1.2.415 정식 업데이트 시 변경될 주요사항 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/175",
+      "date": "2026-05-12"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 176,
+      "title": "Tver.1.2.201 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/176",
+      "date": "2026-05-27"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 177,
+      "title": "[종료] 테스트월드 운영기간 안내(2026.6.13~2026.6.18)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/177",
+      "date": "2026-06-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 178,
+      "title": "클라이언트 1.2.202 릴리즈(이벤트)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/178",
+      "date": "2026-06-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 179,
+      "title": "클라이언트 1.2.202 릴리즈(컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/179",
+      "date": "2026-06-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 180,
+      "title": "클라이언트 1.2.202 릴리즈(신규 직업 레테)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/180",
+      "date": "2026-06-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 181,
+      "title": "[패치완료] 6/13(토) ver1.2.202 마이너(2) 패치 (20:04 적용)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/181",
+      "date": "2026-06-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 182,
+      "title": "테스트월드 [하이퍼 블링크] 모자 속 세상 200레벨 달성 메뉴 추가 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/182",
+      "date": "2026-06-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 183,
+      "title": "클라이언트 1.2.416 정식 업데이트 시 변경될 주요사항 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/183",
+      "date": "2026-06-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 184,
+      "title": "Tver.1.2.202 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/184",
+      "date": "2026-07-03"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 185,
+      "title": "[종료] 테스트월드 운영기간 안내(2026.7.9~2026.7.16)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/185",
+      "date": "2026-07-09"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 186,
+      "title": "클라이언트 1.2.203 릴리즈(신규 HEXA 스킬 및 개선사항)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/186",
+      "date": "2026-07-09"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 187,
+      "title": "[종료] 테스트월드 운영기간 안내(2026.7.16~2026.7.23)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/187",
+      "date": "2026-07-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 188,
+      "title": "클라이언트 1.2.204 릴리즈(컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/188",
+      "date": "2026-07-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 189,
+      "title": "클라이언트 1.2.204 릴리즈(신규 HEXA 스킬, 스킬 조정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/189",
+      "date": "2026-07-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 190,
+      "title": "[패치완료] 7/16(목) ver1.2.204 마이너(2) 패치 (17:34 적용)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/190",
+      "date": "2026-07-16"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 191,
+      "title": "Tver.1.2.203~204 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/191",
+      "date": "2026-08-04"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 192,
+      "title": "[종료] 테스트월드 운영기간 안내(2026.8.13~2026.8.20)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/192",
+      "date": "2026-08-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 193,
+      "title": "클라이언트 1.2.205 릴리즈(이벤트, 컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/193",
+      "date": "2026-08-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 194,
+      "title": "클라이언트 1.2.418 정식 업데이트 시 변경될 주요사항 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/194",
+      "date": "2026-08-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 195,
+      "title": "[점검종료] 8/14(금) 전체 테스트월드 채널 점검 (15:50~16:10)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/195",
+      "date": "2026-08-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 196,
+      "title": "Tver.1.2.205 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/196",
+      "date": "2026-09-09"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 197,
+      "title": "[종료] 테스트월드 운영기간 안내(2026.9.10~2026.9.17)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/197",
+      "date": "2026-09-10"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 198,
+      "title": "클라이언트 1.2.206 릴리즈(스킬 조정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/198",
+      "date": "2026-09-10"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 199,
+      "title": "클라이언트 1.2.206 릴리즈(이벤트, 컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/199",
+      "date": "2026-09-10"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 200,
+      "title": "Tver.1.2.206 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/200",
+      "date": "2026-10-13"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 201,
+      "title": "[종료] 테스트월드 운영기간 안내(2026.10.15~2026.10.22)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/201",
+      "date": "2026-10-15"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 202,
+      "title": "클라이언트 1.2.207 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/202",
+      "date": "2026-10-15"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 203,
+      "title": "클라이언트 1.2.420 정식 업데이트 시 변경될 주요사항 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/203",
+      "date": "2026-10-19"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 204,
+      "title": "Tver.1.2.207 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/204",
+      "date": "2026-11-05"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 205,
+      "title": "[종료] 테스트월드 운영기간 안내(2026.11.12~2026.11.19)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/205",
+      "date": "2026-11-12"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 206,
+      "title": "클라이언트 1.2.208 릴리즈",
+      "url": "https://maplestory.nexon.com/testworld/news/all/206",
+      "date": "2026-11-12"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 207,
+      "title": "Tver.1.2.208 우수테스터 발표 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/207",
+      "date": "2026-12-07"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 208,
+      "title": "[종료] 테스트월드 운영기간 안내(2026.12.12~2026.12.17)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/208",
+      "date": "2026-12-12"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 209,
+      "title": "클라이언트 1.2.209 릴리즈(메카닉 리마스터)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/209",
+      "date": "2026-12-12"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 210,
+      "title": "클라이언트 1.2.209 릴리즈(컨텐츠, 개선사항 및 오류 수정)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/210",
+      "date": "2026-12-12"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 211,
+      "title": "클라이언트 1.2.209 릴리즈(이벤트)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/211",
+      "date": "2026-12-12"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 212,
+      "title": "클라이언트 1.2.422 정식 업데이트 시 변경될 주요사항 안내",
+      "url": "https://maplestory.nexon.com/testworld/news/all/212",
+      "date": "2026-12-14"
+    },
+    {
+      "source": "testworld",
+      "noticeId": 213,
+      "title": "[패치완료] 12/15(화) ver1.2.209 마이너(2) 패치 (15:40 적용)",
+      "url": "https://maplestory.nexon.com/testworld/news/all/213",
+      "date": "2026-12-15"
+    }
+  ]
+}

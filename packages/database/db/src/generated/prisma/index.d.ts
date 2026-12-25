@@ -112,6 +112,18 @@ export type BossPhaseTarget = $Result.DefaultSelection<Prisma.$BossPhaseTargetPa
  */
 export type GameDataVersion = $Result.DefaultSelection<Prisma.$GameDataVersionPayload>
 /**
+ * Model ClientRelease
+ * INFO: 본섭(kms) · 테섭(kmst) 실제 패치 이력이다(REQ005, 2026-12-26).
+ * - 적재 여부와 관계없이 기록한다. game_data_versions와는 버전 문자열로만 느슨하게 잇는다.
+ * - 짝 버전은 양쪽 행에 함께 적는다. 차이는 고정이 아니다(1.2.416까지 214, 1.2.417부터 213).
+ */
+export type ClientRelease = $Result.DefaultSelection<Prisma.$ClientReleasePayload>
+/**
+ * Model ClientReleaseNotice
+ * INFO: 패치에 딸린 공지(본섭 Open API notice_id · 테스트월드 글 번호)다.
+ */
+export type ClientReleaseNotice = $Result.DefaultSelection<Prisma.$ClientReleaseNoticePayload>
+/**
  * Model GameDataRawFile
  * INFO:
  * 게임 데이터 원본 JSON 파일 단위 메타 정보다.
@@ -558,6 +570,26 @@ export class PrismaClient<
     * ```
     */
   get gameDataVersion(): Prisma.GameDataVersionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.clientRelease`: Exposes CRUD operations for the **ClientRelease** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ClientReleases
+    * const clientReleases = await prisma.clientRelease.findMany()
+    * ```
+    */
+  get clientRelease(): Prisma.ClientReleaseDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.clientReleaseNotice`: Exposes CRUD operations for the **ClientReleaseNotice** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ClientReleaseNotices
+    * const clientReleaseNotices = await prisma.clientReleaseNotice.findMany()
+    * ```
+    */
+  get clientReleaseNotice(): Prisma.ClientReleaseNoticeDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.gameDataRawFile`: Exposes CRUD operations for the **GameDataRawFile** model.
@@ -1341,6 +1373,8 @@ export namespace Prisma {
     BossPhase: 'BossPhase',
     BossPhaseTarget: 'BossPhaseTarget',
     GameDataVersion: 'GameDataVersion',
+    ClientRelease: 'ClientRelease',
+    ClientReleaseNotice: 'ClientReleaseNotice',
     GameDataRawFile: 'GameDataRawFile',
     GameDataRawRecord: 'GameDataRawRecord',
     GameJob: 'GameJob',
@@ -1392,7 +1426,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "rankingRun" | "rankingRawPage" | "rankingOcidCursor" | "ocid" | "searchHistory" | "unionRanking" | "characterGroup" | "characterGroupMember" | "bossDifficulty" | "bossPhase" | "bossPhaseTarget" | "gameDataVersion" | "gameDataRawFile" | "gameDataRawRecord" | "gameJob" | "gameSkill" | "gameSkillCommon" | "gameSkillHint" | "gameSkillLevel" | "gameSkillPvpCommon" | "equipmentItem" | "weaponType" | "equipmentPotentialOptionText" | "skillInjectionRule" | "skillInjectionRuleSkill" | "skillInjectionRuleRevision" | "jobClass" | "jobClassAdvancement" | "jobClassWeapon" | "jobAffiliation" | "jobRace" | "jobClassRevision" | "skillGroup" | "skillGroupMember" | "linkSkill" | "linkSkillMember" | "skillMemo" | "hiddenSkill" | "skillGroupRevision" | "hiddenSkillRevision" | "skillBond" | "skillBondMember" | "skillPart" | "jobFifthSkillCore" | "skillBondRevision"
+      modelProps: "rankingRun" | "rankingRawPage" | "rankingOcidCursor" | "ocid" | "searchHistory" | "unionRanking" | "characterGroup" | "characterGroupMember" | "bossDifficulty" | "bossPhase" | "bossPhaseTarget" | "gameDataVersion" | "clientRelease" | "clientReleaseNotice" | "gameDataRawFile" | "gameDataRawRecord" | "gameJob" | "gameSkill" | "gameSkillCommon" | "gameSkillHint" | "gameSkillLevel" | "gameSkillPvpCommon" | "equipmentItem" | "weaponType" | "equipmentPotentialOptionText" | "skillInjectionRule" | "skillInjectionRuleSkill" | "skillInjectionRuleRevision" | "jobClass" | "jobClassAdvancement" | "jobClassWeapon" | "jobAffiliation" | "jobRace" | "jobClassRevision" | "skillGroup" | "skillGroupMember" | "linkSkill" | "linkSkillMember" | "skillMemo" | "hiddenSkill" | "skillGroupRevision" | "hiddenSkillRevision" | "skillBond" | "skillBondMember" | "skillPart" | "jobFifthSkillCore" | "skillBondRevision"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2281,6 +2315,154 @@ export namespace Prisma {
           count: {
             args: Prisma.GameDataVersionCountArgs<ExtArgs>
             result: $Utils.Optional<GameDataVersionCountAggregateOutputType> | number
+          }
+        }
+      }
+      ClientRelease: {
+        payload: Prisma.$ClientReleasePayload<ExtArgs>
+        fields: Prisma.ClientReleaseFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ClientReleaseFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleasePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ClientReleaseFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleasePayload>
+          }
+          findFirst: {
+            args: Prisma.ClientReleaseFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleasePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ClientReleaseFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleasePayload>
+          }
+          findMany: {
+            args: Prisma.ClientReleaseFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleasePayload>[]
+          }
+          create: {
+            args: Prisma.ClientReleaseCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleasePayload>
+          }
+          createMany: {
+            args: Prisma.ClientReleaseCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ClientReleaseCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleasePayload>[]
+          }
+          delete: {
+            args: Prisma.ClientReleaseDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleasePayload>
+          }
+          update: {
+            args: Prisma.ClientReleaseUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleasePayload>
+          }
+          deleteMany: {
+            args: Prisma.ClientReleaseDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ClientReleaseUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ClientReleaseUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleasePayload>[]
+          }
+          upsert: {
+            args: Prisma.ClientReleaseUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleasePayload>
+          }
+          aggregate: {
+            args: Prisma.ClientReleaseAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateClientRelease>
+          }
+          groupBy: {
+            args: Prisma.ClientReleaseGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ClientReleaseGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ClientReleaseCountArgs<ExtArgs>
+            result: $Utils.Optional<ClientReleaseCountAggregateOutputType> | number
+          }
+        }
+      }
+      ClientReleaseNotice: {
+        payload: Prisma.$ClientReleaseNoticePayload<ExtArgs>
+        fields: Prisma.ClientReleaseNoticeFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ClientReleaseNoticeFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleaseNoticePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ClientReleaseNoticeFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleaseNoticePayload>
+          }
+          findFirst: {
+            args: Prisma.ClientReleaseNoticeFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleaseNoticePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ClientReleaseNoticeFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleaseNoticePayload>
+          }
+          findMany: {
+            args: Prisma.ClientReleaseNoticeFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleaseNoticePayload>[]
+          }
+          create: {
+            args: Prisma.ClientReleaseNoticeCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleaseNoticePayload>
+          }
+          createMany: {
+            args: Prisma.ClientReleaseNoticeCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ClientReleaseNoticeCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleaseNoticePayload>[]
+          }
+          delete: {
+            args: Prisma.ClientReleaseNoticeDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleaseNoticePayload>
+          }
+          update: {
+            args: Prisma.ClientReleaseNoticeUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleaseNoticePayload>
+          }
+          deleteMany: {
+            args: Prisma.ClientReleaseNoticeDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ClientReleaseNoticeUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ClientReleaseNoticeUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleaseNoticePayload>[]
+          }
+          upsert: {
+            args: Prisma.ClientReleaseNoticeUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReleaseNoticePayload>
+          }
+          aggregate: {
+            args: Prisma.ClientReleaseNoticeAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateClientReleaseNotice>
+          }
+          groupBy: {
+            args: Prisma.ClientReleaseNoticeGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ClientReleaseNoticeGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ClientReleaseNoticeCountArgs<ExtArgs>
+            result: $Utils.Optional<ClientReleaseNoticeCountAggregateOutputType> | number
           }
         }
       }
@@ -4834,6 +5016,8 @@ export namespace Prisma {
     bossPhase?: BossPhaseOmit
     bossPhaseTarget?: BossPhaseTargetOmit
     gameDataVersion?: GameDataVersionOmit
+    clientRelease?: ClientReleaseOmit
+    clientReleaseNotice?: ClientReleaseNoticeOmit
     gameDataRawFile?: GameDataRawFileOmit
     gameDataRawRecord?: GameDataRawRecordOmit
     gameJob?: GameJobOmit
@@ -5179,6 +5363,37 @@ export namespace Prisma {
    */
   export type GameDataVersionCountOutputTypeCountEquipmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: EquipmentItemWhereInput
+  }
+
+
+  /**
+   * Count Type ClientReleaseCountOutputType
+   */
+
+  export type ClientReleaseCountOutputType = {
+    notices: number
+  }
+
+  export type ClientReleaseCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    notices?: boolean | ClientReleaseCountOutputTypeCountNoticesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * ClientReleaseCountOutputType without action
+   */
+  export type ClientReleaseCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReleaseCountOutputType
+     */
+    select?: ClientReleaseCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * ClientReleaseCountOutputType without action
+   */
+  export type ClientReleaseCountOutputTypeCountNoticesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ClientReleaseNoticeWhereInput
   }
 
 
@@ -19620,7 +19835,7 @@ export namespace Prisma {
     readonly createdAt: FieldRef<"GameDataVersion", 'DateTime'>
     readonly updatedAt: FieldRef<"GameDataVersion", 'DateTime'>
   }
-    
+
 
   // Custom InputTypes
   /**
@@ -19689,31 +19904,31 @@ export namespace Prisma {
     where?: GameDataVersionWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of GameDataVersions to fetch.
      */
     orderBy?: GameDataVersionOrderByWithRelationInput | GameDataVersionOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the position for searching for GameDataVersions.
      */
     cursor?: GameDataVersionWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` GameDataVersions from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` GameDataVersions.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
+     *
      * Filter by unique combinations of GameDataVersions.
      */
     distinct?: GameDataVersionScalarFieldEnum | GameDataVersionScalarFieldEnum[]
@@ -19741,31 +19956,31 @@ export namespace Prisma {
     where?: GameDataVersionWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of GameDataVersions to fetch.
      */
     orderBy?: GameDataVersionOrderByWithRelationInput | GameDataVersionOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the position for searching for GameDataVersions.
      */
     cursor?: GameDataVersionWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` GameDataVersions from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` GameDataVersions.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
+     *
      * Filter by unique combinations of GameDataVersions.
      */
     distinct?: GameDataVersionScalarFieldEnum | GameDataVersionScalarFieldEnum[]
@@ -19793,25 +20008,25 @@ export namespace Prisma {
     where?: GameDataVersionWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of GameDataVersions to fetch.
      */
     orderBy?: GameDataVersionOrderByWithRelationInput | GameDataVersionOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the position for listing GameDataVersions.
      */
     cursor?: GameDataVersionWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` GameDataVersions from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` GameDataVersions.
      */
     skip?: number
@@ -20094,6 +20309,2375 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: GameDataVersionInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ClientRelease
+   */
+
+  export type AggregateClientRelease = {
+    _count: ClientReleaseCountAggregateOutputType | null
+    _avg: ClientReleaseAvgAggregateOutputType | null
+    _sum: ClientReleaseSumAggregateOutputType | null
+    _min: ClientReleaseMinAggregateOutputType | null
+    _max: ClientReleaseMaxAggregateOutputType | null
+  }
+
+  export type ClientReleaseAvgAggregateOutputType = {
+    minor: number | null
+  }
+
+  export type ClientReleaseSumAggregateOutputType = {
+    minor: number | null
+  }
+
+  export type ClientReleaseMinAggregateOutputType = {
+    server: string | null
+    version: string | null
+    minor: number | null
+    releasedOn: Date | null
+    cdnPath: string | null
+    cdnUploadedAt: Date | null
+    testStartsOn: Date | null
+    testEndsOn: Date | null
+    pairedServer: string | null
+    pairedVersion: string | null
+    pairStatus: string | null
+    source: string | null
+    note: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ClientReleaseMaxAggregateOutputType = {
+    server: string | null
+    version: string | null
+    minor: number | null
+    releasedOn: Date | null
+    cdnPath: string | null
+    cdnUploadedAt: Date | null
+    testStartsOn: Date | null
+    testEndsOn: Date | null
+    pairedServer: string | null
+    pairedVersion: string | null
+    pairStatus: string | null
+    source: string | null
+    note: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ClientReleaseCountAggregateOutputType = {
+    server: number
+    version: number
+    minor: number
+    releasedOn: number
+    cdnPath: number
+    cdnUploadedAt: number
+    testStartsOn: number
+    testEndsOn: number
+    pairedServer: number
+    pairedVersion: number
+    pairStatus: number
+    source: number
+    note: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ClientReleaseAvgAggregateInputType = {
+    minor?: true
+  }
+
+  export type ClientReleaseSumAggregateInputType = {
+    minor?: true
+  }
+
+  export type ClientReleaseMinAggregateInputType = {
+    server?: true
+    version?: true
+    minor?: true
+    releasedOn?: true
+    cdnPath?: true
+    cdnUploadedAt?: true
+    testStartsOn?: true
+    testEndsOn?: true
+    pairedServer?: true
+    pairedVersion?: true
+    pairStatus?: true
+    source?: true
+    note?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ClientReleaseMaxAggregateInputType = {
+    server?: true
+    version?: true
+    minor?: true
+    releasedOn?: true
+    cdnPath?: true
+    cdnUploadedAt?: true
+    testStartsOn?: true
+    testEndsOn?: true
+    pairedServer?: true
+    pairedVersion?: true
+    pairStatus?: true
+    source?: true
+    note?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ClientReleaseCountAggregateInputType = {
+    server?: true
+    version?: true
+    minor?: true
+    releasedOn?: true
+    cdnPath?: true
+    cdnUploadedAt?: true
+    testStartsOn?: true
+    testEndsOn?: true
+    pairedServer?: true
+    pairedVersion?: true
+    pairStatus?: true
+    source?: true
+    note?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ClientReleaseAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ClientRelease to aggregate.
+     */
+    where?: ClientReleaseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of ClientReleases to fetch.
+     */
+    orderBy?: ClientReleaseOrderByWithRelationInput | ClientReleaseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: ClientReleaseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` ClientReleases from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` ClientReleases.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned ClientReleases
+    **/
+    _count?: true | ClientReleaseCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: ClientReleaseAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: ClientReleaseSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: ClientReleaseMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: ClientReleaseMaxAggregateInputType
+  }
+
+  export type GetClientReleaseAggregateType<T extends ClientReleaseAggregateArgs> = {
+        [P in keyof T & keyof AggregateClientRelease]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateClientRelease[P]>
+      : GetScalarType<T[P], AggregateClientRelease[P]>
+  }
+
+
+
+
+  export type ClientReleaseGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ClientReleaseWhereInput
+    orderBy?: ClientReleaseOrderByWithAggregationInput | ClientReleaseOrderByWithAggregationInput[]
+    by: ClientReleaseScalarFieldEnum[] | ClientReleaseScalarFieldEnum
+    having?: ClientReleaseScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ClientReleaseCountAggregateInputType | true
+    _avg?: ClientReleaseAvgAggregateInputType
+    _sum?: ClientReleaseSumAggregateInputType
+    _min?: ClientReleaseMinAggregateInputType
+    _max?: ClientReleaseMaxAggregateInputType
+  }
+
+  export type ClientReleaseGroupByOutputType = {
+    server: string
+    version: string
+    minor: number
+    releasedOn: Date | null
+    cdnPath: string | null
+    cdnUploadedAt: Date | null
+    testStartsOn: Date | null
+    testEndsOn: Date | null
+    pairedServer: string | null
+    pairedVersion: string | null
+    pairStatus: string
+    source: string
+    note: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: ClientReleaseCountAggregateOutputType | null
+    _avg: ClientReleaseAvgAggregateOutputType | null
+    _sum: ClientReleaseSumAggregateOutputType | null
+    _min: ClientReleaseMinAggregateOutputType | null
+    _max: ClientReleaseMaxAggregateOutputType | null
+  }
+
+  type GetClientReleaseGroupByPayload<T extends ClientReleaseGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ClientReleaseGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ClientReleaseGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ClientReleaseGroupByOutputType[P]>
+            : GetScalarType<T[P], ClientReleaseGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ClientReleaseSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    server?: boolean
+    version?: boolean
+    minor?: boolean
+    releasedOn?: boolean
+    cdnPath?: boolean
+    cdnUploadedAt?: boolean
+    testStartsOn?: boolean
+    testEndsOn?: boolean
+    pairedServer?: boolean
+    pairedVersion?: boolean
+    pairStatus?: boolean
+    source?: boolean
+    note?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    notices?: boolean | ClientRelease$noticesArgs<ExtArgs>
+    _count?: boolean | ClientReleaseCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["clientRelease"]>
+
+  export type ClientReleaseSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    server?: boolean
+    version?: boolean
+    minor?: boolean
+    releasedOn?: boolean
+    cdnPath?: boolean
+    cdnUploadedAt?: boolean
+    testStartsOn?: boolean
+    testEndsOn?: boolean
+    pairedServer?: boolean
+    pairedVersion?: boolean
+    pairStatus?: boolean
+    source?: boolean
+    note?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["clientRelease"]>
+
+  export type ClientReleaseSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    server?: boolean
+    version?: boolean
+    minor?: boolean
+    releasedOn?: boolean
+    cdnPath?: boolean
+    cdnUploadedAt?: boolean
+    testStartsOn?: boolean
+    testEndsOn?: boolean
+    pairedServer?: boolean
+    pairedVersion?: boolean
+    pairStatus?: boolean
+    source?: boolean
+    note?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["clientRelease"]>
+
+  export type ClientReleaseSelectScalar = {
+    server?: boolean
+    version?: boolean
+    minor?: boolean
+    releasedOn?: boolean
+    cdnPath?: boolean
+    cdnUploadedAt?: boolean
+    testStartsOn?: boolean
+    testEndsOn?: boolean
+    pairedServer?: boolean
+    pairedVersion?: boolean
+    pairStatus?: boolean
+    source?: boolean
+    note?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type ClientReleaseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"server" | "version" | "minor" | "releasedOn" | "cdnPath" | "cdnUploadedAt" | "testStartsOn" | "testEndsOn" | "pairedServer" | "pairedVersion" | "pairStatus" | "source" | "note" | "createdAt" | "updatedAt", ExtArgs["result"]["clientRelease"]>
+  export type ClientReleaseInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    notices?: boolean | ClientRelease$noticesArgs<ExtArgs>
+    _count?: boolean | ClientReleaseCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type ClientReleaseIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type ClientReleaseIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $ClientReleasePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ClientRelease"
+    objects: {
+      notices: Prisma.$ClientReleaseNoticePayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      server: string
+      version: string
+      minor: number
+      releasedOn: Date | null
+      cdnPath: string | null
+      cdnUploadedAt: Date | null
+      testStartsOn: Date | null
+      testEndsOn: Date | null
+      pairedServer: string | null
+      pairedVersion: string | null
+      pairStatus: string
+      source: string
+      note: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["clientRelease"]>
+    composites: {}
+  }
+
+  type ClientReleaseGetPayload<S extends boolean | null | undefined | ClientReleaseDefaultArgs> = $Result.GetResult<Prisma.$ClientReleasePayload, S>
+
+  type ClientReleaseCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ClientReleaseFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ClientReleaseCountAggregateInputType | true
+    }
+
+  export interface ClientReleaseDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ClientRelease'], meta: { name: 'ClientRelease' } }
+    /**
+     * Find zero or one ClientRelease that matches the filter.
+     * @param {ClientReleaseFindUniqueArgs} args - Arguments to find a ClientRelease
+     * @example
+     * // Get one ClientRelease
+     * const clientRelease = await prisma.clientRelease.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ClientReleaseFindUniqueArgs>(args: SelectSubset<T, ClientReleaseFindUniqueArgs<ExtArgs>>): Prisma__ClientReleaseClient<$Result.GetResult<Prisma.$ClientReleasePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ClientRelease that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ClientReleaseFindUniqueOrThrowArgs} args - Arguments to find a ClientRelease
+     * @example
+     * // Get one ClientRelease
+     * const clientRelease = await prisma.clientRelease.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ClientReleaseFindUniqueOrThrowArgs>(args: SelectSubset<T, ClientReleaseFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ClientReleaseClient<$Result.GetResult<Prisma.$ClientReleasePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ClientRelease that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReleaseFindFirstArgs} args - Arguments to find a ClientRelease
+     * @example
+     * // Get one ClientRelease
+     * const clientRelease = await prisma.clientRelease.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ClientReleaseFindFirstArgs>(args?: SelectSubset<T, ClientReleaseFindFirstArgs<ExtArgs>>): Prisma__ClientReleaseClient<$Result.GetResult<Prisma.$ClientReleasePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ClientRelease that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReleaseFindFirstOrThrowArgs} args - Arguments to find a ClientRelease
+     * @example
+     * // Get one ClientRelease
+     * const clientRelease = await prisma.clientRelease.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ClientReleaseFindFirstOrThrowArgs>(args?: SelectSubset<T, ClientReleaseFindFirstOrThrowArgs<ExtArgs>>): Prisma__ClientReleaseClient<$Result.GetResult<Prisma.$ClientReleasePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ClientReleases that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReleaseFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ClientReleases
+     * const clientReleases = await prisma.clientRelease.findMany()
+     *
+     * // Get first 10 ClientReleases
+     * const clientReleases = await prisma.clientRelease.findMany({ take: 10 })
+     *
+     * // Only select the `server`
+     * const clientReleaseWithServerOnly = await prisma.clientRelease.findMany({ select: { server: true } })
+     *
+     */
+    findMany<T extends ClientReleaseFindManyArgs>(args?: SelectSubset<T, ClientReleaseFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientReleasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ClientRelease.
+     * @param {ClientReleaseCreateArgs} args - Arguments to create a ClientRelease.
+     * @example
+     * // Create one ClientRelease
+     * const ClientRelease = await prisma.clientRelease.create({
+     *   data: {
+     *     // ... data to create a ClientRelease
+     *   }
+     * })
+     *
+     */
+    create<T extends ClientReleaseCreateArgs>(args: SelectSubset<T, ClientReleaseCreateArgs<ExtArgs>>): Prisma__ClientReleaseClient<$Result.GetResult<Prisma.$ClientReleasePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ClientReleases.
+     * @param {ClientReleaseCreateManyArgs} args - Arguments to create many ClientReleases.
+     * @example
+     * // Create many ClientReleases
+     * const clientRelease = await prisma.clientRelease.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends ClientReleaseCreateManyArgs>(args?: SelectSubset<T, ClientReleaseCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ClientReleases and returns the data saved in the database.
+     * @param {ClientReleaseCreateManyAndReturnArgs} args - Arguments to create many ClientReleases.
+     * @example
+     * // Create many ClientReleases
+     * const clientRelease = await prisma.clientRelease.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many ClientReleases and only return the `server`
+     * const clientReleaseWithServerOnly = await prisma.clientRelease.createManyAndReturn({
+     *   select: { server: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends ClientReleaseCreateManyAndReturnArgs>(args?: SelectSubset<T, ClientReleaseCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientReleasePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ClientRelease.
+     * @param {ClientReleaseDeleteArgs} args - Arguments to delete one ClientRelease.
+     * @example
+     * // Delete one ClientRelease
+     * const ClientRelease = await prisma.clientRelease.delete({
+     *   where: {
+     *     // ... filter to delete one ClientRelease
+     *   }
+     * })
+     *
+     */
+    delete<T extends ClientReleaseDeleteArgs>(args: SelectSubset<T, ClientReleaseDeleteArgs<ExtArgs>>): Prisma__ClientReleaseClient<$Result.GetResult<Prisma.$ClientReleasePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ClientRelease.
+     * @param {ClientReleaseUpdateArgs} args - Arguments to update one ClientRelease.
+     * @example
+     * // Update one ClientRelease
+     * const clientRelease = await prisma.clientRelease.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends ClientReleaseUpdateArgs>(args: SelectSubset<T, ClientReleaseUpdateArgs<ExtArgs>>): Prisma__ClientReleaseClient<$Result.GetResult<Prisma.$ClientReleasePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ClientReleases.
+     * @param {ClientReleaseDeleteManyArgs} args - Arguments to filter ClientReleases to delete.
+     * @example
+     * // Delete a few ClientReleases
+     * const { count } = await prisma.clientRelease.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends ClientReleaseDeleteManyArgs>(args?: SelectSubset<T, ClientReleaseDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ClientReleases.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReleaseUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ClientReleases
+     * const clientRelease = await prisma.clientRelease.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends ClientReleaseUpdateManyArgs>(args: SelectSubset<T, ClientReleaseUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ClientReleases and returns the data updated in the database.
+     * @param {ClientReleaseUpdateManyAndReturnArgs} args - Arguments to update many ClientReleases.
+     * @example
+     * // Update many ClientReleases
+     * const clientRelease = await prisma.clientRelease.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more ClientReleases and only return the `server`
+     * const clientReleaseWithServerOnly = await prisma.clientRelease.updateManyAndReturn({
+     *   select: { server: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends ClientReleaseUpdateManyAndReturnArgs>(args: SelectSubset<T, ClientReleaseUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientReleasePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ClientRelease.
+     * @param {ClientReleaseUpsertArgs} args - Arguments to update or create a ClientRelease.
+     * @example
+     * // Update or create a ClientRelease
+     * const clientRelease = await prisma.clientRelease.upsert({
+     *   create: {
+     *     // ... data to create a ClientRelease
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ClientRelease we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ClientReleaseUpsertArgs>(args: SelectSubset<T, ClientReleaseUpsertArgs<ExtArgs>>): Prisma__ClientReleaseClient<$Result.GetResult<Prisma.$ClientReleasePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ClientReleases.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReleaseCountArgs} args - Arguments to filter ClientReleases to count.
+     * @example
+     * // Count the number of ClientReleases
+     * const count = await prisma.clientRelease.count({
+     *   where: {
+     *     // ... the filter for the ClientReleases we want to count
+     *   }
+     * })
+    **/
+    count<T extends ClientReleaseCountArgs>(
+      args?: Subset<T, ClientReleaseCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ClientReleaseCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ClientRelease.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReleaseAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ClientReleaseAggregateArgs>(args: Subset<T, ClientReleaseAggregateArgs>): Prisma.PrismaPromise<GetClientReleaseAggregateType<T>>
+
+    /**
+     * Group by ClientRelease.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReleaseGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends ClientReleaseGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ClientReleaseGroupByArgs['orderBy'] }
+        : { orderBy?: ClientReleaseGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ClientReleaseGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetClientReleaseGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ClientRelease model
+   */
+  readonly fields: ClientReleaseFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ClientRelease.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ClientReleaseClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    notices<T extends ClientRelease$noticesArgs<ExtArgs> = {}>(args?: Subset<T, ClientRelease$noticesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientReleaseNoticePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ClientRelease model
+   */
+  interface ClientReleaseFieldRefs {
+    readonly server: FieldRef<"ClientRelease", 'String'>
+    readonly version: FieldRef<"ClientRelease", 'String'>
+    readonly minor: FieldRef<"ClientRelease", 'Int'>
+    readonly releasedOn: FieldRef<"ClientRelease", 'DateTime'>
+    readonly cdnPath: FieldRef<"ClientRelease", 'String'>
+    readonly cdnUploadedAt: FieldRef<"ClientRelease", 'DateTime'>
+    readonly testStartsOn: FieldRef<"ClientRelease", 'DateTime'>
+    readonly testEndsOn: FieldRef<"ClientRelease", 'DateTime'>
+    readonly pairedServer: FieldRef<"ClientRelease", 'String'>
+    readonly pairedVersion: FieldRef<"ClientRelease", 'String'>
+    readonly pairStatus: FieldRef<"ClientRelease", 'String'>
+    readonly source: FieldRef<"ClientRelease", 'String'>
+    readonly note: FieldRef<"ClientRelease", 'String'>
+    readonly createdAt: FieldRef<"ClientRelease", 'DateTime'>
+    readonly updatedAt: FieldRef<"ClientRelease", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * ClientRelease findUnique
+   */
+  export type ClientReleaseFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientRelease
+     */
+    select?: ClientReleaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientRelease
+     */
+    omit?: ClientReleaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseInclude<ExtArgs> | null
+    /**
+     * Filter, which ClientRelease to fetch.
+     */
+    where: ClientReleaseWhereUniqueInput
+  }
+
+  /**
+   * ClientRelease findUniqueOrThrow
+   */
+  export type ClientReleaseFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientRelease
+     */
+    select?: ClientReleaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientRelease
+     */
+    omit?: ClientReleaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseInclude<ExtArgs> | null
+    /**
+     * Filter, which ClientRelease to fetch.
+     */
+    where: ClientReleaseWhereUniqueInput
+  }
+
+  /**
+   * ClientRelease findFirst
+   */
+  export type ClientReleaseFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientRelease
+     */
+    select?: ClientReleaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientRelease
+     */
+    omit?: ClientReleaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseInclude<ExtArgs> | null
+    /**
+     * Filter, which ClientRelease to fetch.
+     */
+    where?: ClientReleaseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of ClientReleases to fetch.
+     */
+    orderBy?: ClientReleaseOrderByWithRelationInput | ClientReleaseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for ClientReleases.
+     */
+    cursor?: ClientReleaseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` ClientReleases from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` ClientReleases.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of ClientReleases.
+     */
+    distinct?: ClientReleaseScalarFieldEnum | ClientReleaseScalarFieldEnum[]
+  }
+
+  /**
+   * ClientRelease findFirstOrThrow
+   */
+  export type ClientReleaseFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientRelease
+     */
+    select?: ClientReleaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientRelease
+     */
+    omit?: ClientReleaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseInclude<ExtArgs> | null
+    /**
+     * Filter, which ClientRelease to fetch.
+     */
+    where?: ClientReleaseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of ClientReleases to fetch.
+     */
+    orderBy?: ClientReleaseOrderByWithRelationInput | ClientReleaseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for ClientReleases.
+     */
+    cursor?: ClientReleaseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` ClientReleases from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` ClientReleases.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of ClientReleases.
+     */
+    distinct?: ClientReleaseScalarFieldEnum | ClientReleaseScalarFieldEnum[]
+  }
+
+  /**
+   * ClientRelease findMany
+   */
+  export type ClientReleaseFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientRelease
+     */
+    select?: ClientReleaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientRelease
+     */
+    omit?: ClientReleaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseInclude<ExtArgs> | null
+    /**
+     * Filter, which ClientReleases to fetch.
+     */
+    where?: ClientReleaseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of ClientReleases to fetch.
+     */
+    orderBy?: ClientReleaseOrderByWithRelationInput | ClientReleaseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing ClientReleases.
+     */
+    cursor?: ClientReleaseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` ClientReleases from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` ClientReleases.
+     */
+    skip?: number
+    distinct?: ClientReleaseScalarFieldEnum | ClientReleaseScalarFieldEnum[]
+  }
+
+  /**
+   * ClientRelease create
+   */
+  export type ClientReleaseCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientRelease
+     */
+    select?: ClientReleaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientRelease
+     */
+    omit?: ClientReleaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ClientRelease.
+     */
+    data: XOR<ClientReleaseCreateInput, ClientReleaseUncheckedCreateInput>
+  }
+
+  /**
+   * ClientRelease createMany
+   */
+  export type ClientReleaseCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ClientReleases.
+     */
+    data: ClientReleaseCreateManyInput | ClientReleaseCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ClientRelease createManyAndReturn
+   */
+  export type ClientReleaseCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientRelease
+     */
+    select?: ClientReleaseSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientRelease
+     */
+    omit?: ClientReleaseOmit<ExtArgs> | null
+    /**
+     * The data used to create many ClientReleases.
+     */
+    data: ClientReleaseCreateManyInput | ClientReleaseCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ClientRelease update
+   */
+  export type ClientReleaseUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientRelease
+     */
+    select?: ClientReleaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientRelease
+     */
+    omit?: ClientReleaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ClientRelease.
+     */
+    data: XOR<ClientReleaseUpdateInput, ClientReleaseUncheckedUpdateInput>
+    /**
+     * Choose, which ClientRelease to update.
+     */
+    where: ClientReleaseWhereUniqueInput
+  }
+
+  /**
+   * ClientRelease updateMany
+   */
+  export type ClientReleaseUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ClientReleases.
+     */
+    data: XOR<ClientReleaseUpdateManyMutationInput, ClientReleaseUncheckedUpdateManyInput>
+    /**
+     * Filter which ClientReleases to update
+     */
+    where?: ClientReleaseWhereInput
+    /**
+     * Limit how many ClientReleases to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ClientRelease updateManyAndReturn
+   */
+  export type ClientReleaseUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientRelease
+     */
+    select?: ClientReleaseSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientRelease
+     */
+    omit?: ClientReleaseOmit<ExtArgs> | null
+    /**
+     * The data used to update ClientReleases.
+     */
+    data: XOR<ClientReleaseUpdateManyMutationInput, ClientReleaseUncheckedUpdateManyInput>
+    /**
+     * Filter which ClientReleases to update
+     */
+    where?: ClientReleaseWhereInput
+    /**
+     * Limit how many ClientReleases to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ClientRelease upsert
+   */
+  export type ClientReleaseUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientRelease
+     */
+    select?: ClientReleaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientRelease
+     */
+    omit?: ClientReleaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ClientRelease to update in case it exists.
+     */
+    where: ClientReleaseWhereUniqueInput
+    /**
+     * In case the ClientRelease found by the `where` argument doesn't exist, create a new ClientRelease with this data.
+     */
+    create: XOR<ClientReleaseCreateInput, ClientReleaseUncheckedCreateInput>
+    /**
+     * In case the ClientRelease was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ClientReleaseUpdateInput, ClientReleaseUncheckedUpdateInput>
+  }
+
+  /**
+   * ClientRelease delete
+   */
+  export type ClientReleaseDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientRelease
+     */
+    select?: ClientReleaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientRelease
+     */
+    omit?: ClientReleaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseInclude<ExtArgs> | null
+    /**
+     * Filter which ClientRelease to delete.
+     */
+    where: ClientReleaseWhereUniqueInput
+  }
+
+  /**
+   * ClientRelease deleteMany
+   */
+  export type ClientReleaseDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ClientReleases to delete
+     */
+    where?: ClientReleaseWhereInput
+    /**
+     * Limit how many ClientReleases to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ClientRelease.notices
+   */
+  export type ClientRelease$noticesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReleaseNotice
+     */
+    select?: ClientReleaseNoticeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReleaseNotice
+     */
+    omit?: ClientReleaseNoticeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseNoticeInclude<ExtArgs> | null
+    where?: ClientReleaseNoticeWhereInput
+    orderBy?: ClientReleaseNoticeOrderByWithRelationInput | ClientReleaseNoticeOrderByWithRelationInput[]
+    cursor?: ClientReleaseNoticeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ClientReleaseNoticeScalarFieldEnum | ClientReleaseNoticeScalarFieldEnum[]
+  }
+
+  /**
+   * ClientRelease without action
+   */
+  export type ClientReleaseDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientRelease
+     */
+    select?: ClientReleaseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientRelease
+     */
+    omit?: ClientReleaseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ClientReleaseNotice
+   */
+
+  export type AggregateClientReleaseNotice = {
+    _count: ClientReleaseNoticeCountAggregateOutputType | null
+    _avg: ClientReleaseNoticeAvgAggregateOutputType | null
+    _sum: ClientReleaseNoticeSumAggregateOutputType | null
+    _min: ClientReleaseNoticeMinAggregateOutputType | null
+    _max: ClientReleaseNoticeMaxAggregateOutputType | null
+  }
+
+  export type ClientReleaseNoticeAvgAggregateOutputType = {
+    noticeId: number | null
+    minor: number | null
+  }
+
+  export type ClientReleaseNoticeSumAggregateOutputType = {
+    noticeId: number | null
+    minor: number | null
+  }
+
+  export type ClientReleaseNoticeMinAggregateOutputType = {
+    noticeSource: string | null
+    noticeId: number | null
+    server: string | null
+    version: string | null
+    minor: number | null
+    title: string | null
+    url: string | null
+    postedOn: Date | null
+  }
+
+  export type ClientReleaseNoticeMaxAggregateOutputType = {
+    noticeSource: string | null
+    noticeId: number | null
+    server: string | null
+    version: string | null
+    minor: number | null
+    title: string | null
+    url: string | null
+    postedOn: Date | null
+  }
+
+  export type ClientReleaseNoticeCountAggregateOutputType = {
+    noticeSource: number
+    noticeId: number
+    server: number
+    version: number
+    minor: number
+    title: number
+    url: number
+    postedOn: number
+    _all: number
+  }
+
+
+  export type ClientReleaseNoticeAvgAggregateInputType = {
+    noticeId?: true
+    minor?: true
+  }
+
+  export type ClientReleaseNoticeSumAggregateInputType = {
+    noticeId?: true
+    minor?: true
+  }
+
+  export type ClientReleaseNoticeMinAggregateInputType = {
+    noticeSource?: true
+    noticeId?: true
+    server?: true
+    version?: true
+    minor?: true
+    title?: true
+    url?: true
+    postedOn?: true
+  }
+
+  export type ClientReleaseNoticeMaxAggregateInputType = {
+    noticeSource?: true
+    noticeId?: true
+    server?: true
+    version?: true
+    minor?: true
+    title?: true
+    url?: true
+    postedOn?: true
+  }
+
+  export type ClientReleaseNoticeCountAggregateInputType = {
+    noticeSource?: true
+    noticeId?: true
+    server?: true
+    version?: true
+    minor?: true
+    title?: true
+    url?: true
+    postedOn?: true
+    _all?: true
+  }
+
+  export type ClientReleaseNoticeAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ClientReleaseNotice to aggregate.
+     */
+    where?: ClientReleaseNoticeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of ClientReleaseNotices to fetch.
+     */
+    orderBy?: ClientReleaseNoticeOrderByWithRelationInput | ClientReleaseNoticeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: ClientReleaseNoticeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` ClientReleaseNotices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` ClientReleaseNotices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned ClientReleaseNotices
+    **/
+    _count?: true | ClientReleaseNoticeCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: ClientReleaseNoticeAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: ClientReleaseNoticeSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: ClientReleaseNoticeMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: ClientReleaseNoticeMaxAggregateInputType
+  }
+
+  export type GetClientReleaseNoticeAggregateType<T extends ClientReleaseNoticeAggregateArgs> = {
+        [P in keyof T & keyof AggregateClientReleaseNotice]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateClientReleaseNotice[P]>
+      : GetScalarType<T[P], AggregateClientReleaseNotice[P]>
+  }
+
+
+
+
+  export type ClientReleaseNoticeGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ClientReleaseNoticeWhereInput
+    orderBy?: ClientReleaseNoticeOrderByWithAggregationInput | ClientReleaseNoticeOrderByWithAggregationInput[]
+    by: ClientReleaseNoticeScalarFieldEnum[] | ClientReleaseNoticeScalarFieldEnum
+    having?: ClientReleaseNoticeScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ClientReleaseNoticeCountAggregateInputType | true
+    _avg?: ClientReleaseNoticeAvgAggregateInputType
+    _sum?: ClientReleaseNoticeSumAggregateInputType
+    _min?: ClientReleaseNoticeMinAggregateInputType
+    _max?: ClientReleaseNoticeMaxAggregateInputType
+  }
+
+  export type ClientReleaseNoticeGroupByOutputType = {
+    noticeSource: string
+    noticeId: number
+    server: string
+    version: string
+    minor: number
+    title: string
+    url: string
+    postedOn: Date
+    _count: ClientReleaseNoticeCountAggregateOutputType | null
+    _avg: ClientReleaseNoticeAvgAggregateOutputType | null
+    _sum: ClientReleaseNoticeSumAggregateOutputType | null
+    _min: ClientReleaseNoticeMinAggregateOutputType | null
+    _max: ClientReleaseNoticeMaxAggregateOutputType | null
+  }
+
+  type GetClientReleaseNoticeGroupByPayload<T extends ClientReleaseNoticeGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ClientReleaseNoticeGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ClientReleaseNoticeGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ClientReleaseNoticeGroupByOutputType[P]>
+            : GetScalarType<T[P], ClientReleaseNoticeGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ClientReleaseNoticeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    noticeSource?: boolean
+    noticeId?: boolean
+    server?: boolean
+    version?: boolean
+    minor?: boolean
+    title?: boolean
+    url?: boolean
+    postedOn?: boolean
+    release?: boolean | ClientReleaseDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["clientReleaseNotice"]>
+
+  export type ClientReleaseNoticeSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    noticeSource?: boolean
+    noticeId?: boolean
+    server?: boolean
+    version?: boolean
+    minor?: boolean
+    title?: boolean
+    url?: boolean
+    postedOn?: boolean
+    release?: boolean | ClientReleaseDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["clientReleaseNotice"]>
+
+  export type ClientReleaseNoticeSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    noticeSource?: boolean
+    noticeId?: boolean
+    server?: boolean
+    version?: boolean
+    minor?: boolean
+    title?: boolean
+    url?: boolean
+    postedOn?: boolean
+    release?: boolean | ClientReleaseDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["clientReleaseNotice"]>
+
+  export type ClientReleaseNoticeSelectScalar = {
+    noticeSource?: boolean
+    noticeId?: boolean
+    server?: boolean
+    version?: boolean
+    minor?: boolean
+    title?: boolean
+    url?: boolean
+    postedOn?: boolean
+  }
+
+  export type ClientReleaseNoticeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"noticeSource" | "noticeId" | "server" | "version" | "minor" | "title" | "url" | "postedOn", ExtArgs["result"]["clientReleaseNotice"]>
+  export type ClientReleaseNoticeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    release?: boolean | ClientReleaseDefaultArgs<ExtArgs>
+  }
+  export type ClientReleaseNoticeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    release?: boolean | ClientReleaseDefaultArgs<ExtArgs>
+  }
+  export type ClientReleaseNoticeIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    release?: boolean | ClientReleaseDefaultArgs<ExtArgs>
+  }
+
+  export type $ClientReleaseNoticePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ClientReleaseNotice"
+    objects: {
+      release: Prisma.$ClientReleasePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      noticeSource: string
+      noticeId: number
+      server: string
+      version: string
+      minor: number
+      title: string
+      url: string
+      postedOn: Date
+    }, ExtArgs["result"]["clientReleaseNotice"]>
+    composites: {}
+  }
+
+  type ClientReleaseNoticeGetPayload<S extends boolean | null | undefined | ClientReleaseNoticeDefaultArgs> = $Result.GetResult<Prisma.$ClientReleaseNoticePayload, S>
+
+  type ClientReleaseNoticeCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ClientReleaseNoticeFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ClientReleaseNoticeCountAggregateInputType | true
+    }
+
+  export interface ClientReleaseNoticeDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ClientReleaseNotice'], meta: { name: 'ClientReleaseNotice' } }
+    /**
+     * Find zero or one ClientReleaseNotice that matches the filter.
+     * @param {ClientReleaseNoticeFindUniqueArgs} args - Arguments to find a ClientReleaseNotice
+     * @example
+     * // Get one ClientReleaseNotice
+     * const clientReleaseNotice = await prisma.clientReleaseNotice.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ClientReleaseNoticeFindUniqueArgs>(args: SelectSubset<T, ClientReleaseNoticeFindUniqueArgs<ExtArgs>>): Prisma__ClientReleaseNoticeClient<$Result.GetResult<Prisma.$ClientReleaseNoticePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ClientReleaseNotice that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ClientReleaseNoticeFindUniqueOrThrowArgs} args - Arguments to find a ClientReleaseNotice
+     * @example
+     * // Get one ClientReleaseNotice
+     * const clientReleaseNotice = await prisma.clientReleaseNotice.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ClientReleaseNoticeFindUniqueOrThrowArgs>(args: SelectSubset<T, ClientReleaseNoticeFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ClientReleaseNoticeClient<$Result.GetResult<Prisma.$ClientReleaseNoticePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ClientReleaseNotice that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReleaseNoticeFindFirstArgs} args - Arguments to find a ClientReleaseNotice
+     * @example
+     * // Get one ClientReleaseNotice
+     * const clientReleaseNotice = await prisma.clientReleaseNotice.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ClientReleaseNoticeFindFirstArgs>(args?: SelectSubset<T, ClientReleaseNoticeFindFirstArgs<ExtArgs>>): Prisma__ClientReleaseNoticeClient<$Result.GetResult<Prisma.$ClientReleaseNoticePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ClientReleaseNotice that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReleaseNoticeFindFirstOrThrowArgs} args - Arguments to find a ClientReleaseNotice
+     * @example
+     * // Get one ClientReleaseNotice
+     * const clientReleaseNotice = await prisma.clientReleaseNotice.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ClientReleaseNoticeFindFirstOrThrowArgs>(args?: SelectSubset<T, ClientReleaseNoticeFindFirstOrThrowArgs<ExtArgs>>): Prisma__ClientReleaseNoticeClient<$Result.GetResult<Prisma.$ClientReleaseNoticePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ClientReleaseNotices that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReleaseNoticeFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ClientReleaseNotices
+     * const clientReleaseNotices = await prisma.clientReleaseNotice.findMany()
+     *
+     * // Get first 10 ClientReleaseNotices
+     * const clientReleaseNotices = await prisma.clientReleaseNotice.findMany({ take: 10 })
+     *
+     * // Only select the `noticeSource`
+     * const clientReleaseNoticeWithNoticeSourceOnly = await prisma.clientReleaseNotice.findMany({ select: { noticeSource: true } })
+     *
+     */
+    findMany<T extends ClientReleaseNoticeFindManyArgs>(args?: SelectSubset<T, ClientReleaseNoticeFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientReleaseNoticePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ClientReleaseNotice.
+     * @param {ClientReleaseNoticeCreateArgs} args - Arguments to create a ClientReleaseNotice.
+     * @example
+     * // Create one ClientReleaseNotice
+     * const ClientReleaseNotice = await prisma.clientReleaseNotice.create({
+     *   data: {
+     *     // ... data to create a ClientReleaseNotice
+     *   }
+     * })
+     *
+     */
+    create<T extends ClientReleaseNoticeCreateArgs>(args: SelectSubset<T, ClientReleaseNoticeCreateArgs<ExtArgs>>): Prisma__ClientReleaseNoticeClient<$Result.GetResult<Prisma.$ClientReleaseNoticePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ClientReleaseNotices.
+     * @param {ClientReleaseNoticeCreateManyArgs} args - Arguments to create many ClientReleaseNotices.
+     * @example
+     * // Create many ClientReleaseNotices
+     * const clientReleaseNotice = await prisma.clientReleaseNotice.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends ClientReleaseNoticeCreateManyArgs>(args?: SelectSubset<T, ClientReleaseNoticeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ClientReleaseNotices and returns the data saved in the database.
+     * @param {ClientReleaseNoticeCreateManyAndReturnArgs} args - Arguments to create many ClientReleaseNotices.
+     * @example
+     * // Create many ClientReleaseNotices
+     * const clientReleaseNotice = await prisma.clientReleaseNotice.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many ClientReleaseNotices and only return the `noticeSource`
+     * const clientReleaseNoticeWithNoticeSourceOnly = await prisma.clientReleaseNotice.createManyAndReturn({
+     *   select: { noticeSource: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends ClientReleaseNoticeCreateManyAndReturnArgs>(args?: SelectSubset<T, ClientReleaseNoticeCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientReleaseNoticePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ClientReleaseNotice.
+     * @param {ClientReleaseNoticeDeleteArgs} args - Arguments to delete one ClientReleaseNotice.
+     * @example
+     * // Delete one ClientReleaseNotice
+     * const ClientReleaseNotice = await prisma.clientReleaseNotice.delete({
+     *   where: {
+     *     // ... filter to delete one ClientReleaseNotice
+     *   }
+     * })
+     *
+     */
+    delete<T extends ClientReleaseNoticeDeleteArgs>(args: SelectSubset<T, ClientReleaseNoticeDeleteArgs<ExtArgs>>): Prisma__ClientReleaseNoticeClient<$Result.GetResult<Prisma.$ClientReleaseNoticePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ClientReleaseNotice.
+     * @param {ClientReleaseNoticeUpdateArgs} args - Arguments to update one ClientReleaseNotice.
+     * @example
+     * // Update one ClientReleaseNotice
+     * const clientReleaseNotice = await prisma.clientReleaseNotice.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends ClientReleaseNoticeUpdateArgs>(args: SelectSubset<T, ClientReleaseNoticeUpdateArgs<ExtArgs>>): Prisma__ClientReleaseNoticeClient<$Result.GetResult<Prisma.$ClientReleaseNoticePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ClientReleaseNotices.
+     * @param {ClientReleaseNoticeDeleteManyArgs} args - Arguments to filter ClientReleaseNotices to delete.
+     * @example
+     * // Delete a few ClientReleaseNotices
+     * const { count } = await prisma.clientReleaseNotice.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends ClientReleaseNoticeDeleteManyArgs>(args?: SelectSubset<T, ClientReleaseNoticeDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ClientReleaseNotices.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReleaseNoticeUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ClientReleaseNotices
+     * const clientReleaseNotice = await prisma.clientReleaseNotice.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends ClientReleaseNoticeUpdateManyArgs>(args: SelectSubset<T, ClientReleaseNoticeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ClientReleaseNotices and returns the data updated in the database.
+     * @param {ClientReleaseNoticeUpdateManyAndReturnArgs} args - Arguments to update many ClientReleaseNotices.
+     * @example
+     * // Update many ClientReleaseNotices
+     * const clientReleaseNotice = await prisma.clientReleaseNotice.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more ClientReleaseNotices and only return the `noticeSource`
+     * const clientReleaseNoticeWithNoticeSourceOnly = await prisma.clientReleaseNotice.updateManyAndReturn({
+     *   select: { noticeSource: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends ClientReleaseNoticeUpdateManyAndReturnArgs>(args: SelectSubset<T, ClientReleaseNoticeUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientReleaseNoticePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ClientReleaseNotice.
+     * @param {ClientReleaseNoticeUpsertArgs} args - Arguments to update or create a ClientReleaseNotice.
+     * @example
+     * // Update or create a ClientReleaseNotice
+     * const clientReleaseNotice = await prisma.clientReleaseNotice.upsert({
+     *   create: {
+     *     // ... data to create a ClientReleaseNotice
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ClientReleaseNotice we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ClientReleaseNoticeUpsertArgs>(args: SelectSubset<T, ClientReleaseNoticeUpsertArgs<ExtArgs>>): Prisma__ClientReleaseNoticeClient<$Result.GetResult<Prisma.$ClientReleaseNoticePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ClientReleaseNotices.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReleaseNoticeCountArgs} args - Arguments to filter ClientReleaseNotices to count.
+     * @example
+     * // Count the number of ClientReleaseNotices
+     * const count = await prisma.clientReleaseNotice.count({
+     *   where: {
+     *     // ... the filter for the ClientReleaseNotices we want to count
+     *   }
+     * })
+    **/
+    count<T extends ClientReleaseNoticeCountArgs>(
+      args?: Subset<T, ClientReleaseNoticeCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ClientReleaseNoticeCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ClientReleaseNotice.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReleaseNoticeAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ClientReleaseNoticeAggregateArgs>(args: Subset<T, ClientReleaseNoticeAggregateArgs>): Prisma.PrismaPromise<GetClientReleaseNoticeAggregateType<T>>
+
+    /**
+     * Group by ClientReleaseNotice.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReleaseNoticeGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends ClientReleaseNoticeGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ClientReleaseNoticeGroupByArgs['orderBy'] }
+        : { orderBy?: ClientReleaseNoticeGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ClientReleaseNoticeGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetClientReleaseNoticeGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ClientReleaseNotice model
+   */
+  readonly fields: ClientReleaseNoticeFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ClientReleaseNotice.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ClientReleaseNoticeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    release<T extends ClientReleaseDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ClientReleaseDefaultArgs<ExtArgs>>): Prisma__ClientReleaseClient<$Result.GetResult<Prisma.$ClientReleasePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ClientReleaseNotice model
+   */
+  interface ClientReleaseNoticeFieldRefs {
+    readonly noticeSource: FieldRef<"ClientReleaseNotice", 'String'>
+    readonly noticeId: FieldRef<"ClientReleaseNotice", 'Int'>
+    readonly server: FieldRef<"ClientReleaseNotice", 'String'>
+    readonly version: FieldRef<"ClientReleaseNotice", 'String'>
+    readonly minor: FieldRef<"ClientReleaseNotice", 'Int'>
+    readonly title: FieldRef<"ClientReleaseNotice", 'String'>
+    readonly url: FieldRef<"ClientReleaseNotice", 'String'>
+    readonly postedOn: FieldRef<"ClientReleaseNotice", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * ClientReleaseNotice findUnique
+   */
+  export type ClientReleaseNoticeFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReleaseNotice
+     */
+    select?: ClientReleaseNoticeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReleaseNotice
+     */
+    omit?: ClientReleaseNoticeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseNoticeInclude<ExtArgs> | null
+    /**
+     * Filter, which ClientReleaseNotice to fetch.
+     */
+    where: ClientReleaseNoticeWhereUniqueInput
+  }
+
+  /**
+   * ClientReleaseNotice findUniqueOrThrow
+   */
+  export type ClientReleaseNoticeFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReleaseNotice
+     */
+    select?: ClientReleaseNoticeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReleaseNotice
+     */
+    omit?: ClientReleaseNoticeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseNoticeInclude<ExtArgs> | null
+    /**
+     * Filter, which ClientReleaseNotice to fetch.
+     */
+    where: ClientReleaseNoticeWhereUniqueInput
+  }
+
+  /**
+   * ClientReleaseNotice findFirst
+   */
+  export type ClientReleaseNoticeFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReleaseNotice
+     */
+    select?: ClientReleaseNoticeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReleaseNotice
+     */
+    omit?: ClientReleaseNoticeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseNoticeInclude<ExtArgs> | null
+    /**
+     * Filter, which ClientReleaseNotice to fetch.
+     */
+    where?: ClientReleaseNoticeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of ClientReleaseNotices to fetch.
+     */
+    orderBy?: ClientReleaseNoticeOrderByWithRelationInput | ClientReleaseNoticeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for ClientReleaseNotices.
+     */
+    cursor?: ClientReleaseNoticeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` ClientReleaseNotices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` ClientReleaseNotices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of ClientReleaseNotices.
+     */
+    distinct?: ClientReleaseNoticeScalarFieldEnum | ClientReleaseNoticeScalarFieldEnum[]
+  }
+
+  /**
+   * ClientReleaseNotice findFirstOrThrow
+   */
+  export type ClientReleaseNoticeFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReleaseNotice
+     */
+    select?: ClientReleaseNoticeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReleaseNotice
+     */
+    omit?: ClientReleaseNoticeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseNoticeInclude<ExtArgs> | null
+    /**
+     * Filter, which ClientReleaseNotice to fetch.
+     */
+    where?: ClientReleaseNoticeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of ClientReleaseNotices to fetch.
+     */
+    orderBy?: ClientReleaseNoticeOrderByWithRelationInput | ClientReleaseNoticeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for ClientReleaseNotices.
+     */
+    cursor?: ClientReleaseNoticeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` ClientReleaseNotices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` ClientReleaseNotices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of ClientReleaseNotices.
+     */
+    distinct?: ClientReleaseNoticeScalarFieldEnum | ClientReleaseNoticeScalarFieldEnum[]
+  }
+
+  /**
+   * ClientReleaseNotice findMany
+   */
+  export type ClientReleaseNoticeFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReleaseNotice
+     */
+    select?: ClientReleaseNoticeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReleaseNotice
+     */
+    omit?: ClientReleaseNoticeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseNoticeInclude<ExtArgs> | null
+    /**
+     * Filter, which ClientReleaseNotices to fetch.
+     */
+    where?: ClientReleaseNoticeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of ClientReleaseNotices to fetch.
+     */
+    orderBy?: ClientReleaseNoticeOrderByWithRelationInput | ClientReleaseNoticeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing ClientReleaseNotices.
+     */
+    cursor?: ClientReleaseNoticeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` ClientReleaseNotices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` ClientReleaseNotices.
+     */
+    skip?: number
+    distinct?: ClientReleaseNoticeScalarFieldEnum | ClientReleaseNoticeScalarFieldEnum[]
+  }
+
+  /**
+   * ClientReleaseNotice create
+   */
+  export type ClientReleaseNoticeCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReleaseNotice
+     */
+    select?: ClientReleaseNoticeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReleaseNotice
+     */
+    omit?: ClientReleaseNoticeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseNoticeInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ClientReleaseNotice.
+     */
+    data: XOR<ClientReleaseNoticeCreateInput, ClientReleaseNoticeUncheckedCreateInput>
+  }
+
+  /**
+   * ClientReleaseNotice createMany
+   */
+  export type ClientReleaseNoticeCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ClientReleaseNotices.
+     */
+    data: ClientReleaseNoticeCreateManyInput | ClientReleaseNoticeCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ClientReleaseNotice createManyAndReturn
+   */
+  export type ClientReleaseNoticeCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReleaseNotice
+     */
+    select?: ClientReleaseNoticeSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReleaseNotice
+     */
+    omit?: ClientReleaseNoticeOmit<ExtArgs> | null
+    /**
+     * The data used to create many ClientReleaseNotices.
+     */
+    data: ClientReleaseNoticeCreateManyInput | ClientReleaseNoticeCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseNoticeIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ClientReleaseNotice update
+   */
+  export type ClientReleaseNoticeUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReleaseNotice
+     */
+    select?: ClientReleaseNoticeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReleaseNotice
+     */
+    omit?: ClientReleaseNoticeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseNoticeInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ClientReleaseNotice.
+     */
+    data: XOR<ClientReleaseNoticeUpdateInput, ClientReleaseNoticeUncheckedUpdateInput>
+    /**
+     * Choose, which ClientReleaseNotice to update.
+     */
+    where: ClientReleaseNoticeWhereUniqueInput
+  }
+
+  /**
+   * ClientReleaseNotice updateMany
+   */
+  export type ClientReleaseNoticeUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ClientReleaseNotices.
+     */
+    data: XOR<ClientReleaseNoticeUpdateManyMutationInput, ClientReleaseNoticeUncheckedUpdateManyInput>
+    /**
+     * Filter which ClientReleaseNotices to update
+     */
+    where?: ClientReleaseNoticeWhereInput
+    /**
+     * Limit how many ClientReleaseNotices to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ClientReleaseNotice updateManyAndReturn
+   */
+  export type ClientReleaseNoticeUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReleaseNotice
+     */
+    select?: ClientReleaseNoticeSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReleaseNotice
+     */
+    omit?: ClientReleaseNoticeOmit<ExtArgs> | null
+    /**
+     * The data used to update ClientReleaseNotices.
+     */
+    data: XOR<ClientReleaseNoticeUpdateManyMutationInput, ClientReleaseNoticeUncheckedUpdateManyInput>
+    /**
+     * Filter which ClientReleaseNotices to update
+     */
+    where?: ClientReleaseNoticeWhereInput
+    /**
+     * Limit how many ClientReleaseNotices to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseNoticeIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ClientReleaseNotice upsert
+   */
+  export type ClientReleaseNoticeUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReleaseNotice
+     */
+    select?: ClientReleaseNoticeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReleaseNotice
+     */
+    omit?: ClientReleaseNoticeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseNoticeInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ClientReleaseNotice to update in case it exists.
+     */
+    where: ClientReleaseNoticeWhereUniqueInput
+    /**
+     * In case the ClientReleaseNotice found by the `where` argument doesn't exist, create a new ClientReleaseNotice with this data.
+     */
+    create: XOR<ClientReleaseNoticeCreateInput, ClientReleaseNoticeUncheckedCreateInput>
+    /**
+     * In case the ClientReleaseNotice was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ClientReleaseNoticeUpdateInput, ClientReleaseNoticeUncheckedUpdateInput>
+  }
+
+  /**
+   * ClientReleaseNotice delete
+   */
+  export type ClientReleaseNoticeDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReleaseNotice
+     */
+    select?: ClientReleaseNoticeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReleaseNotice
+     */
+    omit?: ClientReleaseNoticeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseNoticeInclude<ExtArgs> | null
+    /**
+     * Filter which ClientReleaseNotice to delete.
+     */
+    where: ClientReleaseNoticeWhereUniqueInput
+  }
+
+  /**
+   * ClientReleaseNotice deleteMany
+   */
+  export type ClientReleaseNoticeDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ClientReleaseNotices to delete
+     */
+    where?: ClientReleaseNoticeWhereInput
+    /**
+     * Limit how many ClientReleaseNotices to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ClientReleaseNotice without action
+   */
+  export type ClientReleaseNoticeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReleaseNotice
+     */
+    select?: ClientReleaseNoticeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReleaseNotice
+     */
+    omit?: ClientReleaseNoticeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ClientReleaseNoticeInclude<ExtArgs> | null
   }
 
 
@@ -57559,6 +60143,41 @@ export namespace Prisma {
   export type GameDataVersionScalarFieldEnum = (typeof GameDataVersionScalarFieldEnum)[keyof typeof GameDataVersionScalarFieldEnum]
 
 
+  export const ClientReleaseScalarFieldEnum: {
+    server: 'server',
+    version: 'version',
+    minor: 'minor',
+    releasedOn: 'releasedOn',
+    cdnPath: 'cdnPath',
+    cdnUploadedAt: 'cdnUploadedAt',
+    testStartsOn: 'testStartsOn',
+    testEndsOn: 'testEndsOn',
+    pairedServer: 'pairedServer',
+    pairedVersion: 'pairedVersion',
+    pairStatus: 'pairStatus',
+    source: 'source',
+    note: 'note',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ClientReleaseScalarFieldEnum = (typeof ClientReleaseScalarFieldEnum)[keyof typeof ClientReleaseScalarFieldEnum]
+
+
+  export const ClientReleaseNoticeScalarFieldEnum: {
+    noticeSource: 'noticeSource',
+    noticeId: 'noticeId',
+    server: 'server',
+    version: 'version',
+    minor: 'minor',
+    title: 'title',
+    url: 'url',
+    postedOn: 'postedOn'
+  };
+
+  export type ClientReleaseNoticeScalarFieldEnum = (typeof ClientReleaseNoticeScalarFieldEnum)[keyof typeof ClientReleaseNoticeScalarFieldEnum]
+
+
   export const GameDataRawFileScalarFieldEnum: {
     id: 'id',
     version: 'version',
@@ -59248,6 +61867,187 @@ export namespace Prisma {
     completedAt?: DateTimeNullableWithAggregatesFilter<"GameDataVersion"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"GameDataVersion"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"GameDataVersion"> | Date | string
+  }
+
+  export type ClientReleaseWhereInput = {
+    AND?: ClientReleaseWhereInput | ClientReleaseWhereInput[]
+    OR?: ClientReleaseWhereInput[]
+    NOT?: ClientReleaseWhereInput | ClientReleaseWhereInput[]
+    server?: StringFilter<"ClientRelease"> | string
+    version?: StringFilter<"ClientRelease"> | string
+    minor?: IntFilter<"ClientRelease"> | number
+    releasedOn?: DateTimeNullableFilter<"ClientRelease"> | Date | string | null
+    cdnPath?: StringNullableFilter<"ClientRelease"> | string | null
+    cdnUploadedAt?: DateTimeNullableFilter<"ClientRelease"> | Date | string | null
+    testStartsOn?: DateTimeNullableFilter<"ClientRelease"> | Date | string | null
+    testEndsOn?: DateTimeNullableFilter<"ClientRelease"> | Date | string | null
+    pairedServer?: StringNullableFilter<"ClientRelease"> | string | null
+    pairedVersion?: StringNullableFilter<"ClientRelease"> | string | null
+    pairStatus?: StringFilter<"ClientRelease"> | string
+    source?: StringFilter<"ClientRelease"> | string
+    note?: StringNullableFilter<"ClientRelease"> | string | null
+    createdAt?: DateTimeFilter<"ClientRelease"> | Date | string
+    updatedAt?: DateTimeFilter<"ClientRelease"> | Date | string
+    notices?: ClientReleaseNoticeListRelationFilter
+  }
+
+  export type ClientReleaseOrderByWithRelationInput = {
+    server?: SortOrder
+    version?: SortOrder
+    minor?: SortOrder
+    releasedOn?: SortOrderInput | SortOrder
+    cdnPath?: SortOrderInput | SortOrder
+    cdnUploadedAt?: SortOrderInput | SortOrder
+    testStartsOn?: SortOrderInput | SortOrder
+    testEndsOn?: SortOrderInput | SortOrder
+    pairedServer?: SortOrderInput | SortOrder
+    pairedVersion?: SortOrderInput | SortOrder
+    pairStatus?: SortOrder
+    source?: SortOrder
+    note?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    notices?: ClientReleaseNoticeOrderByRelationAggregateInput
+  }
+
+  export type ClientReleaseWhereUniqueInput = Prisma.AtLeast<{
+    server_version_minor?: ClientReleaseServerVersionMinorCompoundUniqueInput
+    AND?: ClientReleaseWhereInput | ClientReleaseWhereInput[]
+    OR?: ClientReleaseWhereInput[]
+    NOT?: ClientReleaseWhereInput | ClientReleaseWhereInput[]
+    server?: StringFilter<"ClientRelease"> | string
+    version?: StringFilter<"ClientRelease"> | string
+    minor?: IntFilter<"ClientRelease"> | number
+    releasedOn?: DateTimeNullableFilter<"ClientRelease"> | Date | string | null
+    cdnPath?: StringNullableFilter<"ClientRelease"> | string | null
+    cdnUploadedAt?: DateTimeNullableFilter<"ClientRelease"> | Date | string | null
+    testStartsOn?: DateTimeNullableFilter<"ClientRelease"> | Date | string | null
+    testEndsOn?: DateTimeNullableFilter<"ClientRelease"> | Date | string | null
+    pairedServer?: StringNullableFilter<"ClientRelease"> | string | null
+    pairedVersion?: StringNullableFilter<"ClientRelease"> | string | null
+    pairStatus?: StringFilter<"ClientRelease"> | string
+    source?: StringFilter<"ClientRelease"> | string
+    note?: StringNullableFilter<"ClientRelease"> | string | null
+    createdAt?: DateTimeFilter<"ClientRelease"> | Date | string
+    updatedAt?: DateTimeFilter<"ClientRelease"> | Date | string
+    notices?: ClientReleaseNoticeListRelationFilter
+  }, "server_version_minor">
+
+  export type ClientReleaseOrderByWithAggregationInput = {
+    server?: SortOrder
+    version?: SortOrder
+    minor?: SortOrder
+    releasedOn?: SortOrderInput | SortOrder
+    cdnPath?: SortOrderInput | SortOrder
+    cdnUploadedAt?: SortOrderInput | SortOrder
+    testStartsOn?: SortOrderInput | SortOrder
+    testEndsOn?: SortOrderInput | SortOrder
+    pairedServer?: SortOrderInput | SortOrder
+    pairedVersion?: SortOrderInput | SortOrder
+    pairStatus?: SortOrder
+    source?: SortOrder
+    note?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ClientReleaseCountOrderByAggregateInput
+    _avg?: ClientReleaseAvgOrderByAggregateInput
+    _max?: ClientReleaseMaxOrderByAggregateInput
+    _min?: ClientReleaseMinOrderByAggregateInput
+    _sum?: ClientReleaseSumOrderByAggregateInput
+  }
+
+  export type ClientReleaseScalarWhereWithAggregatesInput = {
+    AND?: ClientReleaseScalarWhereWithAggregatesInput | ClientReleaseScalarWhereWithAggregatesInput[]
+    OR?: ClientReleaseScalarWhereWithAggregatesInput[]
+    NOT?: ClientReleaseScalarWhereWithAggregatesInput | ClientReleaseScalarWhereWithAggregatesInput[]
+    server?: StringWithAggregatesFilter<"ClientRelease"> | string
+    version?: StringWithAggregatesFilter<"ClientRelease"> | string
+    minor?: IntWithAggregatesFilter<"ClientRelease"> | number
+    releasedOn?: DateTimeNullableWithAggregatesFilter<"ClientRelease"> | Date | string | null
+    cdnPath?: StringNullableWithAggregatesFilter<"ClientRelease"> | string | null
+    cdnUploadedAt?: DateTimeNullableWithAggregatesFilter<"ClientRelease"> | Date | string | null
+    testStartsOn?: DateTimeNullableWithAggregatesFilter<"ClientRelease"> | Date | string | null
+    testEndsOn?: DateTimeNullableWithAggregatesFilter<"ClientRelease"> | Date | string | null
+    pairedServer?: StringNullableWithAggregatesFilter<"ClientRelease"> | string | null
+    pairedVersion?: StringNullableWithAggregatesFilter<"ClientRelease"> | string | null
+    pairStatus?: StringWithAggregatesFilter<"ClientRelease"> | string
+    source?: StringWithAggregatesFilter<"ClientRelease"> | string
+    note?: StringNullableWithAggregatesFilter<"ClientRelease"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"ClientRelease"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"ClientRelease"> | Date | string
+  }
+
+  export type ClientReleaseNoticeWhereInput = {
+    AND?: ClientReleaseNoticeWhereInput | ClientReleaseNoticeWhereInput[]
+    OR?: ClientReleaseNoticeWhereInput[]
+    NOT?: ClientReleaseNoticeWhereInput | ClientReleaseNoticeWhereInput[]
+    noticeSource?: StringFilter<"ClientReleaseNotice"> | string
+    noticeId?: IntFilter<"ClientReleaseNotice"> | number
+    server?: StringFilter<"ClientReleaseNotice"> | string
+    version?: StringFilter<"ClientReleaseNotice"> | string
+    minor?: IntFilter<"ClientReleaseNotice"> | number
+    title?: StringFilter<"ClientReleaseNotice"> | string
+    url?: StringFilter<"ClientReleaseNotice"> | string
+    postedOn?: DateTimeFilter<"ClientReleaseNotice"> | Date | string
+    release?: XOR<ClientReleaseScalarRelationFilter, ClientReleaseWhereInput>
+  }
+
+  export type ClientReleaseNoticeOrderByWithRelationInput = {
+    noticeSource?: SortOrder
+    noticeId?: SortOrder
+    server?: SortOrder
+    version?: SortOrder
+    minor?: SortOrder
+    title?: SortOrder
+    url?: SortOrder
+    postedOn?: SortOrder
+    release?: ClientReleaseOrderByWithRelationInput
+  }
+
+  export type ClientReleaseNoticeWhereUniqueInput = Prisma.AtLeast<{
+    noticeSource_noticeId?: ClientReleaseNoticeNoticeSourceNoticeIdCompoundUniqueInput
+    AND?: ClientReleaseNoticeWhereInput | ClientReleaseNoticeWhereInput[]
+    OR?: ClientReleaseNoticeWhereInput[]
+    NOT?: ClientReleaseNoticeWhereInput | ClientReleaseNoticeWhereInput[]
+    noticeSource?: StringFilter<"ClientReleaseNotice"> | string
+    noticeId?: IntFilter<"ClientReleaseNotice"> | number
+    server?: StringFilter<"ClientReleaseNotice"> | string
+    version?: StringFilter<"ClientReleaseNotice"> | string
+    minor?: IntFilter<"ClientReleaseNotice"> | number
+    title?: StringFilter<"ClientReleaseNotice"> | string
+    url?: StringFilter<"ClientReleaseNotice"> | string
+    postedOn?: DateTimeFilter<"ClientReleaseNotice"> | Date | string
+    release?: XOR<ClientReleaseScalarRelationFilter, ClientReleaseWhereInput>
+  }, "noticeSource_noticeId">
+
+  export type ClientReleaseNoticeOrderByWithAggregationInput = {
+    noticeSource?: SortOrder
+    noticeId?: SortOrder
+    server?: SortOrder
+    version?: SortOrder
+    minor?: SortOrder
+    title?: SortOrder
+    url?: SortOrder
+    postedOn?: SortOrder
+    _count?: ClientReleaseNoticeCountOrderByAggregateInput
+    _avg?: ClientReleaseNoticeAvgOrderByAggregateInput
+    _max?: ClientReleaseNoticeMaxOrderByAggregateInput
+    _min?: ClientReleaseNoticeMinOrderByAggregateInput
+    _sum?: ClientReleaseNoticeSumOrderByAggregateInput
+  }
+
+  export type ClientReleaseNoticeScalarWhereWithAggregatesInput = {
+    AND?: ClientReleaseNoticeScalarWhereWithAggregatesInput | ClientReleaseNoticeScalarWhereWithAggregatesInput[]
+    OR?: ClientReleaseNoticeScalarWhereWithAggregatesInput[]
+    NOT?: ClientReleaseNoticeScalarWhereWithAggregatesInput | ClientReleaseNoticeScalarWhereWithAggregatesInput[]
+    noticeSource?: StringWithAggregatesFilter<"ClientReleaseNotice"> | string
+    noticeId?: IntWithAggregatesFilter<"ClientReleaseNotice"> | number
+    server?: StringWithAggregatesFilter<"ClientReleaseNotice"> | string
+    version?: StringWithAggregatesFilter<"ClientReleaseNotice"> | string
+    minor?: IntWithAggregatesFilter<"ClientReleaseNotice"> | number
+    title?: StringWithAggregatesFilter<"ClientReleaseNotice"> | string
+    url?: StringWithAggregatesFilter<"ClientReleaseNotice"> | string
+    postedOn?: DateTimeWithAggregatesFilter<"ClientReleaseNotice"> | Date | string
   }
 
   export type GameDataRawFileWhereInput = {
@@ -62899,6 +65699,206 @@ export namespace Prisma {
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ClientReleaseCreateInput = {
+    server: string
+    version: string
+    minor?: number
+    releasedOn?: Date | string | null
+    cdnPath?: string | null
+    cdnUploadedAt?: Date | string | null
+    testStartsOn?: Date | string | null
+    testEndsOn?: Date | string | null
+    pairedServer?: string | null
+    pairedVersion?: string | null
+    pairStatus?: string
+    source: string
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    notices?: ClientReleaseNoticeCreateNestedManyWithoutReleaseInput
+  }
+
+  export type ClientReleaseUncheckedCreateInput = {
+    server: string
+    version: string
+    minor?: number
+    releasedOn?: Date | string | null
+    cdnPath?: string | null
+    cdnUploadedAt?: Date | string | null
+    testStartsOn?: Date | string | null
+    testEndsOn?: Date | string | null
+    pairedServer?: string | null
+    pairedVersion?: string | null
+    pairStatus?: string
+    source: string
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    notices?: ClientReleaseNoticeUncheckedCreateNestedManyWithoutReleaseInput
+  }
+
+  export type ClientReleaseUpdateInput = {
+    server?: StringFieldUpdateOperationsInput | string
+    version?: StringFieldUpdateOperationsInput | string
+    minor?: IntFieldUpdateOperationsInput | number
+    releasedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cdnPath?: NullableStringFieldUpdateOperationsInput | string | null
+    cdnUploadedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    testStartsOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    testEndsOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    pairedServer?: NullableStringFieldUpdateOperationsInput | string | null
+    pairedVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    pairStatus?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    notices?: ClientReleaseNoticeUpdateManyWithoutReleaseNestedInput
+  }
+
+  export type ClientReleaseUncheckedUpdateInput = {
+    server?: StringFieldUpdateOperationsInput | string
+    version?: StringFieldUpdateOperationsInput | string
+    minor?: IntFieldUpdateOperationsInput | number
+    releasedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cdnPath?: NullableStringFieldUpdateOperationsInput | string | null
+    cdnUploadedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    testStartsOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    testEndsOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    pairedServer?: NullableStringFieldUpdateOperationsInput | string | null
+    pairedVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    pairStatus?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    notices?: ClientReleaseNoticeUncheckedUpdateManyWithoutReleaseNestedInput
+  }
+
+  export type ClientReleaseCreateManyInput = {
+    server: string
+    version: string
+    minor?: number
+    releasedOn?: Date | string | null
+    cdnPath?: string | null
+    cdnUploadedAt?: Date | string | null
+    testStartsOn?: Date | string | null
+    testEndsOn?: Date | string | null
+    pairedServer?: string | null
+    pairedVersion?: string | null
+    pairStatus?: string
+    source: string
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ClientReleaseUpdateManyMutationInput = {
+    server?: StringFieldUpdateOperationsInput | string
+    version?: StringFieldUpdateOperationsInput | string
+    minor?: IntFieldUpdateOperationsInput | number
+    releasedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cdnPath?: NullableStringFieldUpdateOperationsInput | string | null
+    cdnUploadedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    testStartsOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    testEndsOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    pairedServer?: NullableStringFieldUpdateOperationsInput | string | null
+    pairedVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    pairStatus?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ClientReleaseUncheckedUpdateManyInput = {
+    server?: StringFieldUpdateOperationsInput | string
+    version?: StringFieldUpdateOperationsInput | string
+    minor?: IntFieldUpdateOperationsInput | number
+    releasedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cdnPath?: NullableStringFieldUpdateOperationsInput | string | null
+    cdnUploadedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    testStartsOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    testEndsOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    pairedServer?: NullableStringFieldUpdateOperationsInput | string | null
+    pairedVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    pairStatus?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ClientReleaseNoticeCreateInput = {
+    noticeSource: string
+    noticeId: number
+    title: string
+    url: string
+    postedOn: Date | string
+    release: ClientReleaseCreateNestedOneWithoutNoticesInput
+  }
+
+  export type ClientReleaseNoticeUncheckedCreateInput = {
+    noticeSource: string
+    noticeId: number
+    server: string
+    version: string
+    minor: number
+    title: string
+    url: string
+    postedOn: Date | string
+  }
+
+  export type ClientReleaseNoticeUpdateInput = {
+    noticeSource?: StringFieldUpdateOperationsInput | string
+    noticeId?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    postedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    release?: ClientReleaseUpdateOneRequiredWithoutNoticesNestedInput
+  }
+
+  export type ClientReleaseNoticeUncheckedUpdateInput = {
+    noticeSource?: StringFieldUpdateOperationsInput | string
+    noticeId?: IntFieldUpdateOperationsInput | number
+    server?: StringFieldUpdateOperationsInput | string
+    version?: StringFieldUpdateOperationsInput | string
+    minor?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    postedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ClientReleaseNoticeCreateManyInput = {
+    noticeSource: string
+    noticeId: number
+    server: string
+    version: string
+    minor: number
+    title: string
+    url: string
+    postedOn: Date | string
+  }
+
+  export type ClientReleaseNoticeUpdateManyMutationInput = {
+    noticeSource?: StringFieldUpdateOperationsInput | string
+    noticeId?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    postedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ClientReleaseNoticeUncheckedUpdateManyInput = {
+    noticeSource?: StringFieldUpdateOperationsInput | string
+    noticeId?: IntFieldUpdateOperationsInput | number
+    server?: StringFieldUpdateOperationsInput | string
+    version?: StringFieldUpdateOperationsInput | string
+    minor?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    postedOn?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type GameDataRawFileCreateInput = {
@@ -66801,6 +69801,137 @@ export namespace Prisma {
     patch?: SortOrder
   }
 
+  export type ClientReleaseNoticeListRelationFilter = {
+    every?: ClientReleaseNoticeWhereInput
+    some?: ClientReleaseNoticeWhereInput
+    none?: ClientReleaseNoticeWhereInput
+  }
+
+  export type ClientReleaseNoticeOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ClientReleaseServerVersionMinorCompoundUniqueInput = {
+    server: string
+    version: string
+    minor: number
+  }
+
+  export type ClientReleaseCountOrderByAggregateInput = {
+    server?: SortOrder
+    version?: SortOrder
+    minor?: SortOrder
+    releasedOn?: SortOrder
+    cdnPath?: SortOrder
+    cdnUploadedAt?: SortOrder
+    testStartsOn?: SortOrder
+    testEndsOn?: SortOrder
+    pairedServer?: SortOrder
+    pairedVersion?: SortOrder
+    pairStatus?: SortOrder
+    source?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ClientReleaseAvgOrderByAggregateInput = {
+    minor?: SortOrder
+  }
+
+  export type ClientReleaseMaxOrderByAggregateInput = {
+    server?: SortOrder
+    version?: SortOrder
+    minor?: SortOrder
+    releasedOn?: SortOrder
+    cdnPath?: SortOrder
+    cdnUploadedAt?: SortOrder
+    testStartsOn?: SortOrder
+    testEndsOn?: SortOrder
+    pairedServer?: SortOrder
+    pairedVersion?: SortOrder
+    pairStatus?: SortOrder
+    source?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ClientReleaseMinOrderByAggregateInput = {
+    server?: SortOrder
+    version?: SortOrder
+    minor?: SortOrder
+    releasedOn?: SortOrder
+    cdnPath?: SortOrder
+    cdnUploadedAt?: SortOrder
+    testStartsOn?: SortOrder
+    testEndsOn?: SortOrder
+    pairedServer?: SortOrder
+    pairedVersion?: SortOrder
+    pairStatus?: SortOrder
+    source?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ClientReleaseSumOrderByAggregateInput = {
+    minor?: SortOrder
+  }
+
+  export type ClientReleaseScalarRelationFilter = {
+    is?: ClientReleaseWhereInput
+    isNot?: ClientReleaseWhereInput
+  }
+
+  export type ClientReleaseNoticeNoticeSourceNoticeIdCompoundUniqueInput = {
+    noticeSource: string
+    noticeId: number
+  }
+
+  export type ClientReleaseNoticeCountOrderByAggregateInput = {
+    noticeSource?: SortOrder
+    noticeId?: SortOrder
+    server?: SortOrder
+    version?: SortOrder
+    minor?: SortOrder
+    title?: SortOrder
+    url?: SortOrder
+    postedOn?: SortOrder
+  }
+
+  export type ClientReleaseNoticeAvgOrderByAggregateInput = {
+    noticeId?: SortOrder
+    minor?: SortOrder
+  }
+
+  export type ClientReleaseNoticeMaxOrderByAggregateInput = {
+    noticeSource?: SortOrder
+    noticeId?: SortOrder
+    server?: SortOrder
+    version?: SortOrder
+    minor?: SortOrder
+    title?: SortOrder
+    url?: SortOrder
+    postedOn?: SortOrder
+  }
+
+  export type ClientReleaseNoticeMinOrderByAggregateInput = {
+    noticeSource?: SortOrder
+    noticeId?: SortOrder
+    server?: SortOrder
+    version?: SortOrder
+    minor?: SortOrder
+    title?: SortOrder
+    url?: SortOrder
+    postedOn?: SortOrder
+  }
+
+  export type ClientReleaseNoticeSumOrderByAggregateInput = {
+    noticeId?: SortOrder
+    minor?: SortOrder
+  }
+
   export type GameDataRawRecordListRelationFilter = {
     every?: GameDataRawRecordWhereInput
     some?: GameDataRawRecordWhereInput
@@ -69374,6 +72505,62 @@ export namespace Prisma {
     update?: EquipmentItemUpdateWithWhereUniqueWithoutDataVersionInput | EquipmentItemUpdateWithWhereUniqueWithoutDataVersionInput[]
     updateMany?: EquipmentItemUpdateManyWithWhereWithoutDataVersionInput | EquipmentItemUpdateManyWithWhereWithoutDataVersionInput[]
     deleteMany?: EquipmentItemScalarWhereInput | EquipmentItemScalarWhereInput[]
+  }
+
+  export type ClientReleaseNoticeCreateNestedManyWithoutReleaseInput = {
+    create?: XOR<ClientReleaseNoticeCreateWithoutReleaseInput, ClientReleaseNoticeUncheckedCreateWithoutReleaseInput> | ClientReleaseNoticeCreateWithoutReleaseInput[] | ClientReleaseNoticeUncheckedCreateWithoutReleaseInput[]
+    connectOrCreate?: ClientReleaseNoticeCreateOrConnectWithoutReleaseInput | ClientReleaseNoticeCreateOrConnectWithoutReleaseInput[]
+    createMany?: ClientReleaseNoticeCreateManyReleaseInputEnvelope
+    connect?: ClientReleaseNoticeWhereUniqueInput | ClientReleaseNoticeWhereUniqueInput[]
+  }
+
+  export type ClientReleaseNoticeUncheckedCreateNestedManyWithoutReleaseInput = {
+    create?: XOR<ClientReleaseNoticeCreateWithoutReleaseInput, ClientReleaseNoticeUncheckedCreateWithoutReleaseInput> | ClientReleaseNoticeCreateWithoutReleaseInput[] | ClientReleaseNoticeUncheckedCreateWithoutReleaseInput[]
+    connectOrCreate?: ClientReleaseNoticeCreateOrConnectWithoutReleaseInput | ClientReleaseNoticeCreateOrConnectWithoutReleaseInput[]
+    createMany?: ClientReleaseNoticeCreateManyReleaseInputEnvelope
+    connect?: ClientReleaseNoticeWhereUniqueInput | ClientReleaseNoticeWhereUniqueInput[]
+  }
+
+  export type ClientReleaseNoticeUpdateManyWithoutReleaseNestedInput = {
+    create?: XOR<ClientReleaseNoticeCreateWithoutReleaseInput, ClientReleaseNoticeUncheckedCreateWithoutReleaseInput> | ClientReleaseNoticeCreateWithoutReleaseInput[] | ClientReleaseNoticeUncheckedCreateWithoutReleaseInput[]
+    connectOrCreate?: ClientReleaseNoticeCreateOrConnectWithoutReleaseInput | ClientReleaseNoticeCreateOrConnectWithoutReleaseInput[]
+    upsert?: ClientReleaseNoticeUpsertWithWhereUniqueWithoutReleaseInput | ClientReleaseNoticeUpsertWithWhereUniqueWithoutReleaseInput[]
+    createMany?: ClientReleaseNoticeCreateManyReleaseInputEnvelope
+    set?: ClientReleaseNoticeWhereUniqueInput | ClientReleaseNoticeWhereUniqueInput[]
+    disconnect?: ClientReleaseNoticeWhereUniqueInput | ClientReleaseNoticeWhereUniqueInput[]
+    delete?: ClientReleaseNoticeWhereUniqueInput | ClientReleaseNoticeWhereUniqueInput[]
+    connect?: ClientReleaseNoticeWhereUniqueInput | ClientReleaseNoticeWhereUniqueInput[]
+    update?: ClientReleaseNoticeUpdateWithWhereUniqueWithoutReleaseInput | ClientReleaseNoticeUpdateWithWhereUniqueWithoutReleaseInput[]
+    updateMany?: ClientReleaseNoticeUpdateManyWithWhereWithoutReleaseInput | ClientReleaseNoticeUpdateManyWithWhereWithoutReleaseInput[]
+    deleteMany?: ClientReleaseNoticeScalarWhereInput | ClientReleaseNoticeScalarWhereInput[]
+  }
+
+  export type ClientReleaseNoticeUncheckedUpdateManyWithoutReleaseNestedInput = {
+    create?: XOR<ClientReleaseNoticeCreateWithoutReleaseInput, ClientReleaseNoticeUncheckedCreateWithoutReleaseInput> | ClientReleaseNoticeCreateWithoutReleaseInput[] | ClientReleaseNoticeUncheckedCreateWithoutReleaseInput[]
+    connectOrCreate?: ClientReleaseNoticeCreateOrConnectWithoutReleaseInput | ClientReleaseNoticeCreateOrConnectWithoutReleaseInput[]
+    upsert?: ClientReleaseNoticeUpsertWithWhereUniqueWithoutReleaseInput | ClientReleaseNoticeUpsertWithWhereUniqueWithoutReleaseInput[]
+    createMany?: ClientReleaseNoticeCreateManyReleaseInputEnvelope
+    set?: ClientReleaseNoticeWhereUniqueInput | ClientReleaseNoticeWhereUniqueInput[]
+    disconnect?: ClientReleaseNoticeWhereUniqueInput | ClientReleaseNoticeWhereUniqueInput[]
+    delete?: ClientReleaseNoticeWhereUniqueInput | ClientReleaseNoticeWhereUniqueInput[]
+    connect?: ClientReleaseNoticeWhereUniqueInput | ClientReleaseNoticeWhereUniqueInput[]
+    update?: ClientReleaseNoticeUpdateWithWhereUniqueWithoutReleaseInput | ClientReleaseNoticeUpdateWithWhereUniqueWithoutReleaseInput[]
+    updateMany?: ClientReleaseNoticeUpdateManyWithWhereWithoutReleaseInput | ClientReleaseNoticeUpdateManyWithWhereWithoutReleaseInput[]
+    deleteMany?: ClientReleaseNoticeScalarWhereInput | ClientReleaseNoticeScalarWhereInput[]
+  }
+
+  export type ClientReleaseCreateNestedOneWithoutNoticesInput = {
+    create?: XOR<ClientReleaseCreateWithoutNoticesInput, ClientReleaseUncheckedCreateWithoutNoticesInput>
+    connectOrCreate?: ClientReleaseCreateOrConnectWithoutNoticesInput
+    connect?: ClientReleaseWhereUniqueInput
+  }
+
+  export type ClientReleaseUpdateOneRequiredWithoutNoticesNestedInput = {
+    create?: XOR<ClientReleaseCreateWithoutNoticesInput, ClientReleaseUncheckedCreateWithoutNoticesInput>
+    connectOrCreate?: ClientReleaseCreateOrConnectWithoutNoticesInput
+    upsert?: ClientReleaseUpsertWithoutNoticesInput
+    connect?: ClientReleaseWhereUniqueInput
+    update?: XOR<XOR<ClientReleaseUpdateToOneWithWhereWithoutNoticesInput, ClientReleaseUpdateWithoutNoticesInput>, ClientReleaseUncheckedUpdateWithoutNoticesInput>
   }
 
   export type GameDataRawRecordCreateNestedManyWithoutFileInput = {
@@ -72672,6 +75859,150 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"EquipmentItem"> | Date | string
   }
 
+  export type ClientReleaseNoticeCreateWithoutReleaseInput = {
+    noticeSource: string
+    noticeId: number
+    title: string
+    url: string
+    postedOn: Date | string
+  }
+
+  export type ClientReleaseNoticeUncheckedCreateWithoutReleaseInput = {
+    noticeSource: string
+    noticeId: number
+    title: string
+    url: string
+    postedOn: Date | string
+  }
+
+  export type ClientReleaseNoticeCreateOrConnectWithoutReleaseInput = {
+    where: ClientReleaseNoticeWhereUniqueInput
+    create: XOR<ClientReleaseNoticeCreateWithoutReleaseInput, ClientReleaseNoticeUncheckedCreateWithoutReleaseInput>
+  }
+
+  export type ClientReleaseNoticeCreateManyReleaseInputEnvelope = {
+    data: ClientReleaseNoticeCreateManyReleaseInput | ClientReleaseNoticeCreateManyReleaseInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type ClientReleaseNoticeUpsertWithWhereUniqueWithoutReleaseInput = {
+    where: ClientReleaseNoticeWhereUniqueInput
+    update: XOR<ClientReleaseNoticeUpdateWithoutReleaseInput, ClientReleaseNoticeUncheckedUpdateWithoutReleaseInput>
+    create: XOR<ClientReleaseNoticeCreateWithoutReleaseInput, ClientReleaseNoticeUncheckedCreateWithoutReleaseInput>
+  }
+
+  export type ClientReleaseNoticeUpdateWithWhereUniqueWithoutReleaseInput = {
+    where: ClientReleaseNoticeWhereUniqueInput
+    data: XOR<ClientReleaseNoticeUpdateWithoutReleaseInput, ClientReleaseNoticeUncheckedUpdateWithoutReleaseInput>
+  }
+
+  export type ClientReleaseNoticeUpdateManyWithWhereWithoutReleaseInput = {
+    where: ClientReleaseNoticeScalarWhereInput
+    data: XOR<ClientReleaseNoticeUpdateManyMutationInput, ClientReleaseNoticeUncheckedUpdateManyWithoutReleaseInput>
+  }
+
+  export type ClientReleaseNoticeScalarWhereInput = {
+    AND?: ClientReleaseNoticeScalarWhereInput | ClientReleaseNoticeScalarWhereInput[]
+    OR?: ClientReleaseNoticeScalarWhereInput[]
+    NOT?: ClientReleaseNoticeScalarWhereInput | ClientReleaseNoticeScalarWhereInput[]
+    noticeSource?: StringFilter<"ClientReleaseNotice"> | string
+    noticeId?: IntFilter<"ClientReleaseNotice"> | number
+    server?: StringFilter<"ClientReleaseNotice"> | string
+    version?: StringFilter<"ClientReleaseNotice"> | string
+    minor?: IntFilter<"ClientReleaseNotice"> | number
+    title?: StringFilter<"ClientReleaseNotice"> | string
+    url?: StringFilter<"ClientReleaseNotice"> | string
+    postedOn?: DateTimeFilter<"ClientReleaseNotice"> | Date | string
+  }
+
+  export type ClientReleaseCreateWithoutNoticesInput = {
+    server: string
+    version: string
+    minor?: number
+    releasedOn?: Date | string | null
+    cdnPath?: string | null
+    cdnUploadedAt?: Date | string | null
+    testStartsOn?: Date | string | null
+    testEndsOn?: Date | string | null
+    pairedServer?: string | null
+    pairedVersion?: string | null
+    pairStatus?: string
+    source: string
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ClientReleaseUncheckedCreateWithoutNoticesInput = {
+    server: string
+    version: string
+    minor?: number
+    releasedOn?: Date | string | null
+    cdnPath?: string | null
+    cdnUploadedAt?: Date | string | null
+    testStartsOn?: Date | string | null
+    testEndsOn?: Date | string | null
+    pairedServer?: string | null
+    pairedVersion?: string | null
+    pairStatus?: string
+    source: string
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ClientReleaseCreateOrConnectWithoutNoticesInput = {
+    where: ClientReleaseWhereUniqueInput
+    create: XOR<ClientReleaseCreateWithoutNoticesInput, ClientReleaseUncheckedCreateWithoutNoticesInput>
+  }
+
+  export type ClientReleaseUpsertWithoutNoticesInput = {
+    update: XOR<ClientReleaseUpdateWithoutNoticesInput, ClientReleaseUncheckedUpdateWithoutNoticesInput>
+    create: XOR<ClientReleaseCreateWithoutNoticesInput, ClientReleaseUncheckedCreateWithoutNoticesInput>
+    where?: ClientReleaseWhereInput
+  }
+
+  export type ClientReleaseUpdateToOneWithWhereWithoutNoticesInput = {
+    where?: ClientReleaseWhereInput
+    data: XOR<ClientReleaseUpdateWithoutNoticesInput, ClientReleaseUncheckedUpdateWithoutNoticesInput>
+  }
+
+  export type ClientReleaseUpdateWithoutNoticesInput = {
+    server?: StringFieldUpdateOperationsInput | string
+    version?: StringFieldUpdateOperationsInput | string
+    minor?: IntFieldUpdateOperationsInput | number
+    releasedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cdnPath?: NullableStringFieldUpdateOperationsInput | string | null
+    cdnUploadedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    testStartsOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    testEndsOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    pairedServer?: NullableStringFieldUpdateOperationsInput | string | null
+    pairedVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    pairStatus?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ClientReleaseUncheckedUpdateWithoutNoticesInput = {
+    server?: StringFieldUpdateOperationsInput | string
+    version?: StringFieldUpdateOperationsInput | string
+    minor?: IntFieldUpdateOperationsInput | number
+    releasedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cdnPath?: NullableStringFieldUpdateOperationsInput | string | null
+    cdnUploadedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    testStartsOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    testEndsOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    pairedServer?: NullableStringFieldUpdateOperationsInput | string | null
+    pairedVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    pairStatus?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type GameDataRawRecordCreateWithoutFileInput = {
     id?: bigint | number
     rowIndex: number
@@ -75800,6 +79131,38 @@ export namespace Prisma {
     grantedSkills?: EquipmentItemUpdategrantedSkillsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ClientReleaseNoticeCreateManyReleaseInput = {
+    noticeSource: string
+    noticeId: number
+    title: string
+    url: string
+    postedOn: Date | string
+  }
+
+  export type ClientReleaseNoticeUpdateWithoutReleaseInput = {
+    noticeSource?: StringFieldUpdateOperationsInput | string
+    noticeId?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    postedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ClientReleaseNoticeUncheckedUpdateWithoutReleaseInput = {
+    noticeSource?: StringFieldUpdateOperationsInput | string
+    noticeId?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    postedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ClientReleaseNoticeUncheckedUpdateManyWithoutReleaseInput = {
+    noticeSource?: StringFieldUpdateOperationsInput | string
+    noticeId?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    postedOn?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type GameDataRawRecordCreateManyFileInput = {

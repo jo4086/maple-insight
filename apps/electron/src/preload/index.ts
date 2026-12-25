@@ -88,6 +88,10 @@ const api = {
     ipcRenderer.invoke('news:list-updates', options),
   getUpdateNoticeDetail: (noticeId: number): Promise<DetailResult> =>
     ipcRenderer.invoke('news:get-update-detail', noticeId),
+  listTestworldNotices: (options?: UpdateOptions): Promise<UpdateResult> =>
+    ipcRenderer.invoke('news:list-testworld', options),
+  getTestworldNoticeDetail: (noticeId: number): Promise<DetailResult> =>
+    ipcRenderer.invoke('news:get-testworld-detail', noticeId),
   openOfficialPage: (url: string): Promise<void> => ipcRenderer.invoke('news:open-official', url),
   openDataFile: () => ipcRenderer.invoke('data-file:open'),
   openDataDirectory: () => ipcRenderer.invoke('data-directory:open'),

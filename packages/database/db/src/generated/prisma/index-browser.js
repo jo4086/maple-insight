@@ -281,6 +281,35 @@ exports.Prisma.GameDataVersionScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.ClientReleaseScalarFieldEnum = {
+  server: 'server',
+  version: 'version',
+  minor: 'minor',
+  releasedOn: 'releasedOn',
+  cdnPath: 'cdnPath',
+  cdnUploadedAt: 'cdnUploadedAt',
+  testStartsOn: 'testStartsOn',
+  testEndsOn: 'testEndsOn',
+  pairedServer: 'pairedServer',
+  pairedVersion: 'pairedVersion',
+  pairStatus: 'pairStatus',
+  source: 'source',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ClientReleaseNoticeScalarFieldEnum = {
+  noticeSource: 'noticeSource',
+  noticeId: 'noticeId',
+  server: 'server',
+  version: 'version',
+  minor: 'minor',
+  title: 'title',
+  url: 'url',
+  postedOn: 'postedOn'
+};
+
 exports.Prisma.GameDataRawFileScalarFieldEnum = {
   id: 'id',
   version: 'version',
@@ -707,6 +736,8 @@ exports.Prisma.ModelName = {
   BossPhase: 'BossPhase',
   BossPhaseTarget: 'BossPhaseTarget',
   GameDataVersion: 'GameDataVersion',
+  ClientRelease: 'ClientRelease',
+  ClientReleaseNotice: 'ClientReleaseNotice',
   GameDataRawFile: 'GameDataRawFile',
   GameDataRawRecord: 'GameDataRawRecord',
   GameJob: 'GameJob',
