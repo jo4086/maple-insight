@@ -41,7 +41,8 @@ it('places groups, cores, links and common skills after the skill list', () => {
     'skill-cores',
     'skill-links',
     'skill-common',
-    'skill-editor'
+    'skill-editor',
+    'patch-tooltips'
   ])
 })
 it('selects simple candidates and sends only DB member fields', () => {

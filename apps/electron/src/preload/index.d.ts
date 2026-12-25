@@ -70,6 +70,13 @@ type MapleAdminApi = {
   listTestworldNotices: (options?: UpdateOptions) => Promise<UpdateResult>
   getTestworldNoticeDetail: (noticeId: number) => Promise<DetailResult>
   openOfficialPage: (url: string) => Promise<void>
+  getTooltipSettings: () => Promise<TooltipSettings>
+  pickTooltipClient: () => Promise<TooltipClient | null>
+  runTooltipCompare: (request: TooltipRunRequest) => Promise<TooltipResultSummary>
+  onTooltipCompareProgress: (listener: (progress: TooltipRunProgress) => void) => () => void
+  listTooltipResults: () => Promise<TooltipResultSummary[]>
+  listTooltipImages: (name: string) => Promise<TooltipImage[]>
+  getTooltipImage: (name: string, file: string) => Promise<string>
   listDataVersions: () => Promise<string[]>
   listJobData: (version: string) => Promise<JobDataSnapshot>
   /** 스킬 페이지용 직업 목록(버전별 로컬 캐시 우선) */
@@ -192,6 +199,14 @@ import type {
   NewWeaponType,
   SaveJobDraftRequest
 } from '../shared/job-data'
+import type {
+  TooltipClient,
+  TooltipImage,
+  TooltipResultSummary,
+  TooltipRunProgress,
+  TooltipRunRequest,
+  TooltipSettings
+} from '../shared/patch-tooltips'
 import type { Wcr2Status, Wcr2UpdateProgress, Wcr2UpdateResult } from '../shared/wcr2'
 import type { ScreenshotCaptureEvent, ScreenshotCaptureResult } from '../shared/screenshot'
 import type {

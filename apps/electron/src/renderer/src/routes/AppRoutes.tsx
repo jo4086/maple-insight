@@ -2,6 +2,7 @@ import { Navigate, useRoutes, type RouteObject } from 'react-router'
 
 import { CompareGroupingMock } from '../features/compare/CompareGroupingMock'
 import { NewsView } from '../features/news/NewsView'
+import { PatchTooltipsView } from '../features/patch-tooltips/PatchTooltipsView'
 import { WorkspaceLayout } from '../layouts/WorkspaceLayout'
 import {
   DashboardPage,
@@ -42,6 +43,7 @@ const routes: RouteObject[] = [
       { path: 'skill/sixth', element: <Navigate replace to="/skill/cores" /> },
       { path: 'skill/links', element: <SkillLinksPage /> },
       { path: 'skill/common', element: <SkillCommonPage /> },
+      { path: 'skill/patch-tooltips', element: <PatchTooltipsView /> },
       { path: 'skill/editor', element: null },
       { path: 'operations', element: <OperationsPage /> },
       { path: 'news', element: <NewsView /> },
