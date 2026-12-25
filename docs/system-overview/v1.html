@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maple Insight 시스템 흐름도</title>
+    <meta
+      name="claude:search"
+      content="메이플스토리 게임 데이터 관리 시스템의 흐름을 한 장에 정리한 설명 페이지. 게임 클라이언트에서 데이터를 뽑아 Electron 앱과 PostgreSQL DB로 옮기는 파이프라인, 쓰지 않는 스킬을 걸러 내는 필터, 외부 도구와 API의 버전·패치 감지, DB 무결성과 멱등성 관리를 다이어그램과 단계 목록으로 보여 준다. 시스템 구성도, 데이터 흐름도, 아키텍처 개요 문서."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a2540;
+        --deep: #071b30;
+        --ink: #ffffff;
+        --soft: #b9cde0;
+        --sky: #8fd3ff;
+        --pink: #ff5c8a;
+        --line: rgba(143, 211, 255, 0.28);
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-padding-top: 72px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.6 'Hanken Grotesk',
+          'Noto Sans KR',
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      .band {
+        padding-block: clamp(28px, 4vw, 60px);
+        padding-inline: max(5vw, 16px);
+      }
+      .wrap {
+        max-width: 1240px;
+        margin-inline: auto;
+      }
+      .alt {
+        background: var(--deep);
+      }
+      h1 {
+        font-weight: 300;
+        font-size: clamp(34px, 5vw, 52px);
+        line-height: 1.05;
+        margin: 0 0 14px;
+      }
+      h2 {
+        font-weight: 700;
+        font-size: clamp(22px, 2.6vw, 30px);
+        line-height: 1.2;
+        margin: 0 0 10px;
+      }
+      h3 {
+        font-size: 18px;
+        margin: 26px 0 8px;
+      }
+      p {
+        margin: 0 0 12px;
+        max-width: 72ch;
+      }
+      .lead {
+        font-size: 18px;
+        color: var(--soft);
+      }
+      .muted {
+        color: var(--soft);
+      }
+      a {
+        color: var(--sky);
+      }
+      code {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.9em;
+        color: var(--sky);
+        overflow-wrap: anywhere;
+      }
+      nav.scroll {
+        display: flex;
+        gap: 6px 18px;
+        flex-wrap: wrap;
+        padding: 12px max(5vw, 16px);
+        background: var(--deep);
+        border-bottom: 1px solid var(--line);
+      }
+      nav.scroll a {
+        text-decoration: none;
+        font-size: 14px;
+        color: var(--soft);
+      }
+      nav.scroll a:hover {
+        color: var(--ink);
+      }
+      .figs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 40px;
+        margin: 22px 0 6px;
+        padding: 0;
+        list-style: none;
+      }
+      .figs li {
+        display: flex;
+        flex-direction: column;
+      }
+      .figs b {
+        font-size: clamp(30px, 4vw, 44px);
+        font-weight: 300;
+        line-height: 1.1;
+      }
+      .figs span {
+        font-size: 14px;
+        color: var(--soft);
+      }
+      .figs .hot b {
+        color: var(--pink);
+      }
+      figure {
+        margin: 24px 0 0;
+      }
+      .diagram {
+        overflow-x: auto;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        padding-block: 12px;
+      }
+      .diagram svg {
+        display: block;
+        width: 100%;
+        min-width: 760px;
+        height: auto;
+        color: var(--ink);
+      }
+      figcaption {
+        font-size: 14px;
+        color: var(--soft);
+        margin-top: 8px;
+        max-width: 80ch;
+      }
+      ol.flow {
+        list-style: none;
+        margin: 16px 0 0;
+        padding: 0;
+        counter-reset: s;
+      }
+      ol.flow > li {
+        counter-increment: s;
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 4px 14px;
+        padding: 14px 0;
+        border-top: 1px solid var(--line);
+      }
+      ol.flow > li::before {
+        content: counter(s);
+        grid-row: span 2;
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--sky);
+        color: var(--sky);
+        font-weight: 700;
+        font-size: 14px;
+      }
+      ol.flow > li.auto::before {
+        background: var(--sky);
+        color: var(--bg);
+      }
+      ol.flow > li.person::before {
+        border-color: var(--pink);
+        color: var(--pink);
+      }
+      ol.flow strong {
+        font-size: 17px;
+      }
+      ol.flow p {
+        margin: 0;
+        color: var(--soft);
+      }
+      .key {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 22px;
+        font-size: 14px;
+        color: var(--soft);
+        margin-top: 10px;
+      }
+      .key i {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        vertical-align: -2px;
+        margin-right: 6px;
+        border: 1px solid var(--sky);
+      }
+      .key .a {
+        background: var(--sky);
+      }
+      .key .p {
+        border-color: var(--pink);
+      }
+      .funnel {
+        margin: 18px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .funnel li {
+        display: grid;
+        grid-template-columns: minmax(0, 15em) minmax(0, 1fr);
+        gap: 4px 16px;
+        align-items: center;
+        padding: 8px 0;
+        border-top: 1px solid var(--line);
+      }
+      .funnel .bar {
+        height: 22px;
+        background: var(--sky);
+        position: relative;
+      }
+      .funnel .bar.pink {
+        background: var(--pink);
+      }
+      .funnel .bar span {
+        position: absolute;
+        left: calc(100% + 8px);
+        top: 0;
+        font-size: 14px;
+        white-space: nowrap;
+        color: var(--ink);
+      }
+      .funnel small {
+        display: block;
+        color: var(--soft);
+        font-size: 13px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin-top: 14px;
+        font-size: 15px;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 10px 12px 10px 0;
+        border-top: 1px solid var(--line);
+      }
+      th {
+        color: var(--soft);
+        font-weight: 500;
+        font-size: 14px;
+      }
+      td:first-child {
+        font-weight: 700;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        padding: 1px 7px;
+        border: 1px solid var(--sky);
+        color: var(--sky);
+        margin-left: 6px;
+        vertical-align: 1px;
+        font-weight: 500;
+      }
+      .tag.pink {
+        border-color: var(--pink);
+        color: var(--pink);
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+        gap: 8px 48px;
+      }
+      footer {
+        font-size: 14px;
+        color: var(--soft);
+      }
+      @media (max-width: 600px) {
+        table {
+          font-size: 13px;
+        }
+        .stack thead {
+          display: none;
+        }
+        .stack tr {
+          display: grid;
+          padding-block: 10px;
+          border-top: 1px solid var(--line);
+        }
+        .stack td {
+          display: flow-root;
+          border: 0;
+          padding: 3px 0;
+          padding-inline-start: 8em;
+          text-align: start;
+        }
+        .stack td::before {
+          content: attr(data-l);
+          float: inline-start;
+          width: 7.5em;
+          margin-inline-start: -8em;
+          white-space: normal;
+          color: var(--soft);
+          font-weight: 400;
+        }
+        .stack td:empty {
+          display: none;
+        }
+        .funnel li {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+    <script>
+      new MutationObserver(() => {
+        for (const c of document.querySelectorAll('.stack td:not([data-l])')) {
+          let i = 0,
+            p = c;
+          while ((p = p.previousElementSibling)) i += p.colSpan;
+          c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || '';
+        }
+      }).observe(document, { childList: true, subtree: true });
+    </script>
+  </head>
+  <body>
+    <header class="band">
+      <div class="wrap">
+        <h1>Maple Insight 시스템 흐름도</h1>
+        <p class="lead">
+          게임 클라이언트에서 데이터를 뽑아 Electron 앱이 검증·정리하고 PostgreSQL DB에 기록합니다. 버전 확인, 패치 감지, 도구 업데이트, 쓰지 않는 스킬 걸러 내기는 대부분 자동으로
+          돌아갑니다. 사람은 애매한 것을 확인하고 DB 변경을 승인합니다.
+        </p>
+        <p class="muted">버전 1 · 2026-12-26 기준 · 개발 DB와 저장소 코드에서 확인한 내용</p>
+        <ul class="figs">
+          <li><b>47</b><span>DB 테이블 (스키마 5개)</span></li>
+          <li><b>11,416</b><span>1.2.422 스킬 원본 행</span></li>
+          <li class="hot"><b>1,354</b><span>걸러 낸 스킬 (개별 제외)</span></li>
+          <li><b>128</b><span>본섭·테섭 패치 기록</span></li>
+        </ul>
+
+        <figure>
+          <div class="diagram">
+            <svg viewBox="0 0 1200 600" role="img" aria-label="외부 출처에서 도구와 Electron 앱을 거쳐 파일 저장소와 PostgreSQL로 데이터가 흐르는 구성도">
+              <defs>
+                <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 0L10 5L0 10z" fill="currentColor" />
+                </marker>
+                <marker id="arp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 0L10 5L0 10z" fill="#ff5c8a" />
+                </marker>
+              </defs>
+              <g font-size="13" fill="currentColor" font-family="Hanken Grotesk, Noto Sans KR, sans-serif">
+                <text x="10" y="22" fill="#8fd3ff" font-weight="700">외부 출처</text>
+                <text x="270" y="22" fill="#8fd3ff" font-weight="700">외부 도구</text>
+                <text x="940" y="22" fill="#8fd3ff" font-weight="700">저장소</text>
+              </g>
+              <g fill="none" stroke="currentColor" stroke-width="1.2">
+                <rect x="10" y="40" width="200" height="56" />
+                <rect x="10" y="120" width="200" height="56" />
+                <rect x="10" y="200" width="200" height="56" />
+                <rect x="10" y="280" width="200" height="56" />
+                <rect x="10" y="360" width="200" height="56" />
+                <rect x="270" y="40" width="190" height="56" />
+                <rect x="270" y="360" width="190" height="56" />
+                <rect x="520" y="32" width="360" height="438" stroke="#8fd3ff" stroke-width="1.6" />
+                <rect x="540" y="70" width="320" height="46" />
+                <rect x="540" y="128" width="320" height="46" />
+                <rect x="540" y="186" width="320" height="46" />
+                <rect x="540" y="244" width="320" height="46" stroke="#ff5c8a" stroke-width="1.6" />
+                <rect x="540" y="302" width="320" height="46" />
+                <rect x="540" y="402" width="320" height="50" stroke-dasharray="4 3" />
+                <rect x="940" y="40" width="250" height="56" />
+                <rect x="940" y="118" width="250" height="56" />
+                <rect x="940" y="200" width="250" height="270" stroke="#8fd3ff" stroke-width="1.6" />
+                <rect x="940" y="520" width="250" height="56" />
+                <rect x="520" y="520" width="360" height="56" />
+              </g>
+              <g font-size="13" fill="currentColor" font-family="Hanken Grotesk, Noto Sans KR, sans-serif">
+                <text x="22" y="64" font-weight="700">게임 클라이언트</text>
+                <text x="22" y="84" fill="#b9cde0">WZ 파일 · Patcher.log</text>
+                <text x="22" y="144" font-weight="700">넥슨 CDN</text>
+                <text x="22" y="164" fill="#b9cde0">패치 파일 · 올라온 시각</text>
+                <text x="22" y="224" font-weight="700">넥슨 Open API</text>
+                <text x="22" y="244" fill="#b9cde0">본섭 업데이트 공지</text>
+                <text x="22" y="304" font-weight="700">테스트월드 홈페이지</text>
+                <text x="22" y="324" fill="#b9cde0">테섭 소식 (HTML)</text>
+                <text x="22" y="384" font-weight="700">GitHub 릴리스</text>
+                <text x="22" y="404" fill="#b9cde0">위컴알 새 버전</text>
+                <text x="282" y="64" font-weight="700">스킬 추출기 (.NET)</text>
+                <text x="282" y="84" fill="#b9cde0">CSV 6종 · 아이콘 PNG</text>
+                <text x="282" y="384" font-weight="700">위컴알 라이브러리</text>
+                <text x="282" y="404" fill="#b9cde0">lib/태그 · ACTIVE</text>
+                <text x="536" y="56" font-weight="700" fill="#8fd3ff">Electron 앱 (main 프로세스)</text>
+                <text x="552" y="98">가져오기 · 변환 · DB 등록</text>
+                <text x="552" y="156">검증 · 버전 비교 · 편집 작업본</text>
+                <text x="552" y="214">스킬 정리: 제외 · 묶음 · 결합</text>
+                <text x="552" y="272" fill="#ff5c8a" font-weight="700">소식 · 새 패치 감지 (목요일 30분)</text>
+                <text x="552" y="330">도구 업데이트 · 설치 버전 감지</text>
+                <text x="552" y="424" font-weight="700">화면 (renderer) · 알림 종</text>
+                <text x="552" y="442" fill="#b9cde0">파일·DB에 직접 접근 안 함</text>
+                <text x="952" y="64" font-weight="700">data/ 원본 JSON</text>
+                <text x="952" y="84" fill="#b9cde0">버전별 · 읽기 전용</text>
+                <text x="952" y="142" font-weight="700">작업본 · 비교 결과</text>
+                <text x="952" y="162" fill="#b9cde0">원본과 분리된 폴더</text>
+                <text x="952" y="226" font-weight="700" fill="#8fd3ff">PostgreSQL</text>
+                <text x="952" y="256">game_data</text>
+                <text x="1060" y="256" fill="#b9cde0">버전 원본 · 패치</text>
+                <text x="952" y="290">game_rule</text>
+                <text x="1060" y="290" fill="#b9cde0">직업 · 스킬 규칙</text>
+                <text x="952" y="324">equipment</text>
+                <text x="1060" y="324" fill="#b9cde0">장비 · 잠재</text>
+                <text x="952" y="358">ranking</text>
+                <text x="1060" y="358" fill="#b9cde0">랭킹 수집</text>
+                <text x="952" y="392">app</text>
+                <text x="1060" y="392" fill="#b9cde0">검색 · 보스</text>
+                <text x="952" y="440" fill="#b9cde0">변경 이력 · CHECK · FK</text>
+                <text x="952" y="544" font-weight="700">data-admin 스크립트</text>
+                <text x="952" y="564" fill="#b9cde0">seed · 추론 · 분석</text>
+                <text x="532" y="544" font-weight="700">back · frontend · ingestor</text>
+                <text x="532" y="564" fill="#b9cde0">캐릭터 검색 웹 · 랭킹 수집</text>
+              </g>
+              <g fill="none" stroke="currentColor" stroke-width="1.2" marker-end="url(#ar)">
+                <line x1="210" y1="68" x2="268" y2="68" />
+                <line x1="365" y1="360" x2="365" y2="98" />
+                <line x1="210" y1="388" x2="268" y2="388" />
+                <line x1="460" y1="68" x2="538" y2="90" />
+                <line x1="460" y1="388" x2="538" y2="330" />
+                <line x1="860" y1="88" x2="938" y2="70" />
+                <line x1="860" y1="152" x2="938" y2="146" />
+                <line x1="860" y1="100" x2="938" y2="250" />
+                <line x1="860" y1="210" x2="938" y2="290" />
+                <line x1="700" y1="348" x2="700" y2="400" />
+                <line x1="1065" y1="520" x2="1065" y2="472" />
+                <line x1="880" y1="548" x2="938" y2="440" />
+              </g>
+              <g fill="none" stroke="#ff5c8a" stroke-width="1.4" marker-end="url(#arp)">
+                <line x1="210" y1="148" x2="538" y2="262" />
+                <line x1="210" y1="228" x2="538" y2="268" />
+                <line x1="210" y1="308" x2="538" y2="276" />
+                <line x1="860" y1="268" x2="938" y2="268" />
+              </g>
+              <g font-size="12" fill="#b9cde0" font-family="Hanken Grotesk, Noto Sans KR, sans-serif">
+                <text x="214" y="60">Base.wz 읽기</text>
+                <text x="372" y="230">DLL 사용</text>
+                <text x="214" y="380">zip · sha256</text>
+                <text x="470" y="64">CSV</text>
+                <text x="466" y="372">새 DLL 시험</text>
+                <text x="868" y="70">원본 저장</text>
+                <text x="870" y="138">작업본</text>
+                <text x="884" y="190">버전 등록</text>
+                <text x="868" y="240">묶음 · 제외</text>
+                <text x="300" y="186" fill="#ff5c8a">다음 파일 HEAD</text>
+                <text x="300" y="236" fill="#ff5c8a">공지 목록</text>
+                <text x="300" y="292" fill="#ff5c8a">목록 · 본문</text>
+                <text x="868" y="262" fill="#ff5c8a">새 패치</text>
+                <text x="708" y="380">IPC</text>
+                <text x="1072" y="500">seed (멱등)</text>
+                <text x="890" y="500">조회 · 적재</text>
+              </g>
+            </svg>
+          </div>
+          <figcaption>
+            모든 외부 접근(파일, DB, 웹 요청, 외부 도구 실행)은 Electron의 main 프로세스가 합니다. 화면(renderer)은 preload가 열어 둔 좁은 기능별 요청만 보낼 수 있습니다. 분홍색
+            선은 자동으로 도는 패치 감지 경로입니다.
+          </figcaption>
+        </figure>
+      </div>
+    </header>
+
+    <nav class="scroll" aria-label="섹션">
+      <a href="#parts">구성 요소</a><a href="#data">게임 데이터 파이프라인</a><a href="#skills">스킬 걸러 내기</a><a href="#watch">자동 감지</a><a href="#db">DB 무결성 · 멱등성</a
+      ><a href="#external">외부와 주고받기</a><a href="#status">현재 상태</a>
+    </nav>
+
+    <section class="band" id="parts">
+      <div class="wrap">
+        <h2>앱 네 개와 공통 패키지가 DB 하나를 같이 씁니다</h2>
+        <p>게임 데이터를 만드는 쪽은 Electron 앱과 data-admin 스크립트입니다. 웹 서비스 쪽(back · frontend · ingestor)은 같은 DB를 읽거나 랭킹을 적재합니다.</p>
+        <table class="stack">
+          <thead>
+            <tr>
+              <th>구성 요소</th>
+              <th>하는 일</th>
+              <th>DB와의 관계</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Electron 앱</td>
+              <td>로컬 게임 데이터 관리자. 클라이언트 추출, 변환, 검증, 버전 비교, 스킬 정리, 소식과 패치 감지</td>
+              <td>버전 등록, 직업·스킬 규칙 편집, 패치 기록</td>
+            </tr>
+            <tr>
+              <td>data-admin</td>
+              <td>사람이 실행하는 스크립트. 초기 seed, 스킬 결합 추론, 공지 분석, 패치 기록 수집</td>
+              <td>seed (같은 입력이면 결과가 같음)</td>
+            </tr>
+            <tr>
+              <td>@maple/db</td>
+              <td>Prisma 스키마 · migration · repository. 모든 DB 접근은 여기를 거칩니다</td>
+              <td>스키마의 원본</td>
+            </tr>
+            <tr>
+              <td>스킬 추출기</td>
+              <td>위컴알 라이브러리로 Base.wz를 읽는 .NET 프로그램 (<code>tools/maple-skill-extractor</code>)</td>
+              <td>없음 (파일만 만듦)</td>
+            </tr>
+            <tr>
+              <td>back · frontend</td>
+              <td>닉네임으로 캐릭터를 검색하는 웹. back이 Nexon API를 부르고 frontend가 표시</td>
+              <td>검색 기록 등</td>
+            </tr>
+            <tr>
+              <td>ingestor</td>
+              <td>랭킹 수집과 이후 캐릭터·유니온 스냅샷 (전체 일정은 검증 전)</td>
+              <td>랭킹 적재</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="band alt" id="data">
+      <div class="wrap">
+        <h2>게임 데이터는 원본을 건드리지 않고 단계마다 따로 저장합니다</h2>
+        <p>클라이언트에서 뽑은 원본은 끝까지 읽기 전용입니다. 검증과 편집은 별도 작업본에서 하고, DB에는 마지막에 기록합니다.</p>
+        <div class="key">
+          <span><i class="a"></i>자동</span><span><i></i>버튼 하나로 실행</span><span><i class="p"></i>사람이 확인</span>
+        </div>
+        <ol class="flow">
+          <li class="auto">
+            <strong>설치된 클라이언트 찾기</strong>
+            <p>
+              Windows 레지스트리의 넥슨 설치 정보로 <code>Data\Base\Base.wz</code> 위치를 찾습니다. <code>Patcher.log</code>에서 설치 버전과 마이너 패치 번호도 읽습니다(본섭
+              <code>Patch/00422</code> → 1.2.422, 테섭 <code>PatchT/01209</code> → 1.2.209).
+            </p>
+          </li>
+          <li>
+            <strong>추출기 실행</strong>
+            <p>
+              업로드 화면의 「설치된 클라이언트에서 추출」이 추출기를 돌려 위컴알 「스킬 내보내기」와 같은 CSV 6종(<code>ms_job</code>, <code>ms_skill</code>,
+              <code>ms_skillLevel</code>, <code>ms_skillCommon</code>, <code>ms_skillPVPCommon</code>, <code>ms_skillH</code>)과 스킬 아이콘 PNG를 만듭니다. 추출기 빌드가 소스나
+              DLL보다 낡았으면 실행 직전에 자동으로 다시 빌드합니다.
+            </p>
+          </li>
+          <li class="auto">
+            <strong>변환해서 원본으로 저장</strong>
+            <p>
+              CSV를 JSON으로 바꿔 <code>data/production/&lt;버전&gt;/json</code>에 둡니다. 이후 모든 단계는 이 파일을 읽기만 합니다. 아이콘은 이전 버전과 스킬 원본(이름·설명)이
+              같으면 그 이미지를 다시 씁니다.
+            </p>
+          </li>
+          <li class="auto">
+            <strong>DB에 버전 등록</strong>
+            <p>
+              버전 상태를 <code>importing</code>으로 만든 뒤 원본을 넣고, 끝나면 <code>ready</code>, 실패하면 <code>failed</code>로 표시합니다. 그 버전 직업이 이미 있으면
+              건너뜁니다. 끝나면 직전 버전과 직업 목록을 비교해 「새 직업 · 이름 변경 · 없어짐」을 알림 종으로 알립니다.
+            </p>
+          </li>
+          <li>
+            <strong>검증 작업본</strong>
+            <p>원본을 복사한 작업본(<code>data/.workspaces</code>)에서 직업·스킬 규칙을 검사하고 보고서를 남깁니다.</p>
+          </li>
+          <li>
+            <strong>버전 비교</strong>
+            <p>두 버전의 추가 · 수정 · 삭제를 계산해 <code>data/diff/&lt;이전&gt;_to_&lt;이번&gt;</code>에 저장합니다.</p>
+          </li>
+          <li class="person">
+            <strong>편집 작업본 → 검토 → DB 반영</strong>
+            <p>
+              편집은 작업본(<code>data/.edit-workbenches</code>)에만 쌓이고, DB 반영 전에 미리보기와 확인을 거칩니다. 시험 실행(dry-run) · 승인 토큰 · 한 트랜잭션 반영은 설계까지
+              되어 있고 Phase 5에서 만듭니다.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band" id="skills">
+      <div class="wrap">
+        <h2>스킬 원본의 약 12%는 쓰지 않는 스킬이라 규칙으로 걸러 냅니다</h2>
+        <p>
+          원본에는 탈것, 이벤트, 더미, 옛 컨텐츠 스킬이 섞여 있습니다. 컴퓨터가 단서로 후보를 찾고, 사람이 사유를 확인해 제외합니다. skillID는 버전이 바뀌어도 그대로라서 한 번
+          제외하면 다음 버전에도 이어집니다.
+        </p>
+        <ul class="funnel" id="funnel" aria-label="제외 사유별 스킬 수"></ul>
+        <p class="muted" style="margin-top: 12px">
+          개발 DB <code>game_rule.hidden_skills</code> 사유별 건수. 「사유 미분류」는 사람이 개별로 제외하면서 하위 분류를 적지 않은 것입니다.
+        </p>
+
+        <div class="cols">
+          <div>
+            <h3>자동으로 찾는 단서</h3>
+            <ol class="flow">
+              <li class="auto">
+                <strong>탈것</strong>
+                <p>레벨 설명에 「이동속도 100 이상」과 「점프력」이 함께 있으면 라이딩 후보. 실제 직업의 탑승 스킬(메카닉 메탈아머 등)은 빼 둡니다.</p>
+              </li>
+              <li class="auto">
+                <strong>jobID 범위</strong>
+                <p>9100 길드, 9200대 전문기술, 9500 미니게임, 7000 · 7100 더미, 7200 몬스터 라이프.</p>
+              </li>
+              <li class="auto">
+                <strong>내부 스킬 신호</strong>
+                <p>설명 · 힌트 · 레벨 설명이 모두 비었는지, <code>invisible</code> 표시, 부모 스킬과 아이콘이 같은지(아이콘 해시).</p>
+              </li>
+              <li class="auto">
+                <strong>공지 언급</strong>
+                <p>업데이트 공지에 나온 스킬은 실제로 쓰는 스킬이라는 근거가 됩니다(1.2.419 스킬 조정 공지 1,170 언급 중 1,115 매칭).</p>
+              </li>
+            </ol>
+          </div>
+          <div>
+            <h3>사람이 정하는 것</h3>
+            <ol class="flow">
+              <li class="person">
+                <strong>묶음</strong>
+                <p>같은 이름의 스킬이 여러 직업에 있으면 후보로 보여 주고, 사람이 「같은 스킬」로 묶습니다. 묶음 974개(구성 2,146), 그중 82개는 계산에서 빼는 숨김.</p>
+              </li>
+              <li class="person">
+                <strong>0차 규칙</strong>
+                <p>여러 직업이 같이 쓰는 0차 jobID에서는 자기 링크 스킬과 주스탯·계열에 맞는 것만 보여 줍니다.</p>
+              </li>
+              <li class="person">
+                <strong>결합</strong>
+                <p>5차 강화 코어 · 6차 마스터리 코어처럼 함께 레벨이 오르는 스킬 500묶음. 사용자 문서와 원본으로 추론하고 DB에 확정/추론 상태로 저장합니다.</p>
+              </li>
+              <li class="person">
+                <strong>링크 스킬</strong>
+                <p>링크 31종의 본인용 · 받는 쪽 · 합산 · 더미 역할.</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band alt" id="watch">
+      <div class="wrap">
+        <h2>도구 버전, 클라이언트 버전, 새 패치를 앱이 스스로 확인합니다</h2>
+        <p>앱을 켤 때 확인하고 결과는 알림 종으로 알립니다. 알림에는 바로 해당 화면으로 가는 버튼이 붙습니다.</p>
+        <table class="stack">
+          <thead>
+            <tr>
+              <th>무엇을</th>
+              <th>어떻게 확인</th>
+              <th>바뀌면</th>
+              <th>언제</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>위컴알 새 버전</td>
+              <td>GitHub 최신 릴리스 태그를 설치 버전과 비교</td>
+              <td>zip 내려받기 → sha256 확인 → 새 DLL로 추출기 시험 빌드 → 이전 결과와 CSV 비교 → 설치. 이전 DLL은 남겨서 <code>lib/ACTIVE</code>만 되돌리면 복구</td>
+              <td>앱 시작</td>
+            </tr>
+            <tr>
+              <td>추출기 빌드</td>
+              <td>빌드 결과물이 소스·DLL보다 오래됐는지</td>
+              <td>자동 다시 빌드</td>
+              <td>추출 직전</td>
+            </tr>
+            <tr>
+              <td>설치 클라이언트 버전</td>
+              <td><code>Patcher.log</code>의 마지막 패치 번호와 마이너 패치</td>
+              <td>앱에서 고른 버전과 다르거나 마이너 패치가 적용되면 알림(데이터 업로드 화면으로)</td>
+              <td>앱 시작</td>
+            </tr>
+            <tr>
+              <td>새 본섭 · 테섭 패치 <span class="tag pink">새로 추가</span></td>
+              <td>DB 마지막 버전의 다음 CDN 패치 파일이 있는지 + 본섭 Open API 공지 + 테스트월드 소식</td>
+              <td>패치 기록 DB에 새 행(짝 버전 · 테섭 운영기간 포함) 추가, 알림 「테섭 1.2.210 패치가 나왔습니다」</td>
+              <td>앱 시작, 켜져 있으면 목요일 30분 · 그 밖 3시간마다</td>
+            </tr>
+            <tr>
+              <td>업데이트 공지</td>
+              <td>본섭 Open API 목록 · 본문, 테스트월드 목록 · 본문</td>
+              <td>「업데이트 및 소식」 화면에서 앱 안에서 읽기</td>
+              <td>화면을 열 때 (5분 기억)</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>본섭과 테섭 버전은 날짜로 짝을 맞춥니다</h3>
+        <p>
+          테섭 패치는 본섭보다 4~6일 먼저 나옵니다. 차이는 1.2.416까지 214였고, 1.2.417 때 테섭 패치가 두 번(1.2.203 · 1.2.204) 나와 지금은 213입니다. 그래서 숫자 계산 대신 CDN
+          파일 날짜와 공지로 짝을 기록합니다. 본섭 패치 파일은 수요일 22시 GMT, 한국 시간 목요일 아침에 올라옵니다.
+        </p>
+        <h3>시험 중: 스킬 툴팁 이미지 비교</h3>
+        <p>
+          위컴알의 비교 기능을 직접 호출해 테섭 1.2.192 → 1.2.193의 스킬 툴팁을 「왼쪽 이전 · 오른쪽 이후」 이미지로 만들었습니다(변경 733 · 추가 72 · 삭제 43, 1분 25초). 추출기
+          명령과 앱 화면으로 옮기는 작업이 다음 순서입니다. 패치는 되돌릴 수 없어서 과거 버전은 미리 백업한 클라이언트로만 비교할 수 있습니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="band" id="db">
+      <div class="wrap">
+        <h2>DB 변경은 다시 실행해도 결과가 같고, 남의 변경을 덮어쓰지 않습니다</h2>
+        <p>잘못된 값은 DB가 거부하고, 같은 작업을 두 번 해도 두 번 들어가지 않으며, 바뀐 내용은 이력으로 남습니다.</p>
+        <table class="stack">
+          <thead>
+            <tr>
+              <th>장치</th>
+              <th>무엇을 막나</th>
+              <th>어디에 있나</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>멱등 seed</td>
+              <td>같은 입력을 다시 넣으면 「그대로」. 이미 있는 값과 다르면 고치지 않고 보고만 하며, <code>--update</code>를 줄 때만 고칩니다. 패치 기록은 빈 칸만 채웁니다</td>
+              <td>스킬 결합 · 링크 · 직업 · 패치 기록 seed</td>
+            </tr>
+            <tr>
+              <td>버전 상태</td>
+              <td><code>importing → ready / failed</code>. 실패한 버전은 생성과 계산의 입력이 되지 않습니다. 이미 들어간 버전은 다시 넣지 않습니다</td>
+              <td><code>game_data_versions</code></td>
+            </tr>
+            <tr>
+              <td>낙관적 잠금</td>
+              <td>화면에서 고치는 동안 다른 곳에서 바뀌었으면 저장을 거부(「다른 곳에서 바뀌었습니다」)</td>
+              <td>스킬 묶음 · 제외 (<code>expectedRevision</code>)</td>
+            </tr>
+            <tr>
+              <td>변경 이력</td>
+              <td>누가 언제 무엇을 바꿨는지 되돌아볼 수 있게 별도 표에 남김</td>
+              <td>
+                <code>skill_group_revisions</code>, <code>hidden_skill_revisions</code>, <code>job_class_revisions</code>, <code>skill_bond_revisions</code>,
+                <code>skill_injection_rule_revisions</code>
+              </td>
+            </tr>
+            <tr>
+              <td>CHECK · 외래키</td>
+              <td>허용 값, 버전 형식(<code>1.2.422</code>), 날짜 순서, 서로 맞아야 하는 칸을 DB가 직접 검사</td>
+              <td>손으로 쓴 migration SQL</td>
+            </tr>
+            <tr>
+              <td>migration 절차</td>
+              <td>
+                설계 승인 → migration 작성 → 일회용 DB에 처음부터 적용해 스키마와 비교 → 사용자 승인 뒤 개발 DB 적용. <code>db push</code> · <code>reset</code>은 쓰지 않습니다
+              </td>
+              <td><code>packages/database</code> 작업 규칙</td>
+            </tr>
+            <tr>
+              <td>원본 불변 · 작업본 분리</td>
+              <td>원본 JSON은 어떤 단계도 고치지 않고, 편집은 작업본에만 쌓입니다</td>
+              <td><code>data/</code> 폴더 구조</td>
+            </tr>
+            <tr>
+              <td>경로 · 입력 검사</td>
+              <td>main 프로세스가 IPC 입력의 버전 형식, 파일 이름 허용 목록, ID를 검사하고 허용된 폴더 밖 경로를 거부합니다</td>
+              <td>Electron main</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="band alt" id="external">
+      <div class="wrap">
+        <h2>외부와는 main 프로세스만 주고받고, 실패해도 앱은 멈추지 않습니다</h2>
+        <table class="stack">
+          <thead>
+            <tr>
+              <th>상대</th>
+              <th>주고받는 것</th>
+              <th>실패하면</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>넥슨 Open API</td>
+              <td>본섭 업데이트 공지 목록 · 본문. 키는 main에만 있고 화면으로 넘어가지 않습니다</td>
+              <td>「키 없음」 · 「시간 초과」를 구분해 표시</td>
+            </tr>
+            <tr>
+              <td>테스트월드 홈페이지</td>
+              <td>로그인 없는 HTML을 읽어 테섭 공지 목록 · 본문 (API가 없음)</td>
+              <td>한 줄도 못 읽으면 빈 목록 대신 「페이지 구조가 바뀌었습니다」</td>
+            </tr>
+            <tr>
+              <td>넥슨 CDN</td>
+              <td>다음 패치 파일이 있는지(HEAD)와 올라온 시각</td>
+              <td>다음 확인 때 다시 시도</td>
+            </tr>
+            <tr>
+              <td>GitHub</td>
+              <td>위컴알 최신 릴리스와 zip</td>
+              <td>sha256이 다르거나 시험 빌드 · CSV 비교가 다르면 설치하지 않음</td>
+            </tr>
+            <tr>
+              <td>스킬 추출기</td>
+              <td>Windows .NET 프로그램을 자식 프로세스로 실행, 진행 줄을 읽어 진행 표시</td>
+              <td>출력 끝부분만 오류로 보여 줌</td>
+            </tr>
+            <tr>
+              <td>공식 홈페이지 창</td>
+              <td>「공홈에서 보기」는 maplestory.nexon.com만 여는 별도 창</td>
+              <td>다른 주소는 열지 않음</td>
+            </tr>
+            <tr>
+              <td>공지 본문 표시</td>
+              <td>격리된 iframe(sandbox)에 넣어 스크립트 없이 표시, 이미지는 넥슨 이미지 서버만 허용</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="band" id="status">
+      <div class="wrap">
+        <h2>데이터 수집과 정리는 돌아가고, DB 반영 단계와 계산은 남아 있습니다</h2>
+        <div class="cols">
+          <div>
+            <h3>돌아가는 것</h3>
+            <ol class="flow">
+              <li class="auto">
+                <strong>클라이언트 추출 · 변환 · 버전 등록</strong>
+                <p>DB에 ready 버전 4개(1.2.417 · 1.2.419 · 1.2.421 · 1.2.422)</p>
+              </li>
+              <li class="auto">
+                <strong>버전 비교 (Phase 3 완료)</strong>
+                <p>추가 · 수정 · 삭제 저장과 다시 열기</p>
+              </li>
+              <li class="auto">
+                <strong>스킬 정리</strong>
+                <p>제외 1,354 · 묶음 974 · 결합 500 · 링크 31 · 직업 48</p>
+              </li>
+              <li class="auto">
+                <strong>감지와 알림</strong>
+                <p>위컴알 업데이트, 설치 버전, 새 패치, 본섭 · 테섭 소식</p>
+              </li>
+            </ol>
+          </div>
+          <div>
+            <h3>남은 것</h3>
+            <ol class="flow">
+              <li class="person">
+                <strong>Phase 4 편집 작업본</strong>
+                <p>진행 중. 실제 DB로 하는 저장 · 다시 열기 검증이 남음</p>
+              </li>
+              <li class="person">
+                <strong>Phase 5 · 6</strong>
+                <p>시험 실행 · 승인 반영, 타입 · 정적 데이터 생성</p>
+              </li>
+              <li class="person">
+                <strong>스킬 툴팁 비교 화면</strong>
+                <p>시험 성공, 추출기 명령과 화면 연결 예정</p>
+              </li>
+              <li class="person">
+                <strong>계산 · 시뮬레이션</strong>
+                <p>스킬 설명의 변수에 의미를 붙여 데미지 기댓값을 내는 방향 검토 중</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="band alt">
+      <div class="wrap">
+        <p>
+          숫자는 2026-12-26 개발 DB와 저장소에서 확인했습니다. 상세 설계는 저장소 문서에 있습니다: 루트 <code>SPEC.md</code> · <code>ROADMAP.md</code>,
+          <code>apps/electron/docs/ARCHITECTURE.md</code> · <code>SKILLS.md</code>, <code>packages/database/db/docs/</code>.
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      {
+        const rows = [
+          ['라이딩', 701, '탈것 단서(이동속도 · 점프력)'],
+          ['사유 미분류', 424, '사람이 개별 제외'],
+          ['사라진 컨텐츠', 107, '몬스터 라이프 (jobID 7200)'],
+          ['더미', 65, 'jobID 7000 · 특수 코어 더미'],
+          ['미니게임', 16, 'jobID 9500'],
+          ['옛 더미', 13, 'jobID 7100'],
+          ['사유 비어 있음', 9, ''],
+          ['이벤트', 6, '슬라이딩 · 종이비행기 등'],
+          ['길드 (계산 무관)', 6, 'jobID 9100'],
+          ['전문기술', 5, 'jobID 9200~9204'],
+          ['콜라보', 2, '콜라보 캐릭터 스킬'],
+        ];
+        const max = rows[0][1];
+        const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        document.getElementById('funnel').innerHTML = rows
+          .map(
+            ([name, n, note], i) =>
+              `<li><div>${esc(name)}${note ? `<small>${esc(note)}</small>` : ''}</div><div style="padding-right:3.5em"><div class="bar${i === 0 ? ' pink' : ''}" style="width:${Math.max((n / max) * 100, 1.5)}%"><span>${n.toLocaleString('ko-KR')}</span></div></div></li>`,
+          )
+          .join('');
+      }
+    </script>
+  </body>
+</html>
