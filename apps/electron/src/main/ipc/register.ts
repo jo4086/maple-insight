@@ -8,6 +8,7 @@ import { registerJobCatalogHandlers } from './job-catalog'
 import { registerJobDataHandlers } from './job-data'
 import { registerJobDbHandlers } from './job-db'
 import { registerJobEditorDraftHandlers } from './job-editor-drafts'
+import { registerNewsHandlers } from './news'
 import { registerRawDataDiffHandlers } from './raw-data-diff'
 import { registerScreenshotHandlers } from './screenshot'
 import { registerSkillDataHandlers } from './skill-data'
@@ -22,6 +23,7 @@ export interface MainIpcContext extends MainProcessRuntime {
 
 export function registerIpcHandlers(context: MainIpcContext): () => void {
   const channels = [
+    ...registerNewsHandlers(context),
     ...registerJobDataHandlers(context),
     ...registerJobCatalogHandlers(context),
     ...registerJobDbHandlers(context),

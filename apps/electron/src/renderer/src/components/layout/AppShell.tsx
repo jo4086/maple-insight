@@ -9,6 +9,7 @@ import {
   GitBranch,
   House,
   Layers3,
+  Newspaper,
   Upload,
   X,
   Zap
@@ -220,7 +221,16 @@ export function AppShell({
   const [jobExpanded, setJobExpanded] = useState(() => view === 'class' || view === 'class-editor')
   const [skillExpanded, setSkillExpanded] = useState(() => view.startsWith('skill-'))
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
-  const sidebarIcons = [House, Upload, GitBranch, Layers3, BriefcaseBusiness, Zap, Database]
+  const sidebarIcons = [
+    House,
+    Upload,
+    GitBranch,
+    Layers3,
+    BriefcaseBusiness,
+    Zap,
+    Database,
+    Newspaper
+  ]
 
   return (
     <div

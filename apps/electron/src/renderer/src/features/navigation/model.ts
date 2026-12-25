@@ -15,6 +15,7 @@ export type View =
   | 'skill-common'
   | 'skill-editor'
   | 'operations'
+  | 'news'
 
 export type NavigationItem =
   | { id: View; label: string; icon: string }
@@ -55,5 +56,6 @@ export const navigation: NavigationItem[] = [
       { id: 'skill-editor', label: '스킬 에디터' }
     ]
   },
-  { id: 'operations', label: 'DB · 타입 작업', icon: '07' }
+  { id: 'operations', label: 'DB · 타입 작업', icon: '07' },
+  { id: 'news', label: '업데이트 및 소식', icon: '08' }
 ]
