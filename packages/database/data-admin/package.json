@@ -43,7 +43,11 @@
     "prisma:generate": "prisma generate",
     "lint": "eslint src --ext .ts",
     "analyze:notice-skills": "tsx src/analyze-notice-skills.ts",
-    "test:notice-skills": "tsx --test src/notice-skills.test.ts"
+    "test:notice-skills": "tsx --test src/notice-skills.test.ts",
+    "collect:client-releases": "tsx src/collect-client-releases.ts",
+    "preseed:client-releases": "pnpm --filter @maple/db run build",
+    "seed:client-releases": "tsx src/seed-client-releases.ts",
+    "test:client-releases": "tsx --test src/client-releases.test.ts"
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.cjs",

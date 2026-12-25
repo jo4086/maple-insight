@@ -322,3 +322,12 @@
 - seed 입력 `data-admin/src/seed-skill-bonds-input.ts`: 생성 JSON(1.2.419 · 1.2.421 · 1.2.422)을 연속 구간으로 묶는다. 결합 500(버전 구간 key `@1.2.422` 5개, 메카닉 리마스터), 문서 부속 23, 5차 스킬 코어 194(비숍 엔젤 오브 제미니 포함). 부속 · 5차 코어는 같은 key가 끊겼다 다시 나오면 오류(지금 입력은 없음).
 - 검증: db typecheck · lint · build, data-admin tsc, 단위 3개(검사 실패 · 멱등 · update · revision, 메카닉 구간 · 제미니), `git diff --check`.
 - 개발 DB(2026-12-24, 사용자 승인): `migrate status`로 미적용이 이 migration 하나인 것을 확인하고 `migrate deploy`. `migrate diff`는 기존 `game_data_versions.updated_at` 차이만. `seed:skill-bonds` → 결합 500 · 부속 23 · 5차 코어 194 inserted, 다시 실행 → 모두 unchanged. 행 수: 결합 500 · 구성 980 · revision 717, 버전 구간 key 5개(메카닉 `@1.2.422`). 임시 DB 검증은 건너뜀(추가만 하는 migration).
+
+## REQ005 클라이언트 패치 기록 DB (2026-12-26)
+
+- 설계 승인(사용자 2026-12-26): [client-releases.md](REQUESTS/REQ005/client-releases.md). 모델 2개 `game_data.client_releases`(PK server · version · minor), `client_release_notices`(PK notice_source · notice_id, FK → 패치 CASCADE). migration `20261226000000_add_client_releases`(additive, 손으로 쓴 SQL, CHECK 포함). 운영기간은 Prisma가 `daterange`를 지원하지 않아 `test_starts_on` · `test_ends_on`.
+- Prisma client 재생성: 추가된 줄의 끝 공백만 제거(`git diff --check` 깨끗).
+- 검증: `prisma validate`, db typecheck. 임시 DB(`maple_shadow_req005`, 검증 뒤 삭제)에 전체 migration을 `psql`로 순서대로 적용 → `migrate diff`는 기존 `game_data_versions.updated_at` 차이만. 제약: 짝 있는 테섭 행 성공, 본섭 행 운영기간 · 같은 서버 짝 · 버전 형식 `1.2` · 없는 패치 공지는 거부.
+- 개발 DB(2026-12-26, 사용자 승인): `migrate deploy`(미적용은 이 migration 하나), `migrate status` 최신.
+- seed: repository `admin/client-release.repo.ts`(`validateClientReleaseSeed` · `seedClientReleases` 빈 열만 채움 · 다른 값은 `differing`으로 보고 · 공지는 없는 것만 · `listClientReleases`), 단위 2개. data-admin `client-releases.ts` 단위 3개. `seed:client-releases` → 128 inserted · 공지 115, 다시 실행 → 128 unchanged · differing 0. 행: 본섭 59(짝 43) · 테섭 69(짝 52). 테섭 1.2.171~174 공지 · CDN 번호 불일치는 note로 남김(미확인).
+- 기존 문제(이번 변경 아님): data-admin `tsc --noEmit`이 `infer-skill-bonds.ts:273` 타입 오류 1개를 낸다.

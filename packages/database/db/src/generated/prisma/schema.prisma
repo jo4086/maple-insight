@@ -330,6 +330,51 @@ model GameDataVersion {
   @@schema("game_data")
 }
 
+/// INFO: 본섭(kms) · 테섭(kmst) 실제 패치 이력이다(REQ005, 2026-12-26).
+/// - 적재 여부와 관계없이 기록한다. game_data_versions와는 버전 문자열로만 느슨하게 잇는다.
+/// - 짝 버전은 양쪽 행에 함께 적는다. 차이는 고정이 아니다(1.2.416까지 214, 1.2.417부터 213).
+model ClientRelease {
+  server        String
+  version       String
+  minor         Int                   @default(0)
+  releasedOn    DateTime?             @map("released_on") @db.Date
+  cdnPath       String?               @map("cdn_path")
+  cdnUploadedAt DateTime?             @map("cdn_uploaded_at") @db.Timestamptz(3)
+  testStartsOn  DateTime?             @map("test_starts_on") @db.Date
+  testEndsOn    DateTime?             @map("test_ends_on") @db.Date
+  pairedServer  String?               @map("paired_server")
+  pairedVersion String?               @map("paired_version")
+  pairStatus    String                @default("inferred") @map("pair_status")
+  source        String
+  note          String?
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  notices       ClientReleaseNotice[]
+
+  @@id([server, version, minor])
+  @@index([server, releasedOn])
+  @@map("client_releases")
+  @@schema("game_data")
+}
+
+/// INFO: 패치에 딸린 공지(본섭 Open API notice_id · 테스트월드 글 번호)다.
+model ClientReleaseNotice {
+  noticeSource String        @map("notice_source")
+  noticeId     Int           @map("notice_id")
+  server       String
+  version      String
+  minor        Int
+  title        String
+  url          String
+  postedOn     DateTime      @map("posted_on") @db.Date
+  release      ClientRelease @relation(fields: [server, version, minor], references: [server, version, minor], onDelete: Cascade)
+
+  @@id([noticeSource, noticeId])
+  @@index([server, version, minor])
+  @@map("client_release_notices")
+  @@schema("game_data")
+}
+
 /// INFO:
 /// 게임 데이터 원본 JSON 파일 단위 메타 정보다.
 /// - 버전과 파일명 단위로 원본 레코드 묶음을 관리한다.
