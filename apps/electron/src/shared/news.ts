@@ -19,3 +19,14 @@ export type DetailResult =
   | { status: 'ok'; detail: UpdateNoticeDetail }
   | { status: 'no-key' }
   | { status: 'error'; message: string }
+
+/** 새로 기록한 패치(REQ005 클라이언트 패치 기록) */
+export interface DetectedRelease {
+  server: 'kms' | 'kmst'
+  version: string
+  minor: number
+  releasedOn: string | null
+  pairedVersion: string | null
+}
+export type ReleaseCheckResult =
+  { status: 'ok'; added: DetectedRelease[] } | { status: 'error'; message: string }

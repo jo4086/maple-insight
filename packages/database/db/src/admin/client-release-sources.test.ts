@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildClientReleaseSeeds, classifyNotice, kstDay, type CdnEntry, type NoticeEntry } from './client-releases';
+import { buildClientReleaseSeeds, classifyNotice, kstDay, type CdnEntry, type NoticeEntry } from './client-release-sources';
 
 test('공지 제목 분류', () => {
   assert.deepEqual(classifyNotice('클라이언트 1.2.419(5) 업데이트 안내'), { kind: 'release', version: '1.2.419', minor: 5 });

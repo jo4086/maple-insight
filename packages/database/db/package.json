@@ -63,6 +63,11 @@
       "import": "./dist/admin/skill-memo.repo.cjs",
       "require": "./dist/admin/skill-memo.repo.cjs"
     },
+    "./admin/client-release": {
+      "types": "./dist/admin/client-release.repo.d.ts",
+      "import": "./dist/admin/client-release.repo.cjs",
+      "require": "./dist/admin/client-release.repo.cjs"
+    },
     "./game-data-version": {
       "types": "./dist/domain/game-data-version.d.ts",
       "import": "./dist/domain/game-data-version.cjs",

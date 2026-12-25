@@ -1,9 +1,8 @@
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
+import type { CdnEntry, NoticeEntry } from '@maple/db/admin';
 import { config } from 'dotenv';
-
-import type { CdnEntry, NoticeEntry } from './client-releases';
 
 /**
  * REQ005 패치 기록 출처를 모아 `client-releases-sources.json`에 남긴다(네트워크). seed는 이 파일만 읽는다.

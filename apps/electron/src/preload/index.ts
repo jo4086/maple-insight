@@ -45,7 +45,7 @@ import type {
   JobEditorDraftSummary
 } from '../shared/job-editor-drafts'
 import type { TaxonomyOption } from '../shared/job-taxonomy-options'
-import type { DetailResult, UpdateOptions, UpdateResult } from '../shared/news'
+import type { DetailResult, ReleaseCheckResult, UpdateOptions, UpdateResult } from '../shared/news'
 import type {
   CompareRawDataRequest,
   ListComparableFilesRequest,
@@ -88,6 +88,7 @@ const api = {
     ipcRenderer.invoke('news:list-updates', options),
   getUpdateNoticeDetail: (noticeId: number): Promise<DetailResult> =>
     ipcRenderer.invoke('news:get-update-detail', noticeId),
+  checkClientReleases: (): Promise<ReleaseCheckResult> => ipcRenderer.invoke('news:check-releases'),
   listTestworldNotices: (options?: UpdateOptions): Promise<UpdateResult> =>
     ipcRenderer.invoke('news:list-testworld', options),
   getTestworldNoticeDetail: (noticeId: number): Promise<DetailResult> =>

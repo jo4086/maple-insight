@@ -1,7 +1,7 @@
-import type { ClientReleaseNoticeSeed, ClientReleaseSeed, ClientServer } from '@maple/db/admin';
+import type { ClientReleaseNoticeSeed, ClientReleaseSeed, ClientServer } from './client-release.repo';
 
 /**
- * REQ005 패치 기록 입력 만들기(순수 함수). 출처 셋을 합친다.
+ * REQ005 패치 기록 입력 만들기(순수 함수, data-admin seed와 Electron 감지가 같이 쓴다). 출처 셋을 합친다.
  * - CDN 패치 파일 Last-Modified: 본섭 `Patch/00422/00421to00422.patch`, 테섭 `PatchT/01209/01208to01209.patch`
  * - 본섭 Open API 업데이트 공지 제목: 「클라이언트 1.2.419(5) 업데이트 안내」
  * - 테스트월드 소식 제목: 「클라이언트 1.2.209 릴리즈(…)」, 「[패치완료] … ver1.2.209 마이너(2) 패치」, 「테스트월드 운영기간 안내(2026.12.12~2026.12.17)」
@@ -122,7 +122,7 @@ export function buildClientReleaseSeeds(cdn: CdnEntry[], notices: NoticeEntry[])
   live.forEach((k, i) => {
     const previous = live[i - 1]?.releasedOn ?? '0000-00-00';
     const window = test.filter((t) => t.releasedOn! < k.releasedOn! && t.releasedOn! > previous && days(t.releasedOn!, k.releasedOn!) <= PAIR_WINDOW_DAYS * 2);
-    const last = window.at(-1);
+    const last = window[window.length - 1];
     if (!last || days(last.releasedOn!, k.releasedOn!) > PAIR_WINDOW_DAYS) return;
     k.pairedServer = 'kmst';
     k.pairedVersion = last.version;

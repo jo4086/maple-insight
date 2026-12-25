@@ -62,12 +62,12 @@
 1. 표 두 개(`client_releases`, `client_release_notices`)와 위 열 구성
 2. 스키마 `game_data`(게임 사실 기록)
 3. 짝은 양쪽 행에 함께 적는다(별도 짝 표 없음)
-4. 순서: migration 작성 → 개발 DB 적용 → seed(모두 완료 2026-12-26) → Electron 감지 · 기록 · 알림(다음)
+4. 순서: migration 작성 → 개발 DB 적용 → seed → Electron 감지 · 기록 · 알림(모두 완료 2026-12-26)
 
 ## seed (2026-12-26)
 
 - 출처 모으기 `pnpm --filter @maple/data-admin run collect:client-releases` → `data-admin/src/client-releases-sources.json`(커밋하는 스냅숏). CDN은 본섭 1.2.368 · 테섭 1.2.158부터 파일이 없을 때까지, 테스트월드 소식 전부(213개, 2023-10부터), 본섭 Open API 최근 20개.
-- 입력 만들기 `data-admin/src/client-releases.ts`(순수 함수, 테스트 3개):
+- 입력 만들기 `db/src/admin/client-release-sources.ts`(순수 함수, 테스트 3개, `@maple/db/admin/client-release`로 data-admin과 Electron이 같이 쓴다):
   - 공지 제목: 「클라이언트 1.2.X(n) 릴리즈 / 업데이트 안내」, 「verX 마이너(버전)(n)」 → 패치(마이너), 「운영기간 안내(시작~끝)」 → 테섭 운영기간(끝 연도 생략 · 해 넘김 처리). 「정식 업데이트 시 변경될 주요사항」 · 우수테스터는 제외.
   - 날짜: CDN Last-Modified를 한국 날짜로(본섭 파일은 수요일 22시 GMT = 목요일 아침), CDN이 없으면 공지 날짜.
   - 짝: 본섭마다 직전 본섭 이후 ~ 이번 본섭 전의 테섭(마지막 테섭이 21일 안). 창에 테섭이 둘이면 둘 다 그 본섭과 짝, 본섭 note에 「테섭 패치 2번(…)」.
@@ -77,4 +77,11 @@
 ### 확인된 것 · 미확인
 
 - 확인: 짝 창에 테섭이 두 번 든 본섭 9개(381 · 384 · 386 · 389 · 392 · 398 · 404 · 405 · 417). 차이 214 → 213은 1.2.417(테섭 203 · 204).
-- **미확인**: 테섭 1.2.171~174는 테스트월드 공지 버전과 CDN 번호가 한 칸 어긋난다(예: 「1.2.171 릴리즈」 공지 2024-04-11 = CDN `01171to01172` 날짜). CDN 01171(2024-03-18)이 따로 있었고, 1.2.175 운영(2024-06-27~)에는 릴리즈 공지가 없다. 기록은 CDN 번호를 따르고 note에 날짜 차이를 남겼다(162는 게시판 첫 글이라 5일 늦게 올라온 것으로 보임). 사람이 확인하면 `pair_status`를 `confirmed`로 바꾼다.
+- **미확인**: 테섭 1.2.171~174는 테스트월드 공지 버전과 CDN 번호가 한 칸 어긋난다(예: 「1.2.171 릴리즈」 공지 2024-04-11 = CDN `01171to01172` 날짜). CDN 01171(2024-03-18)이 따로 있었고, 1.2.175 운영(2024-06-27~)에는 릴리즈 공지가 없다. 기록은 CDN 번호를 따르고 note에 날짜 차이를 남겼다(162는 게시판 첫 글이라 5일 늦게 올라온 것으로 보임). 사람이 확인하면 `pair_status`를 `confirmed`로 바꾼다. 사용자도 당시 버전을 모른다(2026-12-26) — 지금 기록을 그대로 둔다.
+
+## Electron 감지 · 기록 · 알림 (2026-12-26)
+
+- main `services/news/client-release-watch.ts`: DB 기록의 마지막 본섭 · 테섭 버전 다음 CDN 파일을 HEAD로 최대 5개 확인 + 본섭 Open API · 테스트월드 목록 → `buildClientReleaseSeeds` → 새 패치와 최근 60일 패치만 `seedClientReleases`(빈 열만 채움: 나중에 생기는 짝 · 운영기간). 새로 넣은 패치만 돌려준다.
+- 기록이 비어 있으면(seed 전) 앞으로 볼 기준이 없어 오류로 알린다. DB 접근 실패도 오류.
+- renderer `useClientReleaseNotice`: 앱을 켤 때와 켜져 있는 동안 `nextCheckDelay`(목요일 30분, 그 밖 3시간)마다 확인, 새 패치마다 알림 종 「테섭 1.2.210 패치가 나왔습니다」(날짜 · 짝, 「소식 보기」). 실패는 세션에 한 번만 경고.
+- IPC `news:check-releases`, preload `checkClientReleases`.

@@ -4,9 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 import { disconnectDb } from '@maple/db';
-import { seedClientReleases } from '@maple/db/admin';
-
-import { buildClientReleaseSeeds, type CdnEntry, type NoticeEntry } from './client-releases';
+import { buildClientReleaseSeeds, type CdnEntry, type NoticeEntry, seedClientReleases } from '@maple/db/admin';
 
 /** REQ005 패치 기록 seed: `collect:client-releases`가 남긴 출처 파일로 만든다. 있는 값은 덮어쓰지 않는다. */
 async function main(): Promise<void> {

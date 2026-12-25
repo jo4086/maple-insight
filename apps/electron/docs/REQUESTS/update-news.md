@@ -75,7 +75,7 @@
   - 행을 하나도 못 읽으면 빈 목록 대신 「페이지 구조가 바뀌어 읽지 못했습니다」 오류.
 - 주기 확인(`features/news/check-schedule.ts`): 한국 시간 목요일 30분, 그 밖 3시간. 켜진 탭의 목록을 조용히 다시 받고, 실패하면 보던 목록을 둔다.
 - IPC `news:list-testworld` · `news:get-testworld-detail`, preload `listTestworldNotices` · `getTestworldNoticeDetail`.
-- 아직 안 한 것: 새 버전 알림(종)과 패치 기록 저장 — DB 설계 [REQ005 클라이언트 패치 기록](../../../../packages/database/db/docs/REQUESTS/REQ005/client-releases.md) 승인 뒤. 테섭 공지 이미지가 `file.nexon.com` · `storage.nexon.com` 밖에 있으면 CSP에 막힌다(확인한 공지에는 이미지가 없었다).
+- 새 패치 알림(종)과 패치 기록 저장: [REQ005 클라이언트 패치 기록](../../../../packages/database/db/docs/REQUESTS/REQ005/client-releases.md#electron-감지--기록--알림-2026-12-26)(2026-12-26 완료). 테섭 공지 이미지가 `file.nexon.com` · `storage.nexon.com` 밖에 있으면 CSP에 막힌다(확인한 공지에는 이미지가 없었다).
 
 검증:
 
