@@ -41,7 +41,9 @@
     "infer:skill-bonds": "tsx src/infer-skill-bonds.ts --version 1.2.419 --no-report --allow-problems && tsx src/infer-skill-bonds.ts --version 1.2.421 --no-report --allow-problems && tsx src/infer-skill-bonds.ts --version 1.2.422",
     "test:skill-signals": "tsx --test src/skill-signals.test.ts src/mastery-doc.test.ts",
     "prisma:generate": "prisma generate",
-    "lint": "eslint src --ext .ts"
+    "lint": "eslint src --ext .ts",
+    "analyze:notice-skills": "tsx src/analyze-notice-skills.ts",
+    "test:notice-skills": "tsx --test src/notice-skills.test.ts"
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.cjs",
