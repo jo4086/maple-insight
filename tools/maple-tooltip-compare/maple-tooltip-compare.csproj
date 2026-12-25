@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <!-- 위컴알 설치 폴더(빌드 때 참조만 하고 복사하지 않는다: 실행 때 설치 폴더의 DLL을 읽어 설치된 위컴알 버전을 그대로 따른다). -->
+    <WcrInstallDir Condition="'$(WcrInstallDir)' == ''">$(MAPLE_WCR2_DIR)</WcrInstallDir>
+    <WcrInstallDir Condition="'$(WcrInstallDir)' == ''">D:\DownloadFiles\WzComparerR2</WcrInstallDir>
+    <WcrBinDir Condition="Exists('$(WcrInstallDir)\net8.0-windows\WzComparerR2.dll')">$(WcrInstallDir)\net8.0-windows</WcrBinDir>
+    <WcrBinDir Condition="'$(WcrBinDir)' == ''">$(WcrInstallDir)</WcrBinDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="WzComparerR2"><HintPath>$(WcrBinDir)\WzComparerR2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="WzComparerR2.Common"><HintPath>$(WcrBinDir)\Lib\WzComparerR2.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="WzComparerR2.WzLib"><HintPath>$(WcrBinDir)\Lib\WzComparerR2.WzLib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="WzComparerR2.PluginBase"><HintPath>$(WcrBinDir)\Lib\WzComparerR2.PluginBase.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <Target Name="CheckWcrInstall" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(WcrBinDir)\WzComparerR2.dll')" Text="위컴알 설치 폴더에 WzComparerR2.dll이 없습니다: $(WcrBinDir) (MAPLE_WCR2_DIR 또는 -p:WcrInstallDir=로 지정)" />
+  </Target>
+</Project>
