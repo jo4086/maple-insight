@@ -237,16 +237,16 @@ model CharacterGroupMember {
 /// - 보스명과 난이도별 공통 정보와 보상 정보를 저장한다.
 /// - phase 상세는 별도 boss_phases에서 관리한다.
 model BossDifficulty {
-  id               BigInt           @id @default(autoincrement())
-  bossName         String           @map("boss_name")
+  id               BigInt      @id @default(autoincrement())
+  bossName         String      @map("boss_name")
   difficulty       String
-  forceType        String           @map("force_type")
-  rewardMeso       BigInt           @map("reward_meso")
-  entryLevel       Int?             @map("entry_level")
-  partySize        Int?             @map("party_size")
-  timeLimitSeconds Int?             @map("time_limit_seconds")
-  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  forceType        String      @map("force_type")
+  rewardMeso       BigInt      @map("reward_meso")
+  entryLevel       Int?        @map("entry_level")
+  partySize        Int?        @map("party_size")
+  timeLimitSeconds Int?        @map("time_limit_seconds")
+  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
   phases           BossPhase[]
 
   @@unique([bossName, difficulty])
@@ -261,17 +261,17 @@ model BossDifficulty {
 /// - 단일 대상인 경우 hp/defenseRate를 phase row에 직접 저장할 수 있다.
 /// - 다중 대상인 경우 상세 target 정보는 boss_phase_targets에서 관리한다.
 model BossPhase {
-  id               BigInt           @id @default(autoincrement())
-  bossDifficultyId BigInt           @map("boss_difficulty_id")
+  id               BigInt            @id @default(autoincrement())
+  bossDifficultyId BigInt            @map("boss_difficulty_id")
   phase            Int
   level            Int?
-  requiredForce    Int?             @map("required_force")
+  requiredForce    Int?              @map("required_force")
   hp               BigInt?
-  defenseRate      Int?             @map("defense_rate")
-  timeLimitSeconds Int?             @map("time_limit_seconds")
-  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
-  bossDifficulty   BossDifficulty   @relation(fields: [bossDifficultyId], references: [id], onDelete: Cascade)
+  defenseRate      Int?              @map("defense_rate")
+  timeLimitSeconds Int?              @map("time_limit_seconds")
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  bossDifficulty   BossDifficulty    @relation(fields: [bossDifficultyId], references: [id], onDelete: Cascade)
   targets          BossPhaseTarget[]
 
   @@unique([bossDifficultyId, phase])
@@ -330,19 +330,64 @@ model GameDataVersion {
   @@schema("game_data")
 }
 
+/// INFO: 본섭(kms) · 테섭(kmst) 실제 패치 이력이다(REQ005, 2026-12-26).
+/// - 적재 여부와 관계없이 기록한다. game_data_versions와는 버전 문자열로만 느슨하게 잇는다.
+/// - 짝 버전은 양쪽 행에 함께 적는다. 차이는 고정이 아니다(1.2.416까지 214, 1.2.417부터 213).
+model ClientRelease {
+  server        String
+  version       String
+  minor         Int                   @default(0)
+  releasedOn    DateTime?             @map("released_on") @db.Date
+  cdnPath       String?               @map("cdn_path")
+  cdnUploadedAt DateTime?             @map("cdn_uploaded_at") @db.Timestamptz(3)
+  testStartsOn  DateTime?             @map("test_starts_on") @db.Date
+  testEndsOn    DateTime?             @map("test_ends_on") @db.Date
+  pairedServer  String?               @map("paired_server")
+  pairedVersion String?               @map("paired_version")
+  pairStatus    String                @default("inferred") @map("pair_status")
+  source        String
+  note          String?
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  notices       ClientReleaseNotice[]
+
+  @@id([server, version, minor])
+  @@index([server, releasedOn])
+  @@map("client_releases")
+  @@schema("game_data")
+}
+
+/// INFO: 패치에 딸린 공지(본섭 Open API notice_id · 테스트월드 글 번호)다.
+model ClientReleaseNotice {
+  noticeSource String        @map("notice_source")
+  noticeId     Int           @map("notice_id")
+  server       String
+  version      String
+  minor        Int
+  title        String
+  url          String
+  postedOn     DateTime      @map("posted_on") @db.Date
+  release      ClientRelease @relation(fields: [server, version, minor], references: [server, version, minor], onDelete: Cascade)
+
+  @@id([noticeSource, noticeId])
+  @@index([server, version, minor])
+  @@map("client_release_notices")
+  @@schema("game_data")
+}
+
 /// INFO:
 /// 게임 데이터 원본 JSON 파일 단위 메타 정보다.
 /// - 버전과 파일명 단위로 원본 레코드 묶음을 관리한다.
 /// - 정규화 테이블로 가공하기 전 raw 적재 경계다.
 model GameDataRawFile {
-  id          BigInt          @id @default(autoincrement())
+  id          BigInt              @id @default(autoincrement())
   version     String
-  fileName    String          @map("file_name")
-  rowCount    Int             @map("row_count")
-  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  fileName    String              @map("file_name")
+  rowCount    Int                 @map("row_count")
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
   records     GameDataRawRecord[]
-  dataVersion GameDataVersion @relation(fields: [version], references: [version], onDelete: Cascade)
+  dataVersion GameDataVersion     @relation(fields: [version], references: [version], onDelete: Cascade)
 
   @@unique([version, fileName])
   @@index([version])
@@ -373,11 +418,11 @@ model GameDataRawRecord {
 /// 게임 데이터 직업 원본 정규화 테이블이다.
 /// - jobId는 원본 jobID 문자열을 앞자리 0까지 보존한다.
 model GameJob {
-  version String
-  jobId   String @map("job_id")
-  jobName String @map("job_name")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  version     String
+  jobId       String          @map("job_id")
+  jobName     String          @map("job_name")
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
   skills      GameSkill[]
   dataVersion GameDataVersion @relation(fields: [version], references: [version], onDelete: Cascade)
 
@@ -490,54 +535,54 @@ model GameSkillPvpCommon {
 /// - generator/src/generated/equipment/*.json 결과를 적재한다.
 /// - keywords는 검색/필터용 key를 유지하고, 그 외 표시 필드는 한글명을 저장한다.
 model EquipmentItem {
-  id                 BigInt    @id @default(autoincrement())
-  version            String
-  name               String
-  normalizedName     String    @map("normalized_name")
-  baseName           String?   @map("base_name")
-  category             String
-  keywords             String[]
-  part                 String
-  setName            String?   @map("set_name")
-  luckyFlag          Boolean   @default(false) @map("lucky_flag")
-  potentialEnabled   Boolean   @default(true) @map("potential_enabled")
-  starforceEnabled   Boolean   @default(true) @map("starforce_enabled")
-  scrollUpgradeEnabled Boolean @default(true) @map("scroll_upgrade_enabled")
-  addOptionEnabled Boolean @default(true) @map("additional_option_enabled")
-  requiredLevel         Int?       @map("required_level")
-  requiredClass         Json       @map("required_class")
-  requiredClassOverride Json?      @map("required_class_override")
-  weaponTypeId          BigInt?    @map("weapon_type_id")
-  classGroup            String?    @map("class_group")
-  handType           String?   @map("hand_type")
-  weaponConstant     Float?    @map("weapon_constant")
-  weaponSpeed        Int?      @map("weapon_speed") @db.SmallInt
-  str                Int       @default(0)
-  dex                Int       @default(0)
-  int                Int       @default(0)
-  luk                Int       @default(0)
-  maxHp              Int       @default(0) @map("max_hp")
-  maxMp              Int       @default(0) @map("max_mp")
-  maxHpRate          Int       @default(0) @map("max_hp_rate")
-  maxMpRate          Int       @default(0) @map("max_mp_rate")
-  attackPower        Int       @default(0) @map("attack_power")
-  magicPower         Int       @default(0) @map("magic_power")
-  armor              Int       @default(0)
-  bossDamage         Int       @default(0) @map("boss_damage")
-  ignoreMonsterArmor Int       @default(0) @map("ignore_monster_armor")
-  criRate            Int       @default(0) @map("cri_rate")
-  criDamage          Int       @default(0) @map("cri_damage")
-  normalDamage       Int       @default(0) @map("normal_damage")
-  speed              Int       @default(0)
-  jump               Int       @default(0)
-  upgradeScroll      Int       @default(0) @map("upgrade_scroll")
-  exceptionalScroll  Int       @default(0) @map("exceptional_scroll")
-  specialRingLevel   Int       @default(0) @map("special_ring_level")
-  grantedSkills      String[]  @default([]) @map("granted_skills")
-  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
-  dataVersion        GameDataVersion @relation(fields: [version], references: [version], onDelete: Cascade)
-  weaponType         WeaponType?     @relation(fields: [weaponTypeId], references: [id], onDelete: Restrict)
+  id                    BigInt          @id @default(autoincrement())
+  version               String
+  name                  String
+  normalizedName        String          @map("normalized_name")
+  baseName              String?         @map("base_name")
+  category              String
+  keywords              String[]
+  part                  String
+  setName               String?         @map("set_name")
+  luckyFlag             Boolean         @default(false) @map("lucky_flag")
+  potentialEnabled      Boolean         @default(true) @map("potential_enabled")
+  starforceEnabled      Boolean         @default(true) @map("starforce_enabled")
+  scrollUpgradeEnabled  Boolean         @default(true) @map("scroll_upgrade_enabled")
+  addOptionEnabled      Boolean         @default(true) @map("additional_option_enabled")
+  requiredLevel         Int?            @map("required_level")
+  requiredClass         Json            @map("required_class")
+  requiredClassOverride Json?           @map("required_class_override")
+  weaponTypeId          BigInt?         @map("weapon_type_id")
+  classGroup            String?         @map("class_group")
+  handType              String?         @map("hand_type")
+  weaponConstant        Float?          @map("weapon_constant")
+  weaponSpeed           Int?            @map("weapon_speed") @db.SmallInt
+  str                   Int             @default(0)
+  dex                   Int             @default(0)
+  int                   Int             @default(0)
+  luk                   Int             @default(0)
+  maxHp                 Int             @default(0) @map("max_hp")
+  maxMp                 Int             @default(0) @map("max_mp")
+  maxHpRate             Int             @default(0) @map("max_hp_rate")
+  maxMpRate             Int             @default(0) @map("max_mp_rate")
+  attackPower           Int             @default(0) @map("attack_power")
+  magicPower            Int             @default(0) @map("magic_power")
+  armor                 Int             @default(0)
+  bossDamage            Int             @default(0) @map("boss_damage")
+  ignoreMonsterArmor    Int             @default(0) @map("ignore_monster_armor")
+  criRate               Int             @default(0) @map("cri_rate")
+  criDamage             Int             @default(0) @map("cri_damage")
+  normalDamage          Int             @default(0) @map("normal_damage")
+  speed                 Int             @default(0)
+  jump                  Int             @default(0)
+  upgradeScroll         Int             @default(0) @map("upgrade_scroll")
+  exceptionalScroll     Int             @default(0) @map("exceptional_scroll")
+  specialRingLevel      Int             @default(0) @map("special_ring_level")
+  grantedSkills         String[]        @default([]) @map("granted_skills")
+  createdAt             DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  dataVersion           GameDataVersion @relation(fields: [version], references: [version], onDelete: Cascade)
+  weaponType            WeaponType?     @relation(fields: [weaponTypeId], references: [id], onDelete: Restrict)
 
   @@unique([version, name])
   @@unique([version, normalizedName])
@@ -555,22 +600,22 @@ model EquipmentItem {
 /// - availabilityMode에 따라 classGroupKeys와 allowedJobIds 중 하나만 활성화된다.
 /// - 주무기 전용 필드의 필수 여부와 값 범위는 DB CHECK로 제한한다.
 model WeaponType {
-  id                 BigInt    @id @default(autoincrement())
-  part               String
-  normalizedPart     String    @map("normalized_part")
-  category           String
-  classGroupKeys     String[]  @default([]) @map("class_group_keys")
-  allowedJobIds      String[]  @default([]) @map("allowed_job_ids")
-  availabilityMode   String    @map("availability_mode")
-  isDedicated        Boolean   @map("is_dedicated")
-  handType           String?   @map("hand_type")
-  weaponConstant          Decimal? @map("weapon_constant") @db.Decimal(8, 4)
-  weaponConstantOverrides Json?    @map("weapon_constant_overrides")
-  attackSpeed             Int?     @map("attack_speed") @db.SmallInt
-  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
-  equipmentItems     EquipmentItem[]
-  jobClassWeapons    JobClassWeapon[]
+  id                      BigInt           @id @default(autoincrement())
+  part                    String
+  normalizedPart          String           @map("normalized_part")
+  category                String
+  classGroupKeys          String[]         @default([]) @map("class_group_keys")
+  allowedJobIds           String[]         @default([]) @map("allowed_job_ids")
+  availabilityMode        String           @map("availability_mode")
+  isDedicated             Boolean          @map("is_dedicated")
+  handType                String?          @map("hand_type")
+  weaponConstant          Decimal?         @map("weapon_constant") @db.Decimal(8, 4)
+  weaponConstantOverrides Json?            @map("weapon_constant_overrides")
+  attackSpeed             Int?             @map("attack_speed") @db.SmallInt
+  createdAt               DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  equipmentItems          EquipmentItem[]
+  jobClassWeapons         JobClassWeapon[]
 
   @@unique([category, normalizedPart], map: "weapon_types_category_normalized_part_key")
   @@map("weapon_types")
@@ -669,7 +714,7 @@ model JobClass {
   displayName    String                @map("display_name")
   englishName    String?               @map("english_name")
   classGroupKeys String[]              @default([]) @map("class_group_keys")
-  affiliationKey String?              @map("affiliation_key")
+  affiliationKey String?               @map("affiliation_key")
   raceKey        String?               @map("race_key")
   mainStats      String[]              @default([]) @map("main_stats")
   subStats       String[]              @default([]) @map("sub_stats")
@@ -688,9 +733,9 @@ model JobClass {
 }
 
 model JobClassAdvancement {
-  classId BigInt   @map("class_id")
-  jobId   String   @map("job_id")
-  stage   Decimal  @db.Decimal(3, 1)
+  classId  BigInt   @map("class_id")
+  jobId    String   @map("job_id")
+  stage    Decimal  @db.Decimal(3, 1)
   jobClass JobClass @relation(fields: [classId], references: [id], onDelete: Cascade)
 
   @@unique([classId, stage])
@@ -786,14 +831,14 @@ model SkillGroupMember {
 /// INFO:
 /// 링크 스킬 하나(예: 데들리 인스팅트). 보유 직업 본인용(owner)과 넘겨받은 직업용(receiver) skillID를 잇는다.
 model LinkSkill {
-  id        BigInt             @id @default(autoincrement())
-  name      String             @unique
-  jobGroup  String             @map("job_group")
+  id        BigInt            @id @default(autoincrement())
+  name      String            @unique
+  jobGroup  String            @map("job_group")
   job       String
-  sortOrder Int                @map("sort_order")
+  sortOrder Int               @map("sort_order")
   note      String?
-  createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
   members   LinkSkillMember[]
 
   @@map("link_skills")
