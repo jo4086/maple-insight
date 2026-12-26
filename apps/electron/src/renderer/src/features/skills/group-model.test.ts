@@ -42,6 +42,7 @@ it('places groups, cores, links and common skills after the skill list', () => {
     'skill-links',
     'skill-common',
     'skill-editor',
+    'patch-view',
     'patch-tooltips'
   ])
 })

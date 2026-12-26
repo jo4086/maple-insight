@@ -96,3 +96,19 @@ export function createNoticeDetailService(request = fetch) {
     return { status: 'ok', detail }
   }
 }
+
+export type RawNoticeDetail = { title: string; url: string; contents: string; date: string }
+
+/** 공지 본문 원본(HTML 그대로). 패치 보기가 data/notices/<id>.json에 저장해 다시 받지 않는다. */
+export async function fetchRawNoticeDetail(
+  noticeId: number,
+  request: typeof fetch = fetch
+): Promise<RawNoticeDetail | null> {
+  if (!Number.isSafeInteger(noticeId) || noticeId <= 0) return null
+  const result = await getJson<RawNoticeDetail>(request, `${api}/detail?notice_id=${noticeId}`)
+  if (result.status !== 'ok') return null
+  const { title, url, contents, date } = result.data
+  return isText(title) && isText(url) && isText(contents) && isDate(date)
+    ? { title, url, contents, date }
+    : null
+}
