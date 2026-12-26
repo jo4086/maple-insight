@@ -71,6 +71,7 @@ pnpm --filter @apps/electron typecheck
 
 ## 문서
 
+- [기능 추가 기록](./docs/feature-history.md): 병합된 PR별로 추가된 기능을 날짜순 표로 정리
 - [시스템 흐름도](./docs/system-overview/README.md): 구성도, 데이터 파이프라인, 스킬 걸러 내기, 자동 감지, DB 무결성을 한 장으로 정리한 HTML(버전별로 쌓음)
 - [포트폴리오용 프로젝트 분석](./docs/portfolio/README.md): 아키텍처, 데이터 흐름, 앱·패키지, 구현 상태와 사례 구성 가이드
 - [전체 명세](./SPEC.md) · [개발 순서](./ROADMAP.md) · [현재 목표](./GOAL.md)
