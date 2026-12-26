@@ -26,7 +26,10 @@ export function WorkspaceLayout(): React.JSX.Element {
       layout={
         view === 'compare' || view === 'version-preview'
           ? 'workspace'
-          : view === 'class' || view === 'class-editor' || view.startsWith('skill-')
+          : view === 'class' ||
+              view === 'class-editor' ||
+              view.startsWith('skill-') ||
+              view.startsWith('patch-')
             ? 'document'
             : 'default'
       }
