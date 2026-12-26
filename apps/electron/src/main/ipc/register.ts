@@ -10,6 +10,7 @@ import { registerJobDbHandlers } from './job-db'
 import { registerJobEditorDraftHandlers } from './job-editor-drafts'
 import { registerNewsHandlers } from './news'
 import { registerPatchTooltipHandlers } from './patch-tooltips'
+import { registerPatchViewHandlers } from './patch-view'
 import { registerRawDataDiffHandlers } from './raw-data-diff'
 import { registerScreenshotHandlers } from './screenshot'
 import { registerSkillDataHandlers } from './skill-data'
@@ -26,6 +27,7 @@ export function registerIpcHandlers(context: MainIpcContext): () => void {
   const channels = [
     ...registerNewsHandlers(context),
     ...registerPatchTooltipHandlers(context),
+    ...registerPatchViewHandlers(context),
     ...registerJobDataHandlers(context),
     ...registerJobCatalogHandlers(context),
     ...registerJobDbHandlers(context),

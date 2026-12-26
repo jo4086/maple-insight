@@ -70,6 +70,8 @@ type MapleAdminApi = {
   listTestworldNotices: (options?: UpdateOptions) => Promise<UpdateResult>
   getTestworldNoticeDetail: (noticeId: number) => Promise<DetailResult>
   openOfficialPage: (url: string) => Promise<void>
+  listPatches: (refresh?: boolean) => Promise<PatchListResult>
+  getPatchDetail: (version: string) => Promise<PatchDetailResult>
   getTooltipSettings: () => Promise<TooltipSettings>
   pickTooltipClient: () => Promise<TooltipClient | null>
   runTooltipCompare: (request: TooltipRunRequest) => Promise<TooltipResultSummary>
@@ -207,6 +209,7 @@ import type {
   TooltipRunRequest,
   TooltipSettings
 } from '../shared/patch-tooltips'
+import type { PatchDetailResult, PatchListResult } from '../shared/patch-view'
 import type { Wcr2Status, Wcr2UpdateProgress, Wcr2UpdateResult } from '../shared/wcr2'
 import type { ScreenshotCaptureEvent, ScreenshotCaptureResult } from '../shared/screenshot'
 import type {

@@ -54,6 +54,7 @@ import type {
   TooltipRunRequest,
   TooltipSettings
 } from '../shared/patch-tooltips'
+import type { PatchDetailResult, PatchListResult } from '../shared/patch-view'
 import type {
   CompareRawDataRequest,
   ListComparableFilesRequest,
@@ -102,6 +103,10 @@ const api = {
   getTestworldNoticeDetail: (noticeId: number): Promise<DetailResult> =>
     ipcRenderer.invoke('news:get-testworld-detail', noticeId),
   openOfficialPage: (url: string): Promise<void> => ipcRenderer.invoke('news:open-official', url),
+  listPatches: (refresh?: boolean): Promise<PatchListResult> =>
+    ipcRenderer.invoke('patch-view:list', refresh),
+  getPatchDetail: (version: string): Promise<PatchDetailResult> =>
+    ipcRenderer.invoke('patch-view:detail', version),
   getTooltipSettings: (): Promise<TooltipSettings> => ipcRenderer.invoke('patch-tooltips:settings'),
   pickTooltipClient: (): Promise<TooltipClient | null> =>
     ipcRenderer.invoke('patch-tooltips:pick-client'),
