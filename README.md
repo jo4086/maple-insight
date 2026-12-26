@@ -15,12 +15,13 @@
 
 ## 현재까지 구현한 내용
 
-| 영역           | 구현 및 검증 상태                                                                                                                                                                                |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Data Studio    | 파일 가져오기, 변환, 검증 작업본, 버전별 원본 비교는 Phase 00~03 검증을 마쳤습니다. [단계 상태](./apps/electron/docs/GOAL/README.md)와 [검증 기록](./apps/electron/docs/REVIEW.md)을 참고하세요. |
-| 직업·스킬 관리 | 직업 편집 작업본과 스킬 목록·레벨 상세·하이퍼 필터를 부분 구현했습니다. 로컬 스킬 이미지 추출과 화면 연결도 WSL 개발 환경에서 부분 검증했습니다. Phase 04 전체는 진행 중입니다.                  |
-| 웹·API·수집    | React 화면, Express API, Nexon API 응답 매핑, 랭킹에서 시작하는 수집기 구조가 있습니다. 실제 캐릭터 데이터 표시와 전체 수집 파이프라인은 아직 검증되지 않았습니다.                               |
-| 공통 패키지    | API 타입·공유 계약·게임 데이터·DB 접근·스탯 및 심볼 계산 로직을 분리했습니다.                                                                                                                    |
+| 영역                | 구현 및 검증 상태                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Data Studio         | 파일 가져오기, 변환, 검증 작업본, 버전별 원본 비교는 Phase 00~03 검증을 마쳤습니다. [단계 상태](./apps/electron/docs/GOAL/README.md)와 [검증 기록](./apps/electron/docs/REVIEW.md)을 참고하세요.                                                                                                                                                                                                                           |
+| 직업·스킬 관리      | 직업 정보는 DB에서 읽고 미리보기·확인을 거쳐 반영합니다. 스킬은 목록·레벨 상세, 같은 이름 스킬 묶음과 숨김(1.2.422 원본 11,416개 중 1,354개 제외), 5차·6차 코어 점검, 링크 스킬, 강화 코어 결합, 스킬 이미지 추출을 구현했습니다. 대부분 자동 테스트와 WSL 개발 실행으로 검증했고, Windows 실행 확인은 남아 있습니다. 규칙과 용어는 [SKILLS.md](./apps/electron/docs/SKILLS.md)에 모읍니다. Phase 04 전체는 진행 중입니다. |
+| 패치 감지·외부 도구 | 넥슨 CDN·Open API·테스트월드 공지로 본서버·테스트서버 패치를 감지해 DB에 기록하고(128건) 앱 알림으로 안내합니다. 외부 도구 WzComparerR2의 새 버전을 감지해 시험 빌드·결과 비교 후 교체하고(개발 실행에서만), 두 클라이언트의 스킬 변경 툴팁을 이미지로 만듭니다.                                                                                                                                                           |
+| 웹·API·수집         | React 화면, Express API, Nexon API 응답 매핑, 랭킹에서 시작하는 수집기 구조가 있습니다. 닉네임 검색부터 장비·능력치 표시까지 로컬에서 실제 캐릭터로 동작을 확인했고, 캐릭터 화면 레이아웃은 개발 브랜치에서 개선 중입니다. 전체 수집 파이프라인은 아직 검증되지 않았습니다.                                                                                                                                                |
+| 공통 패키지         | API 타입·공유 계약·게임 데이터·DB 접근·스탯 및 심볼 계산 로직을 분리했습니다. DB는 PostgreSQL 스키마 5개, 테이블 47개이며 마이그레이션은 승인 후 적용하고 seed는 여러 번 실행해도 결과가 같게 만듭니다.                                                                                                                                                                                                                    |
 
 DB dry-run·승인 후 publish, publish된 버전 기반 생성, 완성된 캐릭터 이력과 보스 시뮬레이션은 후속 목표입니다. 현재 범위와 의존성은 [SPEC](./SPEC.md), [ROADMAP](./ROADMAP.md), [GOAL](./GOAL.md)에서 관리합니다.
 
@@ -47,9 +48,10 @@ packages/
   generator/  데이터 생성 로직
 tools/
   maple-skill-extractor/  WZ 스킬 이미지 추출 CLI
+  maple-tooltip-compare/  두 클라이언트의 스킬 변경 툴팁 PNG 생성 CLI
 ```
 
-주요 기술은 TypeScript, React, Electron, Node.js, Express, Prisma, Vitest, pnpm workspace와 Turborepo입니다. 이미지 추출 도구는 C#과 .NET 8을 사용합니다.
+주요 기술은 TypeScript, React, Electron, Node.js, Express, Prisma, Vitest, pnpm workspace와 Turborepo입니다. 이미지 추출·툴팁 비교 도구는 C#과 .NET 8로 WzComparerR2 라이브러리를 사용합니다.
 
 ## 시작하기
 
@@ -65,10 +67,11 @@ pnpm --filter @apps/electron test
 pnpm --filter @apps/electron typecheck
 ```
 
-일부 데이터 조회·가져오기 흐름에는 별도 DB와 원본 데이터가 필요합니다. 상세 설정과 제약은 [Electron README](./apps/electron/README.md)와 [스킬 이미지 추출기 README](./tools/maple-skill-extractor/README.md)를 참고하세요.
+일부 데이터 조회·가져오기 흐름에는 별도 DB와 원본 데이터가 필요합니다. 상세 설정과 제약은 [Electron README](./apps/electron/README.md), [스킬 이미지 추출기 README](./tools/maple-skill-extractor/README.md), [툴팁 비교 도구 README](./tools/maple-tooltip-compare/README.md)를 참고하세요. Windows 배포본은 `pnpm --filter @apps/electron build:win`으로 만들며 두 도구를 함께 넣습니다(설치 파일 확인은 남아 있음).
 
 ## 문서
 
+- [시스템 흐름도](./docs/system-overview/README.md): 구성도, 데이터 파이프라인, 스킬 걸러 내기, 자동 감지, DB 무결성을 한 장으로 정리한 HTML(버전별로 쌓음)
 - [포트폴리오용 프로젝트 분석](./docs/portfolio/README.md): 아키텍처, 데이터 흐름, 앱·패키지, 구현 상태와 사례 구성 가이드
 - [전체 명세](./SPEC.md) · [개발 순서](./ROADMAP.md) · [현재 목표](./GOAL.md)
 - [Electron 요구사항](./apps/electron/docs/REQUIREMENTS/README.md) · [단계별 목표](./apps/electron/docs/GOAL/README.md) · [검증 기록](./apps/electron/docs/REVIEW.md)
