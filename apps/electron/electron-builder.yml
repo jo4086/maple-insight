@@ -9,6 +9,13 @@ files:
   - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!dist-tools/**'
+# .NET 도구(pnpm build:tools가 dist-tools/에 만든다). main은 resources/<이름>/에서 찾는다.
+extraResources:
+  - from: dist-tools/skill-extractor
+    to: skill-extractor
+  - from: dist-tools/tooltip-compare
+    to: tooltip-compare
 asarUnpack:
   - resources/**
 win:

@@ -14,6 +14,7 @@ export type View =
   | 'skill-links'
   | 'skill-common'
   | 'skill-editor'
+  | 'patch-tooltips'
   | 'operations'
   | 'news'
 
@@ -53,7 +54,8 @@ export const navigation: NavigationItem[] = [
       { id: 'skill-cores', label: '코어 점검' },
       { id: 'skill-links', label: '링크 스킬' },
       { id: 'skill-common', label: '공용 스킬' },
-      { id: 'skill-editor', label: '스킬 에디터' }
+      { id: 'skill-editor', label: '스킬 에디터' },
+      { id: 'patch-tooltips', label: '패치 툴팁' }
     ]
   },
   { id: 'operations', label: 'DB · 타입 작업', icon: '07' },

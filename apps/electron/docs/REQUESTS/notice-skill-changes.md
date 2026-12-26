@@ -56,17 +56,28 @@
 - 목표 화면(위 스크린샷). 직업 목록 · 스킬별 변경 전후 툴팁 · 공지 변경 줄 · 수치 강조. 카드 대신 목록 · 구분선(UI 선호)을 따를지 화면 시안에서 정한다.
 - 공지가 없는 버전은 지금 비교 화면을 그대로 쓴다.
 
-### 스킬 툴팁 이미지 (WzComparerR2 렌더, 시험 성공 · 앱 연결 미착수)
+### 스킬 툴팁 이미지 (WzComparerR2 렌더, 1 · 2 구현 · 검증 2026-12-26, 3 미착수)
 
 사용자(2026-12-25 · 26): WzComparerR2(위컴알)의 스킬 미리보기처럼 툴팁 이미지를 만들고, 일렉트론에서 보여 주면 좋겠다.
 
 - 시험(2026-12-26, 저장소 밖 `D:\temp\wcr-tooltip-spike`): 설치된 WzComparerR2의 `EasyComparer`(비교 출력 · 스킬 툴팁 저장)를 직접 호출해 테섭 1.2.192(백업) ↔ 1.2.193 비교 → `스킬_<skillID>[직업]_<변경|추가|삭제>.png` 변경 733 · 추가 72 · 삭제 43, 1분 25초. 「변경」은 왼쪽 이전 · 오른쪽 이후.
-  - 필요: `WzComparerR2.dll` · `PluginBase` · `CharaSimResource` 참조, `Setting.config`를 실행 파일 옆에 복사(없으면 `CharaSimConfig.Default` null), `SelectedNodes`(Skill · String) · `ColorTable` 지정.
-- 앱 연결 계획:
-  1. 익스트랙터 명령 `compare-skill-tooltips --old --new --output`(wcr2-update 복사 목록에 위 DLL · 설정 추가)
-  2. Electron: 이전 · 이번 클라이언트 폴더와 저장 위치 고르기, 출력 폴더 이름 제안(`<서버-버전>_vs_<서버-버전>`, 짝은 [REQ005 패치 기록](../../../../packages/database/db/docs/REQUESTS/REQ005/client-releases.md)에서), 진행 표시
-  3. 3단계 패치 보기에서 공지 언급 스킬을 먼저 보여 주고 툴팁 이미지를 붙인다
+- 단계:
+  1. **비교 도구(구현)**: 추출기에 명령을 더하는 대신 별도 도구 [`tools/maple-tooltip-compare`](../../../../tools/maple-tooltip-compare/README.md)로 만들었다. 추출기는 WzLib · Common만 `lib/<태그>`에 복사해 쓰는데, 툴팁은 위컴알 본체(`WzComparerR2.dll` · `PluginBase` · `CharaSimResource`)와 `Setting.config`가 필요하다. 이 도구는 위컴알 DLL을 **복사하지 않고 실행 때 설치 폴더에서 읽어** 앱의 위컴알 업데이트를 그대로 따른다(wcr2-update 복사 목록은 바꾸지 않음).
+  2. **Electron 「스킬 데이터 > 패치 툴팁」(구현)**: 이전 · 이번 클라이언트 폴더 고르기(버전은 각 폴더 `Patcher.log`), 결과 이름 제안 `<KMS|KMST-버전>_vs_<…>`(고칠 수 있음), 진행 표시(n/m), 결과 목록(최근 먼저)과 변경 · 추가 · 삭제 탭 · 스킬 ID · 직업 찾기 · 툴팁 보기.
+     - 저장 위치: `MAPLE_TOOLTIP_OUTPUT_DIR` → `D:\Game\wzCompare`(환경설정 화면이 생기면 옮긴다). 같은 이름 결과가 있으면 덮어쓰지 않고 멈춘다. 추출기 · 위컴알 업데이트와 같은 잠금을 쓴다.
+     - 두 폴더가 같은 버전으로 읽히면 경고한다. 실제로 MapleT(1.2.193)의 `Patcher.log`가 2025-08-16 뒤로 갱신되지 않아 백업과 같은 1.2.192로 읽혔다.
+     - REQ005 짝(본섭 ↔ 테섭)으로 이름을 제안하는 것은 하지 않았다. 비교는 대개 같은 서버의 앞뒤 버전이고, 버전은 폴더에서 읽기 때문이다.
+     - 고를 폴더는 클라이언트 폴더(`Patcher.log`와 `Data`가 있는 곳, 예 `D:\Game\MapleT`). `Data`나 `Data\Base`를 골라도 클라이언트 폴더로 올린다(2026-12-26 사용자 질문).
+     - 배포본(2026-12-26): `pnpm build:tools`(`scripts/build-tools.mjs`)가 스킬 추출기와 이 도구를 `dist-tools/`에 publish하고, electron-builder `extraResources`가 `resources/skill-extractor` · `resources/tooltip-compare`에 넣는다. `build:win` · `build:unpack`이 함께 돈다. Linux `--dir` 빌드로 두 폴더가 들어가고 `app.asar`에는 안 들어가는 것을 확인했다. Windows 설치 파일 자체는 아직 만들어 보지 않았다(Windows 배포 작업, 환경설정 화면과 함께).
+     - 추출기 빌드가 WSL 경로에서 멈추던 문제: 프로젝트 폴더의 `output/`(스킬 PNG 약 67,000개)을 MSBuild 기본 glob이 훑었다. `DefaultItemExcludes`에 `output/**` · `references/**`를 넣어 빌드가 4초로 돌아왔다.
+  3. 3단계 패치 보기에서 공지 언급 스킬을 먼저 보여 주고 툴팁 이미지를 붙인다(미착수)
 - 과거 클라이언트는 패치를 되돌릴 수 없어 미리 백업한 것만 비교할 수 있다(`E:\MapleArchive\<KMS|KMST>\<버전>`).
+
+#### 툴팁 검증 (2026-12-26)
+
+- 도구: 1.2.192 ↔ 1.2.193 `changed=733 added=72 removed=43`, 89.6초. 파일 이름 848개가 시험 결과와 같고 무작위 40장이 바이트 단위로 같다. 잘못된 경로는 `ERROR`, 사용법 오류는 종료 코드 2.
+- 자동: `tooltip-files.test.ts`(파일 이름 · 진행 줄 · 결과 이름 규칙) 4, `PatchTooltipsView.test.tsx`(최근 결과 보기 · 탭 전환 · 이름 제안 · 같은 버전 경고) 3. Electron 전체 578 통과, typecheck · eslint · prettier 통과.
+- Playwright(빌드 앱, 폴더 고르기 창은 정해진 폴더로 대신): 같은 버전 경고 표시 → 이름 고쳐 만들기 → 진행 `341/558 변경: …` → 89초 뒤 결과 목록 `변경 733 · 추가 72 · 삭제 43`, 툴팁 860×187 표시, 「아델」 찾기 7줄, 콘솔 오류 0.
 
 ## 검증
 

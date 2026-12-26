@@ -8,6 +8,8 @@
     <!-- 참조할 위컴알 DLL 버전 폴더(lib/<태그>). 기본은 lib/ACTIVE이며, 새 버전 시험 빌드는 -p:WcrLibVersion=<태그>로 바꾼다. -->
     <WcrLibVersion Condition="'$(WcrLibVersion)' == ''">$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/lib/ACTIVE').Trim())</WcrLibVersion>
     <WcrLibDir>$(MSBuildProjectDirectory)/lib/$(WcrLibVersion)</WcrLibDir>
+    <!-- 추출 결과(output/, 스킬 PNG 수만 개)와 참고 자료는 소스가 아니다. 기본 glob이 훑지 않게 해 WSL 경로 빌드가 멈추지 않게 한다. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);output/**;references/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

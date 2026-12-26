@@ -47,6 +47,14 @@ import type {
 import type { TaxonomyOption } from '../shared/job-taxonomy-options'
 import type { DetailResult, ReleaseCheckResult, UpdateOptions, UpdateResult } from '../shared/news'
 import type {
+  TooltipClient,
+  TooltipImage,
+  TooltipResultSummary,
+  TooltipRunProgress,
+  TooltipRunRequest,
+  TooltipSettings
+} from '../shared/patch-tooltips'
+import type {
   CompareRawDataRequest,
   ListComparableFilesRequest,
   RawDataComparison,
@@ -94,6 +102,23 @@ const api = {
   getTestworldNoticeDetail: (noticeId: number): Promise<DetailResult> =>
     ipcRenderer.invoke('news:get-testworld-detail', noticeId),
   openOfficialPage: (url: string): Promise<void> => ipcRenderer.invoke('news:open-official', url),
+  getTooltipSettings: (): Promise<TooltipSettings> => ipcRenderer.invoke('patch-tooltips:settings'),
+  pickTooltipClient: (): Promise<TooltipClient | null> =>
+    ipcRenderer.invoke('patch-tooltips:pick-client'),
+  runTooltipCompare: (request: TooltipRunRequest): Promise<TooltipResultSummary> =>
+    ipcRenderer.invoke('patch-tooltips:run', request),
+  onTooltipCompareProgress: (listener: (progress: TooltipRunProgress) => void): (() => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, progress: TooltipRunProgress): void =>
+      listener(progress)
+    ipcRenderer.on('patch-tooltips:run:progress', handler)
+    return () => ipcRenderer.removeListener('patch-tooltips:run:progress', handler)
+  },
+  listTooltipResults: (): Promise<TooltipResultSummary[]> =>
+    ipcRenderer.invoke('patch-tooltips:list'),
+  listTooltipImages: (name: string): Promise<TooltipImage[]> =>
+    ipcRenderer.invoke('patch-tooltips:images', name),
+  getTooltipImage: (name: string, file: string): Promise<string> =>
+    ipcRenderer.invoke('patch-tooltips:image', name, file),
   openDataFile: () => ipcRenderer.invoke('data-file:open'),
   openDataDirectory: () => ipcRenderer.invoke('data-directory:open'),
   exportClientSkillTables: (): Promise<DataDirectoryInfo> =>

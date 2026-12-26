@@ -18,8 +18,9 @@
     "build": "pnpm run typecheck && electron-vite build",
     "screenshot:playwright": "pnpm run build && node scripts/capture-playwright.mjs",
     "postinstall": "electron-builder install-app-deps",
-    "build:unpack": "pnpm run build && electron-builder --dir",
-    "build:win": "pnpm run build && electron-builder --win",
+    "build:tools": "node scripts/build-tools.mjs",
+    "build:unpack": "pnpm run build && pnpm run build:tools && electron-builder --dir",
+    "build:win": "pnpm run build && pnpm run build:tools && electron-builder --win",
     "build:mac": "electron-vite build && electron-builder --mac",
     "build:linux": "electron-vite build && electron-builder --linux"
   },
