@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { compareSkillBondVersions, listJobClasses } from '@maple/db/admin';
 import { config } from 'dotenv';
 
-import { matchMentions, noticeLines, noticeVersion, parseNoticeMentions, titleJob, type MentionMatch, type SkillRow } from './notice-skills';
+import { matchMentions, noticeLines, noticeVersion, parseNoticeMentions, titleJob, type MentionMatch, type SkillRow } from '@maple/db/admin/notice-skills';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 config({ path: join(repo, 'packages/database/db/.env'), quiet: true });

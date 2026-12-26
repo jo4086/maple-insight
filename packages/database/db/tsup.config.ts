@@ -16,6 +16,8 @@ export default defineConfig({
     'admin/skill-bond.repo': 'src/admin/skill-bond.repo.ts',
     'admin/skill-memo.repo': 'src/admin/skill-memo.repo.ts',
     'admin/client-release.repo': 'src/admin/client-release.repo.ts',
+    'admin/notice-skills': 'src/admin/notice-skills.ts',
+    'admin/skill-patch': 'src/admin/skill-patch.ts',
     'admin/reset.repo': 'src/admin/reset.repo.ts',
     'admin/seed-boss.repo': 'src/admin/seed-boss.repo.ts',
     'admin/seed-equipment.repo': 'src/admin/seed-equipment.repo.ts',
