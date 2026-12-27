@@ -58,14 +58,15 @@ export function createPatchView(deps: PatchViewDeps) {
   let summaries: { at: number; result: Extract<PatchListResult, { status: 'ok' }> } | undefined
   const details = new Map<string, PatchDetail>()
   const noticeDir = () => join(deps.dataRoot(), 'notices')
-  const versionDir = (version: string) => join(deps.dataRoot(), 'production', version, 'json')
+  type Env = PatchSummary['environment']
+  const versionDir = (env: Env, version: string) => join(deps.dataRoot(), env, version, 'json')
 
-  async function versions(): Promise<string[]> {
-    const names = await readdir(join(deps.dataRoot(), 'production')).catch(() => [] as string[])
+  async function versions(env: Env): Promise<string[]> {
+    const names = await readdir(join(deps.dataRoot(), env)).catch(() => [] as string[])
     const ready = await Promise.all(
       names.map(async (v) =>
         /^\d+\.\d+\.\d+$/.test(v) &&
-        (await stat(join(versionDir(v), 'ms_skill.json')).catch(() => null))
+        (await stat(join(versionDir(env, v), 'ms_skill.json')).catch(() => null))
           ? v
           : null
       )
@@ -100,7 +101,7 @@ export function createPatchView(deps: PatchViewDeps) {
   async function list(refresh = false): Promise<PatchListResult> {
     if (!refresh && summaries && Date.now() - summaries.at < 300_000) return summaries.result
     const { notice } = await deps.loadModules()
-    const all = await versions()
+    const all = await versions('production')
     const known = new Map((await cachedNotices()).map((n) => [n.noticeId, n]))
     const latest = await deps.listNotices()
     // 공지 목록 API는 최근 20개만 준다. 데이터가 있는 버전의 공지 본문은 받아서 저장해 둔다.
@@ -126,17 +127,27 @@ export function createPatchView(deps: PatchViewDeps) {
       const own = [...known.values()]
         .filter((n) => notice.noticeVersion(n.title)?.version === all[i])
         .sort((a, b) => a.noticeId - b.noticeId)
-      if (own.length) patches.push({ version: all[i], previous: all[i - 1], notices: own })
+      if (own.length)
+        patches.push({
+          environment: 'production',
+          version: all[i],
+          previous: all[i - 1],
+          notices: own
+        })
     }
     patches.sort((a, b) => compareVersions(b.version, a.version))
+    // 테섭: 공지는 맞추지 않고, 데이터가 있는 이웃 버전끼리 비교한다.
+    const tests = await versions('test')
+    for (let i = tests.length - 1; i > 0; i--)
+      patches.push({ environment: 'test', version: tests[i], previous: tests[i - 1], notices: [] })
     const result = { status: 'ok' as const, patches, offline: latest.status !== 'ok' }
     summaries = { at: Date.now(), result }
     return result
   }
 
-  async function readTables(version: string) {
+  async function readTables(env: Env, version: string) {
     const read = async (file: string) =>
-      JSON.parse(await readFile(join(versionDir(version), file), 'utf8'))
+      JSON.parse(await readFile(join(versionDir(env, version), file), 'utf8'))
     const [skills, levels, commons] = await Promise.all([
       read('ms_skill.json'),
       read('ms_skillLevel.json'),
@@ -149,8 +160,8 @@ export function createPatchView(deps: PatchViewDeps) {
     const { notice, patch } = await deps.loadModules()
     const [jobs, previous, current] = await Promise.all([
       deps.loadJobs(),
-      readTables(summary.previous),
-      readTables(summary.version)
+      readTables(summary.environment, summary.previous),
+      readTables(summary.environment, summary.version)
     ])
     const jobNames = jobs.map((j) => j.displayName)
     const jobIds = Object.fromEntries(
@@ -230,6 +241,14 @@ export function createPatchView(deps: PatchViewDeps) {
         grouped.set(job, [...(grouped.get(job) ?? []), s])
       }
     }
+    // 테섭은 공지가 없으니 데이터 변경을 직업별로 묶는다.
+    const test = summary.environment === 'test'
+    if (test)
+      for (const c of result.unannounced) {
+        const s = toSkill(c.skillId, 'unannounced', c, [])
+        const job = jobOf(s, null)
+        grouped.set(job, [...(grouped.get(job) ?? []), s])
+      }
     // 직업 순서는 DB 직업 목록 순서, 그 밖(공용 · 기타)은 뒤에
     const order = (job: string) => {
       const i = jobNames.indexOf(job)
@@ -242,13 +261,14 @@ export function createPatchView(deps: PatchViewDeps) {
         skills: skills.sort(
           (a, b) =>
             Number(a.status !== 'confirmed') - Number(b.status !== 'confirmed') ||
+            Number(a.invisible) - Number(b.invisible) ||
             Number(a.skillId) - Number(b.skillId)
         )
       }))
     return {
       ...summary,
       jobs: jobsList,
-      unannounced: result.unannounced
+      unannounced: (test ? [] : result.unannounced)
         .map((c) => toSkill(c.skillId, 'unannounced', c, []))
         .sort(
           (a, b) =>
@@ -271,7 +291,7 @@ export function createPatchView(deps: PatchViewDeps) {
       const listed = await list()
       if (listed.status !== 'ok') return listed
       const summary = listed.patches.find((p) => p.version === version)
-      if (!summary) return { status: 'error', message: `${version} 공지가 없습니다.` }
+      if (!summary) return { status: 'error', message: `${version} 패치를 찾지 못했습니다.` }
       const built = await build(summary)
       details.set(version, built)
       return { status: 'ok', detail: built }

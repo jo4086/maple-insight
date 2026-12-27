@@ -3,6 +3,8 @@
 export type PatchNotice = { noticeId: number; title: string; date: string; url: string }
 
 export type PatchSummary = {
+  /** production: 공지와 맞춰 본다, test: 테섭은 공지 없이 데이터 변경만 직업별로(2026-12-27) */
+  environment: 'production' | 'test'
   version: string
   previous: string
   notices: PatchNotice[]

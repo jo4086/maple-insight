@@ -30,6 +30,7 @@ const skill = (over: Partial<PatchSkill>): PatchSkill => ({
   ...over
 })
 const detail: PatchDetail = {
+  environment: 'production',
   version: '1.2.419',
   previous: '1.2.417',
   notices: [
@@ -61,17 +62,21 @@ async function render(tooltip = false): Promise<void> {
     listPatches: vi.fn().mockResolvedValue({
       status: 'ok',
       offline: false,
-      patches: [{ version: '1.2.419', previous: '1.2.417', notices: detail.notices }]
+      patches: [
+        {
+          environment: 'production',
+          version: '1.2.419',
+          previous: '1.2.417',
+          notices: detail.notices
+        }
+      ]
     }),
     getPatchDetail: vi.fn().mockResolvedValue({ status: 'ok', detail }),
-    listTooltipResults: vi
-      .fn()
-      .mockResolvedValue(tooltip ? [{ name: 'KMS-1.2.417_vs_KMS-1.2.419' }] : []),
-    listTooltipImages: vi
-      .fn()
-      .mockResolvedValue([
-        { file: '스킬_400031058_변경.png', skillId: '400031058', job: null, kind: 'changed' }
-      ]),
+    listTooltipImages: vi.fn(async (name: string) =>
+      tooltip && name === 'KMS-1.2.417_vs_KMS-1.2.419'
+        ? [{ file: '스킬_400031058_변경.png', skillId: '400031058', job: null, kind: 'changed' }]
+        : []
+    ),
     getTooltipImage: vi.fn().mockResolvedValue('data:image/png;base64,AA==')
   })
   root = createRoot(container)

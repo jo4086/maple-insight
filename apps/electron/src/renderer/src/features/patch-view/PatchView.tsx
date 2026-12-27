@@ -55,13 +55,13 @@ export function PatchView(): React.JSX.Element {
         result.detail.jobs[0]
       setGroup(first ? { kind: 'job', job: first.job } : { kind: 'unannounced' })
       // 같은 패치의 툴팁 결과(패치 툴팁 화면에서 만든 「KMS-이전_vs_KMS-이번」)가 있으면 붙인다.
-      const name = `KMS-${result.detail.previous}_vs_KMS-${result.detail.version}`
+      const server = result.detail.environment === 'test' ? 'KMST' : 'KMS'
+      const name = `${server}-${result.detail.previous}_vs_${server}-${result.detail.version}`
+      // compare.json이 없는 위컴알 화면 결과도 이미지 폴더 구조가 같아서 목록을 거치지 않고 바로 찾는다.
       void window.api
-        .listTooltipResults()
-        .then(async (results) => {
-          if (!results.some((r) => r.name === name)) return
-          const images = await window.api.listTooltipImages(name)
-          if (alive)
+        .listTooltipImages(name)
+        .then((images) => {
+          if (alive && images.length > 0)
             setTooltips({ result: name, files: new Map(images.map((i) => [i.skillId, i.file])) })
         })
         .catch(() => undefined)
@@ -90,11 +90,21 @@ export function PatchView(): React.JSX.Element {
               value={version}
               onChange={(e) => setVersion(e.target.value)}
             >
-              {list.patches.map((p) => (
-                <option key={p.version} value={p.version}>
-                  {p.previous} → {p.version}
-                </option>
-              ))}
+              {(['production', 'test'] as const).map((env) => {
+                const own = list.patches.filter((p) => p.environment === env)
+                return (
+                  own.length > 0 && (
+                    <optgroup key={env} label={env === 'test' ? '테섭' : '본섭'}>
+                      {own.map((p) => (
+                        <option key={p.version} value={p.version}>
+                          {env === 'test' ? '테섭 ' : ''}
+                          {p.previous} → {p.version}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )
+                )
+              })}
             </select>
           )}
           <button
@@ -112,12 +122,20 @@ export function PatchView(): React.JSX.Element {
       {!list && <p role="status">패치 목록을 읽는 중</p>}
       {list?.status === 'error' && <p role="alert">{list.message}</p>}
       {list?.status === 'ok' && list.patches.length === 0 && (
-        <p>공지와 버전 데이터가 함께 있는 패치가 없습니다.</p>
+        <p>
+          비교할 패치가 없습니다. 본섭은 공지와 버전 데이터가, 테섭은 버전 데이터 두 개가 있어야
+          합니다.
+        </p>
       )}
       {list?.status === 'ok' && list.offline && (
         <p className="text-app-muted">공지 목록을 받지 못해 저장해 둔 공지만 씁니다.</p>
       )}
-      {summary && (
+      {summary?.environment === 'test' && (
+        <p className="mb-3 text-app-muted">
+          테섭은 공지를 맞추지 않고 데이터 변경만 직업별로 봅니다.
+        </p>
+      )}
+      {summary && summary.notices.length > 0 && (
         <ul aria-label="이번 패치 공지" className="mb-3 text-app-muted">
           {summary.notices.map((n) => (
             <li key={n.noticeId}>
@@ -127,7 +145,7 @@ export function PatchView(): React.JSX.Element {
         </ul>
       )}
       {error && <p role="alert">{error}</p>}
-      {version && !detail && !error && <p role="status">공지와 데이터 변경을 맞추는 중</p>}
+      {version && !detail && !error && <p role="status">데이터 변경을 맞추는 중</p>}
       {detail && group && (
         <div className="flex min-h-0 flex-1 gap-6">
           <GroupList detail={detail} group={group} onSelect={setGroup} />
@@ -139,7 +157,14 @@ export function PatchView(): React.JSX.Element {
             ) : group.kind === 'unannounced' ? (
               <Unannounced skills={skills} tooltips={tooltips} />
             ) : (
-              skills.map((s) => <SkillChange key={s.skillId} skill={s} tooltips={tooltips} />)
+              skills.map((s) => (
+                <SkillChange
+                  key={s.skillId}
+                  skill={s}
+                  tooltips={tooltips}
+                  test={detail.environment === 'test'}
+                />
+              ))
             )}
           </section>
         </div>
@@ -173,6 +198,8 @@ function GroupList({
       </button>
     </li>
   )
+  if (detail.environment === 'test')
+    return <TestGroupList detail={detail} group={group} row={row} onSelect={onSelect} />
   const confirmed = (skills: PatchSkill[]) => skills.filter((s) => s.status === 'confirmed').length
   const changedJobs = detail.jobs.filter((j) => confirmed(j.skills) > 0)
   const noticeOnlyJobs = detail.jobs.filter((j) => confirmed(j.skills) === 0)
@@ -232,12 +259,55 @@ function GroupList({
   )
 }
 
+/** 테섭: 공지가 없으니 데이터가 바뀐 직업만 줄 세운다. */
+function TestGroupList({
+  detail,
+  group,
+  row,
+  onSelect
+}: {
+  detail: PatchDetail
+  group: Group
+  onSelect: (group: Group) => void
+  row: (
+    key: string,
+    label: string,
+    count: number,
+    active: boolean,
+    select: () => void
+  ) => React.JSX.Element
+}): React.JSX.Element {
+  return (
+    <nav aria-label="변경 묶음" className="w-60 shrink-0 overflow-y-auto">
+      <h2 className="mb-1 text-app-muted">데이터가 바뀐 직업 {detail.jobs.length}</h2>
+      <ul>
+        {detail.jobs.map((j) =>
+          row(j.job, j.job, j.skills.length, group.kind === 'job' && group.job === j.job, () =>
+            onSelect({ kind: 'job', job: j.job })
+          )
+        )}
+      </ul>
+      {detail.quietJobs.length > 0 && (
+        <details className="mt-4">
+          <summary className="cursor-pointer text-app-muted">
+            변경 없는 직업 {detail.quietJobs.length}
+          </summary>
+          <p className="mt-1 text-app-muted">{detail.quietJobs.join(', ')}</p>
+        </details>
+      )}
+    </nav>
+  )
+}
+
 function SkillChange({
   skill,
-  tooltips
+  tooltips,
+  test = false
 }: {
   skill: PatchSkill
   tooltips?: { result: string; files: Map<string, string> }
+  /** 테섭은 공지가 없어 공지 상태를 쓰지 않는다 */
+  test?: boolean
 }): React.JSX.Element {
   const file = tooltips?.files.get(skill.skillId)
   return (
@@ -248,9 +318,11 @@ function SkillChange({
       <h3 className="flex flex-wrap items-baseline gap-x-3">
         <span className="font-bold">{skill.name}</span>
         <span className="tabular-nums text-app-muted">{skill.skillId}</span>
-        <span className={skill.status === 'confirmed' ? 'text-app-accent' : 'text-app-muted'}>
-          {STATUS_LABEL[skill.status]}
-        </span>
+        {!test && (
+          <span className={skill.status === 'confirmed' ? 'text-app-accent' : 'text-app-muted'}>
+            {STATUS_LABEL[skill.status]}
+          </span>
+        )}
         <span className="text-app-muted">{changeLabel(skill)}</span>
         {skill.invisible && <span className="text-app-muted">숨김 행</span>}
       </h3>
