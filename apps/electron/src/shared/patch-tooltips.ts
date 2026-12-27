@@ -6,6 +6,8 @@ export type TooltipKind = 'changed' | 'added' | 'removed'
 export type TooltipClient = {
   /** 클라이언트 폴더(Windows 경로) */
   folder: string
+  /** 그 안의 Data\\Base\\Base.wz */
+  wzPath: string
   /** 서버 · 버전을 못 읽으면 null(비교는 그래도 할 수 있다) */
   server: 'live' | 'test' | null
   version: string | null

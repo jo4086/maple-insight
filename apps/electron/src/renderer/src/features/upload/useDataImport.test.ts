@@ -12,7 +12,8 @@ it('registers automatically, locks duplicate requests and retries without conver
   const api = {
     onDataDirectoryConversionProgress: () => () => {},
     getInstalledClientVersion: async () => null,
-    openDataDirectory: async () => ({ name: version, path: 'source' }),
+    onClientSkillTableExportProgress: () => () => {},
+    exportClientSkillTables: vi.fn(async () => ({ name: version, path: 'source' })),
     convertDataDirectory: vi.fn(async ({ sessionId }) => ({
       status: 'success',
       summary: { sessionId, targetVersion: version }
@@ -32,7 +33,8 @@ it('registers automatically, locks duplicate requests and retries without conver
   }
   try {
     await act(async () => root.render(createElement(Harness)))
-    await act(async () => state.open())
+    await act(async () => state.exportFromClient({ folder: 'D:\\T', version }))
+    expect(api.exportClientSkillTables).toHaveBeenCalledWith({ folder: 'D:\\T', version })
     await act(async () => {
       await Promise.all([state.convert(), state.convert()])
     })

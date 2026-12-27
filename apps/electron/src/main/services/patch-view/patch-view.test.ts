@@ -17,8 +17,13 @@ const skill = (id: string, name: string, jobID = '112') => ({
 
 async function fixture(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), 'patch-view-'))
-  const write = async (version: string, damage: string, extra: object[] = []) => {
-    const dir = join(root, 'production', version, 'json')
+  const write = async (
+    version: string,
+    damage: string,
+    extra: object[] = [],
+    env = 'production'
+  ) => {
+    const dir = join(root, env, version, 'json')
     await mkdir(dir, { recursive: true })
     await writeFile(
       join(dir, 'ms_skill.json'),
@@ -38,6 +43,8 @@ async function fixture(): Promise<string> {
   }
   await write('1.2.418', '100')
   await write('1.2.419', '150')
+  await write('1.2.192', '100', [], 'test')
+  await write('1.2.193', '120', [], 'test')
   return root
 }
 
@@ -81,7 +88,10 @@ describe('patch view', () => {
     expect(listed).toMatchObject({
       status: 'ok',
       offline: false,
-      patches: [{ version: '1.2.419', previous: '1.2.418' }]
+      patches: [
+        { environment: 'production', version: '1.2.419', previous: '1.2.418' },
+        { environment: 'test', version: '1.2.193', previous: '1.2.192', notices: [] }
+      ]
     })
     expect(
       JSON.parse(await readFile(join(root, 'notices', '812.json'), 'utf8')).contents
@@ -91,7 +101,7 @@ describe('patch view', () => {
     expect(offline).toMatchObject({
       status: 'ok',
       offline: true,
-      patches: [{ version: '1.2.419' }]
+      patches: [{ version: '1.2.419' }, { version: '1.2.193' }]
     })
     expect(fetchDetail).toHaveBeenCalledTimes(1)
   })
@@ -111,6 +121,23 @@ describe('patch view', () => {
     expect(unannounced.map((s) => s.skillId)).toEqual(['1121009'])
     expect(quietJobs).toEqual(['팔라딘'])
     expect((await service.detail('1.2.400')).status).toBe('error')
+  })
+
+  it('groups test-server data changes by job without notices', async () => {
+    const { service } = view(await fixture())
+    const result = await service.detail('1.2.193')
+    if (result.status !== 'ok') throw new Error(result.message)
+    const { environment, jobs, unannounced, unmatched, quietJobs } = result.detail
+    expect(environment).toBe('test')
+    expect(jobs).toHaveLength(1)
+    expect(jobs[0].job).toBe('히어로')
+    expect(jobs[0].skills.map((s) => [s.skillId, s.status])).toEqual([
+      ['1121008', 'unannounced'],
+      ['1121009', 'unannounced']
+    ])
+    expect(unannounced).toEqual([])
+    expect(unmatched).toEqual([])
+    expect(quietJobs).toEqual(['팔라딘'])
   })
 
   it('orders versions and names shared core jobs', () => {

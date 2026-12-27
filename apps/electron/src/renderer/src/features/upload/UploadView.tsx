@@ -1,5 +1,9 @@
+import { useState } from 'react'
+
 import type { GameDataRegistration } from '../../../../shared/data-import'
+import type { TooltipClient } from '../../../../shared/patch-tooltips'
 import type { InstalledClientVersion } from '../../../../shared/skill-images'
+import { getErrorMessage } from '../../shared/lib/error-message'
 import { formatBytes } from '../../shared/lib/format-bytes'
 import type {
   ClientSkillTableExportProgress,
@@ -18,11 +22,11 @@ export function UploadView({
   conversionResult,
   targetVersion,
   releasedOn,
-  onOpen,
   clientVersion,
   isExportingClient,
   clientExportProgress,
   onExportFromClient,
+  onExportFromPath,
   registration,
   onRetry,
   onConvert,
@@ -35,17 +39,35 @@ export function UploadView({
   conversionResult: DataDirectoryConversionResult | null
   targetVersion: string
   releasedOn: string
-  onOpen: () => void
   clientVersion: InstalledClientVersion | null
   isExportingClient: boolean
   clientExportProgress: ClientSkillTableExportProgress | null
   onExportFromClient: () => void
+  /** 폴더 선택으로 고른 클라이언트(백업 · 테섭)에서 추출 */
+  onExportFromPath: (folder: string, version: string) => void
   registration: GameDataRegistration | 'pending' | null
   onRetry: () => void
   onConvert: () => void
   onCancelConversion: () => void
   onReleasedOnChange: (value: string) => void
 }): React.JSX.Element {
+  const [picked, setPicked] = useState<TooltipClient>()
+  const [pickError, setPickError] = useState('')
+  const [picking, setPicking] = useState(false)
+
+  async function pickClient(): Promise<void> {
+    setPickError('')
+    setPicking(true)
+    try {
+      const found = await window.api.pickExportClient()
+      if (found) setPicked(found)
+    } catch (caught) {
+      setPickError(getErrorMessage(caught))
+    } finally {
+      setPicking(false)
+    }
+  }
+
   const { hint } = uploadDate(directory?.clientPatch)
   return (
     <>
@@ -71,20 +93,21 @@ export function UploadView({
           </>
         ) : (
           <>
-            <h2 className="mb-1 text-[17px] font-bold">버전 데이터 폴더 선택</h2>
+            <h2 className="mb-1 text-[17px] font-bold">클라이언트 폴더 선택</h2>
             <p className="section-description">
-              선택한 폴더와 하위 폴더에서 CSV 파일을 찾아 하나의 세션으로 가져옵니다. 설치된
-              클라이언트에서 직업·스킬 CSV 6개를 바로 추출할 수도 있습니다.
+              클라이언트 폴더(예: D:\Game\MapleT, E:\MapleArchive\KMST\1.2.192)를 고르면
+              Data\Base\Base.wz를 찾아 직업·스킬 CSV 6개를 추출합니다. Data나 Data\Base를 골라도
+              됩니다.
             </p>
           </>
         )}
         <div className="mt-5 flex gap-2.5">
           <button
             className="action-primary"
-            disabled={isConverting || isExportingClient}
-            onClick={onOpen}
+            disabled={isConverting || isExportingClient || picking}
+            onClick={() => void pickClient()}
           >
-            {directory ? '다른 폴더 선택' : '폴더 선택'}
+            {picking ? '확인 중…' : directory ? '다른 폴더 선택' : '폴더 선택'}
           </button>
           <button
             className="action-secondary"
@@ -99,6 +122,22 @@ export function UploadView({
           isExporting={isExportingClient}
           progress={clientExportProgress}
         />
+        {pickError && (
+          <p role="alert" className="mt-3 text-small text-app-danger">
+            {pickError}
+          </p>
+        )}
+        {picked && (
+          <PickedClientExport
+            key={picked.folder}
+            client={picked}
+            disabled={isConverting || isExportingClient}
+            onExport={(version) => {
+              onExportFromPath(picked.folder, version)
+              setPicked(undefined)
+            }}
+          />
+        )}
       </section>
 
       {directory && (
@@ -362,5 +401,60 @@ function ClientExportStatus({
         ? `설치된 클라이언트 ${clientVersion.server === 'test' ? '테스트 서버 ' : ''}${clientVersion.version}에서 추출합니다.`
         : `클라이언트에서 추출할 수 없습니다: ${clientVersion.reason}`}
     </p>
+  )
+}
+
+/**
+ * 폴더 선택으로 고른 클라이언트(2026-12-27). 버전은 그 폴더 Patcher.log에서 읽어 채우되,
+ * 로그가 갱신되지 않은 클라이언트(MapleT 등)가 있어 고칠 수 있게 한다.
+ */
+function PickedClientExport({
+  client,
+  disabled,
+  onExport
+}: {
+  client: TooltipClient
+  disabled: boolean
+  onExport: (version: string) => void
+}): React.JSX.Element {
+  const [version, setVersion] = useState(client.version ?? '')
+  const validVersion = /^\d+\.\d+\.\d+$/.test(version)
+  return (
+    <div className="mt-5 grid w-full max-w-[650px] gap-2 border-t border-app-border pt-4 text-left">
+      <p className="text-small">
+        <b>{client.label}</b>
+        <span className="ml-2 break-all text-app-muted">{client.wzPath}</span>
+      </p>
+      {client.reason && (
+        <p className="text-small text-app-muted">
+          Patcher.log로 버전을 읽지 못했습니다: {client.reason}
+        </p>
+      )}
+      <div className="flex items-center gap-2">
+        <label htmlFor="picked-client-version" className="text-small">
+          버전
+        </label>
+        <input
+          id="picked-client-version"
+          className="rounded-app min-h-[38px] w-36 border border-app-border-strong bg-app-input px-3 tabular-nums"
+          value={version}
+          placeholder="1.2.192"
+          disabled={disabled}
+          onChange={(e) => setVersion(e.target.value.trim())}
+        />
+        <button
+          type="button"
+          className="action-primary"
+          disabled={disabled || !validVersion}
+          onClick={() => onExport(version)}
+        >
+          이 클라이언트에서 추출
+        </button>
+      </div>
+      <p className="text-small text-app-muted">
+        버전은 Patcher.log에서 읽은 값입니다. 패치 뒤 로그가 갱신되지 않은 클라이언트도 있으니 실제
+        버전과 다르면 고치세요.
+      </p>
+    </div>
   )
 }

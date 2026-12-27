@@ -121,8 +121,10 @@ export function dotnetCommand(): string {
 }
 
 /** WZ 경로와 추출기 경로를 확인하고 Windows 경로로 바꾼다. */
-export async function resolveExtractorPaths(): Promise<{ wzPath: string; extractorPath: string }> {
-  const wzPath = await resolveWzPath()
+export async function resolveExtractorPaths(
+  wzOverride?: string
+): Promise<{ wzPath: string; extractorPath: string }> {
+  const wzPath = wzOverride ?? (await resolveWzPath())
   const extractorPath = resolveExtractorPath()
   if (!isWindowsPath(wzPath)) await access(wzPath)
   if (!isWindowsPath(extractorPath)) await access(extractorPath)

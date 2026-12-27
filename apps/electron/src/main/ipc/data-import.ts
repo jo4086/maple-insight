@@ -1,7 +1,7 @@
 import { open, rm, stat } from 'node:fs/promises'
 import { basename, dirname, extname } from 'node:path'
 
-import { app, dialog } from 'electron'
+import { app, BrowserWindow, dialog } from 'electron'
 
 import type {
   ClientSkillTableExportProgress,
@@ -13,6 +13,7 @@ import type {
   DataFileConversionRequest,
   DataFileConversionResult
 } from '../../shared/data-import'
+import type { TooltipClient } from '../../shared/patch-tooltips'
 import { exportClientSkillTables } from '../services/import/client-skill-tables'
 import { convertDataFile, DataFileConversionError } from '../services/import/data-conversion'
 import {
@@ -21,6 +22,7 @@ import {
 } from '../services/import/data-directory-conversion'
 import { classifyDataFile, type DataFileClassification } from '../services/import/typesafe'
 import { detectInstalledClientVersion } from '../services/skills/client-version'
+import { describeClient } from '../services/skills/describe-client'
 import { resolveWzPath } from '../services/skills/extractor-runtime'
 import {
   commitDataVersionWorkspace,
@@ -42,6 +44,23 @@ const DATA_FILE_CONVERSION_PROGRESS_CHANNEL = 'data-file:convert:progress'
 const CONVERT_DATA_DIRECTORY_CHANNEL = 'data-directory:convert'
 const DATA_DIRECTORY_CONVERSION_PROGRESS_CHANNEL = 'data-directory:convert:progress'
 const EXPORT_CLIENT_SKILL_TABLES_CHANNEL = 'client-skill-tables:export'
+const PICK_CLIENT_CHANNEL = 'client-skill-tables:pick-client'
+const versionPattern = /^\d+\.\d+\.\d+$/
+
+/** 골라 둔 클라이언트에서 추출하는 요청 { folder, version }. 없으면 설치된 클라이언트에서 추출한다. */
+function parseClientExportRequest(value: unknown): { folder: string; version: string } | undefined {
+  if (value === undefined || value === null) return undefined
+  const request = value as Record<string, unknown>
+  if (
+    typeof value !== 'object' ||
+    typeof request.folder !== 'string' ||
+    !request.folder.trim() ||
+    typeof request.version !== 'string' ||
+    !versionPattern.test(request.version)
+  )
+    throw new Error('클라이언트 경로와 버전(예: 1.2.192)을 확인하세요.')
+  return { folder: request.folder, version: request.version }
+}
 export const CLIENT_SKILL_TABLE_EXPORT_PROGRESS_CHANNEL = 'client-skill-tables:export:progress'
 const DATA_FILE_PREVIEW_BYTES = 16 * 1024
 
@@ -385,50 +404,80 @@ export function registerDataImportHandlers(context: MainIpcContext): string[] {
    * 설치된 클라이언트에서 직업·스킬 CSV 6개를 추출해 버전 이름 폴더에 두고, 그 폴더를 선택한 것으로 등록한다.
    * 이후 변환·버전 등록은 폴더를 직접 고른 경우와 같은 `data-directory:convert` 흐름을 탄다.
    */
-  ipcMain.handle(EXPORT_CLIENT_SKILL_TABLES_CHANNEL, async (event): Promise<DataDirectoryInfo> => {
-    if (clientExportActive) throw new Error('이미 클라이언트 데이터를 추출하고 있습니다.')
-    if (activeConversions.size > 0)
-      throw new Error('변환이 진행 중일 때는 클라이언트에서 추출할 수 없습니다.')
-    clientExportActive = true
-    try {
-      const client = await detectInstalledClientVersion(await resolveWzPath())
-      if (client.status !== 'detected')
-        throw new Error(`설치된 클라이언트 버전을 확인할 수 없습니다: ${client.reason}`)
-      const { resolveGameDataVersion } = await import('@maple/db/game-data-version')
-      const version = resolveGameDataVersion(client.version)
-      const result = await exportClientSkillTables(
-        client.version,
-        (progress: ClientSkillTableExportProgress) => {
-          if (!event.sender.isDestroyed())
-            event.sender.send(CLIENT_SKILL_TABLE_EXPORT_PROGRESS_CHANNEL, progress)
-        }
-      )
-      const directory = await inspectDataDirectory(result.directory)
-      const info = await savedPatchInfo(
-        resolveManagedDataRoot(),
-        version.environment,
-        version.version
-      )
-      const { minor, patchedAt, patchKind } = client
-      extraction =
-        minor !== null && patchedAt
-          ? { directory: result.directory, version: version.version, minor, patchedAt }
-          : undefined
-      selectedDataDirectoryPaths.clear()
-      selectedDataDirectoryPaths.add(result.directory)
-      return {
-        ...directory,
-        clientPatch: { minor, patchedAt, patchKind, savedReleasedOn: info?.releasedOn },
-        detectedVersion: version.version,
-        environment: version.environment
-      }
-    } finally {
-      clientExportActive = false
-    }
+  // 폴더 선택(2026-12-27): CSV 폴더가 아니라 클라이언트 폴더를 골라 Base.wz를 찾는다.
+  ipcMain.handle(PICK_CLIENT_CHANNEL, async (event): Promise<TooltipClient | null> => {
+    const parent = BrowserWindow.fromWebContents(event.sender)
+    const options = { title: '클라이언트 폴더 선택', properties: ['openDirectory' as const] }
+    const result = parent
+      ? await dialog.showOpenDialog(parent, options)
+      : await dialog.showOpenDialog(options)
+    const folder = result.filePaths[0]
+    if (result.canceled || !folder) return null
+    return describeClient(folder)
   })
+
+  ipcMain.handle(
+    EXPORT_CLIENT_SKILL_TABLES_CHANNEL,
+    async (event, request?: unknown): Promise<DataDirectoryInfo> => {
+      const fromPath = parseClientExportRequest(request)
+      if (clientExportActive) throw new Error('이미 클라이언트 데이터를 추출하고 있습니다.')
+      if (activeConversions.size > 0)
+        throw new Error('변환이 진행 중일 때는 클라이언트에서 추출할 수 없습니다.')
+      clientExportActive = true
+      try {
+        // 경로를 주면 그 클라이언트(백업 · 테섭)에서, 아니면 설치된 본섭에서 추출한다.
+        const wzPath = fromPath
+          ? (await describeClient(fromPath.folder)).wzPath
+          : await resolveWzPath()
+        const client = await detectInstalledClientVersion(wzPath)
+        if (!fromPath && client.status !== 'detected')
+          throw new Error(`설치된 클라이언트 버전을 확인할 수 없습니다: ${client.reason}`)
+        const versionText =
+          fromPath?.version ?? (client.status === 'detected' ? client.version : '')
+        const { resolveGameDataVersion } = await import('@maple/db/game-data-version')
+        const version = resolveGameDataVersion(versionText)
+        const result = await exportClientSkillTables(
+          versionText,
+          (progress: ClientSkillTableExportProgress) => {
+            if (!event.sender.isDestroyed())
+              event.sender.send(CLIENT_SKILL_TABLE_EXPORT_PROGRESS_CHANNEL, progress)
+          },
+          fromPath ? wzPath : undefined
+        )
+        const directory = await inspectDataDirectory(result.directory)
+        const info = await savedPatchInfo(
+          resolveManagedDataRoot(),
+          version.environment,
+          version.version
+        )
+        // 입력한 버전이 Patcher.log 버전과 다르면(로그가 갱신되지 않은 클라이언트) 패치 정보를 쓰지 않는다.
+        const patch =
+          client.status === 'detected' && client.version === versionText ? client : undefined
+        const minor = patch?.minor ?? null
+        const patchedAt = patch?.patchedAt ?? null
+        extraction =
+          minor !== null && patchedAt
+            ? { directory: result.directory, version: version.version, minor, patchedAt }
+            : undefined
+        selectedDataDirectoryPaths.clear()
+        selectedDataDirectoryPaths.add(result.directory)
+        return {
+          ...directory,
+          clientPatch: patch
+            ? { minor, patchedAt, patchKind: patch.patchKind, savedReleasedOn: info?.releasedOn }
+            : undefined,
+          detectedVersion: version.version,
+          environment: version.environment
+        }
+      } finally {
+        clientExportActive = false
+      }
+    }
+  )
 
   return [
     'data-directory:register',
+    PICK_CLIENT_CHANNEL,
     EXPORT_CLIENT_SKILL_TABLES_CHANNEL,
     OPEN_DATA_FILE_CHANNEL,
     OPEN_DATA_DIRECTORY_CHANNEL,

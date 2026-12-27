@@ -4,12 +4,11 @@ import { basename, join, win32 } from 'node:path'
 import { is } from '@electron-toolkit/utils'
 
 import type {
-  TooltipClient,
   TooltipImage,
   TooltipResultSummary,
   TooltipRunProgress
 } from '../../../shared/patch-tooltips'
-import { detectInstalledClientVersion } from '../skills/client-version'
+import { baseWzPath } from '../skills/describe-client'
 import {
   dotnetCommand,
   isWindowsPath,
@@ -21,13 +20,9 @@ import {
 } from '../skills/extractor-runtime'
 import { resolveWcr2InstallDir } from '../wcr2/wcr2-update'
 
-import {
-  clientLabel,
-  clientRoot,
-  isValidResultName,
-  parseProgressLine,
-  parseTooltipImage
-} from './tooltip-files'
+import { isValidResultName, parseProgressLine, parseTooltipImage } from './tooltip-files'
+
+export { describeClient } from '../skills/describe-client'
 
 const tooltipDir = '스킬 툴팁'
 function toolProjectDir(): string {
@@ -43,39 +38,6 @@ export function resolveTooltipToolPath(): string {
 /** 결과를 쌓는 폴더. 환경설정 화면이 생기기 전까지는 환경 변수와 개발 기본값을 쓴다. */
 export function resolveTooltipOutputRoot(): string {
   return process.env.MAPLE_TOOLTIP_OUTPUT_DIR || 'D:\\Game\\wzCompare'
-}
-
-function baseWzPath(folder: string): string {
-  return win32.join(folder, 'Data', 'Base', 'Base.wz')
-}
-
-/** 클라이언트 폴더(Data/Base/Base.wz가 있는 곳)의 서버 · 버전 */
-export async function describeClient(folder: string): Promise<TooltipClient> {
-  // Data나 Data\Base를 골라도 클라이언트 폴더로 올린다.
-  const windowsFolder = clientRoot(await pathForWindows(folder))
-  const wz = baseWzPath(windowsFolder)
-  try {
-    await stat(await pathForLocal(wz))
-  } catch {
-    throw new Error(
-      '고른 폴더에서 Data\\Base\\Base.wz를 찾지 못했습니다. 클라이언트 폴더(예: D:\\Game\\MapleT)를 고르세요.'
-    )
-  }
-  const detected = await detectInstalledClientVersion(wz)
-  if (detected.status !== 'detected')
-    return {
-      folder: windowsFolder,
-      server: null,
-      version: null,
-      label: clientLabel(null, null, windowsFolder),
-      reason: detected.reason
-    }
-  return {
-    folder: windowsFolder,
-    server: detected.server,
-    version: detected.version,
-    label: clientLabel(detected.server, detected.version, windowsFolder)
-  }
 }
 
 async function newestSourceTime(): Promise<number> {

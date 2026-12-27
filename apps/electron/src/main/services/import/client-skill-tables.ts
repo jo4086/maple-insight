@@ -56,19 +56,24 @@ export type ClientSkillTableExportResult = {
   levels: number
 }
 
+/** wzPath를 주면 그 클라이언트(백업 · 테섭 등)에서, 없으면 설치된 본섭에서 추출한다. */
 export async function exportClientSkillTables(
   version: string,
-  onProgress?: (progress: ClientSkillTableExportProgress) => void
+  onProgress?: (progress: ClientSkillTableExportProgress) => void,
+  wzPath?: string
 ): Promise<ClientSkillTableExportResult> {
-  return withExtractorLock('클라이언트 데이터 추출', () => runTableExport(version, onProgress))
+  return withExtractorLock('클라이언트 데이터 추출', () =>
+    runTableExport(version, onProgress, wzPath)
+  )
 }
 
 async function runTableExport(
   version: string,
-  onProgress?: (progress: ClientSkillTableExportProgress) => void
+  onProgress?: (progress: ClientSkillTableExportProgress) => void,
+  wzOverride?: string
 ): Promise<ClientSkillTableExportResult> {
   await ensureExtractorBuilt()
-  const { wzPath, extractorPath } = await resolveExtractorPaths()
+  const { wzPath, extractorPath } = await resolveExtractorPaths(wzOverride)
   const root = exportRoot()
   await rm(root, { recursive: true, force: true })
   const directory = join(root, randomUUID(), version)
