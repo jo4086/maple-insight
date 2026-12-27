@@ -1,6 +1,6 @@
 # Electron Phase 목표 및 진행 상태
 
-현재 완료 단계: **[Phase 03 — 버전 비교](./Phase03.md)**. raw JSON 비교, 버전 sidebar·리스트·선택 복원, StrictMode 파일 목록 상태의 후속 변경을 검증했다. 현재 DB에 `failed`·test 행이 없어 해당 native 표시는 미검증이다. **[Phase 04 — 편집](./Phase04.md)은 진행 중 (직업 에디터 작업본 전환 부분 검증)**이다. DB 등록 직업의 metadata 7개 필드 조회·저장·재열기와 stale guard를 새 edit workbench에 연결했고 복구 미리보기·선택 복사도 보존했다. 실제 DB·ready validation fixture를 사용한 native Electron 유효 저장·재열기·복사와 외부 source writer 경합은 미검증이다. [Main process 구조 재정리](../REQUESTS/main-process-architecture.md)는 구현을 마쳤고 부분 native 검증 상태다.
+현재 완료 단계: **[Phase 03 — 버전 비교](./Phase03.md)**. raw JSON 비교, 버전 sidebar·리스트·선택 복원, StrictMode 파일 목록 상태의 후속 변경을 검증했다. test 환경 행은 2026-12-27 native로 확인했고, `failed` 행은 DB에 없어 미검증이다. **[Phase 04 — 편집](./Phase04.md)은 진행 중 (직업 에디터 작업본 전환 부분 검증)**이다. DB 등록 직업의 metadata 7개 필드 조회·저장·재열기와 stale guard를 새 edit workbench에 연결했고 복구 미리보기·선택 복사도 보존했다. 실제 DB·ready validation fixture를 사용한 native Electron 유효 저장·재열기·복사와 외부 source writer 경합은 미검증이다. [Main process 구조 재정리](../REQUESTS/main-process-architecture.md)는 구현을 마쳤고 부분 native 검증 상태다.
 
 | 단계                | 상태                                        | 목표                              | 검증 근거                         |
 | ------------------- | ------------------------------------------- | --------------------------------- | --------------------------------- |

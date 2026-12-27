@@ -1,6 +1,6 @@
 # Phase 03 — 버전별 원본 JSON 비교
 
-**상태: 완료(기존 검증).** raw JSON 비교와 후속 버전 UI·상태 변경은 검증했다. 독립 검토 뒤 UTC 출시일·한쪽 raw JSON 누락 설명을 보완하고 native 최종 재검증을 마쳤다. `failed` 상태와 test 환경은 현재 DB 행이 없어 native 화면에서 확인하지 못했다. 기존 Phase 03 성공 기록은 유지한다. [Phase 04](./Phase04.md)는 대기다.
+**상태: 완료(기존 검증).** raw JSON 비교와 후속 버전 UI·상태 변경은 검증했다. 독립 검토 뒤 UTC 출시일·한쪽 raw JSON 누락 설명을 보완하고 native 최종 재검증을 마쳤다. test 환경 행은 2026-12-27 테섭 1.2.192·1.2.193 등록 뒤 native 화면에서 확인했다. `failed` 상태는 현재 DB 행이 없어 확인하지 못했다. 기존 Phase 03 성공 기록은 유지한다. [Phase 04](./Phase04.md)는 대기다.
 
 관련 문서:
 
@@ -36,7 +36,8 @@ native script는 `ms_job.json`, 작은 skill 파일, 대량 `ms_skillLevel.json`
 
 - [x] sidebar `버전` 아래 `리스트`·`비교` 탐색과 실제 DB의 `ready`/`importing` 행 표시를 native Electron에서 확인했다.
 - [x] 리스트에서 실제 DB의 버전, `releasedOn` 또는 `미등록`, `createdAt`, production 환경과 상태를 확인했다. 관리 JSON 없는 등록 버전의 오류·목록 유지도 확인했다.
-- [ ] `failed` 제외와 test 환경 행 표시는 코드·자동 테스트 범위지만, 현재 DB에 해당 행이 없어 native 화면 검증은 미실행이다.
+- [x] test 환경 행 표시: 2026-12-27 테섭 1.2.192·1.2.193을 클라이언트 폴더 선택으로 추출·등록한 뒤 사용자가 Electron에서 육안 확인했다. 버전 리스트의 환경 「테스트」 · 상태 「준비됨」, 현재 버전 선택, 비교 · 미리보기, 직업 · 스킬 화면이 열렸다. 오래된 테섭 버전이라 일부 스킬 분류가 현재 규칙과 맞지 않는 점은 후순위로 둔다.
+- [ ] `failed` 제외: 코드·자동 테스트 범위지만 현재 DB에 `failed` 행이 없어 native 화면 검증은 미실행이다.
 - [x] 재시작 뒤 유효한 현재 버전 복원과 잘못된 저장값의 fallback을 확인했다.
 - [x] production과 React dev StrictMode에서 파일 목록 loading 종료, 누락 관리 JSON 설명, 버튼 재활성화와 비교·저장·재열기를 확인했다.
 - [x] desktop/mobile에서 대시보드 비교 화살표 세로 중앙과 select를 포함한 앱 제어 화살표 glyph 가시성을 확인했다.
