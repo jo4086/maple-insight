@@ -42,7 +42,11 @@ type DataFileClassification = {
 type MapleAdminApi = {
   openDataFile: () => Promise<DataFileInfo | null>
   openDataDirectory: () => Promise<DataDirectoryInfo | null>
-  exportClientSkillTables: () => Promise<DataDirectoryInfo>
+  exportClientSkillTables: (request?: {
+    folder: string
+    version: string
+  }) => Promise<DataDirectoryInfo>
+  pickExportClient: () => Promise<TooltipClient | null>
   onClientSkillTableExportProgress: (
     listener: (progress: ClientSkillTableExportProgress) => void
   ) => () => void

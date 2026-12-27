@@ -64,12 +64,14 @@ it('고른 두 클라이언트로 결과 이름을 제안한다', async () => {
   pick
     .mockResolvedValueOnce({
       folder: 'E:\\A',
+      wzPath: 'E:\\A\\Data\\Base\\Base.wz',
       server: 'test',
       version: '1.2.192',
       label: 'KMST-1.2.192'
     })
     .mockResolvedValueOnce({
       folder: 'D:\\T',
+      wzPath: 'D:\\T\\Data\\Base\\Base.wz',
       server: 'test',
       version: '1.2.193',
       label: 'KMST-1.2.193'
@@ -88,6 +90,7 @@ it('고른 두 클라이언트로 결과 이름을 제안한다', async () => {
 it('두 클라이언트가 같은 버전으로 읽히면 알린다', async () => {
   const same = {
     folder: 'E:\\A',
+    wzPath: 'E:\\A\\Data\\Base\\Base.wz',
     server: 'test' as const,
     version: '1.2.192',
     label: 'KMST-1.2.192'

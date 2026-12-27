@@ -68,31 +68,21 @@ export function useDataImport(
     setReleasedOn(uploadDate(selected.clientPatch).date)
   }
 
-  /** 설치된 클라이언트에서 CSV 6개를 추출해 그 폴더를 선택한 상태로 만든다. 변환은 사용자가 이어서 누른다. */
-  const exportFromClient = async (): Promise<void> => {
+  /** 설치된 클라이언트(request를 주면 그 경로의 클라이언트)에서 CSV 6개를 추출해 그 폴더를 선택한 상태로 만든다. 변환은 사용자가 이어서 누른다. */
+  const exportFromClient = async (request?: { folder: string; version: string }): Promise<void> => {
     if (isExportingClient || activeConversionIdRef.current) return
     setError('')
     setIsExportingClient(true)
     setClientExportProgress(null)
     const unsubscribe = window.api.onClientSkillTableExportProgress(setClientExportProgress)
     try {
-      selectDirectory(await window.api.exportClientSkillTables())
+      selectDirectory(await window.api.exportClientSkillTables(request))
     } catch (caught) {
       setError(getErrorMessage(caught))
     } finally {
       unsubscribe()
       setIsExportingClient(false)
       setClientExportProgress(null)
-    }
-  }
-
-  const open = async (): Promise<void> => {
-    try {
-      setError('')
-      const selected = await window.api.openDataDirectory()
-      if (selected) selectDirectory(selected)
-    } catch (caught) {
-      setError(getErrorMessage(caught))
     }
   }
 
@@ -185,7 +175,6 @@ export function useDataImport(
     isExportingClient,
     clientExportProgress,
     exportFromClient,
-    open,
     registration,
     retry,
     convert,

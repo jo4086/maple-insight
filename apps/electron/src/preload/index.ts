@@ -126,8 +126,12 @@ const api = {
     ipcRenderer.invoke('patch-tooltips:image', name, file),
   openDataFile: () => ipcRenderer.invoke('data-file:open'),
   openDataDirectory: () => ipcRenderer.invoke('data-directory:open'),
-  exportClientSkillTables: (): Promise<DataDirectoryInfo> =>
-    ipcRenderer.invoke('client-skill-tables:export'),
+  exportClientSkillTables: (request?: {
+    folder: string
+    version: string
+  }): Promise<DataDirectoryInfo> => ipcRenderer.invoke('client-skill-tables:export', request),
+  pickExportClient: (): Promise<TooltipClient | null> =>
+    ipcRenderer.invoke('client-skill-tables:pick-client'),
   onClientSkillTableExportProgress: (
     listener: (progress: ClientSkillTableExportProgress) => void
   ): (() => void) => {
