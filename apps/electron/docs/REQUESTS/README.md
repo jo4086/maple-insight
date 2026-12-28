@@ -35,6 +35,7 @@
 | [새 버전 스킬 반영 흐름](./version-intake.md)                        | 설계 (2026-12-23)                                          | 새 버전은 비교 → 관계 추론 검사 → 스킬 목록 UI 미리보기 → 항목별 승인 뒤 반영. 새 직업 알림, 직접 묶기, 개수 규칙 검사                                             | [흐름](./version-intake.md#흐름)                                                     | [단계](./version-intake.md#단계-구현-순서)                                       | [결정](./version-intake.md#결정-2026-12-23-사용자)              | 미구현                                                                                            |
 | [스킬 스탯 표 (1~4차)](./skill-stat-sheet.md) | 구현 · 검증 (2026-12-28) | 툴팁 문장에서 1~4차 스킬 스탯을 뽑아 직업별 엑셀형 표로 보기. 상시·버프·스택·조건부 분류, 행 클릭 상세, 아이콘 호버 툴팁(위컴알 한 버전 그리기) | [화면](./skill-stat-sheet.md#화면) | — | [검증](./skill-stat-sheet.md#검증) | [검증 기록](./skill-stat-sheet.md#검증-기록-2026-12-28) |
 | [캐릭터 검색 · Open API 문서 탭](./character-search.md) | 구현 · 자동 검증 (2026-12-28), 실제 조회 대기 | 닉네임으로 Open API 캐릭터·유니온 엔드포인트 조회, 응답 JSON 바로 저장(userData), 히스토리 검색·다시 보기, JSON 포맷팅 보기. Open API 문서 iframe 탭 | [캐릭터 검색](./character-search.md#캐릭터-검색) | — | [검증](./character-search.md#검증) | 미구현 |
+| [전투력 역설계 (분석)](./combat-power.md) | 공식 확정 · 히어로 1캐릭터 검증 (2026-12-29) |
 
 ## 작은 개선 요청
 

@@ -27,7 +27,7 @@
   - `basic`, `popularity`, `stat`, `hyper-stat`, `propensity`, `ability`
   - `item-equipment`, `cashitem-equipment`, `symbol-equipment`, `set-effect`
   - `beauty-equipment`, `android-equipment`, `pet-equipment`
-  - `link-skill`, `vmatrix`, `hexamatrix`, `hexamatrix-stat`, `dojang`, `other-stat`, `ring-exchange-skill-equipment`
+  - `link-skill`, `vmatrix`, `hexamatrix`, `hexamatrix-stat`, `dojang`, `other-stat`, `ring-reserve-skill-equipment`
   - `skill`: `character_skill_grade`를 `0`, `1`, `1.5`, `2`, `2.5`, `3`, `4`, `hyperpassive`, `hyperactive`, `5`, `6`로 하나씩 부른다
 - **유니온 엔드포인트(`/maplestory/v1/user/…`):** `union`, `union-raider`, `union-artifact`, `union-champion`
   - 이 엔드포인트도 `?ocid=`로 부른다
@@ -90,6 +90,15 @@
 - **화면:** 조회 → 진행 → 결과 JSON, 히스토리 검색 → 다시 열기, 문서 탭 iframe 주소
 - **실제 조회:** 사용자 승인 뒤 한 캐릭터로 한 번 해 본다. 호출 수는 약 35회다.
 - **상태:** 구현 · 자동 검증 (2026-12-28), 실제 조회 대기
+
+### 보강 (사용자 요청 2026-12-29)
+
+- `character/basic`이 실패하면 나머지 호출을 멈추고 저장하지 않는다. 실패 이유(HTTP 상태 · 넥슨 오류)를 왼쪽에 보인다
+- 링 엔드포인트: 2026-03-19부터 `ring-exchange-skill-equipment` 대신 `ring-reserve-skill-equipment`
+- 히스토리 항목마다 작은 ✕(기록 닫기): 저장 파일을 휴지통으로 보낸다(복원 가능). 보고 있던 기록이면 오른쪽도 비운다
+- 히스토리 항목 오른쪽 아래 새로고침: 같은 닉네임을 다시 조회해 성공하면 이전 기록을 휴지통으로 보내 교체한다. 실패하면 이전 기록을 남긴다. 닉네임 입력으로 조회하면 교체하지 않고 기록이 하나 더 생긴다
+- JSON 보기: 긴 문자열(이미지 링크 등)은 화면 폭에서 줄을 바꾼다
+- JSON 검색: Ctrl+F 검색창, Enter / Shift+Enter로 다음 · 이전 일치, 엔드포인트를 넘어 이동
 
 ### 검증 기록 (2026-12-28)
 
