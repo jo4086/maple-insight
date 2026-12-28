@@ -54,7 +54,9 @@ it('직업을 선택하고 스킬 상세와 캐시된 툴팁을 확인한다', a
     await act(async () => root.render(<SkillStatsView version="1.2.422" />))
     await act(async () => host.querySelector<HTMLButtonElement>('[data-affiliation]')!.click())
     // 차수 구분 줄(2차) 아래 스킬 행
-    expect(host.querySelector('tbody tr')!.textContent).toBe('2차')
+    // 맨 위 상시 합계 줄, 그 아래 차수 구분 줄(2차)
+    expect(host.querySelector('tbody tr[aria-label="상시 합계"]')!.textContent).toContain('10')
+    expect(host.querySelector('tbody tr[aria-label="2차"]')!.textContent).toBe('2차')
     const rows = host.querySelectorAll('tbody tr:not([aria-label])')
     expect(rows.length).toBe(2)
     expect(rows[0].className).toContain('bg-app-accent-bg')

@@ -99,3 +99,80 @@ export function extractStats(
   }
   return pieces
 }
+
+const NUMERAL = /\s*(?:Ⅰ|Ⅱ|Ⅲ|Ⅳ|I{1,3}|IV|l{2,3})$/
+
+/** next가 base의 상위 단계인지(같은 이름 + 로마 숫자: 콤비네이션 트레이닝 → 콤비네이션 트레이닝Ⅱ, 인새니티 I → II). */
+export function isUpgrade(base: string, next: string): boolean {
+  const a = base.trim()
+  const b = next.trim()
+  return a !== b && NUMERAL.test(b) && a.replace(NUMERAL, '') === b.replace(NUMERAL, '')
+}
+
+/**
+ * 덮어쓰기(사용자 규칙 2026-12-29): 상위 단계 스킬(reqSkill = 하위, 이름 = 하위 + 로마 숫자)이 가진 상시 스탯은
+ * 하위 스킬의 같은 스탯을 대체한다. 예: 블래스터 콤비네이션 트레이닝Ⅱ의 최종 데미지가 3차 값을 덮어쓴다.
+ * 하위 스킬에만 있는 스탯은 그대로 둔다. 결과: 하위 skillId → 대체된 스탯
+ */
+export function overwrittenStats(
+  skills: readonly (SkillStatEntry & {
+    skillId: string
+    skillName: string
+    reqSkill: string | null
+  })[]
+): Map<string, Set<StatId>> {
+  const byId = new Map(skills.map((s) => [s.skillId, s]))
+  const out = new Map<string, Set<StatId>>()
+  for (const next of skills) {
+    const base = next.reqSkill ? byId.get(next.reqSkill) : undefined
+    if (!base || !isUpgrade(base.skillName, next.skillName)) continue
+    for (const p of next.pieces)
+      if (
+        p.stat &&
+        p.category === '상시' &&
+        base.pieces.some((q) => q.stat === p.stat && q.category === '상시')
+      ) {
+        const set = out.get(base.skillId) ?? new Set<StatId>()
+        set.add(p.stat)
+        out.set(base.skillId, set)
+      }
+  }
+  return out
+}
+
+/**
+ * 직업의 상시(패시브) 스탯 합계. overwritten(덮어쓰인 하위 스킬 스탯)은 빼고 계산한다. 상시로 분류된 값만 쓴다(버프·스택·조건부·스킬 종속·확인 필요 제외).
+ * - 최종 데미지: 스킬끼리 곱연산 (1+a)(1+b)…−1 (사용자 규칙 2026-12-28). 한 스킬 안의 값은 먼저 더한다
+ * - 방어율 무시: 스킬끼리 곱연산 1−(1−a)(1−b)…
+ * - 숙련도: 상위 스킬이 하위 값을 대체하므로 가장 큰 값
+ * - 그 밖: 합
+ */
+export function passiveTotals(
+  entries: readonly (SkillStatEntry & { skillId?: string })[],
+  overwritten: ReadonlyMap<string, ReadonlySet<StatId>> = new Map()
+): Partial<Record<StatId, number>> {
+  const perSkill = entries.map((entry) => {
+    const sums = new Map<StatId, number>()
+    const gone = entry.skillId ? overwritten.get(entry.skillId) : undefined
+    for (const p of entry.pieces)
+      if (p.stat && p.category === '상시' && typeof p.value === 'number' && !gone?.has(p.stat))
+        sums.set(p.stat, (sums.get(p.stat) ?? 0) + p.value)
+    return sums
+  })
+  const totals: Partial<Record<StatId, number>> = {}
+  const factor: Partial<Record<StatId, number>> = {}
+  for (const sums of perSkill)
+    for (const [stat, value] of sums) {
+      if (stat === 'final-damage') factor[stat] = (factor[stat] ?? 1) * (1 + value / 100)
+      else if (stat === 'ignore-defense') factor[stat] = (factor[stat] ?? 1) * (1 - value / 100)
+      else if (stat === 'mastery') totals[stat] = Math.max(totals[stat] ?? 0, value)
+      else totals[stat] = (totals[stat] ?? 0) + value
+    }
+  if (factor['final-damage'] !== undefined)
+    totals['final-damage'] = (factor['final-damage'] - 1) * 100
+  if (factor['ignore-defense'] !== undefined)
+    totals['ignore-defense'] = (1 - factor['ignore-defense']) * 100
+  for (const stat of Object.keys(totals) as StatId[])
+    totals[stat] = Math.round(totals[stat]! * 100) / 100
+  return totals
+}

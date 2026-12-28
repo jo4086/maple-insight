@@ -3,9 +3,16 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import type { JobGroup, SkillJobList } from '../../../../shared/job-data'
 import type { SkillSummary } from '../../../../shared/skill-data'
 import type { SkillImageData } from '../../../../shared/skill-images'
+import type { StatId } from '../../../../shared/skill-stat-phrases'
 import { statPhrases } from '../../../../shared/skill-stat-phrases'
-import type { SkillStatEntry, SkillType } from '../../../../shared/skill-stats'
+import {
+  overwrittenStats,
+  passiveTotals,
+  type SkillStatEntry,
+  type SkillType
+} from '../../../../shared/skill-stats'
 import { getErrorMessage } from '../../shared/lib/error-message'
+import { selectingText } from '../../shared/lib/text-selection'
 import { panelColumns, usePanelSplit } from '../../shared/ui/panel'
 import { Select } from '../../shared/ui/select'
 
@@ -206,9 +213,14 @@ function Sheet({
     }
   }
   const shown = rows.filter((r) => filter === 'all' || r.attack === (filter === 'attack'))
+  // 열은 필터와 상관없이 직업 전체 기준으로 둔다(합계 줄이 늘 같은 열을 보이게).
   const columns = statPhrases.filter(([id]) =>
-    shown.some((row) => row.pieces.some((p) => p.stat === id))
+    rows.some((row) => row.pieces.some((p) => p.stat === id))
   )
+  // 상시 합계도 필터와 상관없이 1~4차 전체로 계산한다.
+  // 상위 단계(Ⅱ 등)가 덮어쓴 하위 스킬 스탯은 합계에서 빼고 표에 취소선으로 보인다.
+  const overwritten = overwrittenStats(rows)
+  const totals = passiveTotals(rows, overwritten)
   // 패널이 열리면 설명 열을 빼고(설명은 패널에 보인다) 나머지는 고정 폭으로 둔다.
   const showDesc = !selected
   const span = 4 + columns.length + (showDesc ? 1 : 0)
@@ -291,6 +303,26 @@ function Sheet({
               </tr>
             </thead>
             <tbody>
+              <tr aria-label="상시 합계" className="bg-app-surface-2 font-semibold">
+                <td colSpan={3 + (showDesc ? 1 : 0)} className="py-2 text-left">
+                  상시 합계 <span className="font-normal text-app-muted">(1~4차 전체)</span>
+                </td>
+                {columns.map(([id]) => (
+                  <td
+                    key={id}
+                    title={
+                      id === 'final-damage' || id === 'ignore-defense'
+                        ? '스킬끼리 곱연산'
+                        : id === 'mastery'
+                          ? '가장 큰 값(상위 스킬이 대체)'
+                          : '합'
+                    }
+                  >
+                    {totals[id] ?? ''}
+                  </td>
+                ))}
+                <td />
+              </tr>
               {stages.map((stage) => (
                 <Fragment key={stage}>
                   {/* 스킬 목록 하이퍼 탭의 액티브 · 패시브 구분 줄처럼 차수마다 나눈다. */}
@@ -314,6 +346,7 @@ function Sheet({
                         icon={icons[row.skillId]}
                         revision={revision}
                         version={version}
+                        overwritten={overwritten.get(row.skillId)}
                         onToggle={() => select(selected === row ? null : row)}
                       />
                     ))}
@@ -367,9 +400,11 @@ function StatRow({
   icon,
   revision,
   version,
+  overwritten,
   onToggle
 }: {
   row: Row
+  overwritten?: ReadonlySet<StatId>
   columns: (typeof statPhrases)[number][]
   showDesc: boolean
   selected: boolean
@@ -390,7 +425,10 @@ function StatRow({
         typeTone[row.type] +
         (selected ? ' outline-2 -outline-offset-2 outline-app-accent' : '')
       }
-      onClick={onToggle}
+      // 글자를 드래그해 선택한 뒤 놓을 때는 행을 열고 닫지 않는다.
+      onClick={() => {
+        if (!selectingText()) onToggle()
+      }}
     >
       <td className="truncate text-left" title={row.skillName}>
         <button aria-expanded={selected}>{row.skillName}</button>
@@ -414,8 +452,13 @@ function StatRow({
             .map((p, i) => (
               <div
                 key={i}
-                title={p.text}
-                className={p.category === '상시' ? 'font-semibold' : 'opacity-60'}
+                title={
+                  overwritten?.has(id) ? p.text + '\n(상위 단계 스킬이 덮어씀 · 합계 제외)' : p.text
+                }
+                className={
+                  (p.category === '상시' ? 'font-semibold' : 'opacity-60') +
+                  (overwritten?.has(id) ? ' line-through opacity-50' : '')
+                }
               >
                 <span className="block truncate">{p.value ?? p.formula}</span>
                 {short[p.category] && (

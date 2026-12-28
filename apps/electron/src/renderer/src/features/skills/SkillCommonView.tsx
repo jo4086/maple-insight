@@ -4,11 +4,12 @@ import { useSearchParams } from 'react-router'
 import type { SkillSummary } from '../../../../shared/skill-data'
 import type { SkillImageData } from '../../../../shared/skill-images'
 import { PageTabs, WorkspacePage } from '../../shared/ui/page'
+import { panelColumns, usePanelSplit } from '../../shared/ui/panel'
 
 import { visibility } from './group-model'
 import { SkillDetailPanel } from './SkillDetailPanel'
 import { SkillTable } from './SkillTable'
-import { FIFTH_SHARED, FIFTH_SHARED_JOB_ID, ZERO_SHARED } from './zero-stage'
+import { FIFTH_SHARED, FIFTH_SHARED_JOB_ID, FIFTH_SHARED_TAB_ONLY, ZERO_SHARED } from './zero-stage'
 
 const TABS = [
   ['all', '전체 공용'],
@@ -31,8 +32,10 @@ const SOURCES: Partial<
   },
   fifth: {
     jobIds: [FIFTH_SHARED_JOB_ID],
-    pick: (s) => !s.invisible && FIFTH_SHARED.has(s.skillName.trim()),
-    note: '5차 모든 직업 공용 코어입니다. 스킬 목록 5차 공용 코어에서는 이곳으로 가는 링크로 보입니다. 에르다 샤워 · 스파이더 인 미러 · 크레스트 오브 더 솔라는 직업마다 계수가 달라 직업 행으로 둡니다.'
+    pick: (s) =>
+      !s.invisible &&
+      (FIFTH_SHARED.has(s.skillName.trim()) || FIFTH_SHARED_TAB_ONLY.includes(s.skillName.trim())),
+    note: '5차 모든 직업 공용 코어입니다. 스킬 목록 5차 공용 코어에서는 이곳으로 가는 링크로 보입니다. 스파이더 인 미러 · 크레스트 오브 더 솔라는 맨 아래에 함께 보이지만 공격 계수가 직업마다 달라 스킬 목록에서는 직업 행으로 둡니다(패시브 공격력 · 마력은 같음). 에르다 샤워도 직업 행으로 둡니다.'
   }
 }
 const noState = visibility({ groups: [], hidden: [], candidates: [] })
@@ -49,6 +52,10 @@ export function SkillCommonView({ version }: { version: string }): React.JSX.Ele
   const [skills, setSkills] = useState<SkillSummary[]>([])
   const [images, setImages] = useState<Record<string, SkillImageData>>({})
   const [error, setError] = useState('')
+  const split = usePanelSplit('single', {
+    storageKey: 'maple-insight-skill-common-panel-width',
+    defaultWidth: 310
+  })
 
   useEffect(() => {
     let active = true
@@ -68,7 +75,7 @@ export function SkillCommonView({ version }: { version: string }): React.JSX.Ele
           return true
         })
         // 5차 공용은 스킬 목록 공용 코어와 같은 순서(FIFTH_SHARED 순서)
-        const order = [...FIFTH_SHARED]
+        const order = [...FIFTH_SHARED, ...FIFTH_SHARED_TAB_ONLY]
         if (current === 'fifth')
           rows.sort((x, y) => order.indexOf(x.skillName.trim()) - order.indexOf(y.skillName.trim()))
         setSkills(rows)
@@ -107,7 +114,11 @@ export function SkillCommonView({ version }: { version: string }): React.JSX.Ele
       }
     >
       {SOURCES[current] ? (
-        <div className="grid grid-cols-[minmax(0,1fr)_310px] max-[1199px]:grid-cols-1">
+        <div
+          ref={split.gridRef}
+          className="grid"
+          style={{ gridTemplateColumns: panelColumns(split.width, 'single') }}
+        >
           <section
             aria-label={TABS.find(([id]) => id === current)?.[1] + ' 스킬'}
             className="min-w-0 p-4"
@@ -136,6 +147,7 @@ export function SkillCommonView({ version }: { version: string }): React.JSX.Ele
             action={null}
             images={selected ? images[selected.skillId] : undefined}
             skill={selected}
+            split={split}
             version={version}
           />
         </div>

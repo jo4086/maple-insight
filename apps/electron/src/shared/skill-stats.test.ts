@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { extractStats, skillType } from './skill-stats'
+import { extractStats, isUpgrade, overwrittenStats, passiveTotals, skillType } from './skill-stats'
 
 // production 1.2.422 ms_skillH, ms_skillCommon, ms_skill.maxLevel
 it('1100013 콤보 어택', () => {
@@ -179,5 +179,69 @@ it('코스트로 액티브 · 패시브 · 혼합을 나누고 공격 스킬 문
   expect(skillType('최종 데미지 #pdR% 증가', new Map([['pdR', 'x']]))).toEqual({
     type: '패시브',
     attack: false
+  })
+})
+it('상시 합계: 최종 데미지와 방무는 스킬끼리 곱, 숙련도는 최대, 나머지는 합', () => {
+  const piece = (stat: string, value: number, category = '상시') =>
+    ({ text: '', phrase: '', key: '', formula: '', value, category, stat }) as never
+  const totals = passiveTotals([
+    {
+      type: '패시브',
+      attack: false,
+      pieces: [piece('final-damage', 10), piece('str', 30), piece('mastery', 50)]
+    },
+    { type: '패시브', attack: false, pieces: [piece('final-damage', 25), piece('str', 20)] },
+    { type: '혼합', attack: true, pieces: [piece('final-damage', 22), piece('mastery', 70)] },
+    { type: '패시브', attack: false, pieces: [piece('ignore-defense', 20)] },
+    { type: '패시브', attack: false, pieces: [piece('ignore-defense', 50)] },
+    // 상시가 아닌 값은 넣지 않는다
+    { type: '액티브', attack: false, pieces: [piece('str', 999, '버프')] },
+    { type: '액티브', attack: true, pieces: [piece('final-damage', 25, '조건부')] }
+  ])
+  expect(totals).toEqual({
+    str: 50,
+    mastery: 70,
+    'final-damage': 67.75, // 1.1 × 1.25 × 1.22 − 1
+    'ignore-defense': 60 // 1 − 0.8 × 0.5
+  })
+})
+it('상위 단계(Ⅱ)가 하위 스킬의 같은 스탯을 덮어쓴다', () => {
+  const piece = (stat: string, value: number) =>
+    ({ text: '', phrase: '', key: '', formula: '', value, category: '상시', stat }) as never
+  expect(isUpgrade('콤비네이션 트레이닝', '콤비네이션 트레이닝Ⅱ')).toBe(true)
+  expect(isUpgrade('인새니티 I', '인새니티 II')).toBe(true)
+  expect(isUpgrade('블레스 마크', '블레스 마크 숙련')).toBe(false)
+  const skills = [
+    {
+      skillId: 'a',
+      skillName: '콤비네이션 트레이닝',
+      reqSkill: null,
+      type: '패시브' as const,
+      attack: false,
+      pieces: [piece('final-damage', 10), piece('attack-power-rate', 10)]
+    },
+    {
+      skillId: 'b',
+      skillName: '콤비네이션 트레이닝Ⅱ',
+      reqSkill: 'a',
+      type: '패시브' as const,
+      attack: false,
+      pieces: [piece('final-damage', 23), piece('attack-power', 20)]
+    },
+    {
+      skillId: 'c',
+      skillName: '다른 패시브',
+      reqSkill: null,
+      type: '패시브' as const,
+      attack: false,
+      pieces: [piece('final-damage', 10)]
+    }
+  ]
+  const gone = overwrittenStats(skills)
+  expect([...(gone.get('a') ?? [])]).toEqual(['final-damage'])
+  expect(passiveTotals(skills, gone)).toEqual({
+    'final-damage': 35.3, // 1.23 × 1.10 − 1 (3차 10%는 덮어씀)
+    'attack-power-rate': 10,
+    'attack-power': 20
   })
 })
