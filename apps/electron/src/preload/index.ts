@@ -93,6 +93,17 @@ import type {
 import type { Wcr2Status, Wcr2UpdateProgress, Wcr2UpdateResult } from '../shared/wcr2'
 
 const api = {
+  character: {
+    search: (name) => ipcRenderer.invoke('character:search', name),
+    history: () => ipcRenderer.invoke('character:history'),
+    read: (file) => ipcRenderer.invoke('character:read', file),
+    open: (url) => ipcRenderer.invoke('character:open', url),
+    onProgress(listener) {
+      const handler = (_: Electron.IpcRendererEvent, text: string): void => listener(text)
+      ipcRenderer.on('character:progress', handler)
+      return () => ipcRenderer.removeListener('character:progress', handler)
+    }
+  } satisfies import('../shared/character-search').CharacterApi,
   listUpdateNotices: (options?: UpdateOptions): Promise<UpdateResult> =>
     ipcRenderer.invoke('news:list-updates', options),
   getUpdateNoticeDetail: (noticeId: number): Promise<DetailResult> =>

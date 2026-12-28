@@ -19,6 +19,8 @@ export const viewPaths: Record<View, string> = {
   'patch-tooltips': '/skill/patch-tooltips',
   'skill-editor': '/skill/editor',
   news: '/news',
+  'nexon-character': '/nexon/character',
+  'nexon-docs': '/nexon/docs',
   operations: '/operations'
 }
 

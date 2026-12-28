@@ -18,6 +18,8 @@ export type View =
   | 'patch-tooltips'
   | 'operations'
   | 'news'
+  | 'nexon-character'
+  | 'nexon-docs'
 
 export type NavigationItem =
   | { id: View; label: string; icon: string }
@@ -61,5 +63,13 @@ export const navigation: NavigationItem[] = [
     ]
   },
   { id: 'operations', label: 'DB · 타입 작업', icon: '07' },
-  { id: 'news', label: '업데이트 및 소식', icon: '08' }
+  { id: 'news', label: '업데이트 및 소식', icon: '08' },
+  {
+    label: '넥슨 Open API',
+    icon: '09',
+    children: [
+      { id: 'nexon-character', label: '캐릭터 검색' },
+      { id: 'nexon-docs', label: 'API 문서' }
+    ]
+  }
 ]

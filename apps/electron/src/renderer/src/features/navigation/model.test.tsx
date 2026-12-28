@@ -144,6 +144,8 @@ describe('version navigation', () => {
     root = render('overview', onNavigate)
 
     expect(renderToStaticMarkup(root)).toContain('group-hover/flyout:block')
+    expect(button(root, '캐릭터 검색')).toBeDefined()
+    expect(button(root, 'API 문서')).toBeDefined()
     const compare = button(root, '비교') as ReactElement<{
       role?: string
       onClick?: (event: { currentTarget: { blur: () => void } }) => void

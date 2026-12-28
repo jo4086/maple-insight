@@ -65,6 +65,7 @@ type MapleAdminApi = {
   onDataDirectoryConversionProgress: (
     listener: (progress: DataDirectoryConversionProgress) => void
   ) => () => void
+  character: import('../shared/character-search').CharacterApi
   listUpdateNotices: (options?: UpdateOptions) => Promise<UpdateResult>
   /** 공지 본문(앱 안에서 보기) */
   getUpdateNoticeDetail: (noticeId: number) => Promise<DetailResult>
