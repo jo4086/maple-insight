@@ -2,6 +2,7 @@ import { Navigate, useRoutes, type RouteObject } from 'react-router'
 
 import { CompareGroupingMock } from '../features/compare/CompareGroupingMock'
 import { NewsView } from '../features/news/NewsView'
+import { CharacterSearch, ApiDocs } from '../features/nexon/CharacterSearch'
 import { PatchTooltipsView } from '../features/patch-tooltips/PatchTooltipsView'
 import { PatchView } from '../features/patch-view/PatchView'
 import { WorkspaceLayout } from '../layouts/WorkspaceLayout'
@@ -51,6 +52,8 @@ const routes: RouteObject[] = [
       { path: 'skill/editor', element: null },
       { path: 'operations', element: <OperationsPage /> },
       { path: 'news', element: <NewsView /> },
+      { path: 'nexon/character', element: <CharacterSearch /> },
+      { path: 'nexon/docs', element: <ApiDocs /> },
       { path: '*', element: <DashboardPage /> }
     ]
   }

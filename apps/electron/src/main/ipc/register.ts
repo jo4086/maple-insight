@@ -2,6 +2,7 @@ import type { IpcMain } from 'electron'
 
 import type { MainProcessRuntime } from '../app/runtime'
 
+import { registerCharacterHandlers } from './character-search'
 import { registerDataImportHandlers } from './data-import'
 import { registerDataVersionHandlers } from './data-versions'
 import { registerJobCatalogHandlers } from './job-catalog'
@@ -25,6 +26,7 @@ export interface MainIpcContext extends MainProcessRuntime {
 
 export function registerIpcHandlers(context: MainIpcContext): () => void {
   const channels = [
+    ...registerCharacterHandlers(context),
     ...registerNewsHandlers(context),
     ...registerPatchTooltipHandlers(context),
     ...registerPatchViewHandlers(context),
