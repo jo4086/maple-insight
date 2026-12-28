@@ -98,6 +98,7 @@ const api = {
     search: (name) => ipcRenderer.invoke('character:search', name),
     history: () => ipcRenderer.invoke('character:history'),
     read: (file) => ipcRenderer.invoke('character:read', file),
+    remove: (file) => ipcRenderer.invoke('character:remove', file),
     open: (url) => ipcRenderer.invoke('character:open', url),
     onProgress(listener) {
       const handler = (_: Electron.IpcRendererEvent, text: string): void => listener(text)

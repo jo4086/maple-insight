@@ -62,3 +62,31 @@ it('키 누락 및 ocid 실패 시 저장하지 않는다', async () => {
   expect(files.size).toBe(0)
   await expect(service.read('../20260101-000000_가.json')).rejects.toThrow()
 })
+it('basic이 실패하면 나머지 호출을 멈추고 저장하지 않는다', async () => {
+  vi.stubEnv('NEXON_API_KEY', randomUUID())
+  const request = vi.fn(async (url: Parameters<typeof fetch>[0]) =>
+    String(url).includes('/id?')
+      ? Response.json({ ocid: 'abc' })
+      : Response.json(
+          { error: { name: 'OPENAPI00003', message: 'Please input valid id' } },
+          { status: 400 }
+        )
+  )
+  const service = createCharacterService('userData', request, async () => {})
+  const result = await service.search('꽁꽁찌', vi.fn())
+  expect(result).toEqual({
+    message:
+      'character/basic 조회 실패(HTTP 400 OPENAPI00003: Please input valid id). 나머지 호출을 멈췄습니다.'
+  })
+  expect(request).toHaveBeenCalledTimes(2) // id + basic
+  expect(files.size).toBe(0)
+})
+it('기록 닫기는 검증한 파일만 휴지통으로 보낸다', async () => {
+  const trash = vi.fn(async () => {})
+  const service = createCharacterService('userData', fetch, async () => {}, trash)
+  await expect(service.remove('../20260101-000000_가.json')).rejects.toThrow()
+  await service.remove('20260101-000000_가.json')
+  expect(trash).toHaveBeenCalledWith(
+    join('userData', 'character-search', '20260101-000000_가.json')
+  )
+})

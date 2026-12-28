@@ -21,7 +21,8 @@ export const endpoints = [
     'hexamatrix-stat',
     'dojang',
     'other-stat',
-    'ring-exchange-skill-equipment'
+    // 2026-03-19부터 ring-exchange-skill-equipment 대신 이 경로(사용자 안내 2026-12-29)
+    'ring-reserve-skill-equipment'
   ].map((name) => 'character/' + name),
   ...['0', '1', '1.5', '2', '2.5', '3', '4', 'hyperpassive', 'hyperactive', '5', '6'].map(
     (grade) => 'character/skill?character_skill_grade=' + grade
@@ -76,6 +77,8 @@ export interface CharacterApi {
   search(name: string): Promise<SearchResult>
   history(): Promise<HistoryItem[]>
   read(file: string): Promise<Snapshot>
+  /** 저장된 조회 결과를 휴지통으로 보낸다(복원 가능). */
+  remove(file: string): Promise<void>
   open(url: string): Promise<void>
   onProgress(listener: (progress: string) => void): () => void
 }

@@ -85,3 +85,94 @@ it('문서 프레임의 주소와 권한을 제한한다', async () => {
     'allow-scripts allow-same-origin allow-popups allow-forms'
   )
 })
+it('Ctrl+F로 JSON을 검색하고 Enter로 다음 엔드포인트의 일치까지 이동한다', async () => {
+  const snapshot: Snapshot = {
+    characterName: '검색',
+    fetchedAt: new Date().toISOString(),
+    ocid: 'abc',
+    responses: {
+      'character/basic': { status: 200, data: { level: 100 } },
+      'character/stat': {
+        status: 200,
+        data: {
+          final_stat: [
+            { stat_name: '크리티컬 확률', stat_value: '100' },
+            { stat_name: '크리티컬 데미지', stat_value: '108.5' }
+          ]
+        }
+      },
+      'character/hyper-stat': { status: 200, data: { stat_type: '크리티컬 확률' } }
+    }
+  }
+  vi.stubGlobal('api', {
+    character: {
+      history: async () => [],
+      read: async () => snapshot,
+      onProgress: () => vi.fn(),
+      search: async () => ({ snapshot })
+    }
+  })
+  vi.stubGlobal('requestAnimationFrame', (fn: () => void) => fn())
+  await render(<CharacterSearch />)
+  container.querySelector('input')!.value = '검색'
+  await act(async () => {
+    container
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+  })
+  act(() => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true }))
+  })
+  const box = container.querySelector<HTMLInputElement>('input[aria-label="JSON 검색"]')!
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+      box,
+      '크리티컬 확률'
+    )
+    box.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  // basic에는 없음: 0/0 · 전체 2개, 목록에 엔드포인트별 개수
+  expect(container.querySelector('[aria-label="검색 결과"]')?.textContent).toBe('0/0 · 전체 2개')
+  expect(container.textContent).toContain('character/stat(1)')
+  const enter = (shiftKey = false) =>
+    act(() => {
+      box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', shiftKey, bubbles: true }))
+    })
+  enter()
+  expect(container.querySelector('mark[data-active]')?.textContent).toBe('크리티컬 확률')
+  expect(container.querySelector('[aria-pressed="true"]')?.textContent).toContain('character/stat')
+  enter()
+  expect(container.querySelector('[aria-pressed="true"]')?.textContent).toContain('hyper-stat')
+  enter(true)
+  expect(container.querySelector('[aria-pressed="true"]')?.textContent).toContain('character/stat')
+})
+it('새로고침은 다시 조회한 뒤 이전 기록을 교체하고, 실패하면 남긴다', async () => {
+  const old: Snapshot = {
+    characterName: '토끼',
+    fetchedAt: '2026-01-01T00:00:00Z',
+    ocid: 'abc',
+    responses: { 'character/basic': { status: 200, data: { level: 1 } } }
+  }
+  const fresh = { ...old, fetchedAt: '2026-01-02T00:00:00Z' }
+  const remove = vi.fn(async () => {})
+  const search = vi
+    .fn()
+    .mockResolvedValueOnce({ message: '실패' })
+    .mockResolvedValueOnce({ snapshot: fresh })
+  vi.stubGlobal('api', {
+    character: {
+      history: async () => [{ ...summarize(old), file: 'old' }],
+      read: async () => old,
+      remove,
+      search,
+      onProgress: () => vi.fn()
+    }
+  })
+  await render(<CharacterSearch />)
+  const button = () => container.querySelector<HTMLElement>('[aria-label="토끼 다시 조회"]')!
+  await act(async () => button().click())
+  expect(search).toHaveBeenCalledWith('토끼')
+  expect(remove).not.toHaveBeenCalled()
+  await act(async () => button().click())
+  expect(remove).toHaveBeenCalledWith('old')
+})

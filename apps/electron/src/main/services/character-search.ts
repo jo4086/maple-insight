@@ -44,7 +44,10 @@ async function get(request: typeof fetch, url: string, key: string): Promise<Ent
 export function createCharacterService(
   userData: string,
   request = fetch,
-  wait: (ms: number) => Promise<void> = delay
+  wait: (ms: number) => Promise<void> = delay,
+  trash: (path: string) => Promise<void> = async () => {
+    throw new Error('휴지통을 쓸 수 없습니다.')
+  }
 ) {
   const dir = join(userData, 'character-search')
   let busy = false
@@ -105,7 +108,13 @@ export function createCharacterService(
       for (const [index, endpoint] of endpoints.entries()) {
         await wait(250)
         progress(`${index + 1}/${endpoints.length} ${endpoint}`)
-        responses[endpoint] = await get(request, characterUrl(endpoint, ocid), key)
+        const entry = await get(request, characterUrl(endpoint, ocid), key)
+        responses[endpoint] = entry
+        // basic이 실패하면 나머지도 빈 값이므로 호출을 멈추고 저장하지 않는다.
+        if (endpoint === 'character/basic' && 'error' in entry)
+          return {
+            message: `character/basic 조회 실패(HTTP ${entry.status || '응답 없음'} ${entry.error.name}: ${entry.error.message}). 나머지 호출을 멈췄습니다.`
+          }
       }
       const now = new Date()
       const snapshot = { characterName, ocid, fetchedAt: now.toISOString(), responses }
@@ -119,5 +128,12 @@ export function createCharacterService(
       busy = false
     }
   }
-  return { search, history, read }
+  async function remove(file: unknown): Promise<void> {
+    if (!validFile(file)) throw new Error('잘못된 파일 이름입니다.')
+    await ensureDirectory()
+    const path = join(dir, file)
+    if (!(await lstat(path)).isFile()) throw new Error('잘못된 파일입니다.')
+    await trash(path)
+  }
+  return { search, history, read, remove }
 }
