@@ -41,21 +41,26 @@ catch (Exception ex)
     return 1;
 }
 
-sealed record Options(string Old, string New, string Output, string Wcr);
+sealed record Options(string Old, string New, string Output, string Wcr, string Skills = null);
 
 static class Cli
 {
     public static Options Parse(string[] args)
     {
+        bool render = args.FirstOrDefault() == "--render";
+        if (render) args = args[1..];
         var map = new Dictionary<string, string>();
         for (int i = 0; i + 1 < args.Length; i += 2)
         {
             if (!args[i].StartsWith("--")) return null;
             map[args[i][2..]] = args[i + 1];
         }
-        if (args.Length % 2 != 0 || !map.TryGetValue("old", out var oldWz) || !map.TryGetValue("new", out var newWz) || !map.TryGetValue("output", out var output))
-            return null;
+        if (args.Length % 2 != 0 || !map.TryGetValue("output", out var output)) return null;
         var wcr = map.GetValueOrDefault("wcr") ?? Environment.GetEnvironmentVariable("MAPLE_WCR2_DIR") ?? @"D:\DownloadFiles\WzComparerR2";
+        if (render)
+            return map.TryGetValue("wz", out var wz) && map.TryGetValue("skills", out var skills)
+                ? new Options(null, wz, output, wcr, skills) : null;
+        if (!map.TryGetValue("old", out var oldWz) || !map.TryGetValue("new", out var newWz)) return null;
         return new Options(oldWz, newWz, output, wcr);
     }
 

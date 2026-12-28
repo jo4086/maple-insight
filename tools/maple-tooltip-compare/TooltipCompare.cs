@@ -3,6 +3,10 @@ using System.Reflection;
 using System.Text.Json;
 using WzComparerR2;
 using WzComparerR2.Comparer;
+using WzComparerR2.Common;
+using WzComparerR2.CharaSim;
+using WzComparerR2.CharaSimControl;
+using WzComparerR2.Config;
 using WzComparerR2.PluginBase;
 using WzComparerR2.WzLib;
 
@@ -14,15 +18,18 @@ static class TooltipCompare
 
     public static int Run(Options o)
     {
-        foreach (var path in new[] { o.Old, o.New })
+        foreach (var path in o.Skills == null ? new[] { o.Old, o.New } : new[] { o.New })
             if (!File.Exists(path)) throw new FileNotFoundException("Base.wz가 없습니다", path);
         Directory.CreateDirectory(o.Output);
         var watch = Stopwatch.StartNew();
         var newer = Load(o.New);
-        var older = Load(o.Old);
+        var older = o.Skills == null ? Load(o.Old) : null;
         opened.Add(newer);
-        opened.Add(older);
-        Console.WriteLine($"LOADED old={older.wz_files.Count} new={newer.wz_files.Count}");
+        if (older != null)
+        {
+            opened.Add(older);
+            Console.WriteLine($"LOADED old={older.wz_files.Count} new={newer.wz_files.Count}");
+        }
 
         // 위컴알 메인 창이 하던 WZ 찾기(PluginManager.WzFileFinding, internal static event)를 대신 등록한다.
         // 툴팁이 다른 IMG(String, 아이콘 등)를 찾을 때 쓴다.
@@ -32,6 +39,7 @@ static class TooltipCompare
         ev.GetAddMethod(true)!.Invoke(null, new object[] { handler });
         try
         {
+            if (o.Skills != null) return Render(o, newer.wz_files[0], watch);
             var comparer = new EasyComparer();
             // 비교 대상: 스킬과 이름 · 설명(String)만
             comparer.SelectedNodes = new Dictionary<string, bool>();
@@ -71,6 +79,55 @@ static class TooltipCompare
             seconds,
         }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
         Console.WriteLine($"SUMMARY changed={counts.changed} added={counts.added} removed={counts.removed} seconds={seconds}");
+        return 0;
+    }
+
+    static int Render(Options options, Wz_File file, Stopwatch watch)
+    {
+        var ids = File.ReadLines(options.Skills).Select(line => line.Trim()).Where(line => line.Length > 0).Distinct().ToArray();
+        var linker = new StringLinker();
+        // 설치된 위컴알의 Load는 Quest · Reactor까지 받는다(E:\repository 소스 2025-07은 3개). 이름으로 넘긴다.
+        linker.Load(stringWz: file.Node.FindNodeByPath("String")?.GetNodeWzFile(),
+            itemWz: file.Node.FindNodeByPath("Item")?.GetNodeWzFile(),
+            etcWz: file.Node.FindNodeByPath("Etc")?.GetNodeWzFile(),
+            questWz: file.Node.FindNodeByPath("Quest")?.GetNodeWzFile(),
+            reactorWz: file.Node.FindNodeByPath("Reactor")?.GetNodeWzFile());
+        var renderer = new SkillTooltipRender2
+        {
+            StringLinker = linker, SourceWzNode = file.Node, SourceWzFile = file,
+            ShowObjectID = true, ShowDelay = true, ShowArea = true, IgnoreEvalError = true,
+            Enable22AniStyle = CharaSimConfig.Default.Misc.Enable22AniStyle
+        };
+        int rendered = 0, count = 0;
+        foreach (var id in ids)
+        {
+            Console.WriteLine($"STATE {++count}/{ids.Length} 스킬: {id}");
+            try
+            {
+                if (!int.TryParse(id, System.Globalization.NumberStyles.None, null, out int skillId))
+                    throw new FormatException("Invalid skill ID");
+                int group = skillId / 10000000 == 8 ? skillId / 100 : skillId / 10000;
+                Skill skill = null;
+                foreach (var root in new[] { "Skill", "Skill001", "Skill002", "Skill003" })
+                {
+                    var node = PluginManager.FindWz($@"{root}\{group:D3}.img\skill\{skillId:D7}", file);
+                    if (node == null) continue;
+                    skill = Skill.CreateFromNode(node, PluginManager.FindWz, file);
+                    if (skill != null) break;
+                }
+                if (skill == null) throw new InvalidDataException("Skill not found");
+                skill.Level = skill.MaxLevel;
+                renderer.Skill = skill;
+                using var bitmap = renderer.Render();
+                bitmap.Save(Path.Combine(options.Output, id + ".png"), System.Drawing.Imaging.ImageFormat.Png);
+                rendered++;
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"ERROR {id} {ex.Message}");
+            }
+        }
+        Console.WriteLine($"SUMMARY rendered={rendered} failed={ids.Length - rendered} seconds={Math.Round(watch.Elapsed.TotalSeconds, 1)}");
         return 0;
     }
 
