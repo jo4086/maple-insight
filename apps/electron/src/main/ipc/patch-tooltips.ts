@@ -12,11 +12,14 @@ import {
   listTooltipImages,
   listTooltipResults,
   readTooltipImage,
+  readSkillTooltip,
+  renderSkillTooltips,
   resolveTooltipOutputRoot,
   runTooltipCompare
 } from '../services/tooltips/patch-tooltips'
 
 import type { MainIpcContext } from './register'
+import { validateStatRequest } from './skill-stats'
 
 export const PATCH_TOOLTIP_PROGRESS_CHANNEL = 'patch-tooltips:run:progress'
 
@@ -31,7 +34,25 @@ function isRunRequest(value: unknown): value is TooltipRunRequest {
   )
 }
 
-export function registerPatchTooltipHandlers({ ipcMain }: MainIpcContext): string[] {
+export function registerPatchTooltipHandlers(context: MainIpcContext): string[] {
+  const { ipcMain } = context
+  const read = 'skill-stats:read'
+  const render = 'skill-stats:render'
+  async function server(version: string) {
+    return (await context.resolveValidationEnvironment(version)) === 'test' ? 'KMST' : 'KMS'
+  }
+  context.ipcMain.handle(read, async (_, value: unknown) => {
+    const { version, skillIds } = validateStatRequest(value)
+    if (skillIds.length !== 1) throw new Error('툴팁 하나만 요청하세요.')
+    return readSkillTooltip(await server(version), version, skillIds[0])
+  })
+  context.ipcMain.handle(render, async (event, value: unknown) => {
+    const request = validateStatRequest(value)
+    return renderSkillTooltips(await server(request.version), request, (message) => {
+      if (!event.sender.isDestroyed()) event.sender.send('skill-stats:progress', message)
+    })
+  })
+
   ipcMain.handle('patch-tooltips:settings', (): TooltipSettings => ({
     outputRoot: resolveTooltipOutputRoot()
   }))
@@ -61,6 +82,8 @@ export function registerPatchTooltipHandlers({ ipcMain }: MainIpcContext): strin
     return readTooltipImage(name, file)
   })
   return [
+    read,
+    render,
     'patch-tooltips:settings',
     'patch-tooltips:pick-client',
     'patch-tooltips:run',

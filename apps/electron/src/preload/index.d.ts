@@ -1,3 +1,4 @@
+import type { StatRequest, StatSheet } from '../shared/skill-stats'
 import type { DetailResult, ReleaseCheckResult, UpdateOptions, UpdateResult } from '../shared/news'
 import type {
   GroupAction,
@@ -120,6 +121,10 @@ type MapleAdminApi = {
   readPreview: ReadPreview
   readCompareContext: ReadContext
   listSkillLevels: (request: ListSkillLevelsRequest) => Promise<SkillLevel[]>
+  listSkillStats: (request: StatRequest) => Promise<StatSheet>
+  readSkillTooltip: (request: StatRequest) => Promise<string | null>
+  renderSkillTooltips: (request: StatRequest) => Promise<string>
+  onSkillTooltipProgress: (listener: (message: string) => void) => () => void
   listSkillImages: (request: ListSkillImagesRequest) => Promise<SkillImageData[]>
   extractSkillImages: (request: ExtractSkillImagesRequest) => Promise<ExtractSkillImagesResult>
   extractAllSkillImages: (

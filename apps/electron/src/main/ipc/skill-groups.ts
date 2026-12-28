@@ -12,6 +12,7 @@ import { classifyCores, coreCandidates, coreJobs, coreSource } from '../services
 import { candidates, detailSource, skillSource } from '../services/skill-groups'
 
 import type { MainIpcContext } from './register'
+import { registerSkillStatHandlers } from './skill-stats'
 
 type DB = Pick<
   typeof import('@maple/db/admin/skill-group'),
@@ -285,6 +286,7 @@ export function registerSkillGroupHandlers(
     list,
     apply,
     detail,
+    ...registerSkillStatHandlers(context, details),
     links,
     memoList,
     memoSave,

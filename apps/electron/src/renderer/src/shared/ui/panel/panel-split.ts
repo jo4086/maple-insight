@@ -44,27 +44,33 @@ export function panelColumns(width: number, layout: PanelLayout): string {
   )
 }
 
-function readStoredWidth(): number {
-  if (typeof localStorage === 'undefined') return DEFAULT_PANEL_WIDTH
-  const stored = Number(localStorage.getItem(STORAGE_KEY))
-  return Number.isFinite(stored) && stored > 0 ? clampPanelWidth(stored) : DEFAULT_PANEL_WIDTH
+function readStoredWidth(key: string, fallback: number): number {
+  if (typeof localStorage === 'undefined') return fallback
+  const stored = Number(localStorage.getItem(key))
+  return Number.isFinite(stored) && stored > 0 ? clampPanelWidth(stored) : fallback
 }
+
+/** 화면마다 폭을 따로 기억할 때(예: 스킬 스탯). 없으면 스킬 묶음과 같은 저장값 · 기본 폭을 쓴다. */
+export type PanelSplitOptions = { storageKey?: string; defaultWidth?: number }
 
 /**
  * 스킬 묶음의 표 | 패널 폭 조절 손잡이. 손잡이는 표와 메인 패널 사이 하나이고,
  * 비교를 펴 두면 손잡이 이동량을 메인·비교 두 칸이 반씩 나눠 같은 폭을 유지한다.
  */
-export function usePanelSplit(layout: PanelLayout) {
+export function usePanelSplit(
+  layout: PanelLayout,
+  { storageKey = STORAGE_KEY, defaultWidth = DEFAULT_PANEL_WIDTH }: PanelSplitOptions = {}
+) {
   const gridRef = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(readStoredWidth)
+  const [width, setWidth] = useState(() => readStoredWidth(storageKey, defaultWidth))
 
   const commit = useCallback(
     (next: number) => {
       const clamped = clampPanelWidth(next, gridRef.current?.clientWidth, layout)
       setWidth(clamped)
-      if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, String(clamped))
+      if (typeof localStorage !== 'undefined') localStorage.setItem(storageKey, String(clamped))
     },
-    [layout]
+    [layout, storageKey]
   )
 
   /** 지금 화면에 보이는 패널 한 칸 폭. 저장값보다 좁게 그려졌을 수 있다. */
@@ -105,7 +111,7 @@ export function usePanelSplit(layout: PanelLayout) {
     [commit, layout, shown]
   )
 
-  const reset = useCallback(() => commit(DEFAULT_PANEL_WIDTH), [commit])
+  const reset = useCallback(() => commit(defaultWidth), [commit, defaultWidth])
 
   return { gridRef, width, startDrag, onKeyDown, reset }
 }
