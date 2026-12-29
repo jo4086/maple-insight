@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
 
 import type { JobGroup, SkillJobList } from '../../../../shared/job-data'
 import type { SkillSummary } from '../../../../shared/skill-data'
@@ -13,11 +14,13 @@ import {
 } from '../../../../shared/skill-stats'
 import { getErrorMessage } from '../../shared/lib/error-message'
 import { selectingText } from '../../shared/lib/text-selection'
+import { PageTabs } from '../../shared/ui/page'
 import { panelColumns, usePanelSplit } from '../../shared/ui/panel'
 import { Select } from '../../shared/ui/select'
 
 import { orderByBonds, withLinks } from './bond-model'
 import { filterSkills } from './group-model'
+import { SkillAttackTable } from './SkillAttackTable'
 import { SkillDetailPanel } from './SkillDetailPanel'
 import { SkillJobSidebar } from './SkillJobSidebar'
 import { parseSkillMarkup } from './source/skill-markup'
@@ -84,9 +87,21 @@ async function loadRows(version: string, group: JobGroup): Promise<Row[]> {
     .sort((a, b) => a.stage - b.stage)
 }
 
+/**
+ * 다른 화면에 갔다 와도 보던 직업과 탭을 되살린다(사용자 요청 2026-12-29). 모듈 메모리라 앱을 다시 켜면 처음 상태다.
+ */
+const remembered: { classKey: string | null; attack: boolean } = { classKey: null, attack: false }
+
 export function SkillStatsView({ version }: { version: string }): React.JSX.Element {
+  const [params, setParams] = useSearchParams()
+  const attack = params.has('tab') ? params.get('tab') === 'attack' : remembered.attack
+  const Table = attack ? SkillAttackTable : Sheet
   const [jobs, setJobs] = useState<SkillJobList | null>(null)
-  const [group, setGroup] = useState<JobGroup | null>(null)
+  const [group, setGroupState] = useState<JobGroup | null>(null)
+  const setGroup = (next: JobGroup): void => {
+    remembered.classKey = next.classKey
+    setGroupState(next)
+  }
   const [error, setError] = useState('')
   // 상세 패널이 열리면 직업 사이드바를 접어 표의 스탯 열이 가로 스크롤 뒤로 밀리지 않게 한다.
   const [detailOpen, setDetailOpen] = useState(false)
@@ -95,7 +110,10 @@ export function SkillStatsView({ version }: { version: string }): React.JSX.Elem
     let active = true
     void window.api.listSkillJobs(version).then(
       (data) => {
-        if (active) setJobs(data)
+        if (!active) return
+        setJobs(data)
+        const last = data.jobGroups.find((g) => g.classKey === remembered.classKey)
+        if (last) setGroupState(last)
       },
       (reason) => {
         if (active) setError(getErrorMessage(reason))
@@ -120,16 +138,36 @@ export function SkillStatsView({ version }: { version: string }): React.JSX.Elem
           onSelectGroup={setGroup}
         />
       )}
-      {group ? (
-        <Sheet
-          key={group.representativeJobId}
-          group={group}
-          version={version}
-          onDetailChange={setDetailOpen}
+      <div className="grid min-w-0 min-h-0 grid-rows-[auto_minmax(0,1fr)]">
+        <PageTabs
+          name="스킬 수치"
+          size="sm"
+          active={attack ? 'attack' : 'passive'}
+          tabs={[
+            { id: 'passive', label: '패시브' },
+            { id: 'attack', label: '공격' }
+          ]}
+          onSelect={(id) => {
+            remembered.attack = id === 'attack'
+            const next = new URLSearchParams(params)
+            if (id === 'attack') next.set('tab', id)
+            else next.delete('tab')
+            setParams(next)
+          }}
         />
-      ) : (
-        <p className="p-4 text-app-muted">1~4차 스킬 스탯을 확인할 직업을 선택하세요.</p>
-      )}
+        {group ? (
+          <Table
+            key={version + ':' + group.representativeJobId}
+            group={group}
+            version={version}
+            onDetailChange={setDetailOpen}
+          />
+        ) : (
+          <p className="p-4 text-app-muted">
+            {attack ? '공격 스킬 수치' : '1~4차 패시브 스킬 수치'}를 확인할 직업을 선택하세요.
+          </p>
+        )}
+      </div>
     </div>
   )
 }
@@ -243,7 +281,7 @@ function Sheet({
       <section className="flex min-h-0 min-w-0 flex-col">
         <div className="flex flex-wrap items-center gap-3 border-b border-app-border p-3 text-small">
           <strong>
-            {group.representativeName} · 스킬 스탯 ({shown.length})
+            {group.representativeName} · 패시브 ({shown.length})
           </strong>
           <Select
             aria-label="공격 스킬 필터"

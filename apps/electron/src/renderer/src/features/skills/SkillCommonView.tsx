@@ -126,6 +126,7 @@ export function SkillCommonView({ version }: { version: string }): React.JSX.Ele
             <p className="m-0 pb-3 text-small text-app-muted">{SOURCES[current]?.note}</p>
             {error && <p className="text-small text-app-danger">{error}</p>}
             <SkillTable
+              version={version}
               state={noState}
               checked={[]}
               onCheck={() => undefined}

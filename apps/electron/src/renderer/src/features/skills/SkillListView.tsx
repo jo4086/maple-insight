@@ -898,6 +898,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
             )}
             {data && !loadingSkills && !skillError && (
               <SkillTable
+                version={version}
                 state={tableState}
                 bonds={bonded.marks}
                 copies={bonded.copies}

@@ -6,6 +6,7 @@ import {
   type StatSheet
 } from '../../shared/skill-stats'
 import type { detailSource } from '../services/skill-groups'
+import { listAttacks } from '../services/skill-attacks'
 
 import type { MainIpcContext } from './register'
 
@@ -60,5 +61,16 @@ export function registerSkillStatHandlers(
       })
     )
   })
-  return [list]
+  const attacks = 'skill-attacks:list'
+  context.ipcMain.handle(attacks, (_, value: unknown) => {
+    const { version, skillIds } = validateStatRequest(value)
+    return listAttacks(
+      details,
+      skillIds,
+      context.resolveManagedDataRoot(),
+      version,
+      context.resolveVisibleVersion
+    )
+  })
+  return [list, attacks]
 }

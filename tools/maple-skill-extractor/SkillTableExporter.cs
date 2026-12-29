@@ -81,7 +81,7 @@ static class SkillTableExporter
         }
     }
 
-    static Wz_Structure LoadStructure(string wzPath)
+    internal static Wz_Structure LoadStructure(string wzPath)
     {
         var structure = new Wz_Structure();
         if (structure.IsKMST1125WzFormat(wzPath)) structure.LoadKMST1125DataWz(wzPath);

@@ -1,3 +1,4 @@
+import type { AttackSource } from '../shared/skill-attack'
 import { contextBridge, ipcRenderer } from 'electron'
 
 import type { ReadContext } from '../shared/compare-context'
@@ -246,6 +247,8 @@ const api = {
     ipcRenderer.invoke('raw-data-diff:context', request)) satisfies ReadContext,
   listSkillLevels: (request: ListSkillLevelsRequest): Promise<SkillLevel[]> =>
     ipcRenderer.invoke('skill-levels:list', request),
+  listSkillAttacks: (request: StatRequest): Promise<Record<string, AttackSource>> =>
+    ipcRenderer.invoke('skill-attacks:list', request),
   listSkillStats: (request: StatRequest): Promise<StatSheet> =>
     ipcRenderer.invoke('skill-stats:list', request),
   readSkillTooltip: (request: StatRequest): Promise<string | null> =>

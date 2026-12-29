@@ -13,6 +13,7 @@ import { CoreIcon } from './CoreIcon'
 import type { visibility } from './group-model'
 import { stageLabel, transcendentOf } from './skill-stage'
 import { SkillIcon } from './SkillIcon'
+import { SkillTooltip } from './tooltip/SkillTooltip'
 
 type SkillTableProps = {
   state: ReturnType<typeof visibility>
@@ -34,6 +35,8 @@ type SkillTableProps = {
   selectedGroup: JobGroup | null
   selectedSkillId: string | undefined
   images: Record<string, SkillImageData>
+  /** 있으면 아이콘에 인게임 스킬 툴팁(레벨 비교)을 붙인다 */
+  version?: string
   onSelectSkill: (skillId: string) => void
   /** 코어 행이 섞인 목록(6차 마스터리 · 5차 강화 코어). 없으면 skills를 그대로 그린다. */
   items?: TableItem<SkillSummary>[]
@@ -58,6 +61,7 @@ export function SkillTable({
   selectedGroup,
   selectedSkillId,
   images,
+  version,
   onSelectSkill,
   items,
   onToggleCore,
@@ -254,7 +258,17 @@ export function SkillTable({
           {skill.skillId}
         </td>
         <td className="px-0 py-2 text-center">
-          <SkillIcon src={images[skill.skillId]?.icon} />
+          {version ? (
+            <SkillTooltip
+              icon={images[skill.skillId]?.icon}
+              skillId={skill.skillId}
+              version={version}
+            >
+              <SkillIcon src={images[skill.skillId]?.icon} />
+            </SkillTooltip>
+          ) : (
+            <SkillIcon src={images[skill.skillId]?.icon} />
+          )}
         </td>
         {/* 펼친 코어 안의 행은 스킬명을 들여 쓴다(왼쪽 안내선은 skill-table.css) */}
         <td className={item.inCore ? 'py-3 pr-3 pl-7' : 'px-3 py-3'}>

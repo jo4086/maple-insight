@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { MemoryRouter } from 'react-router'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
@@ -34,6 +35,13 @@ it('직업을 선택하고 스킬 상세와 캐시된 툴팁을 확인한다', a
     ],
     listSkillGroups: async () => ({ hidden: [{ skillId: '4' }] }),
     listSkillBonds: async () => ({ dummies: ['5'] }),
+    listSkillAttacks: async () => ({
+      '2': {
+        h: '#damage%의 데미지로 3번 공격',
+        formulas: { damage: '541', cancelableTime: '210' },
+        action: { actions: [{ name: 'quadrupleThrow', delay: 660 }], keyDown: false }
+      }
+    }),
     listSkillStats: async () => ({
       '1100000': {
         type: '패시브',
@@ -51,7 +59,13 @@ it('직업을 선택하고 스킬 상세와 캐시된 툴팁을 확인한다', a
     skillGroupDetail: async () => ({ skill: {}, common: [], levels: [], maxLevel: 1, h: null })
   })
   try {
-    await act(async () => root.render(<SkillStatsView version="1.2.422" />))
+    await act(async () =>
+      root.render(
+        <MemoryRouter>
+          <SkillStatsView version="1.2.422" />
+        </MemoryRouter>
+      )
+    )
     await act(async () => host.querySelector<HTMLButtonElement>('[data-affiliation]')!.click())
     // 차수 구분 줄(2차) 아래 스킬 행
     // 맨 위 상시 합계 줄, 그 아래 차수 구분 줄(2차)
@@ -93,6 +107,15 @@ it('직업을 선택하고 스킬 상세와 캐시된 툴팁을 확인한다', a
       skillIds: ['1100000', '2']
     })
     expect(host.textContent).toContain('생성 2개')
+    const tabs = host.querySelectorAll<HTMLButtonElement>('[role=tab]')
+    await act(async () => tabs[1].click())
+    expect(host.textContent).toContain('페이즈 1')
+    expect(host.querySelector('tbody')?.textContent).toContain('541')
+    await act(async () => host.querySelector<HTMLButtonElement>('tbody button')!.click())
+    expect(host.textContent).toContain('공격 추출 결과')
+    expect(host.textContent).toContain('액션 660 − 캔슬 210 = 450ms')
+    await act(async () => tabs[0].click())
+    expect(host.textContent).toContain('상시 합계')
   } finally {
     await act(async () => root.unmount())
     vi.unstubAllGlobals()
