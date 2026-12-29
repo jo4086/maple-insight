@@ -8,6 +8,7 @@ import { CoreIcon } from './CoreIcon'
 import { firstSentence, useSkillDetails } from './skill-detail-cache'
 import { SkillIcon } from './SkillIcon'
 import { LevelStepper, LevelText, SkillMarkup } from './source/SkillSourcePanel'
+import { SkillTooltip } from './tooltip/SkillTooltip'
 
 type CoreDetailPanelProps = {
   core: CoreRow
@@ -86,7 +87,13 @@ export function CoreDetailPanel({
             return (
               <li className="flex gap-3 py-3" key={m.skillId}>
                 <span className="shrink-0">
-                  <SkillIcon src={images[m.skillId]?.icon} />
+                  <SkillTooltip
+                    icon={images[m.skillId]?.icon}
+                    skillId={m.skillId}
+                    version={version}
+                  >
+                    <SkillIcon src={images[m.skillId]?.icon} />
+                  </SkillTooltip>
                 </span>
                 <div className="min-w-0">
                   <button

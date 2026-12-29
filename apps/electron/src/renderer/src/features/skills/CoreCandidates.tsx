@@ -6,6 +6,7 @@ import { Select } from '../../shared/ui/select'
 
 import { clearSkillBondCache } from './bond-model'
 import { SkillIcon } from './SkillIcon'
+import { SkillTooltip } from './tooltip/SkillTooltip'
 import { useSkillIcons } from './use-skill-icons'
 
 /** 직업 그룹의 직업군(전사 · 마법사 …). DB 직업이 아니면 비어 있다. */
@@ -129,7 +130,9 @@ export function CoreCandidates({ version }: { version: string }): React.JSX.Elem
               return (
                 <tr key={c.skillId}>
                   <td>
-                    <SkillIcon src={icons[c.skillId]} />
+                    <SkillTooltip icon={icons[c.skillId]} skillId={c.skillId} version={version}>
+                      <SkillIcon src={icons[c.skillId]} />
+                    </SkillTooltip>
                   </td>
                   <td className="font-mono">{c.skillId}</td>
                   <td>{c.skillName}</td>
