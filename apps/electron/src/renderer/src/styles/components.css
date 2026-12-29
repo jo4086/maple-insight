@@ -1,3 +1,10 @@
+@import './components/page.css';
+@import './components/data-table.css';
+@import './components/panel.css';
+@import './components/member-list.css';
+@import './components/skill-table.css';
+@import './components/buffer-tabs.css';
+
 @layer components {
   .page-eyebrow {
     @apply text-caption font-bold tracking-eyebrow text-app-accent;
