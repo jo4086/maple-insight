@@ -15,10 +15,13 @@ export const viewPaths: Record<View, string> = {
   'skill-cores': '/skill/cores',
   'skill-links': '/skill/links',
   'skill-common': '/skill/common',
+  'skill-stats': '/skill/stats',
   'patch-view': '/skill/patch',
   'patch-tooltips': '/skill/patch-tooltips',
   'skill-editor': '/skill/editor',
   news: '/news',
+  'nexon-character': '/nexon/character',
+  'nexon-docs': '/nexon/docs',
   operations: '/operations'
 }
 

@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, stat } from 'node:fs/promises'
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { basename, join, win32 } from 'node:path'
 
 import { is } from '@electron-toolkit/utils'
@@ -8,8 +8,11 @@ import type {
   TooltipResultSummary,
   TooltipRunProgress
 } from '../../../shared/patch-tooltips'
+import type { StatRequest } from '../../../shared/skill-stats'
+import { detectInstalledClientVersion } from '../skills/client-version'
 import { baseWzPath } from '../skills/describe-client'
 import {
+  resolveWzPath,
   dotnetCommand,
   isWindowsPath,
   pathForLocal,
@@ -168,4 +171,67 @@ export async function readTooltipImage(name: string, file: string): Promise<stri
     throw new Error('잘못된 이미지 이름입니다.')
   const bytes = await readFile(join(await resultDir(name), file))
   return `data:image/png;base64,${bytes.toString('base64')}`
+}
+
+async function skillFolder(server: string, version: string) {
+  return join(await pathForLocal(resolveTooltipOutputRoot()), 'skills', server + '-' + version)
+}
+
+export async function readSkillTooltip(server: string, version: string, id: string) {
+  try {
+    const bytes = await readFile(join(await skillFolder(server, version), id + '.png'))
+    return 'data:image/png;base64,' + bytes.toString('base64')
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
+    throw error
+  }
+}
+
+export async function renderSkillTooltips(
+  server: string,
+  { version, skillIds }: StatRequest,
+  progress: (message: string) => void
+) {
+  const wz = await resolveWzPath()
+  const client = await detectInstalledClientVersion(wz)
+  if (client.status === 'unknown') throw new Error(client.reason)
+  const installed = client.server === 'test' ? 'KMST' : 'KMS'
+  if (client.version !== version || installed !== server)
+    throw new Error(
+      `설치 클라이언트 ${installed} ${client.version}와 선택 버전 ${server} ${version}이 다릅니다.`
+    )
+  return withExtractorLock('스킬 툴팁 만들기', async () => {
+    await ensureToolBuilt(() => progress('툴팁 도구 빌드 중'))
+    const folder = await skillFolder(server, version)
+    await mkdir(folder, { recursive: true })
+    const file = join(folder, 'skills.txt')
+    await writeFile(file, skillIds.join('\n'))
+    progress('클라이언트 읽는 중')
+    const failed: string[] = []
+    const output = await runProcess(
+      dotnetCommand(),
+      [
+        await pathForWindows(resolveTooltipToolPath()),
+        '--render',
+        '--wz',
+        await pathForWindows(wz),
+        '--skills',
+        await pathForWindows(file),
+        '--output',
+        await pathForWindows(folder),
+        '--wcr',
+        resolveWcr2InstallDir()
+      ],
+      (line) => {
+        const failure = /^ERROR (\d+) /.exec(line)
+        if (failure) failed.push(failure[1])
+        if (line.startsWith('STATE ')) progress(line.slice(6))
+      },
+      '스킬 툴팁 만들기'
+    )
+    const summary = /SUMMARY rendered=(\d+) failed=(\d+)/.exec(output)
+    if (!summary) throw new Error('툴팁 생성 결과가 없습니다.')
+    const ids = failed.length ? ' (' + failed.join(', ') + ')' : ''
+    return `생성 ${summary[1]}개 · 실패 ${summary[2]}개${ids}`
+  })
 }

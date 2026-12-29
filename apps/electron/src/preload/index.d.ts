@@ -1,3 +1,4 @@
+import type { StatRequest, StatSheet } from '../shared/skill-stats'
 import type { DetailResult, ReleaseCheckResult, UpdateOptions, UpdateResult } from '../shared/news'
 import type {
   GroupAction,
@@ -65,6 +66,7 @@ type MapleAdminApi = {
   onDataDirectoryConversionProgress: (
     listener: (progress: DataDirectoryConversionProgress) => void
   ) => () => void
+  character: import('../shared/character-search').CharacterApi
   listUpdateNotices: (options?: UpdateOptions) => Promise<UpdateResult>
   /** 공지 본문(앱 안에서 보기) */
   getUpdateNoticeDetail: (noticeId: number) => Promise<DetailResult>
@@ -120,6 +122,10 @@ type MapleAdminApi = {
   readPreview: ReadPreview
   readCompareContext: ReadContext
   listSkillLevels: (request: ListSkillLevelsRequest) => Promise<SkillLevel[]>
+  listSkillStats: (request: StatRequest) => Promise<StatSheet>
+  readSkillTooltip: (request: StatRequest) => Promise<string | null>
+  renderSkillTooltips: (request: StatRequest) => Promise<string>
+  onSkillTooltipProgress: (listener: (message: string) => void) => () => void
   listSkillImages: (request: ListSkillImagesRequest) => Promise<SkillImageData[]>
   extractSkillImages: (request: ExtractSkillImagesRequest) => Promise<ExtractSkillImagesResult>
   extractAllSkillImages: (

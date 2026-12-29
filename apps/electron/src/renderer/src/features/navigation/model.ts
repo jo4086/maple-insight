@@ -13,11 +13,14 @@ export type View =
   | 'skill-cores'
   | 'skill-links'
   | 'skill-common'
+  | 'skill-stats'
   | 'skill-editor'
   | 'patch-view'
   | 'patch-tooltips'
   | 'operations'
   | 'news'
+  | 'nexon-character'
+  | 'nexon-docs'
 
 export type NavigationItem =
   | { id: View; label: string; icon: string }
@@ -55,11 +58,20 @@ export const navigation: NavigationItem[] = [
       { id: 'skill-cores', label: '코어 점검' },
       { id: 'skill-links', label: '링크 스킬' },
       { id: 'skill-common', label: '공용 스킬' },
+      { id: 'skill-stats', label: '스킬 스탯' },
       { id: 'skill-editor', label: '스킬 에디터' },
       { id: 'patch-view', label: '패치 보기' },
       { id: 'patch-tooltips', label: '패치 툴팁' }
     ]
   },
   { id: 'operations', label: 'DB · 타입 작업', icon: '07' },
-  { id: 'news', label: '업데이트 및 소식', icon: '08' }
+  { id: 'news', label: '업데이트 및 소식', icon: '08' },
+  {
+    label: '넥슨 Open API',
+    icon: '09',
+    children: [
+      { id: 'nexon-character', label: '캐릭터 검색' },
+      { id: 'nexon-docs', label: 'API 문서' }
+    ]
+  }
 ]

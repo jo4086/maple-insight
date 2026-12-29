@@ -38,3 +38,10 @@ WSL에서는 `dotnet.exe`와 Windows 경로(`wslpath -w`)를 쓴다.
 ## 검증 (2026-12-26)
 
 테섭 1.2.192(백업) ↔ 1.2.193: `changed=733 added=72 removed=43`, 89.6초. 파일 이름 848개가 위컴알 GUI 방식(시험 코드) 결과와 같고, 무작위 40장이 바이트 단위로 같다.
+
+## 한 버전의 마스터 레벨 툴팁
+
+`maple-tooltip-compare --render --wz <Base.wz> --skills <목록 파일> --output <폴더> [--wcr <위컴알 설치 폴더>]`
+
+목록은 한 줄에 스킬 ID 하나씩 적는다. 앞자리 0을 유지해 `<ID>.png`로 저장한다.
+각 항목의 진행은 `STATE`, 개별 오류는 표준 오류의 `ERROR`, 최종 집계는 `SUMMARY rendered=N failed=N seconds=S`로 출력한다.

@@ -90,9 +90,22 @@ import type {
   SkillImageData,
   SkillImageExtractionProgress
 } from '../shared/skill-images'
+import type { StatRequest, StatSheet } from '../shared/skill-stats'
 import type { Wcr2Status, Wcr2UpdateProgress, Wcr2UpdateResult } from '../shared/wcr2'
 
 const api = {
+  character: {
+    search: (name) => ipcRenderer.invoke('character:search', name),
+    history: () => ipcRenderer.invoke('character:history'),
+    read: (file) => ipcRenderer.invoke('character:read', file),
+    remove: (file) => ipcRenderer.invoke('character:remove', file),
+    open: (url) => ipcRenderer.invoke('character:open', url),
+    onProgress(listener) {
+      const handler = (_: Electron.IpcRendererEvent, text: string): void => listener(text)
+      ipcRenderer.on('character:progress', handler)
+      return () => ipcRenderer.removeListener('character:progress', handler)
+    }
+  } satisfies import('../shared/character-search').CharacterApi,
   listUpdateNotices: (options?: UpdateOptions): Promise<UpdateResult> =>
     ipcRenderer.invoke('news:list-updates', options),
   getUpdateNoticeDetail: (noticeId: number): Promise<DetailResult> =>
@@ -233,6 +246,17 @@ const api = {
     ipcRenderer.invoke('raw-data-diff:context', request)) satisfies ReadContext,
   listSkillLevels: (request: ListSkillLevelsRequest): Promise<SkillLevel[]> =>
     ipcRenderer.invoke('skill-levels:list', request),
+  listSkillStats: (request: StatRequest): Promise<StatSheet> =>
+    ipcRenderer.invoke('skill-stats:list', request),
+  readSkillTooltip: (request: StatRequest): Promise<string | null> =>
+    ipcRenderer.invoke('skill-stats:read', request),
+  renderSkillTooltips: (request: StatRequest): Promise<string> =>
+    ipcRenderer.invoke('skill-stats:render', request),
+  onSkillTooltipProgress: (listener: (message: string) => void): (() => void) => {
+    const handler = (_: Electron.IpcRendererEvent, message: string): void => listener(message)
+    ipcRenderer.on('skill-stats:progress', handler)
+    return () => ipcRenderer.removeListener('skill-stats:progress', handler)
+  },
   listSkillImages: (request: ListSkillImagesRequest): Promise<SkillImageData[]> =>
     ipcRenderer.invoke('skill-images:list', request),
   extractSkillImages: (request: ExtractSkillImagesRequest): Promise<ExtractSkillImagesResult> =>

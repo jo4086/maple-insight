@@ -64,10 +64,18 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* 화면 틀은 선택되지 않게 두되, 표 칸과 [data-selectable] 값은 드래그해 복사할 수 있다. */
+  /* 화면 틀은 선택되지 않게 두되, 표 칸 · 옆 패널 본문 · [data-selectable] 값은 드래그해 복사할 수 있다. */
   td,
+  .side-panel,
   [data-selectable] {
     user-select: text;
+  }
+
+  /* 패널 안에서도 단추 · 탭 · 폭 손잡이는 선택되지 않게 둔다(끌기가 글자 선택으로 바뀌지 않게). */
+  .side-panel button,
+  .side-panel [role='tab'],
+  .panel-separator {
+    user-select: none;
   }
 
   button,

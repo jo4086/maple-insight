@@ -13,21 +13,28 @@ export type PanelLayout = 'single' | 'expanded' | 'collapsed'
 const columns = (layout: PanelLayout): number => (layout === 'expanded' ? 2 : 1)
 const extra = (layout: PanelLayout): number => (layout === 'collapsed' ? STRIP_WIDTH : 0)
 
-/** 패널 한 칸 폭을 표가 MIN_TABLE_WIDTH 아래로 줄지 않는 범위로 자른다. */
-export function clampPanelWidth(width: number, gridWidth?: number, layout: PanelLayout = 'single') {
-  const max = gridWidth ? (gridWidth - MIN_TABLE_WIDTH - extra(layout)) / columns(layout) : Infinity
+/** 패널 한 칸 폭을 표가 MIN_TABLE_WIDTH 아래로 줄지 않는 범위로 자른다. leading: 표 앞 고정 열(직업 목록 등) 폭 */
+export function clampPanelWidth(
+  width: number,
+  gridWidth?: number,
+  layout: PanelLayout = 'single',
+  leading = 0
+) {
+  const max = gridWidth
+    ? (gridWidth - leading - MIN_TABLE_WIDTH - extra(layout)) / columns(layout)
+    : Infinity
   return Math.round(Math.max(MIN_PANEL_WIDTH, Math.min(width, Math.max(MIN_PANEL_WIDTH, max))))
 }
 
 /** 표 | 패널 grid의 열 정의. 패널 한 칸 폭은 모든 모양에서 같고, 넘치면 표 최소 폭에 맞춰 줄어든다. */
-export function panelColumns(width: number, layout: PanelLayout): string {
+export function panelColumns(width: number, layout: PanelLayout, leading = 0): string {
   const one =
     'max(' +
     MIN_PANEL_WIDTH +
     'px, min(' +
     width +
     'px, (100% - ' +
-    (MIN_TABLE_WIDTH + extra(layout)) +
+    (MIN_TABLE_WIDTH + extra(layout) + leading) +
     'px) / ' +
     columns(layout) +
     '))'
@@ -44,35 +51,48 @@ export function panelColumns(width: number, layout: PanelLayout): string {
   )
 }
 
-function readStoredWidth(): number {
-  if (typeof localStorage === 'undefined') return DEFAULT_PANEL_WIDTH
-  const stored = Number(localStorage.getItem(STORAGE_KEY))
-  return Number.isFinite(stored) && stored > 0 ? clampPanelWidth(stored) : DEFAULT_PANEL_WIDTH
+function readStoredWidth(key: string, fallback: number): number {
+  if (typeof localStorage === 'undefined') return fallback
+  const stored = Number(localStorage.getItem(key))
+  return Number.isFinite(stored) && stored > 0 ? clampPanelWidth(stored) : fallback
 }
+
+/**
+ * 화면마다 폭을 따로 기억할 때(예: 스킬 스탯). 없으면 스킬 묶음과 같은 저장값 · 기본 폭을 쓴다.
+ * leading: grid에서 표 앞에 고정 폭 열이 하나 있을 때 그 폭(스킬 목록의 직업 목록). 이때 패널은 셋째 칸이다.
+ */
+export type PanelSplitOptions = { storageKey?: string; defaultWidth?: number; leading?: number }
 
 /**
  * 스킬 묶음의 표 | 패널 폭 조절 손잡이. 손잡이는 표와 메인 패널 사이 하나이고,
  * 비교를 펴 두면 손잡이 이동량을 메인·비교 두 칸이 반씩 나눠 같은 폭을 유지한다.
  */
-export function usePanelSplit(layout: PanelLayout) {
+export function usePanelSplit(
+  layout: PanelLayout,
+  {
+    storageKey = STORAGE_KEY,
+    defaultWidth = DEFAULT_PANEL_WIDTH,
+    leading = 0
+  }: PanelSplitOptions = {}
+) {
   const gridRef = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(readStoredWidth)
+  const [width, setWidth] = useState(() => readStoredWidth(storageKey, defaultWidth))
 
   const commit = useCallback(
     (next: number) => {
-      const clamped = clampPanelWidth(next, gridRef.current?.clientWidth, layout)
+      const clamped = clampPanelWidth(next, gridRef.current?.clientWidth, layout, leading)
       setWidth(clamped)
-      if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, String(clamped))
+      if (typeof localStorage !== 'undefined') localStorage.setItem(storageKey, String(clamped))
     },
-    [layout]
+    [layout, storageKey, leading]
   )
 
   /** 지금 화면에 보이는 패널 한 칸 폭. 저장값보다 좁게 그려졌을 수 있다. */
   const shown = useCallback(() => {
-    const area = gridRef.current?.children[1] as HTMLElement | undefined
+    const area = gridRef.current?.children[leading ? 2 : 1] as HTMLElement | undefined
     const w = area?.getBoundingClientRect().width
     return w ? (w - extra(layout)) / columns(layout) : width
-  }, [layout, width])
+  }, [layout, width, leading])
 
   const startDrag = useCallback(
     (event: React.PointerEvent<HTMLElement>) => {
@@ -105,7 +125,7 @@ export function usePanelSplit(layout: PanelLayout) {
     [commit, layout, shown]
   )
 
-  const reset = useCallback(() => commit(DEFAULT_PANEL_WIDTH), [commit])
+  const reset = useCallback(() => commit(defaultWidth), [commit, defaultWidth])
 
   return { gridRef, width, startDrag, onKeyDown, reset }
 }

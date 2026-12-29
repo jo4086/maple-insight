@@ -7,6 +7,7 @@ import {
   ChevronUp,
   Database,
   GitBranch,
+  Globe,
   House,
   Layers3,
   Newspaper,
@@ -215,11 +216,12 @@ export function AppShell({
   onToggleTheme: () => void
   children: ReactNode
 }): React.JSX.Element {
-  const [versionExpanded, setVersionExpanded] = useState(
+  const versionGroup = useState(
     () => view === 'version-list' || view === 'compare' || view === 'version-preview'
   )
-  const [jobExpanded, setJobExpanded] = useState(() => view === 'class' || view === 'class-editor')
-  const [skillExpanded, setSkillExpanded] = useState(() => view.startsWith('skill-'))
+  const jobGroup = useState(() => view === 'class' || view === 'class-editor')
+  const skillGroup = useState(() => view.startsWith('skill-'))
+  const nexonGroup = useState(() => view.startsWith('nexon-'))
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const sidebarIcons = [
     House,
@@ -229,7 +231,8 @@ export function AppShell({
     BriefcaseBusiness,
     Zap,
     Database,
-    Newspaper
+    Newspaper,
+    Globe
   ]
 
   return (
@@ -269,13 +272,14 @@ export function AppShell({
             const Icon = sidebarIcons[index]
             if ('children' in item) {
               const active = item.children.some((child) => child.id === view)
-              const isVersionGroup = item.children[0]?.id === 'version-list'
-              const isSkillGroup = item.children[0]?.id === 'skill-list'
-              const expanded = isVersionGroup
-                ? versionExpanded
-                : isSkillGroup
-                  ? skillExpanded
-                  : jobExpanded
+              const [expanded, setExpanded] =
+                item.children[0]?.id === 'version-list'
+                  ? versionGroup
+                  : item.children[0]?.id === 'skill-list'
+                    ? skillGroup
+                    : item.children[0]?.id === 'nexon-character'
+                      ? nexonGroup
+                      : jobGroup
               const childrenId = `${item.children[0]?.id}-navigation-children`
 
               return (
@@ -332,13 +336,7 @@ export function AppShell({
                       aria-expanded={expanded}
                       className={`group flex w-full items-center gap-[13px] rounded-app border-0 px-[13px] py-3 text-left text-[12px] font-semibold transition-colors ${active ? 'text-app-text' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
                       type="button"
-                      onClick={() =>
-                        isVersionGroup
-                          ? setVersionExpanded((current) => !current)
-                          : isSkillGroup
-                            ? setSkillExpanded((current) => !current)
-                            : setJobExpanded((current) => !current)
-                      }
+                      onClick={() => setExpanded((current) => !current)}
                     >
                       <span
                         className={`w-[22px] font-mono text-[9px] ${active ? 'text-app-accent' : 'text-app-subtle'}`}

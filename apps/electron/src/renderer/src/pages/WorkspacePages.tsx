@@ -14,6 +14,7 @@ import { SkillCoresView } from '../features/skills/SkillCoresView'
 import { SkillGroupsView } from '../features/skills/SkillGroupsView'
 import { SkillLinksView } from '../features/skills/SkillLinksView'
 import { SkillListView } from '../features/skills/SkillListView'
+import { SkillStatsView } from '../features/skills/SkillStatsView'
 import { UploadView } from '../features/upload/UploadView'
 import { VersionListView } from '../features/version/VersionListView'
 import { Wcr2Panel } from '../features/wcr2/Wcr2Panel'
@@ -147,4 +148,8 @@ export function ComparePage({ view }: { view: View }): React.JSX.Element {
       <CompareView {...version} />
     </div>
   )
+}
+export function SkillStatsPage(): React.JSX.Element {
+  const { version } = useWorkspace()
+  return <SkillStatsView key={version.currentVersion} version={version.currentVersion} />
 }

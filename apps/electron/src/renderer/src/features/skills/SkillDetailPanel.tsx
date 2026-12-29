@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import type { SkillSummary } from '../../../../shared/skill-data'
 import type { SkillImageData } from '../../../../shared/skill-images'
-import { PanelBar, ScrollJump, SidePanel } from '../../shared/ui/panel'
+import { PanelBar, ScrollJump, SidePanel, type usePanelSplit } from '../../shared/ui/panel'
 
 import { descText, useSkillDetails } from './skill-detail-cache'
 import { SkillIconGallery } from './SkillIcon'
@@ -10,23 +10,28 @@ import { LevelStepper, LevelText, SkillMarkup } from './source/SkillSourcePanel'
 
 type SkillDetailPanelProps = {
   action: React.ReactNode
+  children?: React.ReactNode
   skill: SkillSummary | null
   images: SkillImageData | undefined
   version: string
   /** 스킬 대신 보일 내용(코어 상세) */
   override?: React.ReactNode
+  /** 표 | 패널 폭 조절 손잡이(스킬 스탯 화면) */
+  split?: Pick<ReturnType<typeof usePanelSplit>, 'startDrag' | 'onKeyDown' | 'reset'>
 }
 
 export function SkillDetailPanel({
   action,
+  children,
   skill,
   images,
   version,
-  override
+  override,
+  split
 }: SkillDetailPanelProps): React.JSX.Element {
   return (
     // 스킬 묶음 패널과 같은 틀: 위 고정 줄 + 패널 안에서만 스크롤(맨 위·맨 아래 이동 단추)
-    <SidePanel label="스킬 상세">
+    <SidePanel label="스킬 상세" split={split}>
       <PanelBar title="스킬 상세" />
       <ScrollJump>
         {/* 맨 아래가 패널 끝에 붙지 않게 아래 여백 */}
@@ -70,6 +75,7 @@ export function SkillDetailPanel({
                 skillId={skill.skillId}
                 version={version}
               />
+              {children}
             </div>
           ) : (
             <p className="mt-4 text-small text-app-muted">목록에서 스킬을 선택하세요.</p>

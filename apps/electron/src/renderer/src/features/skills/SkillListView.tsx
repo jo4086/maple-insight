@@ -12,6 +12,7 @@ import type {
 } from '../../../../shared/skill-images'
 import { getErrorMessage } from '../../shared/lib/error-message'
 import { PageTabs } from '../../shared/ui/page'
+import { panelColumns, usePanelSplit } from '../../shared/ui/panel'
 
 import { orderByBonds, partPinned, useSkillBondData, withLinks, withParts } from './bond-model'
 import { coreItems, coreSelection } from './core-rows'
@@ -70,6 +71,9 @@ const listMemory = {
   openCores: new Set<string>(),
   openParts: new Set<string>()
 }
+
+/** 직업 목록 열 폭(px) */
+const JOB_LIST_WIDTH = 250
 
 export function SkillListView({ version }: { version: string }): React.JSX.Element {
   const [params, setParams] = useSearchParams()
@@ -664,9 +668,21 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
     selectGroup(group, keep ? selectedStage : available[0], keep ? selectedCoreTab : null)
   }
 
+  const split = usePanelSplit('single', {
+    storageKey: 'maple-insight-skill-list-panel-width',
+    defaultWidth: 310,
+    leading: JOB_LIST_WIDTH
+  })
   return (
     // 화면 높이에 고정하고 목록과 상세 패널이 각자 스크롤한다(페이지 전체가 스크롤되지 않게).
-    <div className="grid h-[calc(100vh-65px)] grid-cols-[250px_minmax(360px,1fr)_310px] grid-rows-[minmax(0,1fr)] border-t border-app-border max-[1199px]:h-auto max-[1199px]:grid-cols-[220px_minmax(0,1fr)] max-[767px]:grid-cols-1">
+    <div
+      ref={split.gridRef}
+      className="grid h-[calc(100vh-65px)] grid-rows-[minmax(0,1fr)] border-t border-app-border"
+      style={{
+        gridTemplateColumns:
+          JOB_LIST_WIDTH + 'px ' + panelColumns(split.width, 'single', JOB_LIST_WIDTH)
+      }}
+    >
       <SkillJobSidebar
         jobError={jobError}
         jobs={jobs}
@@ -970,6 +986,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
           )
         }
         skill={selectedSkill}
+        split={split}
         version={version}
       />
     </div>
