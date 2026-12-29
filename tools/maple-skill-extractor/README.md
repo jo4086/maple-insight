@@ -138,6 +138,16 @@ maple-skill-extractor export-skill-tables --wz <Base.wz> --output <directory>
 
 2026-12-09 검증: 본섭 1.2.421 클라이언트에서 직업 341, 스킬 11,385, 레벨 174,364행을 약 21초에 만들었고, 같은 클라이언트에서 GUI 원본 `DBConnection`을 실행한 결과와 6개 파일이 바이트 단위로 같았습니다. 테스트 서버(MapleT, 구 `_Canvas` 형식)에서도 직업 326, 스킬 10,480행을 만들었습니다.
 
+### 스킬 액션 · 딜레이 내보내기
+
+```text
+maple-skill-extractor export-skill-actions --wz <Base.wz> --output <skill-actions.json>
+```
+
+`SkillActionExporter.cs`가 스킬마다 액션 이름과 기본 딜레이(공속 4단계 기준, ms)를 JSON 배열로 씁니다: `{ skillID, actions: [{ name, delay }], keyDown, timing }`. 딜레이는 위컴알 `CharaSimLoader.GetActionDelay`와 같이 `Character/00002000.img/<액션>`의 프레임 `delay` 절댓값 합입니다(툴팁 `[딜레이]`와 같은 값). `keyDown`은 스킬 노드에 `keydown`·`prepare` 노드가 있는지(속사기 후보), `timing`은 스킬 노드 바로 아래의 `ballDelay` 같은 딜레이 필드입니다. 액션·타이밍·키다운이 모두 없는 스킬은 넣지 않습니다. CSV 6개와 업로드 파이프라인과는 따로 두는 선택적 데이터이며, 데이터 버전의 `json/skill-actions.json`에 둡니다.
+
+2026-12-29 검증: 본섭 1.2.422 클라이언트에서 3,510개 스킬, 액션 2,099종을 약 11초에 만들었습니다. 나이트워커 쿼드러플 스로우(14111020)는 450ms, 나이트로드 쿼드러플 스로우(4121013)는 660ms입니다. 나이트로드는 `ms_skillCommon`의 `cancelableTime 210`을 빼면 450ms로, 외부 자료(너공마 「1.2.419 조정」)와 같습니다.
+
 ## 구현 상태
 
 - [x] .NET 8 프로젝트 생성

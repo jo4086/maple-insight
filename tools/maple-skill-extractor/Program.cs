@@ -4,6 +4,8 @@ using WzComparerR2.WzLib;
 
 // 직업·스킬 CSV 6개 내보내기. 이미지 추출과 같은 WZ 로딩을 쓰므로 같은 실행 파일에 둔다.
 if (args.Length > 0 && args[0] == "export-skill-tables") return SkillTableExporter.Run(args[1..]);
+// 스킬 액션 · 기본 딜레이(skill-actions.json). CSV 6개와 따로 둔다.
+if (args.Length > 0 && args[0] == "export-skill-actions") return SkillActionExporter.Run(args[1..]);
 
 var extractAll = args.Length == 5 && args[4] == "--all";
 if ((args.Length != 6 && !extractAll) || args[0] != "--wz" || args[2] != "--output" ||
@@ -13,6 +15,7 @@ if ((args.Length != 6 && !extractAll) || args[0] != "--wz" || args[2] != "--outp
     Console.Error.WriteLine("   or: maple-skill-extractor --wz <Base.wz|Skill.wz> --output <skills directory> --job-ids <jobID,jobID,...>");
     Console.Error.WriteLine("   or: maple-skill-extractor --wz <Base.wz|Skill.wz> --output <skills directory> --all");
     Console.Error.WriteLine("   or: maple-skill-extractor export-skill-tables --wz <Base.wz> --output <directory>");
+    Console.Error.WriteLine("   or: maple-skill-extractor export-skill-actions --wz <Base.wz> --output <skill-actions.json>");
     return 2;
 }
 
