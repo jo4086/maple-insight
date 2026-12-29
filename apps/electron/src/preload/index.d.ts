@@ -1,3 +1,4 @@
+import type { AttackSource } from '../shared/skill-attack'
 import type { StatRequest, StatSheet } from '../shared/skill-stats'
 import type { DetailResult, ReleaseCheckResult, UpdateOptions, UpdateResult } from '../shared/news'
 import type {
@@ -122,6 +123,7 @@ type MapleAdminApi = {
   readPreview: ReadPreview
   readCompareContext: ReadContext
   listSkillLevels: (request: ListSkillLevelsRequest) => Promise<SkillLevel[]>
+  listSkillAttacks: (request: StatRequest) => Promise<Record<string, AttackSource>>
   listSkillStats: (request: StatRequest) => Promise<StatSheet>
   readSkillTooltip: (request: StatRequest) => Promise<string | null>
   renderSkillTooltips: (request: StatRequest) => Promise<string>
