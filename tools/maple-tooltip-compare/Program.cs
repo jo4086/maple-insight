@@ -9,6 +9,7 @@ var options = Cli.Parse(args);
 if (options == null)
 {
     Console.Error.WriteLine("Usage: maple-tooltip-compare --old <Base.wz> --new <Base.wz> --output <dir> [--wcr <WzComparerR2 install dir>]");
+    Console.Error.WriteLine("   or: maple-tooltip-compare --render --wz <Base.wz> --output <dir> [--skills <list>] [--gears <list>] [--items <list>] [--wcr <WzComparerR2 install dir>]");
     return 2;
 }
 var wcrBin = Cli.WcrBinDir(options.Wcr);
@@ -41,7 +42,10 @@ catch (Exception ex)
     return 1;
 }
 
-sealed record Options(string Old, string New, string Output, string Wcr, string Skills = null);
+sealed record Options(string Old, string New, string Output, string Wcr, string Skills = null, string Gears = null, string Items = null)
+{
+    public bool Render => Skills != null || Gears != null || Items != null;
+}
 
 static class Cli
 {
@@ -58,8 +62,14 @@ static class Cli
         if (args.Length % 2 != 0 || !map.TryGetValue("output", out var output)) return null;
         var wcr = map.GetValueOrDefault("wcr") ?? Environment.GetEnvironmentVariable("MAPLE_WCR2_DIR") ?? @"D:\DownloadFiles\WzComparerR2";
         if (render)
-            return map.TryGetValue("wz", out var wz) && map.TryGetValue("skills", out var skills)
-                ? new Options(null, wz, output, wcr, skills) : null;
+        {
+            // 스킬 · 장비 · 아이템 목록 중 하나 이상
+            var skills = map.GetValueOrDefault("skills");
+            var gears = map.GetValueOrDefault("gears");
+            var items = map.GetValueOrDefault("items");
+            return map.TryGetValue("wz", out var wz) && (skills ?? gears ?? items) != null
+                ? new Options(null, wz, output, wcr, skills, gears, items) : null;
+        }
         if (!map.TryGetValue("old", out var oldWz) || !map.TryGetValue("new", out var newWz)) return null;
         return new Options(oldWz, newWz, output, wcr);
     }

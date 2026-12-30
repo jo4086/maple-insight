@@ -45,3 +45,19 @@ WSL에서는 `dotnet.exe`와 Windows 경로(`wslpath -w`)를 쓴다.
 
 목록은 한 줄에 스킬 ID 하나씩 적는다. 앞자리 0을 유지해 `<ID>.png`로 저장한다.
 각 항목의 진행은 `STATE`, 개별 오류는 표준 오류의 `ERROR`, 최종 집계는 `SUMMARY rendered=N failed=N seconds=S`로 출력한다.
+
+## 장비 · 아이템 툴팁
+
+`maple-tooltip-compare --render --wz <Base.wz> --output <폴더> [--skills <목록>] [--gears <목록>] [--items <목록>] [--wcr <위컴알 설치 폴더>]`
+
+- 목록 셋 중 하나 이상을 준다. 한 줄에 ID 하나씩 적는다.
+- **장비 `gear_<ID>.png`:**
+  - `GearTooltipRender2`(설정 `Enable22AniStyle`이면 `22`)로 그린다. 설정은 위컴알 `EasyComparer.SaveGearTooltip`과 같다(`ShowLevelOrSealed`, `MaxStar25`, `ShowCosmetic`).
+  - Character 아래 부위 폴더에서 `<ID:D8>.img`를 찾는다.
+  - 세트가 있으면 위컴알처럼 세트 효과 툴팁을 오른쪽에 붙인다. `CompareMode`로 원본 WZ에서 세트를 읽는다.
+- **아이템 `item_<ID>.png`:**
+  - `ItemTooltipRender2`/`22`로 그린다. 펫 `500xxxx`도 여기서 그린다.
+  - 경로 규칙은 `EasyComparer.SaveItemTooltip`과 같다.
+- **확인 (1.2.422, 2026-12-30):**
+  - 데스티니 세이버(세트 포함), 제네시스 투핸드소드, 아케인셰이드 나이트햇, 몽환의 벨트, 아케인 · 어센틱 심볼, 캐시 모자, 안드로이드(외형 포함), 기계 심장, 펫 장비, 펫, 스킬 1개: 12장, 6.1초
+  - 펫 툴팁의 「마법의 시간」은 그리는 시각 기준이라 실행할 때마다 달라진다.
