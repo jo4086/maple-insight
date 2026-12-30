@@ -1,6 +1,7 @@
 import { Navigate, useRoutes, type RouteObject } from 'react-router'
 
 import { CompareGroupingMock } from '../features/compare/CompareGroupingMock'
+import { EquipmentBrowser } from '../features/equipment/browser/EquipmentBrowser'
 import { NewsView } from '../features/news/NewsView'
 import { CharacterSearch, ApiDocs } from '../features/nexon/CharacterSearch'
 import { PatchTooltipsView } from '../features/patch-tooltips/PatchTooltipsView'
@@ -34,6 +35,7 @@ const routes: RouteObject[] = [
       { path: 'version-preview', element: <VersionPreviewPage /> },
       { path: 'compare-mock', element: <CompareGroupingMock /> },
       { path: 'compare-results', element: <Navigate replace to="/compare" /> },
+      { path: 'equipment/info', element: <EquipmentBrowser /> },
       { path: 'equipment', element: <VersionedDataPage kind="equipment" /> },
       { path: 'class', element: <JobDataPage /> },
       { path: 'class/editor', element: <JobEditPage /> },
