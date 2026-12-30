@@ -41,7 +41,7 @@ type DataFileClassification = {
   }
 }
 
-type MapleAdminApi = {
+type MapleAdminApi = import('../shared/equipment-browser').EquipmentApi & {
   openDataFile: () => Promise<DataFileInfo | null>
   openDataDirectory: () => Promise<DataDirectoryInfo | null>
   exportClientSkillTables: (request?: {
@@ -67,6 +67,7 @@ type MapleAdminApi = {
   onDataDirectoryConversionProgress: (
     listener: (progress: DataDirectoryConversionProgress) => void
   ) => () => void
+  matchEquipment: import('../shared/gear-tooltip').MatchEquipment
   character: import('../shared/character-search').CharacterApi
   listUpdateNotices: (options?: UpdateOptions) => Promise<UpdateResult>
   /** 공지 본문(앱 안에서 보기) */

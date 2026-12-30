@@ -95,6 +95,16 @@ import type { StatRequest, StatSheet } from '../shared/skill-stats'
 import type { Wcr2Status, Wcr2UpdateProgress, Wcr2UpdateResult } from '../shared/wcr2'
 
 const api = {
+  listEquipment: (version: string) => ipcRenderer.invoke('equipment:list', version),
+  equipmentSetNames: (version: string) => ipcRenderer.invoke('equipment:sets', version),
+  getEquipment: (version: string, id: number) => ipcRenderer.invoke('equipment:get', version, id),
+  equipmentUiIcons: () => ipcRenderer.invoke('equipment:ui-icons'),
+  equipmentIcons: (ids: number[]) => ipcRenderer.invoke('equipment:icons', ids),
+  matchEquipment: ((request) =>
+    ipcRenderer.invoke(
+      'equipment:match',
+      request
+    )) satisfies import('../shared/gear-tooltip').MatchEquipment,
   character: {
     search: (name) => ipcRenderer.invoke('character:search', name),
     history: () => ipcRenderer.invoke('character:history'),

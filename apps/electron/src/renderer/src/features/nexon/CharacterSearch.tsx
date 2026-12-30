@@ -8,7 +8,9 @@ import {
   type HistoryItem,
   type Entry
 } from '../../../../shared/character-search'
-import { WorkspacePage } from '../../shared/ui/page'
+import type { ApiItem } from '../../../../shared/gear-tooltip'
+import { EquipmentList } from '../equipment/tooltip/EquipmentList'
+import { PageTabs, WorkspacePage } from '../../shared/ui/page'
 
 export function ApiDocs(): React.JSX.Element {
   const [failed, setFailed] = useState(false)
@@ -176,6 +178,12 @@ function summary(item: ReturnType<typeof summarize>): string {
     .join(' · ')
 }
 function Results({ snapshot }: { snapshot: Snapshot }): React.JSX.Element {
+  const [equipment, showEquipment] = useState(false)
+  const entry = snapshot.responses['character/item-equipment']
+  const items =
+    entry && 'data' in entry
+      ? (entry.data as { item_equipment?: ApiItem[] } | null)?.item_equipment
+      : null
   const names = Object.keys(snapshot.responses)
   const [selected, select] = useState(names[0])
   const [searching, setSearching] = useState(false)
@@ -200,6 +208,7 @@ function Results({ snapshot }: { snapshot: Snapshot }): React.JSX.Element {
     const onKey = (event: KeyboardEvent): void => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {
         event.preventDefault()
+        showEquipment(false)
         setSearching(true)
         requestAnimationFrame(() => input.current?.select())
       }
@@ -226,79 +235,99 @@ function Results({ snapshot }: { snapshot: Snapshot }): React.JSX.Element {
       <div className="border-b border-app-border p-3">
         <strong>{snapshot.characterName}</strong> · {summary(summarize(snapshot))}
       </div>
-      {searching && (
-        <div className="flex items-center gap-2 border-b border-app-border p-2 text-small">
-          <input
-            ref={input}
-            aria-label="JSON 검색"
-            className="w-72 rounded-app border border-app-border bg-app-input px-2 py-1"
-            placeholder="JSON 검색 (Enter 다음 · Shift+Enter 이전 · Esc 닫기)"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value)
-              setActive(0)
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault()
-                step(event.shiftKey ? -1 : 1)
-              } else if (event.key === 'Escape') {
-                setSearching(false)
-                setQuery('')
-              }
-            }}
+      {Array.isArray(items) && (
+        <div className="flex border-b border-app-border px-2 pt-2">
+          <PageTabs
+            name="결과 보기"
+            size="sm"
+            tabs={[
+              { id: 'json', label: `API 응답 (${names.length})` },
+              { id: 'equipment', label: `장비 (${items.length})` }
+            ]}
+            active={equipment ? 'equipment' : 'json'}
+            onSelect={(id) => showEquipment(id === 'equipment')}
           />
-          <span role="status" aria-label="검색 결과" className="text-app-muted">
-            {query
-              ? (total ? active + 1 : 0) +
-                '/' +
-                total +
-                ' · 전체 ' +
-                [...counts.values()].reduce((a, b) => a + b, 0) +
-                '개'
-              : ''}
-          </span>
-          <button className="action-secondary" onClick={() => step(-1)} disabled={!query}>
-            이전
-          </button>
-          <button className="action-secondary" onClick={() => step(1)} disabled={!query}>
-            다음
-          </button>
-          <button
-            className="action-secondary"
-            onClick={() => {
-              setSearching(false)
-              setQuery('')
-            }}
-          >
-            닫기
-          </button>
         </div>
       )}
-      <div className="flex min-h-0 flex-1">
-        <div className="w-56 shrink-0 overflow-auto border-r border-app-border font-mono text-xs">
-          {Object.entries(snapshot.responses).map(([name, entry]) => {
-            const count = counts.get(name) ?? 0
-            return (
-              <button
-                className={row + ' break-all' + (query && !count ? ' opacity-40' : '')}
-                key={name}
-                title={name}
-                aria-pressed={selected === name}
-                onClick={() => {
-                  select(name)
+      {equipment && Array.isArray(items) ? (
+        <EquipmentList items={items} />
+      ) : (
+        <>
+          {searching && (
+            <div className="flex items-center gap-2 border-b border-app-border p-2 text-small">
+              <input
+                ref={input}
+                aria-label="JSON 검색"
+                className="w-72 rounded-app border border-app-border bg-app-input px-2 py-1"
+                placeholder="JSON 검색 (Enter 다음 · Shift+Enter 이전 · Esc 닫기)"
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value)
                   setActive(0)
                 }}
-              >
-                {'error' in entry && <span className="text-app-danger">실패 </span>}
-                {name.replace('?character_skill_grade=', ' · ')}
-                {query && count > 0 && <span className="ml-1 text-app-warning">({count})</span>}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault()
+                    step(event.shiftKey ? -1 : 1)
+                  } else if (event.key === 'Escape') {
+                    setSearching(false)
+                    setQuery('')
+                  }
+                }}
+              />
+              <span role="status" aria-label="검색 결과" className="text-app-muted">
+                {query
+                  ? (total ? active + 1 : 0) +
+                    '/' +
+                    total +
+                    ' · 전체 ' +
+                    [...counts.values()].reduce((a, b) => a + b, 0) +
+                    '개'
+                  : ''}
+              </span>
+              <button className="action-secondary" onClick={() => step(-1)} disabled={!query}>
+                이전
               </button>
-            )
-          })}
-        </div>
-        {current && <JsonView key={selected} entry={current} query={query} active={active} />}
-      </div>
+              <button className="action-secondary" onClick={() => step(1)} disabled={!query}>
+                다음
+              </button>
+              <button
+                className="action-secondary"
+                onClick={() => {
+                  setSearching(false)
+                  setQuery('')
+                }}
+              >
+                닫기
+              </button>
+            </div>
+          )}
+          <div className="flex min-h-0 flex-1">
+            <div className="w-56 shrink-0 overflow-auto border-r border-app-border font-mono text-xs">
+              {Object.entries(snapshot.responses).map(([name, entry]) => {
+                const count = counts.get(name) ?? 0
+                return (
+                  <button
+                    className={row + ' break-all' + (query && !count ? ' opacity-40' : '')}
+                    key={name}
+                    title={name}
+                    aria-pressed={selected === name}
+                    onClick={() => {
+                      select(name)
+                      setActive(0)
+                    }}
+                  >
+                    {'error' in entry && <span className="text-app-danger">실패 </span>}
+                    {name.replace('?character_skill_grade=', ' · ')}
+                    {query && count > 0 && <span className="ml-1 text-app-warning">({count})</span>}
+                  </button>
+                )
+              })}
+            </div>
+            {current && <JsonView key={selected} entry={current} query={query} active={active} />}
+          </div>
+        </>
+      )}
     </section>
   )
 }

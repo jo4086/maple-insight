@@ -176,3 +176,56 @@ it('새로고침은 다시 조회한 뒤 이전 기록을 교체하고, 실패�
   await act(async () => button().click())
   expect(remove).toHaveBeenCalledWith('old')
 })
+
+vi.mock('../../app/WorkspaceContext', () => ({
+  useWorkspace: () => ({ version: { currentVersion: '1.2.422' } })
+}))
+it('장비 데이터가 없어도 API 장비를 표시하고 마우스가 벗어나면 닫는다', async () => {
+  const item = {
+    item_equipment_slot: '모자',
+    item_name: '테스트 모자',
+    starforce: '12',
+    potential_option_grade: '에픽',
+    potential_option_1: 'STR +6%'
+  }
+  const snapshot = {
+    characterName: '테스트',
+    fetchedAt: new Date().toISOString(),
+    ocid: 'abc',
+    responses: { 'character/item-equipment': { status: 200, data: { item_equipment: [item] } } }
+  }
+  const matchEquipment = vi.fn(async () => null)
+  vi.stubGlobal('api', {
+    matchEquipment,
+    character: {
+      history: async () => [],
+      onProgress: () => vi.fn(),
+      search: async () => ({ snapshot })
+    }
+  })
+  await render(<CharacterSearch />)
+  container.querySelector('input')!.value = '테스트'
+  await act(async () => {
+    container
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+  })
+  const button = (name: string) =>
+    Array.from(container.querySelectorAll('button')).find((b) => b.textContent?.startsWith(name))!
+  await act(async () => button('장비').click())
+  expect(matchEquipment).toHaveBeenCalledWith({ version: '1.2.422', items: [item] })
+  expect(container.textContent).toContain('장비 데이터 없음(1.2.422)')
+  const row = Array.from(container.querySelectorAll('span')).find(
+    (s) => s.textContent === '테스트 모자'
+  )!
+  act(() => {
+    row.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+  })
+  expect(document.querySelector('[role=tooltip]')?.textContent).toContain('STR +6%')
+  act(() => {
+    row.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }))
+  })
+  expect(document.querySelector('[role=tooltip]')).toBeNull()
+  act(() => button('API 응답').click())
+  expect(container.querySelector('pre')).toBeTruthy()
+})

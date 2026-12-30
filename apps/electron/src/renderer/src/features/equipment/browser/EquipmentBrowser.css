@@ -1,0 +1,6 @@
+/* AppShell의 기본 문서 여백은 장비 정보 화면에서만 해제한다. */
+main > div:has(> .equipment-browser) {
+  max-width: none;
+  margin-inline: 0;
+  padding: 0;
+}

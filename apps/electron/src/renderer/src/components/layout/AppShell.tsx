@@ -219,6 +219,7 @@ export function AppShell({
   const versionGroup = useState(
     () => view === 'version-list' || view === 'compare' || view === 'version-preview'
   )
+  const equipmentGroup = useState(() => view.startsWith('equipment'))
   const jobGroup = useState(() => view === 'class' || view === 'class-editor')
   const skillGroup = useState(() => view.startsWith('skill-'))
   const nexonGroup = useState(() => view.startsWith('nexon-'))
@@ -279,7 +280,9 @@ export function AppShell({
                     ? skillGroup
                     : item.children[0]?.id === 'nexon-character'
                       ? nexonGroup
-                      : jobGroup
+                      : item.children[0]?.id === 'equipment-info'
+                        ? equipmentGroup
+                        : jobGroup
               const childrenId = `${item.children[0]?.id}-navigation-children`
 
               return (

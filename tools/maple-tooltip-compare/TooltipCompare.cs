@@ -39,7 +39,7 @@ static class TooltipCompare
         ev.GetAddMethod(true)!.Invoke(null, new object[] { handler });
         try
         {
-            if (o.Skills != null) return Render(o, newer.wz_files[0], watch);
+            if (o.Render) return Render(o, newer.wz_files[0], watch);
             var comparer = new EasyComparer();
             // 비교 대상: 스킬과 이름 · 설명(String)만
             comparer.SelectedNodes = new Dictionary<string, bool>();
@@ -84,7 +84,11 @@ static class TooltipCompare
 
     static int Render(Options options, Wz_File file, Stopwatch watch)
     {
-        var ids = File.ReadLines(options.Skills).Select(line => line.Trim()).Where(line => line.Length > 0).Distinct().ToArray();
+        static string[] Ids(string path) => path == null ? Array.Empty<string>()
+            : File.ReadLines(path).Select(line => line.Trim()).Where(line => line.Length > 0).Distinct().ToArray();
+        var skillIds = Ids(options.Skills);
+        var gearIds = Ids(options.Gears);
+        var itemIds = Ids(options.Items);
         var linker = new StringLinker();
         // 설치된 위컴알의 Load는 Quest · Reactor까지 받는다(E:\repository 소스 2025-07은 3개). 이름으로 넘긴다.
         linker.Load(stringWz: file.Node.FindNodeByPath("String")?.GetNodeWzFile(),
@@ -92,42 +96,99 @@ static class TooltipCompare
             etcWz: file.Node.FindNodeByPath("Etc")?.GetNodeWzFile(),
             questWz: file.Node.FindNodeByPath("Quest")?.GetNodeWzFile(),
             reactorWz: file.Node.FindNodeByPath("Reactor")?.GetNodeWzFile());
-        var renderer = new SkillTooltipRender2
+        var ani22 = CharaSimConfig.Default.Misc.Enable22AniStyle;
+        var skillRenderer = new SkillTooltipRender2
         {
             StringLinker = linker, SourceWzNode = file.Node, SourceWzFile = file,
             ShowObjectID = true, ShowDelay = true, ShowArea = true, IgnoreEvalError = true,
-            Enable22AniStyle = CharaSimConfig.Default.Misc.Enable22AniStyle
+            Enable22AniStyle = ani22
         };
-        int rendered = 0, count = 0;
-        foreach (var id in ids)
+        // 장비 · 아이템 설정은 위컴알 EasyComparer.SaveGearTooltip · SaveItemTooltip과 같다(세트는 CompareMode로 원본 WZ에서 읽는다).
+        TooltipRender gearRenderer = ani22
+            ? new GearTooltipRender22 { ShowLevelOrSealed = true, CompareMode = true, MaxStar25 = CharaSimConfig.Default.Gear.MaxStar25, ShowCosmetic = CharaSimConfig.Default.Gear.ShowCosmetic }
+            : new GearTooltipRender2 { ShowLevelOrSealed = true, CompareMode = true, MaxStar25 = CharaSimConfig.Default.Gear.MaxStar25, ShowCosmetic = CharaSimConfig.Default.Gear.ShowCosmetic };
+        TooltipRender itemRenderer = ani22
+            ? new ItemTooltipRender22 { LinkRecipeInfo = true, LinkRecipeItem = true, ShowLevelOrSealed = true, CompareMode = true, CosmeticHairColor = CharaSimConfig.Default.Item.CosmeticHairColor, CosmeticFaceColor = CharaSimConfig.Default.Item.CosmeticFaceColor }
+            : new ItemTooltipRender2 { LinkRecipeInfo = true, LinkRecipeItem = true, ShowLevelOrSealed = true, CompareMode = true, CosmeticHairColor = CharaSimConfig.Default.Item.CosmeticHairColor, CosmeticFaceColor = CharaSimConfig.Default.Item.CosmeticFaceColor };
+        foreach (var r in new[] { gearRenderer, itemRenderer })
         {
-            Console.WriteLine($"STATE {++count}/{ids.Length} 스킬: {id}");
-            try
+            r.StringLinker = linker; r.ShowObjectID = true; r.SourceWzFile = file;
+        }
+        var character = PluginManager.FindWz(Wz_Type.Character, file);
+
+        int rendered = 0, count = 0, total = skillIds.Length + gearIds.Length + itemIds.Length;
+        void Each(string[] ids, string label, Func<int, string, (TooltipRender renderer, string name)> prepare)
+        {
+            foreach (var id in ids)
             {
-                if (!int.TryParse(id, System.Globalization.NumberStyles.None, null, out int skillId))
-                    throw new FormatException("Invalid skill ID");
-                int group = skillId / 10000000 == 8 ? skillId / 100 : skillId / 10000;
-                Skill skill = null;
-                foreach (var root in new[] { "Skill", "Skill001", "Skill002", "Skill003" })
+                Console.WriteLine($"STATE {++count}/{total} {label}: {id}");
+                try
                 {
-                    var node = PluginManager.FindWz($@"{root}\{group:D3}.img\skill\{skillId:D7}", file);
-                    if (node == null) continue;
-                    skill = Skill.CreateFromNode(node, PluginManager.FindWz, file);
-                    if (skill != null) break;
+                    if (!int.TryParse(id, System.Globalization.NumberStyles.None, null, out int value))
+                        throw new FormatException("Invalid ID");
+                    var (renderer, name) = prepare(value, id);
+                    using var bitmap = renderer.Render() ?? throw new InvalidDataException("Render returned null");
+                    bitmap.Save(Path.Combine(options.Output, name + ".png"), System.Drawing.Imaging.ImageFormat.Png);
+                    rendered++;
                 }
-                if (skill == null) throw new InvalidDataException("Skill not found");
-                skill.Level = skill.MaxLevel;
-                renderer.Skill = skill;
-                using var bitmap = renderer.Render();
-                bitmap.Save(Path.Combine(options.Output, id + ".png"), System.Drawing.Imaging.ImageFormat.Png);
-                rendered++;
-            }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"ERROR {id} {ex.Message}");
+                catch (Exception ex)
+                {
+                    Console.Error.WriteLine($"ERROR {id} {ex.Message}");
+                }
             }
         }
-        Console.WriteLine($"SUMMARY rendered={rendered} failed={ids.Length - rendered} seconds={Math.Round(watch.Elapsed.TotalSeconds, 1)}");
+
+        Directory.CreateDirectory(options.Output);
+        Each(skillIds, "스킬", (skillId, raw) =>
+        {
+            int group = skillId / 10000000 == 8 ? skillId / 100 : skillId / 10000;
+            Skill skill = null;
+            foreach (var root in new[] { "Skill", "Skill001", "Skill002", "Skill003" })
+            {
+                var node = PluginManager.FindWz($@"{root}\{group:D3}.img\skill\{skillId:D7}", file);
+                if (node == null) continue;
+                skill = Skill.CreateFromNode(node, PluginManager.FindWz, file);
+                if (skill != null) break;
+            }
+            if (skill == null) throw new InvalidDataException("Skill not found");
+            skill.Level = skill.MaxLevel;
+            skillRenderer.Skill = skill;
+            // 스킬은 앞자리 0을 유지한 원래 목록 문자열로 저장한다(기존 형식).
+            return (skillRenderer, raw);
+        });
+        Each(gearIds, "장비", (gearId, _) =>
+        {
+            // 위컴알 EasyComparer.SaveGearTooltip처럼 Character 아래 부위 폴더에서 <ID:D8>.img를 찾는다.
+            var imageName = $"{gearId:D8}.img";
+            Gear gear = null;
+            foreach (var category in character?.Nodes ?? Enumerable.Empty<Wz_Node>())
+            {
+                if (category.Text.Contains("canvas", StringComparison.OrdinalIgnoreCase) || category.Text.Contains('.')) continue;
+                var node = category.Nodes[imageName];
+                if (node == null) continue;
+                var image = node.GetValueEx<Wz_Image>(null);
+                if (image != null && image.TryExtract()) node = image.Node;
+                gear = Gear.CreateFromNode(node, PluginManager.FindWz, file);
+                if (gear != null) break;
+            }
+            if (gear == null) throw new InvalidDataException("Gear not found");
+            gearRenderer.TargetItem = gear;
+            return (gearRenderer, "gear_" + gearId);
+        });
+        Each(itemIds, "아이템", (itemId, _) =>
+        {
+            // 경로 규칙은 위컴알 EasyComparer.SaveItemTooltip과 같다(펫 500xxxx는 IMG 하나).
+            string itemType = Item.GetItemType(itemId).ToString();
+            string nodePath = (itemId / 10000 == 500) ? $@"{itemId:D7}.img"
+                : (itemId / 1000 == 3015) ? $@"{(itemId / 100):D6}.img\{itemId:D8}"
+                : (itemId / 10000 == 301) ? $@"{(itemId / 1000):D5}.img\{itemId:D8}"
+                : $@"{(itemId / 10000):D4}.img\{itemId:D8}";
+            var item = Item.CreateFromNode(PluginManager.FindWz($@"Item\{itemType}\{nodePath}", file), PluginManager.FindWz, file)
+                ?? throw new InvalidDataException("Item not found");
+            itemRenderer.TargetItem = item;
+            return (itemRenderer, "item_" + itemId);
+        });
+        Console.WriteLine($"SUMMARY rendered={rendered} failed={total - rendered} seconds={Math.Round(watch.Elapsed.TotalSeconds, 1)}");
         return 0;
     }
 

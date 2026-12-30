@@ -5,6 +5,7 @@ export type View =
   | 'compare'
   | 'version-preview'
   | 'compare-mock'
+  | 'equipment-info'
   | 'equipment'
   | 'class'
   | 'class-editor'
@@ -40,7 +41,14 @@ export const navigation: NavigationItem[] = [
       { id: 'compare-mock', label: '비교 시안(테스트)' }
     ]
   },
-  { id: 'equipment', label: '장비 데이터', icon: '04' },
+  {
+    label: '장비 데이터',
+    icon: '04',
+    children: [
+      { id: 'equipment-info', label: '장비 정보' },
+      { id: 'equipment', label: 'DB' }
+    ]
+  },
   {
     label: '직업 데이터',
     icon: '05',

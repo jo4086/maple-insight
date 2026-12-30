@@ -5,10 +5,37 @@
 using System.Reflection;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
+// 위컴알 내장 그림(CharaSimResource.dll)을 PNG로 꺼낸다. 잠재 등급 아이콘처럼 WZ가 아니라 위컴알 리소스에만 있는 그림용.
+// usage: maple-tooltip-compare --dump-resources --prefix <이름 접두어> --output <dir> [--wcr <설치 폴더>]
+if (args.FirstOrDefault() == "--dump-resources")
+{
+    string Arg(string name) => args.SkipWhile(a => a != name).Skip(1).FirstOrDefault();
+    var prefix = Arg("--prefix");
+    var outputDir = Arg("--output");
+    var bin = Cli.WcrBinDir(Arg("--wcr"));
+    if (prefix == null || outputDir == null || bin == null)
+    {
+        Console.Error.WriteLine("Usage: maple-tooltip-compare --dump-resources --prefix <name prefix> --output <dir> [--wcr <WzComparerR2 install dir>]");
+        return 2;
+    }
+    var resource = Assembly.LoadFrom(Path.Combine(bin, "Lib", "CharaSimResource.dll")).GetType("CharaSimResource.Resource");
+    Directory.CreateDirectory(outputDir);
+    var saved = 0;
+    foreach (var property in resource.GetProperties(BindingFlags.Public | BindingFlags.Static | BindingFlags.NonPublic))
+    {
+        if (!property.Name.StartsWith(prefix) || property.GetValue(null) is not System.Drawing.Image image) continue;
+        image.Save(Path.Combine(outputDir, property.Name[prefix.Length..] + ".png"), System.Drawing.Imaging.ImageFormat.Png);
+        Console.WriteLine("SAVED " + property.Name);
+        saved++;
+    }
+    Console.WriteLine($"SUMMARY saved={saved}");
+    return 0;
+}
 var options = Cli.Parse(args);
 if (options == null)
 {
     Console.Error.WriteLine("Usage: maple-tooltip-compare --old <Base.wz> --new <Base.wz> --output <dir> [--wcr <WzComparerR2 install dir>]");
+    Console.Error.WriteLine("   or: maple-tooltip-compare --render --wz <Base.wz> --output <dir> [--skills <list>] [--gears <list>] [--items <list>] [--wcr <WzComparerR2 install dir>]");
     return 2;
 }
 var wcrBin = Cli.WcrBinDir(options.Wcr);
@@ -41,7 +68,10 @@ catch (Exception ex)
     return 1;
 }
 
-sealed record Options(string Old, string New, string Output, string Wcr, string Skills = null);
+sealed record Options(string Old, string New, string Output, string Wcr, string Skills = null, string Gears = null, string Items = null)
+{
+    public bool Render => Skills != null || Gears != null || Items != null;
+}
 
 static class Cli
 {
@@ -58,8 +88,14 @@ static class Cli
         if (args.Length % 2 != 0 || !map.TryGetValue("output", out var output)) return null;
         var wcr = map.GetValueOrDefault("wcr") ?? Environment.GetEnvironmentVariable("MAPLE_WCR2_DIR") ?? @"D:\DownloadFiles\WzComparerR2";
         if (render)
-            return map.TryGetValue("wz", out var wz) && map.TryGetValue("skills", out var skills)
-                ? new Options(null, wz, output, wcr, skills) : null;
+        {
+            // 스킬 · 장비 · 아이템 목록 중 하나 이상
+            var skills = map.GetValueOrDefault("skills");
+            var gears = map.GetValueOrDefault("gears");
+            var items = map.GetValueOrDefault("items");
+            return map.TryGetValue("wz", out var wz) && (skills ?? gears ?? items) != null
+                ? new Options(null, wz, output, wcr, skills, gears, items) : null;
+        }
         if (!map.TryGetValue("old", out var oldWz) || !map.TryGetValue("new", out var newWz)) return null;
         return new Options(oldWz, newWz, output, wcr);
     }
