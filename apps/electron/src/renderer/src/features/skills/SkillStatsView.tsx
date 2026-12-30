@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
+import { List } from 'lucide-react'
 
 import type { JobGroup, SkillJobList } from '../../../../shared/job-data'
 import type { SkillSummary } from '../../../../shared/skill-data'
@@ -17,6 +18,7 @@ import { selectingText } from '../../shared/lib/text-selection'
 import { PageTabs } from '../../shared/ui/page'
 import { panelColumns, usePanelSplit } from '../../shared/ui/panel'
 import { Select } from '../../shared/ui/select'
+import { viewPaths } from '../../routes/paths'
 
 import { orderByBonds, withLinks } from './bond-model'
 import { filterSkills } from './group-model'
@@ -25,6 +27,7 @@ import { SkillDetailPanel } from './SkillDetailPanel'
 import { SkillJobSidebar } from './SkillJobSidebar'
 import { parseSkillMarkup } from './source/skill-markup'
 import { useSkillIcons } from './use-skill-icons'
+import { listParamsFor, statsMemory } from './view-memory'
 
 const noVars = new Set<string>()
 
@@ -87,19 +90,16 @@ async function loadRows(version: string, group: JobGroup): Promise<Row[]> {
     .sort((a, b) => a.stage - b.stage)
 }
 
-/**
- * 다른 화면에 갔다 와도 보던 직업과 탭을 되살린다(사용자 요청 2026-12-29). 모듈 메모리라 앱을 다시 켜면 처음 상태다.
- */
-const remembered: { classKey: string | null; attack: boolean } = { classKey: null, attack: false }
-
 export function SkillStatsView({ version }: { version: string }): React.JSX.Element {
   const [params, setParams] = useSearchParams()
-  const attack = params.has('tab') ? params.get('tab') === 'attack' : remembered.attack
+  const navigate = useNavigate()
+  // 다른 화면에 갔다 와도 보던 직업과 탭을 되살린다(사용자 요청 2026-12-29). 모듈 메모리라 앱을 다시 켜면 처음 상태다.
+  const attack = params.has('tab') ? params.get('tab') === 'attack' : statsMemory.attack
   const Table = attack ? SkillAttackTable : Sheet
   const [jobs, setJobs] = useState<SkillJobList | null>(null)
   const [group, setGroupState] = useState<JobGroup | null>(null)
   const setGroup = (next: JobGroup): void => {
-    remembered.classKey = next.classKey
+    statsMemory.classKey = next.classKey
     setGroupState(next)
   }
   const [error, setError] = useState('')
@@ -112,7 +112,7 @@ export function SkillStatsView({ version }: { version: string }): React.JSX.Elem
       (data) => {
         if (!active) return
         setJobs(data)
-        const last = data.jobGroups.find((g) => g.classKey === remembered.classKey)
+        const last = data.jobGroups.find((g) => g.classKey === statsMemory.classKey)
         if (last) setGroupState(last)
       },
       (reason) => {
@@ -139,22 +139,40 @@ export function SkillStatsView({ version }: { version: string }): React.JSX.Elem
         />
       )}
       <div className="grid min-w-0 min-h-0 grid-rows-[auto_minmax(0,1fr)]">
-        <PageTabs
-          name="스킬 수치"
-          size="sm"
-          active={attack ? 'attack' : 'passive'}
-          tabs={[
-            { id: 'passive', label: '패시브' },
-            { id: 'attack', label: '공격' }
-          ]}
-          onSelect={(id) => {
-            remembered.attack = id === 'attack'
-            const next = new URLSearchParams(params)
-            if (id === 'attack') next.set('tab', id)
-            else next.delete('tab')
-            setParams(next)
-          }}
-        />
+        {/* 탭 두 개는 같은 폭. 오른쪽은 같은 직업의 스킬 목록으로 가는 버튼(마지막 차수 탭) */}
+        <div className="flex items-end gap-2 border-b border-app-border pt-1.5">
+          <PageTabs
+            name="스킬 수치"
+            size="sm"
+            className="[&>.page-tab]:w-32 [&>.page-tab]:-mb-px"
+            active={attack ? 'attack' : 'passive'}
+            tabs={[
+              { id: 'passive', label: '패시브' },
+              { id: 'attack', label: '공격' }
+            ]}
+            onSelect={(id) => {
+              statsMemory.attack = id === 'attack'
+              const next = new URLSearchParams(params)
+              if (id === 'attack') next.set('tab', id)
+              else next.delete('tab')
+              setParams(next)
+            }}
+          />
+          <button
+            className="action-secondary mb-1.5 ml-auto mr-2 inline-flex h-8 items-center gap-2 py-0"
+            disabled={!group}
+            type="button"
+            onClick={() => {
+              if (!group) return
+              void navigate(
+                viewPaths['skill-list'] + '?' + listParamsFor(group.representativeJobId)
+              )
+            }}
+          >
+            <List aria-hidden="true" size={14} />
+            스킬 목록
+          </button>
+        </div>
         {group ? (
           <Table
             key={version + ':' + group.representativeJobId}
@@ -196,6 +214,15 @@ function Sheet({
     onDetailChange(!!selected)
   }, [selected, onDetailChange])
   useEffect(() => () => onDetailChange(false), [onDetailChange])
+  // 상세 패널이 열려 있으면 Escape로 닫는다(사용자 요청 2026-12-30).
+  useEffect(() => {
+    if (!selected) return
+    const close = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape' && !event.defaultPrevented) select(null)
+    }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [selected])
   const [message, setMessage] = useState('스킬 읽는 중')
   const [busy, setBusy] = useState(false)
   const [revision, refresh] = useState(0)

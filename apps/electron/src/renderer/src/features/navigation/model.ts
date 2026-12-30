@@ -54,8 +54,8 @@ export const navigation: NavigationItem[] = [
     icon: '06',
     children: [
       { id: 'skill-list', label: '스킬 목록' },
-      { id: 'skill-groups', label: '스킬 묶음' },
       { id: 'skill-stats', label: '스킬 수치' },
+      { id: 'skill-groups', label: '스킬 묶음' },
       { id: 'skill-cores', label: '코어 점검' },
       { id: 'skill-links', label: '링크 스킬' },
       { id: 'skill-common', label: '공용 스킬' },

@@ -1,6 +1,6 @@
-import { AlertTriangle, Download, Layers, Search } from 'lucide-react'
+import { AlertTriangle, Calculator, Download, Layers, Search } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 
 import type { JobGroup, SkillJobList } from '../../../../shared/job-data'
 import type { SkillSummary } from '../../../../shared/skill-data'
@@ -24,6 +24,8 @@ import { SkillDetailPanel } from './SkillDetailPanel'
 import { SkillJobSidebar } from './SkillJobSidebar'
 import { SkillTable } from './SkillTable'
 import { useSkillGroups } from './useSkillGroups'
+import { listMemory, statsMemory } from './view-memory'
+import { viewPaths } from '../../routes/paths'
 import {
   sharedSkillPath,
   ZERO_ALWAYS,
@@ -61,22 +63,14 @@ function skillCacheKey(version: string, jobIds: readonly string[]): string {
   return `${version}|${[...jobIds].sort().join(',')}`
 }
 
-/**
- * 다른 화면에 다녀와도 스킬 목록을 그대로 둔다(직업·차수·코어 탭·고른 스킬·펼친 코어와 부속).
- * 모듈 변수라 앱을 다시 켜면 비어 있다(처음 화면은 빈 화면).
- */
-const listMemory = {
-  params: '',
-  skillId: '',
-  openCores: new Set<string>(),
-  openParts: new Set<string>()
-}
+// 다른 화면에 다녀와도 스킬 목록을 그대로 둔다(직업 · 차수 · 코어 탭 · 고른 스킬 · 펼친 코어와 부속): view-memory.ts
 
 /** 직업 목록 열 폭(px) */
 const JOB_LIST_WIDTH = 250
 
 export function SkillListView({ version }: { version: string }): React.JSX.Element {
   const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
   // 처음 들어올 때 한 번만 되살린다(이후 매개변수 변화에는 반응하지 않는다).
   const restoredOnce = useRef(false)
   useEffect(() => {
@@ -715,6 +709,22 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
                 onSelect={(stage) => selectedGroup && selectGroup(selectedGroup, stage)}
               />
               <div className="mb-1.5 ml-auto flex items-center gap-2 [&_button]:h-8 [&_button]:py-0">
+                {/* 같은 직업의 스킬 수치로(마지막 패시브/공격 탭) */}
+                <button
+                  className="action-secondary inline-flex items-center gap-2"
+                  disabled={!selectedGroup}
+                  type="button"
+                  onClick={() => {
+                    if (!selectedGroup) return
+                    statsMemory.classKey = selectedGroup.classKey
+                    void navigate(
+                      viewPaths['skill-stats'] + (statsMemory.attack ? '?tab=attack' : '')
+                    )
+                  }}
+                >
+                  <Calculator aria-hidden="true" size={14} />
+                  스킬 수치
+                </button>
                 <ClientVersionStatus
                   clientVersion={clientVersion}
                   mismatch={clientVersionMismatch}
