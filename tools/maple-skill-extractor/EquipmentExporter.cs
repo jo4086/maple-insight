@@ -21,7 +21,7 @@ static class EquipmentExporter
 
     public static int Run(string[] args)
     {
-        string? wz = null, output = null;
+        string? wz = null, output = null, icons = null;
         var cosmetic = false;
         for (var i = 0; i < args.Length; i++)
         {
@@ -30,12 +30,13 @@ static class EquipmentExporter
                 case "--wz" when i + 1 < args.Length: wz = args[++i]; break;
                 case "--output" when i + 1 < args.Length: output = args[++i]; break;
                 case "--include-cosmetic": cosmetic = true; break;
+                case "--icons" when i + 1 < args.Length: icons = args[++i]; break;
                 default: wz = null; i = args.Length; break;
             }
         }
         if (wz == null || output == null)
         {
-            Console.Error.WriteLine("Usage: maple-skill-extractor export-equipment --wz <Base.wz> --output <directory> [--include-cosmetic]");
+            Console.Error.WriteLine("Usage: maple-skill-extractor export-equipment --wz <Base.wz> --output <directory> [--include-cosmetic] [--icons <directory>]");
             return 2;
         }
         var wzPath = Path.GetFullPath(wz);
@@ -49,6 +50,19 @@ static class EquipmentExporter
         try
         {
             var watch = Stopwatch.StartNew();
+            var iconDir = icons == null ? null : Path.GetFullPath(icons);
+            if (iconDir != null) Directory.CreateDirectory(iconDir);
+            var iconCount = 0;
+            // 아이콘을 <ID>.png로 저장한다(목록 · 툴팁 표시용). 실패해도 데이터 추출은 이어 간다.
+            void SaveIcon(int id, System.Drawing.Bitmap? bitmap)
+            {
+                if (iconDir == null || bitmap == null) return;
+                var target = Path.Combine(iconDir, id + ".png");
+                var temporary = target + ".tmp";
+                bitmap.Save(temporary, System.Drawing.Imaging.ImageFormat.Png);
+                File.Move(temporary, target, true);
+                iconCount++;
+            }
             var root = SkillTableExporter.LoadStructure(wzPath).WzNode;
             // 설치 위컴알 DLL의 GlobalFindNodeFunction은 (경로, 원본 WZ 파일)을 받는다.
             Wz_Node? FindNode(string fullPath, Wz_File? _ = null)
@@ -91,6 +105,7 @@ static class EquipmentExporter
                         var node = Open(imageNode);
                         var gear = Gear.CreateFromNode(node, FindNode);
                         if (gear == null) continue;
+                        SaveIcon(gear.ItemID, gear.Icon.Bitmap);
                         strings.StringEqp.TryGetValue(gear.ItemID, out var text);
                         gears.Add(new
                         {
@@ -125,6 +140,7 @@ static class EquipmentExporter
                     var node = Open(imageNode);
                     var item = Item.CreateFromNode(node, FindNode);
                     if (item == null) continue;
+                    SaveIcon(item.ItemID, item.Icon.Bitmap);
                     strings.StringItem.TryGetValue(item.ItemID, out var text);
                     pets.Add(new
                     {
@@ -187,7 +203,7 @@ static class EquipmentExporter
                 errors,
                 seconds = Math.Round(watch.Elapsed.TotalSeconds, 1)
             });
-            Console.WriteLine($"SUMMARY gears={gears.Count} pets={pets.Count} sets={sets.Count} errors={errors} seconds={Math.Round(watch.Elapsed.TotalSeconds, 1)}");
+            Console.WriteLine($"SUMMARY gears={gears.Count} pets={pets.Count} sets={sets.Count} icons={iconCount} errors={errors} seconds={Math.Round(watch.Elapsed.TotalSeconds, 1)}");
             return 0;
         }
         catch (Exception ex)

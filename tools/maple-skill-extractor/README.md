@@ -95,7 +95,7 @@ WSL에서 Windows `dotnet.exe`를 호출할 때 출력 위치가 WSL 파일 시�
 
 ## 장비 · 펫 · 세트 효과 (export-equipment)
 
-`maple-skill-extractor export-equipment --wz <Base.wz> --output <폴더> [--include-cosmetic]`
+`maple-skill-extractor export-equipment --wz <Base.wz> --output <폴더> [--include-cosmetic] [--icons <폴더>]`
 
 툴팁을 조립할 데이터를 JSON으로 내보낸다. 해석은 위컴알 `Gear.CreateFromNode` · `Item.CreateFromNode` · `SetItem.CreateFromNode`와 같아서 위컴알 툴팁과 수치가 맞는다.
 
@@ -106,7 +106,8 @@ WSL에서 Windows `dotnet.exe`를 호출할 때 출력 위치가 WSL 파일 시�
 | `set-items.json` | Etc/SetItemInfo의 세트. `setItemId`, `name`, `completeCount`, `itemIds`(부위 번호 → 대표 이름 · 종류 · ID 목록), `effects`(세트 수 → 효과 이름 → 값. 잠재 옵션 · 몬스터별 옵션은 위컴알 요약 문자열) |
 | `equipment-summary.json` | 입력 경로, 만든 시각, 폴더별 개수, 펫 · 세트 수, 오류 수, 걸린 초 |
 
-- 진행 줄: `STATE <폴더> <개수>`, `SUMMARY gears= pets= sets= errors= seconds=`. 장비 하나가 실패해도 계속하고 `ERROR <폴더>/<IMG> <메시지>`를 표준 오류에 낸다.
+- `--icons <폴더>`: 장비 · 펫 아이콘을 `<ID>.png`로 저장한다. Electron 개발 실행은 `output/equipment/`를 읽는다(Git 제외). 1.2.422 기준 22,940장이고, 아이콘을 저장하면 약 3분 걸린다.
+- 진행 줄: `STATE <폴더> <개수>`, `SUMMARY gears= pets= sets= icons= errors= seconds=`. 장비 하나가 실패해도 계속하고 `ERROR <폴더>/<IMG> <메시지>`를 표준 오류에 낸다.
 - 1.2.422(2026-12-30):
   - 장비 22,316 · 펫 624 · 세트 649 · 오류 0, 27.5초
   - 데스티니 세이버 등 표본은 `packages/game-data/equipment`의 손 입력 값과 같다.
