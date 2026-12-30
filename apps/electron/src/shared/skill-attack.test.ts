@@ -259,3 +259,53 @@ it('하이퍼 설명에 나열된 원본과 VI에만 적용한다', () => {
   }
   expect(attackSheet([...skills, hyper]).rows.map((r) => r.phases[0].finalHits)).toEqual([1, 2, 2])
 })
+
+it('차수와 코어 종류에 따라 공속을 고정하고 기본 보공과 구버전 사본을 구분한다', () => {
+  const skills = ['1', '1141500', '1141502', '3141503', '3141504'].map((skillId) => ({
+    ...skill(skillId, skillId, '100% 데미지로 1번', {
+      attackDelay: '600',
+      bdR: '60',
+      dummyStr7: '40'
+    }),
+    stage: skillId === '1' ? 5 : 6
+  }))
+  expect(attackSheet(skills).rows.map((r) => [r.kind, r.delay.full, r.boss])).toEqual([
+    [undefined, 600, 60],
+    ['origin', 600, 60],
+    ['ascent', 600, 60],
+    ['ascent', 600, 60]
+  ])
+})
+
+it('발당 공격과 확률 공격, 줄을 이은 총 횟수와 검격을 계산한다', () => {
+  const phases = extractPhases(
+    '발 당 #damage% 데미지, 30% 확률로 220%의 데미지로 최대 2명의 적을 공격\n100% 데미지로 4번 공격\n너울 총 15번 발생\n100% 데미지로 3번 공격하는 검격 3개씩 발생, 검격은 최대 12회까지 발생\n100% 데미지로 2번 공격, 한명의 적에게는 최대 20번까지만 공격 발생',
+    new Map([
+      ['damage', '150'],
+      ['attackCount', '2']
+    ]),
+    1
+  )
+  expect(phases.map((p) => [p.damage.value, p.hits.value, p.casts.value])).toEqual([
+    [150, 2, 1],
+    [220, 1, 1],
+    [100, 4, 15],
+    [100, 3, 36],
+    [100, 2, 20]
+  ])
+})
+
+it('대상별 보정을 페이즈와 외부 의존성에 적용한다', () => {
+  const skills = [
+    skill(
+      '1',
+      '산 꼬마',
+      '100% 데미지로 1번, 보스 몬스터 공격 시 데미지 10%p 증가\n200% 데미지로 2번, 일반 몬스터 공격 시 데미지 20%p 증가'
+    ),
+    skill('2', '풍수지리', '산 꼬마의 보스 몬스터 공격 시 데미지 45%p 증가')
+  ]
+  expect(attackSheet(skills).rows[0].phases.map((p) => p.finalDamage)).toEqual([155, 245])
+  expect(
+    attackSheet(skills, {}, {}, { target: 'normal' }).rows[0].phases.map((p) => p.finalDamage)
+  ).toEqual([100, 220])
+})
