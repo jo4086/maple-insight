@@ -6,6 +6,8 @@ using WzComparerR2.WzLib;
 if (args.Length > 0 && args[0] == "export-skill-tables") return SkillTableExporter.Run(args[1..]);
 // 스킬 액션 · 기본 딜레이(skill-actions.json). CSV 6개와 따로 둔다.
 if (args.Length > 0 && args[0] == "export-skill-actions") return SkillActionExporter.Run(args[1..]);
+// 장비 · 펫 · 세트 효과(equipment.json · pets.json · set-items.json). 툴팁 조립용 데이터.
+if (args.Length > 0 && args[0] == "export-equipment") return EquipmentExporter.Run(args[1..]);
 
 var extractAll = args.Length == 5 && args[4] == "--all";
 if ((args.Length != 6 && !extractAll) || args[0] != "--wz" || args[2] != "--output" ||
@@ -16,6 +18,7 @@ if ((args.Length != 6 && !extractAll) || args[0] != "--wz" || args[2] != "--outp
     Console.Error.WriteLine("   or: maple-skill-extractor --wz <Base.wz|Skill.wz> --output <skills directory> --all");
     Console.Error.WriteLine("   or: maple-skill-extractor export-skill-tables --wz <Base.wz> --output <directory>");
     Console.Error.WriteLine("   or: maple-skill-extractor export-skill-actions --wz <Base.wz> --output <skill-actions.json>");
+    Console.Error.WriteLine("   or: maple-skill-extractor export-equipment --wz <Base.wz> --output <directory> [--include-cosmetic]");
     return 2;
 }
 
