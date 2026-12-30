@@ -61,3 +61,13 @@ WSL에서는 `dotnet.exe`와 Windows 경로(`wslpath -w`)를 쓴다.
 - **확인 (1.2.422, 2026-12-30):**
   - 데스티니 세이버(세트 포함), 제네시스 투핸드소드, 아케인셰이드 나이트햇, 몽환의 벨트, 아케인 · 어센틱 심볼, 캐시 모자, 안드로이드(외형 포함), 기계 심장, 펫 장비, 펫, 스킬 1개: 12장, 6.1초
   - 펫 툴팁의 「마법의 시간」은 그리는 시각 기준이라 실행할 때마다 달라진다.
+
+## 위컴알 내장 그림 꺼내기 (--dump-resources)
+
+`maple-tooltip-compare --dump-resources --prefix <이름 접두어> --output <폴더> [--wcr <위컴알 설치 폴더>]`
+
+- 위컴알 `Lib/CharaSimResource.dll`의 `Resource` 그림 가운데 이름이 접두어로 시작하는 것을 `<접두어 뒤 이름>.png`로 저장한다.
+- 잠재 등급 아이콘처럼 WZ가 아니라 위컴알에만 들어 있는 툴팁 그림을 얻는 데 쓴다.
+- 장비 툴팁용(2026-12-30):
+  - 접두어 `UIToolTipNew_img_Item_Equip_textIcon_`, 출력 `tools/maple-skill-extractor/output/equipment/ui`
+  - 잠재 제목 · 옵션 줄 등급, 에디셔널, 스타포스 별, 세트 · 소울 · 주문서 등 21장

@@ -5,6 +5,32 @@
 using System.Reflection;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
+// 위컴알 내장 그림(CharaSimResource.dll)을 PNG로 꺼낸다. 잠재 등급 아이콘처럼 WZ가 아니라 위컴알 리소스에만 있는 그림용.
+// usage: maple-tooltip-compare --dump-resources --prefix <이름 접두어> --output <dir> [--wcr <설치 폴더>]
+if (args.FirstOrDefault() == "--dump-resources")
+{
+    string Arg(string name) => args.SkipWhile(a => a != name).Skip(1).FirstOrDefault();
+    var prefix = Arg("--prefix");
+    var outputDir = Arg("--output");
+    var bin = Cli.WcrBinDir(Arg("--wcr"));
+    if (prefix == null || outputDir == null || bin == null)
+    {
+        Console.Error.WriteLine("Usage: maple-tooltip-compare --dump-resources --prefix <name prefix> --output <dir> [--wcr <WzComparerR2 install dir>]");
+        return 2;
+    }
+    var resource = Assembly.LoadFrom(Path.Combine(bin, "Lib", "CharaSimResource.dll")).GetType("CharaSimResource.Resource");
+    Directory.CreateDirectory(outputDir);
+    var saved = 0;
+    foreach (var property in resource.GetProperties(BindingFlags.Public | BindingFlags.Static | BindingFlags.NonPublic))
+    {
+        if (!property.Name.StartsWith(prefix) || property.GetValue(null) is not System.Drawing.Image image) continue;
+        image.Save(Path.Combine(outputDir, property.Name[prefix.Length..] + ".png"), System.Drawing.Imaging.ImageFormat.Png);
+        Console.WriteLine("SAVED " + property.Name);
+        saved++;
+    }
+    Console.WriteLine($"SUMMARY saved={saved}");
+    return 0;
+}
 var options = Cli.Parse(args);
 if (options == null)
 {
