@@ -33,7 +33,12 @@ it('숨김과 더미를 제외하고 마스터리 순서와 스킬 코어 부속
       sixthParts: [{ job: 'hero', parent: '부모', members: [{ skillId: '부속' }] }]
     }),
     listSkillAttacks: async () =>
-      Object.fromEntries(skills.map((s) => [s.skillId, { h: '100% 데미지로 2번', formulas: {} }]))
+      Object.fromEntries(
+        skills.map((s) => [
+          s.skillId,
+          { h: '100% 데미지로 2번, 일반 몬스터 공격 시 데미지 290%p 증가', formulas: {} }
+        ])
+      )
   })
   try {
     await act(async () =>
@@ -57,6 +62,13 @@ it('숨김과 더미를 제외하고 마스터리 순서와 스킬 코어 부속
         (tr) => tr.querySelector('button')?.textContent ?? tr.textContent
       )
     ).toEqual(['6차', '가', '하나', '둘', '나', '셋', '스킬 코어', '부모', '부속'])
+    const toggle = host.querySelectorAll<HTMLButtonElement>('[aria-pressed]')
+    expect(toggle[1].getAttribute('aria-pressed')).toBe('true')
+    await act(async () => toggle[0].click())
+    expect(host.querySelector('tbody')?.textContent).toContain('+290%p (일반)')
+    expect(host.querySelector('tbody')?.textContent).toContain('390')
+    await act(async () => toggle[1].click())
+    expect(host.querySelector('tbody')?.textContent).not.toContain('+290%p')
   } finally {
     await act(async () => root.unmount())
     vi.unstubAllGlobals()

@@ -33,22 +33,49 @@ function lines(h: string) {
 }
 
 export function extractPhases(h: string, common: Map<string, string>, level: number) {
-  return lines(h).flatMap((line) => {
+  return lines(h).flatMap((line, lineIndex, description) => {
     const matches = [
       ...line.matchAll(
-        /(#\w+|\d+)%\s*의?\s*데미지로\s*(?:최대\s*(?:#\w+|\d+)명의\s*적(?:을|에게)\s*)?(#\w+|\d+)번/g
+        /(#\w+|\d+)%\s*의?\s*데미지로\s*(?:최대\s*(?:#\w+|\d+)명의\s*적(?:을|에게)\s*)?(#\w+|\d+)번|발\s*당\s*(#\w+|\d+)%의?\s*데미지|(?:#\w+|\d+)%\s*확률로\s*(#\w+|\d+)%의?\s*데미지로\s*(?:최대\s*(?:#\w+|\d+)명의\s*)?적을\s*공격/g
       )
     ]
     return matches.map((match, i) => {
-      const tail = line
-        .slice(match.index + match[0].length, matches[i + 1]?.index)
-        .split(/[.!?]/)[0]
-      const repeat = /(#\w+|\d+)\s*(?:회|번)\s*(?:발동|발생|반복)/.exec(tail)
+      const next = description[lineIndex + 1] ?? ''
+      // 너울 총 발생 횟수처럼 별도 줄에 명시한 상한만 이어 읽는다.
+      const continuation =
+        !matches[i + 1] &&
+        /^[가-힣 ]*(?:총|최대)\s*(?:#\w+|\d+)(?:번|회)\s*(?:까지만 공격 )?(?:발생|생성)/.test(next)
+      const tail = (
+        line.slice(match.index + match[0].length, matches[i + 1]?.index) +
+        (continuation ? ' ' + next : '')
+      ).split(/[.!?]/)[0]
+      const product = /검격\s*(#\w+|\d+)개씩 발생,\s*검격은 최대\s*(#\w+|\d+)회까지 발생/.exec(tail)
+      const repeat =
+        product ??
+        /(?:최대\s*(#\w+|\d+)(?:회|번)\s*(?:까지만 공격 )?(?:생성|발생)|(#\w+|\d+)\s*(?:회|번)\s*(?:발동|발생|반복))/.exec(
+          tail
+        )
+      const count = resolve(repeat?.[1] ?? repeat?.[2] ?? '1', common, level)
+      const times = product && resolve(product[2], common, level)
       return {
+        lineIndex,
         text: match[0] + (repeat ? tail.slice(0, repeat.index + repeat[0].length) : ''),
-        damage: resolve(match[1], common, level),
-        hits: resolve(match[2], common, level),
-        casts: resolve(repeat?.[1] ?? '1', common, level)
+        damage: resolve(match[1] ?? match[3] ?? match[4], common, level),
+        hits: resolve(
+          match[2] ?? (match[3] && common.has('attackCount') ? '#attackCount' : '1'),
+          common,
+          level
+        ),
+        casts: times
+          ? {
+              token: count.token + ' × ' + times.token,
+              formula: count.formula + ' × ' + times.formula,
+              value:
+                count.value === undefined || times.value === undefined
+                  ? undefined
+                  : count.value * times.value
+            }
+          : count
       }
     })
   })
@@ -62,7 +89,8 @@ export function attackDelay(delay: number, speed = 8) {
 export function delays(
   skill: Pick<ReturnType<typeof prepare>, 'action' | 'formulas' | 'value'>,
   override?: AttackOverride,
-  buff = false
+  buff = false,
+  reason?: string
 ) {
   const fromCommon = skill.formulas.attackDelay !== undefined
   const initial = fromCommon ? skill.value('#attackDelay') : skill.action?.actions[0]?.delay
@@ -73,7 +101,7 @@ export function delays(
   // 음수는 상세에서만 보여 주고 공속 계산에서 제외한다.
   const deducted = initial === undefined || cancel === undefined ? undefined : initial - cancel
   const base = deducted !== undefined && deducted >= 0 ? deducted : undefined
-  const fixed = !!override?.fixedSpeed || buff
+  const fixed = !!override?.fixedSpeed || buff || !!reason
   return {
     source: fromCommon ? 'attackDelay' : '액션',
     initial,
@@ -83,6 +111,7 @@ export function delays(
     needsReview: base === undefined && (fromCommon || hasCancel),
     base,
     fixed,
+    reason,
     full:
       base === undefined
         ? undefined
@@ -118,13 +147,38 @@ function prepare(skill: AttackSkill, levels: Record<string, number>) {
   return { ...skill, boost, levelId, maxLevel: max, level, value, phases }
 }
 
+export type AttackTarget = 'normal' | 'boss'
+
+function skillKind(skill: AttackSkill) {
+  if (skill.stage !== 6) return undefined
+  switch (skill.skillId.slice(-4)) {
+    case '1500':
+      return 'origin' as const
+    case '1502':
+    case '1503':
+      return 'ascent' as const
+    default:
+      return undefined
+  }
+}
+
 // 호출자가 선택 직업의 스킬과 그 직업에 속하는 코어만 넘긴다.
 export function attackSheet(
   skills: AttackSkill[],
   levels: Record<string, number> = {},
-  enabled: Record<string, boolean> = {}
+  enabled: Record<string, boolean> = {},
+  { target }: { target?: AttackTarget } = {}
 ) {
-  const all = skills.map((s) => prepare(s, levels))
+  const condition = target === 'normal' ? '일반' : '보스'
+  const all = skills.flatMap((s) => {
+    const override = attackOverrides[s.skillId]
+    if (override?.exclude) return []
+    const template =
+      !s.h &&
+      override?.descriptionFrom &&
+      skills.find((other) => other.skillId === override.descriptionFrom)
+    return [prepare(template ? { ...s, h: template.h } : s, levels)]
+  })
   const attacks = all.filter((s) => s.hyper !== 1 && s.phases.length)
   const targets = new Set(attacks.flatMap((s) => [s.skillName, baseName(s.skillName)]))
   const hypers = all.flatMap((s) => {
@@ -154,22 +208,33 @@ export function attackSheet(
   const attackNames = new Set(attacks.map((s) => s.skillName))
   const dependencies = all.flatMap((s) => {
     if (!s.level || s.hyper === 1) return []
-    return lines(s.h).flatMap((line) =>
-      [...line.matchAll(/([^,\n[\].]+?)의?\s+데미지\s+(#\w+|\d+)%p(?=\s*(?:,|증가))/g)].flatMap(
-        (m) => {
-          const amount = s.value(m[2])
-          if (amount === undefined) return []
-          return m[1]
-            .replace(/^패시브 효과\s*:\s*/, '')
-            .trim()
-            .split(/[와과]\s+/)
-            .map((name) => {
-              const vi = name + ' VI'
-              const target = s.stage === 6 && attackNames.has(vi) ? vi : name
-              return { target, amount, source: s.skillName, id: s.skillId, stage: s.stage }
-            })
-        }
-      )
+    return lines(s.h).flatMap((line, lineIndex) =>
+      [...line.matchAll(/([^,\n[\].]*?)데미지\s+(#\w+|\d+)%p(?=\s*(?:,|증가))/g)].flatMap((m) => {
+        const amount = s.value(m[2])
+        if (amount === undefined) return []
+        const prefix = m[1].replace(/^\s*패시브 효과\s*:\s*/, '').trim()
+        const conditional = /(일반|보스) 몬스터 공격 시$/.exec(prefix)
+        if (conditional && conditional[1] !== condition) return []
+        const names = prefix.slice(0, conditional?.index).trim().replace(/의$/, '')
+        const self = !!conditional && (!names || names === s.skillName)
+        if (!names && !self) return []
+        if (self && !s.phases.length) return []
+        const phaseLine =
+          self && s.phases.some((p) => p.lineIndex === lineIndex) ? lineIndex : undefined
+        return (self ? s.skillName : names).split(/[와과]\s+/).map((name) => {
+          const vi = name + ' VI'
+          const target = !self && s.stage === 6 && attackNames.has(vi) ? vi : name
+          return {
+            target,
+            amount,
+            self,
+            phaseLine,
+            source: self ? condition : conditional ? s.skillName + ' · ' + condition : s.skillName,
+            id: s.skillId,
+            stage: s.stage
+          }
+        })
+      })
     )
   })
   const unlinked = dependencies.filter((d) => !attackNames.has(d.target))
@@ -201,12 +266,16 @@ export function attackSheet(
     const deps = dependencies.filter(
       (d) =>
         d.target === s.skillName &&
-        d.id !== s.skillId &&
+        (d.self ? d.id === s.skillId : d.id !== s.skillId) &&
         (d.stage === 6 || baseName(s.skillName) === s.skillName)
     )
     const cores = boosts.filter((c) => c.names.includes(baseName(s.skillName)))
     const fifthFactor = cores.reduce((factor, c) => factor * (1 + c.final / 100), 1)
-    const bonus = deps.reduce((sum, d) => sum + d.amount, 0)
+    const bonus = (line: number) =>
+      deps.reduce(
+        (sum, d) => (d.phaseLine === undefined || d.phaseLine === line ? sum + d.amount : sum),
+        0
+      )
     // 6차 강화판(「… VI」)은 원래 스킬의 하이퍼 패시브를 이어받는다.
     const applied = hypers.filter(
       (h) =>
@@ -231,17 +300,29 @@ export function attackSheet(
         ? 0
         : p.damage.value === undefined
           ? undefined
-          : (p.damage.value + bonus) * factor,
+          : (p.damage.value + bonus(p.lineIndex)) * factor,
       finalHits: !s.level ? 0 : p.hits.value === undefined ? undefined : p.hits.value + hits,
       finalCasts: s.level ? p.casts.value : 0
     }))
     const buff = !!s.formulas.time && Object.keys(s.formulas).some((k) => k.startsWith('indie'))
-    const delay = delays(s, override, buff)
+    const kind = skillKind(s)
+    const reason =
+      s.stage === 5
+        ? '5차'
+        : kind === 'origin'
+          ? '오리진'
+          : kind === 'ascent'
+            ? '어센트'
+            : undefined
+    const delay = delays(s, override, buff, reason)
+    // 스킬 자신의 보공(오리진 · 어센트 레벨별 bdR 식, 포인트 제로 30레벨 = 40 + 10 + 10)
+    const boss = s.value('#bdR') ?? 0
     const cooldown = s.value('#cooltime')
     const core = enhancements.find((c) => c.skillName === s.skillName + ' 강화')
     const coreBonus = core?.level === 0 ? 0 : core?.value('#damR_6th')
     return {
       ...s,
+      kind,
       coreBonus,
       phases,
       alternate: branch ? pick(branch.alternate) : [],
@@ -254,7 +335,7 @@ export function attackSheet(
       damage: sum('리인포스'),
       cores,
       fifthFactor,
-      boss: cores.reduce((n, c) => n + c.boss, sum('보스 킬러')),
+      boss: cores.reduce((n, c) => n + c.boss, boss + sum('보스 킬러')),
       ignore,
       critical: sum('크리티컬 레이트'),
       cooldown: cooldown === undefined ? undefined : (cooldown * (100 - sum('쿨타임 리듀스'))) / 100

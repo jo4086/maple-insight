@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
 
 import type { JobGroup } from '../../../../shared/job-data'
-import { attackSheet, type AttackSkill } from '../../../../shared/skill-attack'
+import { attackSheet, type AttackTarget, type AttackSkill } from '../../../../shared/skill-attack'
 import { formatSkillNumber } from '../../../../shared/skill-formula'
 import type { SkillImageData } from '../../../../shared/skill-images'
 import { getErrorMessage } from '../../shared/lib/error-message'
@@ -148,6 +148,9 @@ function Extraction({ row }: { row: Row }) {
   )
 }
 
+let lastTarget: AttackTarget = 'boss'
+const iconWidth = 'w-14 min-w-14 max-w-14'
+
 export function SkillAttackTable({
   version,
   group,
@@ -157,6 +160,7 @@ export function SkillAttackTable({
   group: JobGroup
   onDetailChange: (open: boolean) => void
 }) {
+  const [target, setTarget] = useState(lastTarget)
   const [skills, setSkills] = useState<AttackSkill[]>([])
   const [message, setMessage] = useState('스킬 읽는 중')
   const [levels, setLevels] = useState<Record<string, number>>({})
@@ -185,8 +189,8 @@ export function SkillAttackTable({
     }
   }, [version, group])
   const { rows, hypers, enhancements, fifthEnhancements, unlinked } = useMemo(
-    () => attackSheet(skills, levels, enabled),
-    [skills, levels, enabled]
+    () => attackSheet(skills, levels, enabled, { target }),
+    [skills, levels, enabled, target]
   )
   const icons = useSkillIcons(version, rows)
   const selected = rows.find((r) => r.skillId === id)
@@ -208,6 +212,18 @@ export function SkillAttackTable({
       onDetailChange(false)
     }
   }, [id, jobId, onDetailChange, version])
+  useEffect(() => {
+    if (!jobId) return
+    function close(event: KeyboardEvent) {
+      if (
+        event.key === 'Escape' &&
+        !document.querySelector('[role="combobox"][aria-expanded="true"]')
+      )
+        select('')
+    }
+    window.addEventListener('keydown', close, true)
+    return () => window.removeEventListener('keydown', close, true)
+  }, [jobId])
   const columns = Array.from(
     { length: Math.max(1, ...rows.map((r) => r.phases.length)) },
     (_, i) => i
@@ -218,6 +234,7 @@ export function SkillAttackTable({
     return (
       <Select
         size="sm"
+        className="w-20 shrink-0"
         aria-label={(skill.fifthCore?.name ?? skill.skillName) + ' 레벨'}
         value={String(levels[levelId] ?? max)}
         options={Array.from({ length: max + 1 }, (_, i) => ({
@@ -241,6 +258,33 @@ export function SkillAttackTable({
           <strong>
             {group.representativeName} · 공격 ({rows.length})
           </strong>
+          <div
+            role="group"
+            aria-label="공격 대상"
+            className="relative grid w-28 shrink-0 grid-cols-2 rounded-app border border-app-border"
+          >
+            <span
+              aria-hidden="true"
+              className={
+                'absolute inset-y-0 left-0 w-1/2 rounded-app bg-app-accent-bg transition-transform ' +
+                (target === 'boss' ? 'translate-x-full' : 'translate-x-0')
+              }
+            />
+            {(['normal', 'boss'] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                className="relative py-1 aria-pressed:font-bold aria-pressed:text-app-accent"
+                aria-pressed={target === value}
+                onClick={() => {
+                  lastTarget = value
+                  setTarget(value)
+                }}
+              >
+                {value === 'boss' ? '보스' : '일반'}
+              </button>
+            ))}
+          </div>
           {hypers.map((h) => (
             <label key={h.skillId} className="flex items-center gap-1" title={h.h}>
               <input
@@ -259,14 +303,14 @@ export function SkillAttackTable({
             items.length > 0 && (
               <div
                 key={i}
-                className="flex shrink-0 items-center gap-3 overflow-x-auto p-2 whitespace-nowrap"
+                className="flex shrink-0 flex-wrap items-center gap-3 p-2 whitespace-nowrap"
               >
                 <strong>{i + 5}차 강화</strong>
                 {items.map((s) => (
-                  <Fragment key={s.skillId}>
+                  <div key={s.skillId} className="flex shrink-0 items-center gap-1">
                     {s.fifthCore?.name ?? s.skillName}
                     {levelSelect(s)}
-                  </Fragment>
+                  </div>
                 ))}
               </div>
             )
@@ -277,11 +321,11 @@ export function SkillAttackTable({
           </p>
         ) : (
           <div className="min-h-0 overflow-auto">
-            <table className="w-full text-center whitespace-nowrap tabular-nums [&_td]:border [&_td]:border-app-border [&_td]:px-2 [&_th]:border [&_th]:border-app-border [&_th]:p-1.5 [&_th]:text-caption">
+            <table className="w-full border-separate border-spacing-0 [&_td]:align-middle [&_th]:align-middle [&_thead_th]:bg-app-surface-2 text-center whitespace-nowrap tabular-nums [&_td]:border [&_td]:border-app-border [&_td]:px-2 [&_th]:border [&_th]:border-app-border [&_th]:p-1.5 [&_th]:text-caption">
               <thead className="sticky top-0 z-10 bg-app-surface-2">
                 <tr>
                   {['차수', '스킬명', '아이콘', '레벨'].map((t) => (
-                    <th key={t} rowSpan={2}>
+                    <th key={t} rowSpan={2} className={t === '아이콘' ? iconWidth : undefined}>
                       {t}
                     </th>
                   ))}
@@ -357,7 +401,7 @@ export function SkillAttackTable({
                         <td className="text-left">
                           <button aria-expanded={open}>{r.skillName}</button>
                         </td>
-                        <td>
+                        <td className={iconWidth}>
                           <SkillTooltip
                             icon={icons[r.skillId]}
                             level={r.level || undefined}
@@ -410,6 +454,7 @@ export function SkillAttackTable({
                         <td>{displayValue(r.delay.full)}</td>
                         <td>
                           {r.delay.fixed ? '고정' : '적용'}
+                          {r.delay.reason && ' · ' + r.delay.reason}
                           {r.action?.keyDown && ' · 속사기 후보'}
                         </td>
                         <td>
