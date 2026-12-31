@@ -695,20 +695,28 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
         ) : (
           <>
             {/* 위 줄: 차수 필터 | 버전 경고 아이콘 · 이미지 추출. 직업 이름·버전은 사이드바와 상단 바에 있어 따로 두지 않는다. */}
-            <div className="flex flex-wrap items-end gap-2 border-b border-app-border">
-              {/* 차수 탭(직각). 「전체」는 숨겨 두었다(URL stage 없이 들어오면 전체가 보인다). */}
-              <PageTabs
-                active={selectedStage}
-                className="flex-wrap"
-                name="차수 필터"
-                size="sm"
-                tabs={availableStages.map((stage) => ({
-                  id: stage,
-                  label: stageLabel(stage, selectedGroup)
-                }))}
-                onSelect={(stage) => selectedGroup && selectGroup(selectedGroup, stage)}
-              />
-              <div className="mb-1.5 ml-auto flex items-center gap-2 [&_button]:h-8 [&_button]:py-0">
+            <div className="flex items-end gap-2 border-b border-app-border">
+              {/* 차수 탭(직각). 「전체」는 숨겨 두었다(URL stage 없이 들어오면 전체가 보인다).
+                  탭이 많아도(듀얼블레이드 1.5차 · 2.5차) 한 줄을 지키고, 모자라면 탭만 가로로 스크롤한다(휠로도 넘긴다). */}
+              <div
+                className="scrollbar-hidden -mb-px min-w-56 flex-1 overflow-x-auto overflow-y-hidden pb-px"
+                onWheel={(event) => {
+                  if (event.deltaY) event.currentTarget.scrollLeft += event.deltaY
+                }}
+              >
+                <PageTabs
+                  active={selectedStage}
+                  className="w-max flex-nowrap"
+                  name="차수 필터"
+                  size="sm"
+                  tabs={availableStages.map((stage) => ({
+                    id: stage,
+                    label: stageLabel(stage, selectedGroup)
+                  }))}
+                  onSelect={(stage) => selectedGroup && selectGroup(selectedGroup, stage)}
+                />
+              </div>
+              <div className="mb-1.5 flex min-w-0 flex-wrap items-center justify-end gap-2 [&_button]:h-8 [&_button]:py-0">
                 {/* 같은 직업의 스킬 수치로(마지막 패시브/공격 탭) */}
                 <button
                   className="action-secondary inline-flex items-center gap-2"
@@ -729,23 +737,26 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
                   clientVersion={clientVersion}
                   mismatch={clientVersionMismatch}
                 />
+                {/* 이미지 추출은 자주 쓰지 않아 아이콘만 둔다(이름은 마우스를 올리면 보인다). 차수 탭 자리를 넓힌다. */}
                 <button
-                  className="action-secondary inline-flex items-center gap-2"
+                  aria-label={extractingAll ? '전체 추출 중…' : '전체 이미지 추출'}
+                  className="action-secondary inline-flex w-9 items-center justify-center px-0"
                   disabled={!version || isExtracting}
+                  title={extractingAll ? '전체 추출 중…' : '전체 이미지 추출'}
                   type="button"
                   onClick={() => void extractAll()}
                 >
-                  <Layers aria-hidden="true" size={14} />
-                  {extractingAll ? '전체 추출 중…' : '전체 이미지 추출'}
+                  <Layers aria-hidden="true" size={15} />
                 </button>
                 <button
-                  className="action-secondary inline-flex items-center gap-2"
+                  aria-label={extractingJobId ? '이미지 추출 중…' : '선택 직업 이미지 추출'}
+                  className="action-secondary inline-flex w-9 items-center justify-center px-0"
                   disabled={!selectedGroup || isExtracting}
+                  title={extractingJobId ? '이미지 추출 중…' : '선택 직업 이미지 추출'}
                   type="button"
                   onClick={() => void extractSelectedGroup()}
                 >
-                  <Download aria-hidden="true" size={14} />
-                  {extractingJobId ? '이미지 추출 중…' : '선택 직업 이미지 추출'}
+                  <Download aria-hidden="true" size={15} />
                 </button>
               </div>
             </div>
