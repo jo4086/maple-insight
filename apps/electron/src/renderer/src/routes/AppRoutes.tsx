@@ -1,6 +1,5 @@
 import { Navigate, useRoutes, type RouteObject } from 'react-router'
 
-import { CompareGroupingMock } from '../features/compare/CompareGroupingMock'
 import { EquipmentBrowser } from '../features/equipment/browser/EquipmentBrowser'
 import { NewsView } from '../features/news/NewsView'
 import { CharacterSearch, ApiDocs } from '../features/nexon/CharacterSearch'
@@ -19,7 +18,6 @@ import {
   SkillCommonPage,
   SkillStatsPage,
   UploadPage,
-  VersionedDataPage,
   VersionPreviewPage,
   VersionListPage
 } from '../pages/WorkspacePages'
@@ -33,10 +31,9 @@ const routes: RouteObject[] = [
       { path: 'version-list', element: <VersionListPage /> },
       { path: 'compare', element: null },
       { path: 'version-preview', element: <VersionPreviewPage /> },
-      { path: 'compare-mock', element: <CompareGroupingMock /> },
       { path: 'compare-results', element: <Navigate replace to="/compare" /> },
       { path: 'equipment/info', element: <EquipmentBrowser /> },
-      { path: 'equipment', element: <VersionedDataPage kind="equipment" /> },
+      { path: 'equipment', element: <Navigate replace to="/equipment/info" /> },
       { path: 'class', element: <JobDataPage /> },
       { path: 'class/editor', element: <JobEditPage /> },
       { path: 'class/edit/:jobId', element: <JobEditPage /> },

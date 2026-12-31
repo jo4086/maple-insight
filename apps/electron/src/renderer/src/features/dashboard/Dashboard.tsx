@@ -131,9 +131,9 @@ export function Dashboard({
             />
             <QuickAction
               badge="ITEM"
-              title="장비 데이터 편집"
-              detail={`${currentVersion} 작업본 관리`}
-              onClick={() => onNavigate('equipment')}
+              title="장비 정보"
+              detail={`${currentVersion} 장비 · 아이콘 · 툴팁`}
+              onClick={() => onNavigate('equipment-info')}
             />
           </div>
         </section>
