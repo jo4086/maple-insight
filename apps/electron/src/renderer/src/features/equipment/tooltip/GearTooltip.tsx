@@ -8,7 +8,7 @@ type Model = ReturnType<typeof tooltipModel>
 const colors = ['white', '#ffd342', '#cb93ff', '#8ded74', '#ff7070']
 const panel =
   'rounded-app border bg-[#303641]/95 px-3 py-2 text-[12px] leading-[17px] text-white shadow-xl'
-const divider = 'my-1.5 border-dashed border-white/25'
+const divider = 'my-1.5 h-0 border-0 border-t border-solid border-white/20'
 
 export function GearTooltip({ model: m, candidates = 1 }: { model: Model; candidates?: number }) {
   const icons = useUiIcons()
@@ -130,10 +130,10 @@ export function GearTooltip({ model: m, candidates = 1 }: { model: Model; candid
       )}
       {m.potential === 'none' && <div>잠재능력 설정 불가</div>}
       {m.potential === 'fixed' && <div>고정 잠재능력</div>}
-      {m.potentials.map((p, index) => {
+      {m.potentials.map((p) => {
         const meta = grades[p.grade ?? '']
-        const title =
-          icons[index ? 'additionalPotential_normal' : 'potential_title_' + (meta?.[2] ?? 'normal')]
+        // 위컴알처럼 잠재 · 에디셔널 모두 등급 아이콘(레어 · 에픽 · 유니크 · 레전드리)을 쓴다
+        const title = icons['potential_title_' + (meta?.[2] ?? 'normal')]
         const detail = meta && icons['potential_detail_' + meta[2]]
         return p.grade || p.lines.length ? (
           <div key={p.title}>
