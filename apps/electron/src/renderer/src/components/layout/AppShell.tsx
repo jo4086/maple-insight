@@ -177,6 +177,23 @@ function NotificationCenter({
   )
 }
 
+/** 메뉴 번호(01~09). 작은 테두리 칸에 넣어 메뉴 이름과 구분한다. */
+function NavNumber({
+  active,
+  children
+}: {
+  active: boolean
+  children: React.ReactNode
+}): React.JSX.Element {
+  return (
+    <span
+      className={`grid h-6 w-7 shrink-0 place-items-center rounded-app border font-mono text-[11px] font-bold ${active ? 'border-app-accent-border bg-app-accent-bg text-app-accent' : 'border-app-border text-app-subtle'}`}
+    >
+      {children}
+    </span>
+  )
+}
+
 export function AppShell({
   layout,
   view,
@@ -219,7 +236,6 @@ export function AppShell({
   const versionGroup = useState(
     () => view === 'version-list' || view === 'compare' || view === 'version-preview'
   )
-  const equipmentGroup = useState(() => view.startsWith('equipment'))
   const jobGroup = useState(() => view === 'class' || view === 'class-editor')
   const skillGroup = useState(() => view.startsWith('skill-'))
   const nexonGroup = useState(() => view.startsWith('nexon-'))
@@ -244,7 +260,7 @@ export function AppShell({
         className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-app-border bg-app-sidebar py-7 max-[767px]:static max-[767px]:w-full max-[767px]:border-r-0 max-[767px]:border-b ${sidebarCollapsed ? 'w-[72px] px-3' : 'w-[244px] px-[17px]'}`}
       >
         <div
-          className={`flex items-center pb-8 ${sidebarCollapsed ? 'flex-col gap-4' : 'gap-3 px-2.5'}`}
+          className={`flex shrink-0 items-center pb-8 ${sidebarCollapsed ? 'flex-col gap-4' : 'gap-3 px-2.5'}`}
         >
           <div className="grid h-[38px] w-[38px] place-items-center rounded-app bg-app-accent text-[13px] font-extrabold text-app-accent-contrast">
             MI
@@ -268,7 +284,11 @@ export function AppShell({
           </button>
         </div>
 
-        <nav aria-label="주 탐색" className="grid gap-1">
+        <nav
+          aria-label="주 탐색"
+          // 펼친 메뉴가 창보다 길면 메뉴만 스크롤한다. 접힌 상태는 옆 하위 메뉴가 잘리지 않게 스크롤을 두지 않는다.
+          className={`grid content-start gap-1.5 ${sidebarCollapsed ? '' : '-mr-2 min-h-0 overflow-y-auto pr-2'}`}
+        >
           {navigation.map((item, index) => {
             const Icon = sidebarIcons[index]
             if ('children' in item) {
@@ -280,14 +300,17 @@ export function AppShell({
                     ? skillGroup
                     : item.children[0]?.id === 'nexon-character'
                       ? nexonGroup
-                      : item.children[0]?.id === 'equipment-info'
-                        ? equipmentGroup
-                        : jobGroup
+                      : jobGroup
               const childrenId = `${item.children[0]?.id}-navigation-children`
 
               return (
                 <div
-                  className={sidebarCollapsed ? 'group/flyout relative' : undefined}
+                  // 펼친 사이드바: 부모와 하위 메뉴를 한 테두리로 묶는다
+                  className={
+                    sidebarCollapsed
+                      ? 'group/flyout relative'
+                      : `overflow-hidden rounded-app border ${active ? 'border-app-accent-border' : 'border-app-border'}`
+                  }
                   key={item.label}
                 >
                   {sidebarCollapsed ? (
@@ -337,15 +360,11 @@ export function AppShell({
                     <button
                       aria-controls={childrenId}
                       aria-expanded={expanded}
-                      className={`group flex w-full items-center gap-[13px] rounded-app border-0 px-[13px] py-3 text-left text-[12px] font-semibold transition-colors ${active ? 'text-app-text' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
+                      className={`group flex w-full items-center gap-3 border-0 px-3 py-2.5 text-left text-[13px] font-semibold transition-colors ${active ? 'bg-app-surface-2 text-app-text' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
                       type="button"
                       onClick={() => setExpanded((current) => !current)}
                     >
-                      <span
-                        className={`w-[22px] font-mono text-[9px] ${active ? 'text-app-accent' : 'text-app-subtle'}`}
-                      >
-                        {item.icon}
-                      </span>
+                      <NavNumber active={active}>{item.icon}</NavNumber>
                       <span>{item.label}</span>
                       <span className="ml-auto grid h-4 w-4 shrink-0 place-items-center text-app-muted transition-colors group-hover:text-app-text group-focus-visible:text-app-text">
                         {expanded ? (
@@ -359,7 +378,7 @@ export function AppShell({
                   {!sidebarCollapsed && (
                     <div
                       aria-label={`${item.label} 하위 탐색`}
-                      className={`ml-8 gap-1 border-l border-app-border pl-3 ${expanded ? 'grid' : 'hidden'}`}
+                      className={`border-t border-app-border ${expanded ? 'grid' : 'hidden'}`}
                       id={childrenId}
                     >
                       {item.children.map((child) => {
@@ -368,7 +387,7 @@ export function AppShell({
                         return (
                           <button
                             aria-current={childActive ? 'page' : undefined}
-                            className={`rounded-app border-0 px-3 py-2 text-left text-[11px] font-semibold transition-colors ${childActive ? 'bg-app-accent-bg text-app-text' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
+                            className={`border-0 border-t border-app-border py-2 pr-3 pl-[52px] text-left text-[12px] font-semibold transition-colors first:border-t-0 ${childActive ? 'bg-app-accent-bg text-app-accent' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
                             key={child.id}
                             type="button"
                             onClick={() => onNavigate(child.id)}
@@ -389,7 +408,7 @@ export function AppShell({
               <button
                 aria-current={active ? 'page' : undefined}
                 aria-label={sidebarCollapsed ? item.label : undefined}
-                className={`${sidebarCollapsed ? 'grid h-11 place-items-center' : 'flex items-center gap-[13px] px-[13px] py-3 text-left text-[12px] font-semibold'} w-full rounded-app border-0 transition-colors ${active ? 'bg-app-accent-bg text-app-text' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
+                className={`${sidebarCollapsed ? 'grid h-11 place-items-center border-0' : `flex items-center gap-3 border px-3 py-2.5 text-left text-[13px] font-semibold ${active ? 'border-app-accent-border' : 'border-app-border'}`} w-full rounded-app transition-colors ${active ? 'bg-app-accent-bg text-app-text' : 'bg-transparent text-app-muted hover:bg-app-surface-hover hover:text-app-text'}`}
                 key={item.id}
                 title={sidebarCollapsed ? item.label : undefined}
                 type="button"
@@ -399,11 +418,7 @@ export function AppShell({
                   <Icon aria-hidden="true" size={19} />
                 ) : (
                   <>
-                    <span
-                      className={`w-[22px] font-mono text-[9px] ${active ? 'text-app-accent' : 'text-app-subtle'}`}
-                    >
-                      {item.icon}
-                    </span>
+                    <NavNumber active={active}>{item.icon}</NavNumber>
                     {item.label}
                   </>
                 )}
@@ -413,7 +428,7 @@ export function AppShell({
         </nav>
 
         {!sidebarCollapsed && (
-          <div className="mt-auto flex items-center gap-2.5 border-t border-app-border px-3 pt-4">
+          <div className="mt-auto flex shrink-0 items-center gap-2.5 border-t border-app-border px-3 pt-4">
             <StatusDot state="done" />
             <div>
               <strong className="block text-[10px] font-semibold text-app-muted">
