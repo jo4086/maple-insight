@@ -1,5 +1,5 @@
-import { RefreshCw } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { ChevronDown, ChevronRight, RefreshCw } from 'lucide-react'
+import { useContext, useEffect, useMemo, useState } from 'react'
 
 import type {
   TooltipClient,
@@ -8,9 +8,13 @@ import type {
   TooltipResultSummary,
   TooltipRunProgress
 } from '../../../../shared/patch-tooltips'
+import type { JobGroup } from '../../../../shared/job-data'
+import type { SkillSummary } from '../../../../shared/skill-data'
+import { WorkspaceContext } from '../../app/WorkspaceContext'
 import { WorkspacePage } from '../../shared/ui/page'
 import { UnderlineTabs } from '../../shared/ui/tabs'
 
+import { groupTooltips, jobIdOf, type SkillInfo } from './tooltip-groups'
 import { progressText, suggestName } from './tooltip-text'
 
 const KIND_LABEL: Record<TooltipKind, string> = { changed: '변경', added: '추가', removed: '삭제' }
@@ -258,6 +262,11 @@ function ResultImages({ name }: { name: string }): React.JSX.Element {
   const [current, setCurrent] = useState<TooltipImage>()
   const [src, setSrc] = useState<string>()
   const [failed, setFailed] = useState<string>()
+  // 작업 버전이 없으면(테스트 · 단독 화면) 직업 묶음 없이 파일 이름의 직업 표기로만 묶는다
+  const currentVersion = useContext(WorkspaceContext)?.version.currentVersion
+  const [jobGroups, setJobGroups] = useState<JobGroup[]>([])
+  const [skills, setSkills] = useState<ReadonlyMap<string, SkillInfo>>(new Map())
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set())
 
   useEffect(() => {
     window.api
@@ -266,15 +275,56 @@ function ResultImages({ name }: { name: string }): React.JSX.Element {
       .catch((e: Error) => setFailed(e.message))
   }, [name])
 
+  // 직업 묶음 · 스킬 이름은 현재 작업 버전의 데이터에서 읽는다(없으면 스킬 ID만 보인다)
+  useEffect(() => {
+    if (!images?.length || !currentVersion) return
+    let alive = true
+    const jobIds = [...new Set(images.map((i) => jobIdOf(i.skillId)))]
+    void Promise.all([
+      window.api.listSkillJobs(currentVersion).catch(() => null),
+      // 데이터에 없는 jobID(5차 공용 등)가 섞이면 요청 전체가 실패하므로 직업마다 따로 읽는다
+      Promise.all(
+        jobIds.map((jobId) =>
+          window.api
+            .listSkillData({ version: currentVersion, jobIds: [jobId] })
+            .catch((): SkillSummary[] => [])
+        )
+      ).then((lists) => lists.flat())
+    ]).then(([jobs, list]) => {
+      if (!alive) return
+      setJobGroups(jobs?.jobGroups ?? [])
+      setSkills(new Map(list.map((s) => [s.skillId, { name: s.skillName, hyper: !!s.hyper }])))
+    })
+    return () => {
+      alive = false
+    }
+  }, [images, currentVersion])
+
   const shown = useMemo(() => {
     const q = query.trim()
     return (images ?? []).filter(
-      (i) => i.kind === kind && (!q || i.skillId.includes(q) || (i.job ?? '').includes(q))
+      (i) =>
+        i.kind === kind &&
+        (!q ||
+          i.skillId.includes(q) ||
+          (i.job ?? '').includes(q) ||
+          (skills.get(i.skillId)?.name ?? '').includes(q))
     )
-  }, [images, kind, query])
+  }, [images, kind, query, skills])
+
+  const groups = useMemo(() => groupTooltips(shown, jobGroups, skills), [shown, jobGroups, skills])
+  // 검색 중에는 찾은 직업을 모두 펼친다
+  const searching = query.trim() !== ''
+  const toggle = (job: string): void =>
+    setOpen((current) => {
+      const next = new Set(current)
+      if (next.has(job)) next.delete(job)
+      else next.add(job)
+      return next
+    })
 
   useEffect(() => {
-    setCurrent((c) => (c && shown.includes(c) ? c : shown[0]))
+    setCurrent((c) => (c && shown.some((i) => i.file === c.file) ? c : shown[0]))
   }, [shown])
 
   useEffect(() => {
@@ -305,37 +355,83 @@ function ResultImages({ name }: { name: string }): React.JSX.Element {
         />
         <input
           type="search"
-          aria-label="스킬 ID 또는 직업 찾기"
-          placeholder="스킬 ID · 직업"
+          aria-label="스킬 ID · 이름 · 직업 찾기"
+          placeholder="스킬 ID · 이름 · 직업"
           className="rounded-app ml-auto min-h-[34px] w-56 border border-app-border bg-transparent px-3"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
       </div>
       <div className="mt-2 flex min-h-0 flex-1 gap-4">
-        <ul aria-label="스킬 목록" className="w-64 shrink-0 overflow-y-auto">
-          {shown.length === 0 && <li className="py-2 text-app-muted">없음</li>}
-          {shown.map((i) => (
-            <li key={i.file} className="border-b border-app-border">
-              <button
-                type="button"
-                aria-current={i === current}
-                className={
-                  'flex w-full gap-2 py-1.5 text-left tabular-nums hover:underline ' +
-                  (i === current ? 'font-bold text-app-accent' : '')
-                }
-                onClick={() => setCurrent(i)}
-              >
-                <span>{i.skillId}</span>
-                {i.job && <span className="truncate text-app-muted">{i.job}</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
+        {/* 직업 아코디언: 직업(부모) → 차수 머리 → 스킬 ID · 이름(자식). 부모와 자식은 테두리 · 배경으로 나눈다 */}
+        <div
+          aria-label="스킬 목록"
+          className="grid w-80 shrink-0 content-start gap-1.5 overflow-y-auto pr-1"
+        >
+          {groups.length === 0 && <p className="py-2 text-app-muted">없음</p>}
+          {groups.map((group) => {
+            const expanded = searching || open.has(group.job)
+            return (
+              <section key={group.job} className="rounded-app border border-app-border">
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  className={
+                    'flex w-full items-center gap-2 px-3 py-2 text-left font-bold hover:bg-app-surface-hover ' +
+                    (expanded ? 'border-b border-app-border bg-app-surface-2' : '')
+                  }
+                  onClick={() => toggle(group.job)}
+                >
+                  {expanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                  <span className="min-w-0 flex-1 truncate">{group.job}</span>
+                  <span className="text-caption font-normal tabular-nums text-app-muted">
+                    {group.count}
+                  </span>
+                </button>
+                {expanded && (
+                  <ul className="m-0 list-none p-0">
+                    {group.stages.map((stage) => (
+                      <li key={stage.stage}>
+                        {stage.label && (
+                          <div className="border-b border-app-border bg-app-surface-2/60 px-3 py-1 text-caption font-semibold text-app-muted">
+                            {stage.label}
+                          </div>
+                        )}
+                        <ul className="m-0 list-none p-0">
+                          {stage.items.map((i) => (
+                            <li key={i.file} className="border-b border-app-border last:border-b-0">
+                              <button
+                                type="button"
+                                aria-current={i.file === current?.file}
+                                className={
+                                  'flex w-full gap-3 py-1.5 pr-3 pl-6 text-left tabular-nums hover:bg-app-surface-hover ' +
+                                  (i.file === current?.file
+                                    ? 'bg-app-accent-bg font-bold text-app-accent'
+                                    : '')
+                                }
+                                onClick={() => setCurrent(i)}
+                              >
+                                <span className="w-20 shrink-0 font-mono text-caption leading-5">
+                                  {i.skillId}
+                                </span>
+                                <span className="min-w-0 truncate">{i.name ?? '—'}</span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )
+          })}
+        </div>
         <figure className="min-w-0 flex-1 overflow-auto">
           {current && (
             <figcaption className="mb-2 text-app-muted">
               {current.skillId}
+              {skills.has(current.skillId) ? ` ${skills.get(current.skillId)?.name}` : ''}
               {current.job ? ` · ${current.job}` : ''} · {KIND_LABEL[current.kind]}
               {current.kind === 'changed' ? ' (왼쪽 이전 · 오른쪽 이번)' : ''}
             </figcaption>
