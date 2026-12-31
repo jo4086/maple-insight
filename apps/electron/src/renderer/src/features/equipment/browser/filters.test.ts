@@ -3,7 +3,16 @@ import { expect, it } from 'vitest'
 
 import { setFamilies } from '../../../../../shared/equipment-browser'
 
-import { addRecent, applyRange, filterOptions, indexRows, rangeIds, restore, save } from './filters'
+import {
+  addRecent,
+  applyRange,
+  filterOptions,
+  indexRows,
+  rangeIds,
+  restore,
+  save,
+  searchRows
+} from './filters'
 
 it('역방향도 양 끝을 포함해 선택한다', () => {
   const rows = [3, 9, 4, 2].map((id) => ({ id }))
@@ -64,4 +73,14 @@ it('클릭 · 끌기는 이전 선택을 유지하고 범위를 더하거나 뺀
   const second = applyRange(first, rows, 4, 5, true)
   expect([...second].sort()).toEqual([1, 2, 5, 6])
   expect([...applyRange(second, rows, 1, 4, false)].sort()).toEqual([1, 6])
+})
+
+it('요구 레벨 오름차순이 기본이고 내림차순으로 바꿀 수 있다(같은 레벨은 ID 순)', () => {
+  const rows = [
+    { id: 3, name: '가', kind: '모자', reqLevel: 200 },
+    { id: 2, name: '나', kind: '모자', reqLevel: 150 },
+    { id: 1, name: '다', kind: '모자', reqLevel: 200 }
+  ] as unknown as Parameters<typeof searchRows>[0]
+  expect(searchRows(rows, '전체', '').map((r) => r.id)).toEqual([2, 1, 3])
+  expect(searchRows(rows, '전체', '', 'desc').map((r) => r.id)).toEqual([1, 3, 2])
 })

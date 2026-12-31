@@ -1,5 +1,5 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { Eye, EyeOff } from 'lucide-react'
+import { ArrowDown, ArrowUp, Eye, EyeOff } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import type { EquipmentDetail } from '../../../../../shared/equipment-browser'
@@ -23,8 +23,12 @@ export function EquipmentTable({
   select,
   jump,
   hidden,
-  onHide
+  onHide,
+  levelOrder,
+  onLevelOrder
 }: {
+  levelOrder: 'asc' | 'desc'
+  onLevelOrder: () => void
   rows: Row[]
   sets: Record<number, string>
   selection: Set<number>
@@ -140,7 +144,15 @@ export function EquipmentTable({
         <span className="col-start-2">ID</span>
         <span>이름</span>
         <span>종류</span>
-        <span>요구 레벨</span>
+        <button
+          type="button"
+          className="inline-flex items-center gap-1 text-left font-semibold hover:text-app-text"
+          aria-label={`요구 레벨 ${levelOrder === 'asc' ? '오름차순' : '내림차순'} (눌러서 바꾸기)`}
+          onClick={onLevelOrder}
+        >
+          요구 레벨
+          {levelOrder === 'asc' ? <ArrowUp size={13} /> : <ArrowDown size={13} />}
+        </button>
         <span>세트 이름</span>
       </div>
       <div ref={scroll} className="min-h-0 flex-1 overflow-auto" onScroll={close}>

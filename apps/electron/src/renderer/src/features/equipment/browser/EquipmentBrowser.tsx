@@ -34,7 +34,8 @@ let remembered: Filters = {
   jobs: jobBits.map(([name]) => name),
   showHidden: false,
   kind: '',
-  query: ''
+  query: '',
+  levelOrder: 'asc'
 }
 
 export function EquipmentBrowser() {
@@ -133,7 +134,10 @@ function Browser({ version }: { version: string }) {
     [jobRows, group, section, main, hidden, showHidden, families]
   )
   const selected = kinds.some(([name]) => name === kind) ? kind : '전체'
-  const results = useMemo(() => searchRows(matches, selected, query), [matches, selected, query])
+  const results = useMemo(
+    () => searchRows(matches, selected, query, filters.levelOrder),
+    [matches, selected, query, filters.levelOrder]
+  )
   const suggestions = useMemo(
     () =>
       open && query.trim()
@@ -344,6 +348,8 @@ function Browser({ version }: { version: string }) {
         </div>
         <EquipmentTable
           rows={results}
+          levelOrder={filters.levelOrder}
+          onLevelOrder={() => change({ levelOrder: filters.levelOrder === 'asc' ? 'desc' : 'asc' })}
           sets={data.sets}
           version={version}
           selection={selection}
