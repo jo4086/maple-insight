@@ -19,6 +19,8 @@ export type Filters = {
   showHidden: boolean
   kind: string
   query: string
+  /** 요구 레벨 정렬(같은 레벨은 ID 순) */
+  levelOrder: 'asc' | 'desc'
 }
 export function indexRows(rows: EquipmentRow[], sets: Record<number, string>) {
   return rows.map((row) => {
@@ -114,13 +116,21 @@ export function filterOptions(
     : []
   return { matches, tabs, kinds, options, familyOptions }
 }
-export function searchRows(rows: Row[], kind: string, query: string) {
+export function searchRows(
+  rows: Row[],
+  kind: string,
+  query: string,
+  levelOrder: 'asc' | 'desc' = 'asc'
+) {
   const text = query.trim().toLowerCase()
-  return rows.filter(
-    (row) =>
-      (kind === '전체' || kind === row.kind) &&
-      (!text || row.name.toLowerCase().includes(text) || String(row.id).includes(text))
-  )
+  const sign = levelOrder === 'asc' ? 1 : -1
+  return rows
+    .filter(
+      (row) =>
+        (kind === '전체' || kind === row.kind) &&
+        (!text || row.name.toLowerCase().includes(text) || String(row.id).includes(text))
+    )
+    .sort((a, b) => sign * (a.reqLevel - b.reqLevel) || a.id - b.id)
 }
 
 export function rangeIds(rows: { id: number }[], a: number, b: number) {

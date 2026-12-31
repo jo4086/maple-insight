@@ -486,7 +486,7 @@ function StatRow({
   return (
     <tr
       className={
-        'cursor-pointer hover:brightness-125 ' +
+        'cursor-pointer hover:[&>td]:bg-app-text/6 ' +
         typeTone[row.type] +
         (selected ? ' outline-2 -outline-offset-2 outline-app-accent' : '')
       }
@@ -544,7 +544,7 @@ function TooltipIcon({ version, id, icon }: { version: string; id: string; icon?
   const [left, setLeft] = useState<number | null>(null)
   return (
     <span
-      className="inline-grid size-9 place-items-center align-middle"
+      className="mx-auto grid size-9 place-items-center"
       onMouseEnter={(e) => {
         setLeft(Math.max(8, Math.min(e.clientX + 24, window.innerWidth - 436)))
         cache.current ??= window.api.readSkillTooltip({ version, skillIds: [id] }).catch(() => null)
@@ -552,7 +552,7 @@ function TooltipIcon({ version, id, icon }: { version: string; id: string; icon?
       }}
       onMouseLeave={() => setLeft(null)}
     >
-      {icon ? <img className="size-8" alt="" src={icon} /> : '—'}
+      {icon ? <img className="block size-8" alt="" src={icon} /> : '—'}
       {left !== null && (
         <span
           role="tooltip"

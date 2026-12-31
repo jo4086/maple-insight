@@ -30,7 +30,8 @@
     @apply border-t-2 border-t-app-accent border-b-app-surface font-bold text-app-accent;
   }
 
+  /* 닫기: 14px X 아이콘을 20px 누름 영역에 둔다 */
   .buffer-tab-close {
-    @apply text-app-muted hover:text-app-danger;
+    @apply -mr-1.5 grid size-5 place-items-center rounded-app text-app-muted hover:bg-app-surface-hover hover:text-app-danger;
   }
 }

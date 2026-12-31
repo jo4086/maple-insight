@@ -4,9 +4,7 @@ export type View =
   | 'version-list'
   | 'compare'
   | 'version-preview'
-  | 'compare-mock'
   | 'equipment-info'
-  | 'equipment'
   | 'class'
   | 'class-editor'
   | 'skill-list'
@@ -36,19 +34,11 @@ export const navigation: NavigationItem[] = [
     children: [
       { id: 'version-list', label: '리스트' },
       { id: 'compare', label: '비교' },
-      { id: 'version-preview', label: '미리보기' },
-      // 비교 2단계 시안(테스트 페이지, 2026-12-25). 확정되면 지운다.
-      { id: 'compare-mock', label: '비교 시안(테스트)' }
+      { id: 'version-preview', label: '미리보기' }
     ]
   },
-  {
-    label: '장비 데이터',
-    icon: '04',
-    children: [
-      { id: 'equipment-info', label: '장비 정보' },
-      { id: 'equipment', label: 'DB' }
-    ]
-  },
+  // 장비 데이터: 하위가 「장비 정보」 하나라 단독 메뉴로 둔다(DB 자리 표시 화면은 2026-12-31 삭제)
+  { id: 'equipment-info', label: '장비 데이터', icon: '04' },
   {
     label: '직업 데이터',
     icon: '05',

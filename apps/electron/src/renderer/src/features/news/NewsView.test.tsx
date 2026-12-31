@@ -83,7 +83,11 @@ it('제목과 보기는 앱 안에서 본문을 열고 목록으로 돌아온다
   await click('보기')
   expect(detail).toHaveBeenCalledWith(816)
   const frame = container.querySelector('iframe')!
-  expect(frame.getAttribute('sandbox')).toBe('allow-popups allow-popups-to-escape-sandbox')
+  // 찾기(Ctrl+F)를 위해 같은 출처로 두지만, 본문 스크립트는 막는다
+  expect(frame.getAttribute('sandbox')).toBe(
+    'allow-same-origin allow-popups allow-popups-to-escape-sandbox'
+  )
+  expect(frame.getAttribute('sandbox')).not.toContain('allow-scripts')
   expect(frame.getAttribute('srcdoc')).toContain('<p>본문 내용</p>')
   expect(container.querySelector('ul')?.closest('[hidden]')).toBeTruthy()
   await click('공홈에서 보기')

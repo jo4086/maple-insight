@@ -4,7 +4,6 @@ import { useWorkspace } from '../app/WorkspaceContext'
 import { CompareView } from '../features/compare/CompareView'
 import { VersionPreviewView } from '../features/compare/VersionPreviewView'
 import { Dashboard } from '../features/dashboard/Dashboard'
-import { VersionedDataView } from '../features/data-management/VersionedDataView'
 import { JobDataView } from '../features/jobs/JobDataView'
 import { JobEditView } from '../features/jobs/JobEditView'
 import type { View } from '../features/navigation/model'
@@ -74,18 +73,6 @@ export function VersionListPage(): React.JSX.Element {
       onUpdateReleasedOn={versionActions.updateReleasedOn}
       onCopyVersion={versionActions.copy}
       onDeleteVersion={versionActions.remove}
-    />
-  )
-}
-
-export function VersionedDataPage({ kind }: { kind: 'equipment' | 'class' }): React.JSX.Element {
-  const { version } = useWorkspace()
-  return (
-    <VersionedDataView
-      kind={kind}
-      versions={version.versions}
-      currentVersion={version.currentVersion}
-      onCurrentVersionChange={version.changeCurrentVersion}
     />
   )
 }

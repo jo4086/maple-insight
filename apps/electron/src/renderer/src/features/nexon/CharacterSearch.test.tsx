@@ -77,13 +77,45 @@ it('조회 진행, JSON 표시, 히스토리 검색과 다시 열기', async () 
   expect(read).toHaveBeenCalledWith('old')
   expect(container.querySelector('pre')?.textContent).toContain('50')
 })
+function mockView() {
+  const listeners = new Map<string, (value?: string) => void>()
+  const previous = window.api
+  window.api = {
+    ...previous,
+    view: {
+      on: (channel: string, listener: (value?: string) => void) => {
+        listeners.set(channel, listener)
+        return () => listeners.delete(channel)
+      }
+    }
+  } as typeof window.api
+  return (channel: string, value?: string) => act(() => listeners.get(channel)?.(value))
+}
+
 it('문서 프레임의 주소와 권한을 제한한다', async () => {
+  mockView()
   await render(<ApiDocs />)
   const frame = container.querySelector('iframe')!
   expect(frame.src).toBe('https://openapi.nexon.com/ko/game/maplestory/')
   expect(frame.getAttribute('sandbox')).toBe(
     'allow-scripts allow-same-origin allow-popups allow-forms'
   )
+})
+
+it('Ctrl+휠로 확대하고 Ctrl+Shift+F · Esc로 전체 화면을 켜고 끈다', async () => {
+  const emit = mockView()
+  await render(<ApiDocs />)
+  const frame = () => container.querySelector('iframe')!
+  emit('zoom', 'in')
+  emit('zoom', 'in')
+  expect(frame().style.zoom).toBe('1.2')
+  expect(container.textContent).toContain('120%')
+  emit('zoom-reset')
+  expect(frame().style.zoom).toBe('1')
+  emit('fullscreen')
+  expect(container.querySelector('.fixed.inset-0 iframe')).toBeTruthy()
+  emit('escape')
+  expect(container.querySelector('.fixed.inset-0')).toBeNull()
 })
 it('Ctrl+F로 JSON을 검색하고 Enter로 다음 엔드포인트의 일치까지 이동한다', async () => {
   const snapshot: Snapshot = {

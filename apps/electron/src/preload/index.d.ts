@@ -69,6 +69,12 @@ type MapleAdminApi = import('../shared/equipment-browser').EquipmentApi & {
   ) => () => void
   matchEquipment: import('../shared/gear-tooltip').MatchEquipment
   character: import('../shared/character-search').CharacterApi
+  view: {
+    on(
+      channel: 'zoom' | 'zoom-reset' | 'escape' | 'fullscreen',
+      listener: (value?: string) => void
+    ): () => void
+  }
   listUpdateNotices: (options?: UpdateOptions) => Promise<UpdateResult>
   /** 공지 본문(앱 안에서 보기) */
   getUpdateNoticeDetail: (noticeId: number) => Promise<DetailResult>

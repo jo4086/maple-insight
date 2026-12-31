@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 const STEP = 160
@@ -104,7 +105,7 @@ export function BufferTabs({
                 onClose(id)
               }}
             >
-              ×
+              <X aria-hidden="true" size={14} strokeWidth={2.25} />
             </button>
           </div>
         ))}
