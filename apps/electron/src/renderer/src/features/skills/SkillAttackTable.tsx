@@ -321,7 +321,7 @@ export function SkillAttackTable({
           </p>
         ) : (
           <div className="min-h-0 overflow-auto">
-            <table className="w-full border-separate border-spacing-0 [&_td]:align-middle [&_th]:align-middle [&_thead_th]:bg-app-surface-2 text-center whitespace-nowrap tabular-nums [&_td]:border [&_td]:border-app-border [&_td]:px-2 [&_th]:border [&_th]:border-app-border [&_th]:p-1.5 [&_th]:text-caption">
+            <table className="w-full border-separate border-spacing-0 [&_td]:align-middle [&_th]:align-middle [&_thead_th]:bg-app-surface-2 text-center whitespace-nowrap tabular-nums [&_td]:border-r [&_td]:border-b [&_td]:border-app-border [&_td]:px-2 [&_th]:border-r [&_th]:border-b [&_th]:border-app-border border-l border-t border-app-border [&_th]:p-1.5 [&_th]:text-caption">
               <thead className="sticky top-0 z-10 bg-app-surface-2">
                 <tr>
                   {['차수', '스킬명', '아이콘', '레벨'].map((t) => (
@@ -390,7 +390,7 @@ export function SkillAttackTable({
                       )}
                       <tr
                         className={
-                          'cursor-pointer hover:brightness-125 ' +
+                          'cursor-pointer hover:[&>td]:bg-app-text/6 ' +
                           (open ? 'bg-app-accent-bg' : 'bg-app-info-bg/60')
                         }
                         onClick={() => {
@@ -410,7 +410,7 @@ export function SkillAttackTable({
                           >
                             {icons[r.skillId] ? (
                               <img
-                                className="mx-auto size-8"
+                                className="block size-8"
                                 alt=""
                                 src={icons[r.skillId] ?? undefined}
                               />

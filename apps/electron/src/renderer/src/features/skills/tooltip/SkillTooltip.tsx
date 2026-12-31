@@ -90,7 +90,7 @@ export function SkillTooltip({
 
   return (
     <span
-      className="inline-block"
+      className="inline-block align-middle"
       data-skill-tooltip={skillId}
       onAuxClick={(event) => event.button === 1 && event.preventDefault()}
       onMouseDown={(event) => {
