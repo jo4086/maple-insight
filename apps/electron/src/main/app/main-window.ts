@@ -67,6 +67,21 @@ export function createMainWindow(options: MainWindowOptions): BrowserWindow {
     return { action: 'deny' }
   })
 
+  // 보기 조작(API 문서 확대 · 전체 화면). iframe(다른 사이트) 안에서 눌러도 받도록 여기서 화면으로 넘긴다.
+  // 받은 화면이 쓸지 정한다(다른 화면은 듣지 않는다).
+  mainWindow.webContents.on('zoom-changed', (_event, direction) => {
+    mainWindow.webContents.send('view:zoom', direction)
+  })
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown' || input.isAutoRepeat) return
+    if (input.key === 'Escape') mainWindow.webContents.send('view:escape')
+    else if (input.shift && (input.control || input.meta) && input.key.toLowerCase() === 'f') {
+      event.preventDefault()
+      mainWindow.webContents.send('view:fullscreen')
+    } else if ((input.control || input.meta) && input.key === '0')
+      mainWindow.webContents.send('view:zoom-reset')
+  })
+
   mainWindow.webContents.on('before-input-event', (event, input) => {
     const isScreenshotShortcut =
       input.type === 'keyDown' &&

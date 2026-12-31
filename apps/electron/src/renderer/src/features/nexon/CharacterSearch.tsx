@@ -1,4 +1,4 @@
-import { RefreshCw, X } from 'lucide-react'
+import { Maximize2, Minimize2, Minus, Plus, RefreshCw, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import {
@@ -12,30 +12,114 @@ import type { ApiItem } from '../../../../shared/gear-tooltip'
 import { EquipmentList } from '../equipment/tooltip/EquipmentList'
 import { PageTabs, WorkspacePage } from '../../shared/ui/page'
 
+const ZOOM_MIN = 0.5
+const ZOOM_MAX = 2
+const clampZoom = (value: number): number =>
+  Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, value)) * 10) / 10
+
+/**
+ * API 문서(넥슨 사이트)를 iframe으로 본다.
+ * - 확대 · 축소: Ctrl+휠, Ctrl+0(되돌리기), − · + 버튼. iframe에 CSS zoom을 준다.
+ * - 전체 화면: 버튼 또는 Ctrl+Shift+F로 문서가 앱 창을 꽉 채우고, Esc로 돌아온다.
+ * 다른 사이트 iframe 안의 입력은 화면 코드가 못 받으므로 메인 프로세스가 넘겨 준다(window.api.view).
+ */
 export function ApiDocs(): React.JSX.Element {
   const [failed, setFailed] = useState(false)
+  const [zoom, setZoom] = useState(1)
+  const [full, setFull] = useState(false)
+
+  useEffect(() => {
+    const view = window.api.view
+    const offs = [
+      view.on('zoom', (direction) =>
+        setZoom((z) => clampZoom(z + (direction === 'in' ? 0.1 : -0.1)))
+      ),
+      view.on('zoom-reset', () => setZoom(1)),
+      view.on('fullscreen', () => setFull((value) => !value)),
+      view.on('escape', () => setFull(false))
+    ]
+    return () => offs.forEach((off) => off())
+  }, [])
+
+  const controls = (
+    <span className="inline-flex items-center gap-1.5">
+      <button
+        type="button"
+        className="action-icon h-8 w-8"
+        aria-label="축소"
+        title="축소 (Ctrl+휠)"
+        onClick={() => setZoom((z) => clampZoom(z - 0.1))}
+      >
+        <Minus size={15} />
+      </button>
+      <button
+        type="button"
+        className="h-8 min-w-14 rounded-app border border-app-border px-2 text-small tabular-nums"
+        aria-label="확대 비율 되돌리기"
+        title="100%로 (Ctrl+0)"
+        onClick={() => setZoom(1)}
+      >
+        {Math.round(zoom * 100)}%
+      </button>
+      <button
+        type="button"
+        className="action-icon h-8 w-8"
+        aria-label="확대"
+        title="확대 (Ctrl+휠)"
+        onClick={() => setZoom((z) => clampZoom(z + 0.1))}
+      >
+        <Plus size={15} />
+      </button>
+      <button
+        type="button"
+        className="action-secondary ml-2 inline-flex items-center gap-1.5"
+        title={full ? '원래대로 (Esc)' : '전체 화면 (Ctrl+Shift+F)'}
+        onClick={() => setFull((value) => !value)}
+      >
+        {full ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+        {full ? '원래대로 (Esc)' : '전체 화면'}
+      </button>
+    </span>
+  )
+
+  const frame = (
+    <iframe
+      className="min-h-0 w-full flex-1 border-0"
+      // zoom은 iframe 안 문서를 통째로 키운다(칸 크기 %는 zoom 영향을 받지 않아 그대로 꽉 찬다)
+      style={{ zoom }}
+      title="메이플스토리 Open API"
+      src={docsUrl}
+      sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+    />
+  )
+
   return (
     <WorkspacePage
       title="API 문서"
       meta={
-        <>
-          {docsUrl}{' '}
+        <span className="inline-flex flex-wrap items-center gap-3">
+          {docsUrl}
           <button
-            className="action-secondary ml-3"
+            className="action-secondary"
             onClick={() => void window.api.character.open(docsUrl).catch(() => setFailed(true))}
           >
             외부 브라우저로 열기
           </button>
-        </>
+          {!full && controls}
+        </span>
       }
     >
       {failed && <p role="alert">문서를 열지 못했습니다.</p>}
-      <iframe
-        className="min-h-0 w-full flex-1 border-0"
-        title="메이플스토리 Open API"
-        src={docsUrl}
-        sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-      />
+      {full ? (
+        <div className="fixed inset-0 z-[60] flex flex-col bg-app-bg">
+          <div className="flex shrink-0 items-center justify-end gap-2 border-b border-app-border px-3 py-1.5">
+            {controls}
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col">{frame}</div>
+        </div>
+      ) : (
+        <div className="flex min-h-0 flex-1 flex-col">{frame}</div>
+      )}
     </WorkspacePage>
   )
 }

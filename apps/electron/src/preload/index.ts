@@ -105,6 +105,17 @@ const api = {
       'equipment:match',
       request
     )) satisfies import('../shared/gear-tooltip').MatchEquipment,
+  /** 보기 조작(Ctrl+휠 · Ctrl+0 · Esc · Ctrl+Shift+F). 구독을 돌려받은 함수로 끊는다. */
+  view: {
+    on(
+      channel: 'zoom' | 'zoom-reset' | 'escape' | 'fullscreen',
+      listener: (value?: string) => void
+    ) {
+      const handler = (_: Electron.IpcRendererEvent, value?: string): void => listener(value)
+      ipcRenderer.on('view:' + channel, handler)
+      return () => ipcRenderer.removeListener('view:' + channel, handler)
+    }
+  },
   character: {
     search: (name) => ipcRenderer.invoke('character:search', name),
     history: () => ipcRenderer.invoke('character:history'),
