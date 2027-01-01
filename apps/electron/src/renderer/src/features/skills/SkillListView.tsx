@@ -22,6 +22,7 @@ import { filterSkills, listVisibilityAction, visibility } from './group-model'
 import { stageLabel, stages, transcendentOf } from './skill-stage'
 import { SkillDetailPanel } from './SkillDetailPanel'
 import { SkillJobSidebar } from './SkillJobSidebar'
+import { useHyperPicks } from './hyper-picks'
 import { SkillTable } from './SkillTable'
 import { useSkillGroups } from './useSkillGroups'
 import { listMemory, statsMemory } from './view-memory'
@@ -316,6 +317,7 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
       invisibleOf: (s) => !!s.invisible || dummySet.has(s.skillId)
     })
   }, [filteredSkills, jobBonds, selectedStage, transcendent, dummySet])
+  const [hyperPicks, toggleHyperPick] = useHyperPicks(selectedGroup?.classKey)
   const picked = filteredSkills.filter((s) => checked.includes(s.skillId))
   function changeVisibility(rows: SkillSummary[], hide: boolean) {
     const action = listVisibilityAction(rows, saved.owners, excluded, hide)
@@ -949,6 +951,8 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
                 skills={visibleSkills}
                 items={pageItems}
                 onToggleCore={toggleCore}
+                hyperPicks={hyperPicks}
+                onHyperPick={toggleHyperPick}
               />
             )}
             {pageCount > 1 && (

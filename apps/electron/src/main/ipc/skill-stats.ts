@@ -5,6 +5,7 @@ import {
   type StatRequest,
   type StatSheet
 } from '../../shared/skill-stats'
+import { combatOrdersBonus } from '../../shared/combat-orders'
 import type { detailSource } from '../services/skill-groups'
 import { listAttacks } from '../services/skill-attacks'
 
@@ -31,12 +32,19 @@ export function validateStatRequest(value: unknown): StatRequest {
 }
 
 function entry(
+  id: string,
   h: string,
   common: ReadonlyMap<string, string>,
-  maxLevel: number | undefined
+  maxLevel: number | undefined,
+  topLevel: number
 ): SkillStatEntry {
   if (maxLevel === undefined) return { type: '패시브', attack: false, pieces: [] }
-  return { ...skillType(h, common), pieces: extractStats(h, common, maxLevel) }
+  const bonus = combatOrdersBonus(id, maxLevel, topLevel)
+  return {
+    ...skillType(h, common),
+    pieces: extractStats(h, common, maxLevel + bonus),
+    ...(bonus ? { bonus } : {})
+  }
 }
 
 export function registerSkillStatHandlers(
@@ -56,7 +64,13 @@ export function registerSkillStatHandlers(
         const row = index.get(id)
         return [
           id,
-          entry(row?.h?.h ?? '', new Map(row?.common.map((c) => [c.name, c.value])), row?.maxLevel)
+          entry(
+            id,
+            row?.h?.h ?? '',
+            new Map(row?.common.map((c) => [c.name, c.value])),
+            row?.maxLevel,
+            Math.max(0, ...(row?.levels.map((l) => l.level) ?? []))
+          )
         ]
       })
     )
