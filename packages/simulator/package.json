@@ -20,6 +20,26 @@
       "types": "./dist/symbol/index.d.ts",
       "import": "./dist/symbol/index.js",
       "require": "./dist/symbol/index.cjs"
+    },
+    "./epic-dungeon": {
+      "types": "./dist/epic-dungeon/index.d.ts",
+      "import": "./dist/epic-dungeon/index.js",
+      "require": "./dist/epic-dungeon/index.cjs"
+    },
+    "./exp-coupon": {
+      "types": "./dist/exp-coupon/index.d.ts",
+      "import": "./dist/exp-coupon/index.js",
+      "require": "./dist/exp-coupon/index.cjs"
+    },
+    "./level-exp": {
+      "types": "./dist/level-exp/index.d.ts",
+      "import": "./dist/level-exp/index.js",
+      "require": "./dist/level-exp/index.cjs"
+    },
+    "./monster-park": {
+      "types": "./dist/monster-park/index.d.ts",
+      "import": "./dist/monster-park/index.js",
+      "require": "./dist/monster-park/index.cjs"
     }
   },
   "scripts": {
