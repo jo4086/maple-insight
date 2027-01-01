@@ -27,11 +27,15 @@ import { SkillDetailPanel } from './SkillDetailPanel'
 import { SkillJobSidebar } from './SkillJobSidebar'
 import { parseSkillMarkup } from './source/skill-markup'
 import { useSkillIcons } from './use-skill-icons'
+import { readHyperPicks } from './hyper-picks'
 import { listParamsFor, statsMemory } from './view-memory'
 
 const noVars = new Set<string>()
 
 type Row = SkillSummary & SkillStatEntry & { stage: number }
+/** 하이퍼 패시브 구분(4차 뒤). 스킬 목록 하이퍼 탭에서 투자한 것만 들어온다. */
+const HYPER_STAGE = 4.5
+const stageName = (stage: number) => (stage === HYPER_STAGE ? '하이퍼 패시브' : stage + '차')
 const short = {
   상시: '',
   조건부: '조건',
@@ -64,8 +68,11 @@ async function loadRows(version: string, group: JobGroup): Promise<Row[]> {
     window.api.listSkillBonds(version)
   ])
   const hidden = new Set([...groups.hidden.map((s) => s.skillId), ...(bonds.dummies ?? [])])
+  const picks = new Set(readHyperPicks(group.classKey))
   const visible = filterSkills(
-    skills.filter((s) => !s.hyper && stages.has(s.jobId)),
+    skills.filter(
+      (s) => (!s.hyper || (s.hyper === 1 && picks.has(s.skillId))) && stages.has(s.jobId)
+    ),
     hidden,
     false,
     true,
@@ -85,7 +92,7 @@ async function loadRows(version: string, group: JobGroup): Promise<Row[]> {
     .map((s) => ({
       ...s,
       ...(stats[s.skillId] ?? { type: '패시브' as const, attack: false, pieces: [] }),
-      stage: stages.get(s.jobId)!
+      stage: s.hyper ? HYPER_STAGE : stages.get(s.jobId)!
     }))
     .sort((a, b) => a.stage - b.stage)
 }
@@ -370,7 +377,10 @@ function Sheet({
             <tbody>
               <tr aria-label="상시 합계" className="bg-app-surface-2 font-semibold">
                 <td colSpan={3 + (showDesc ? 1 : 0)} className="py-2 text-left">
-                  상시 합계 <span className="font-normal text-app-muted">(1~4차 전체)</span>
+                  상시 합계{' '}
+                  <span className="font-normal text-app-muted">
+                    (1~4차 전체 + 투자한 하이퍼 패시브 · 쓸만한 컴뱃 오더스 적용)
+                  </span>
                 </td>
                 {columns.map(([id]) => (
                   <td
@@ -391,12 +401,12 @@ function Sheet({
               {stages.map((stage) => (
                 <Fragment key={stage}>
                   {/* 스킬 목록 하이퍼 탭의 액티브 · 패시브 구분 줄처럼 차수마다 나눈다. */}
-                  <tr aria-label={stage + '차'}>
+                  <tr aria-label={stageName(stage)}>
                     <td
                       colSpan={span}
                       className="bg-app-surface-2 py-1.5 text-left text-caption text-app-muted"
                     >
-                      {stage}차
+                      {stageName(stage)}
                     </td>
                   </tr>
                   {shown
@@ -497,6 +507,14 @@ function StatRow({
     >
       <td className="truncate text-left" title={row.skillName}>
         <button aria-expanded={selected}>{row.skillName}</button>
+        {!!row.bonus && (
+          <span
+            className="ml-1 text-caption text-app-accent"
+            title={`쓸만한 컴뱃 오더스: 마스터 레벨 + ${row.bonus}로 계산`}
+          >
+            +{row.bonus}
+          </span>
+        )}
       </td>
       <td>
         <TooltipIcon key={revision} version={version} id={skillId} icon={icon} />

@@ -69,6 +69,7 @@ type MapleAdminApi = import('../shared/equipment-browser').EquipmentApi & {
   ) => () => void
   matchEquipment: import('../shared/gear-tooltip').MatchEquipment
   character: import('../shared/character-search').CharacterApi
+  hyperRankers: import('../shared/hyper-rankers').HyperRankerApi
   view: {
     on(
       channel: 'zoom' | 'zoom-reset' | 'escape' | 'fullscreen',
@@ -80,6 +81,7 @@ type MapleAdminApi = import('../shared/equipment-browser').EquipmentApi & {
   getUpdateNoticeDetail: (noticeId: number) => Promise<DetailResult>
   /** 새 패치를 찾아 기록하고 새로 넣은 것을 돌려준다(REQ005) */
   checkClientReleases: () => Promise<ReleaseCheckResult>
+  checkApiDocs: () => Promise<import('../shared/api-docs').ApiDocCheckResult>
   /** 테스트월드 소식(공식 홈페이지 HTML) */
   listTestworldNotices: (options?: UpdateOptions) => Promise<UpdateResult>
   getTestworldNoticeDetail: (noticeId: number) => Promise<DetailResult>

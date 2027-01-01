@@ -128,11 +128,24 @@ const api = {
       return () => ipcRenderer.removeListener('character:progress', handler)
     }
   } satisfies import('../shared/character-search').CharacterApi,
+  hyperRankers: {
+    summary: (className) => ipcRenderer.invoke('hyper-rankers:summary', className),
+    collect: (className, limit) => ipcRenderer.invoke('hyper-rankers:collect', className, limit),
+    collectAll: (classNames, limit) =>
+      ipcRenderer.invoke('hyper-rankers:collect-all', classNames, limit),
+    onProgress(listener) {
+      const handler = (_: Electron.IpcRendererEvent, text: string): void => listener(text)
+      ipcRenderer.on('hyper-rankers:progress', handler)
+      return () => ipcRenderer.removeListener('hyper-rankers:progress', handler)
+    }
+  } satisfies import('../shared/hyper-rankers').HyperRankerApi,
   listUpdateNotices: (options?: UpdateOptions): Promise<UpdateResult> =>
     ipcRenderer.invoke('news:list-updates', options),
   getUpdateNoticeDetail: (noticeId: number): Promise<DetailResult> =>
     ipcRenderer.invoke('news:get-update-detail', noticeId),
   checkClientReleases: (): Promise<ReleaseCheckResult> => ipcRenderer.invoke('news:check-releases'),
+  checkApiDocs: (): Promise<import('../shared/api-docs').ApiDocCheckResult> =>
+    ipcRenderer.invoke('news:check-api-docs'),
   listTestworldNotices: (options?: UpdateOptions): Promise<UpdateResult> =>
     ipcRenderer.invoke('news:list-testworld', options),
   getTestworldNoticeDetail: (noticeId: number): Promise<DetailResult> =>

@@ -13,7 +13,13 @@ export type StatPiece = {
 }
 /** 코스트(MP·HP·포스 등 소비)가 있으면 액티브, 액티브이면서 「[패시브 효과」가 있으면 혼합(사용자 규칙 2026-12-28). */
 export type SkillType = '패시브' | '액티브' | '혼합'
-export type SkillStatEntry = { type: SkillType; attack: boolean; pieces: StatPiece[] }
+export type SkillStatEntry = {
+  type: SkillType
+  attack: boolean
+  pieces: StatPiece[]
+  /** 쓸만한 컴뱃 오더스로 마스터 레벨에 더한 레벨(shared/combat-orders). 값은 이 레벨로 계산한다. */
+  bonus?: number
+}
 export type StatSheet = Record<string, SkillStatEntry>
 
 /** 소비 키: mpCon, hpCon, hpRCon, forceCon, soulmpCon, iceGageCon, bulletConsume 등 */

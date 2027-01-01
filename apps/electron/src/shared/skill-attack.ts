@@ -11,6 +11,8 @@ export type AttackSource = {
   h: string
   formulas: Record<string, string>
   action?: ActionData
+  /** 쓸만한 컴뱃 오더스 레벨 보정(shared/combat-orders). 6차 · 5차 강화가 아닌 스킬은 마스터 레벨 + bonus로 계산한다. */
+  bonus?: number
 }
 export type AttackSkill = SkillSummary &
   AttackSource & { stage: number; fifthCore?: { id: string; name: string }; section?: string }
@@ -140,7 +142,9 @@ function prepare(skill: AttackSkill, levels: Record<string, number>) {
   const max = boost ? 60 : (skill.maxLevel ?? 1)
   const levelId = skill.fifthCore?.id ?? skill.skillId
   const level =
-    skill.stage === 6 || boost ? Math.max(0, Math.min(max, levels[levelId] ?? max)) : max
+    skill.stage === 6 || boost
+      ? Math.max(0, Math.min(max, levels[levelId] ?? max))
+      : max + (skill.bonus ?? 0)
   const common = new Map(Object.entries(skill.formulas))
   const value = (token: string) => resolve(token, common, level).value
   const phases = extractPhases(skill.h, common, level)

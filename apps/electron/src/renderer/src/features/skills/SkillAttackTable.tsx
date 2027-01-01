@@ -11,6 +11,7 @@ import { Select } from '../../shared/ui/select'
 
 import { SkillDetailPanel } from './SkillDetailPanel'
 import { SkillTooltip } from './tooltip/SkillTooltip'
+import { readHyperPicks } from './hyper-picks'
 import { useSkillIcons } from './use-skill-icons'
 
 async function loadAttacks(version: string, group: JobGroup): Promise<AttackSkill[]> {
@@ -188,10 +189,16 @@ export function SkillAttackTable({
       active = false
     }
   }, [version, group])
-  const { rows, hypers, enhancements, fifthEnhancements, unlinked } = useMemo(
-    () => attackSheet(skills, levels, enabled, { target }),
-    [skills, levels, enabled, target]
-  )
+  // 스킬 목록에서 하이퍼 패시브 투자를 골랐으면 그 선택이 기본값이다(없으면 리인포스 등 기본 규칙). 이 표의 체크는 임시로 덮어쓴다.
+  const [picks] = useState(() => readHyperPicks(group.classKey))
+  const { rows, hypers, enhancements, fifthEnhancements, unlinked } = useMemo(() => {
+    const base = picks.length
+      ? Object.fromEntries(
+          skills.filter((s) => s.hyper === 1).map((s) => [s.skillId, picks.includes(s.skillId)])
+        )
+      : {}
+    return attackSheet(skills, levels, { ...base, ...enabled }, { target })
+  }, [skills, levels, enabled, target, picks])
   const icons = useSkillIcons(version, rows)
   const selected = rows.find((r) => r.skillId === id)
   const jobId = selected?.jobId
@@ -421,6 +428,14 @@ export function SkillAttackTable({
                         </td>
                         <td onClick={r.stage === 6 ? (e) => e.stopPropagation() : undefined}>
                           {r.stage === 6 ? levelSelect(r) : r.level}
+                          {!!r.bonus && r.stage !== 6 && (
+                            <span
+                              className="block text-caption leading-none text-app-accent"
+                              title="쓸만한 컴뱃 오더스로 마스터 레벨 + 보정"
+                            >
+                              +{r.bonus}
+                            </span>
+                          )}
                         </td>
                         {columns.map((i) => {
                           const p = r.phases[i]

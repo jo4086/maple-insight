@@ -12,6 +12,7 @@ import { coreSelection, type TableItem } from './core-rows'
 import { CoreIcon } from './CoreIcon'
 import type { visibility } from './group-model'
 import { stageLabel, transcendentOf } from './skill-stage'
+import { HYPER_PICK_LIMIT } from './hyper-picks'
 import { SkillIcon } from './SkillIcon'
 import { SkillTooltip } from './tooltip/SkillTooltip'
 
@@ -44,6 +45,12 @@ type SkillTableProps = {
   /** 주황 부속을 가진 행: 「부속 n」 단추로 부속을 펼치고 닫는다 */
   partToggles?: Map<string, { count: number; open: boolean }>
   onTogglePart?: (skillId: string) => void
+  /** 하이퍼 탭: 투자한 하이퍼 패시브(최대 5개)와 켜고 끄기. 「최대 레벨」 칸에 투자 체크가 보인다. */
+  hyperPicks?: string[]
+  onHyperPick?: (skillId: string, on: boolean) => void
+  /** 랭커 집계: 공백 뺀 스킬 이름 → 투자한 인원, 집계 인원 */
+  hyperCounts?: Record<string, number>
+  hyperTotal?: number
 }
 
 export function SkillTable({
@@ -66,7 +73,11 @@ export function SkillTable({
   items,
   onToggleCore,
   partToggles,
-  onTogglePart
+  onTogglePart,
+  hyperPicks,
+  onHyperPick,
+  hyperCounts,
+  hyperTotal
 }: SkillTableProps): React.JSX.Element {
   const list: TableItem<SkillSummary>[] = items ?? skills.map((skill) => ({ type: 'skill', skill }))
   // 페이지 전체 선택: 닫힌 코어의 구성까지
@@ -135,6 +146,11 @@ export function SkillTable({
                     className="px-3 py-2 text-caption font-semibold tracking-wide text-app-muted"
                   >
                     {sections.get(index)}
+                    {sections.get(index) === HYPER_SECTION[1] && onHyperPick && (
+                      <span className="ml-2 font-normal">
+                        · 투자 {hyperPicks?.length ?? 0}/{HYPER_PICK_LIMIT} (스킬 수치에 반영)
+                      </span>
+                    )}
                   </td>
                 </tr>
               )}
@@ -334,6 +350,21 @@ export function SkillTable({
               </span>
             )}
             {hidden && <span className="shrink-0 text-caption text-app-muted">숨김</span>}
+            {selectedStage === 'hyper' && skill.hyper === 1 && onHyperPick && (
+              <span className="ml-auto shrink-0">
+                <HyperPick
+                  on={!!hyperPicks?.includes(skill.skillId)}
+                  full={(hyperPicks?.length ?? 0) >= HYPER_PICK_LIMIT}
+                  name={skill.skillName}
+                  onChange={(on) => onHyperPick(skill.skillId, on)}
+                  ranker={
+                    hyperTotal
+                      ? `${hyperCounts?.[skill.skillName.replace(/\s+/g, '')] ?? 0}/${hyperTotal}`
+                      : undefined
+                  }
+                />
+              </span>
+            )}
           </span>
         </td>
         {/* 구성 1개 묶음은 단독이다. */}
@@ -377,3 +408,41 @@ export function SkillTable({
 
 /** 원본 ms_skill hyper: 2 = 하이퍼 액티브(직업 전용 2개 + 소속군 공용 버프 1개), 1 = 하이퍼 패시브(강화 9개) */
 const HYPER_SECTION: Record<number, string> = { 2: '액티브', 1: '패시브' }
+
+/** 하이퍼 패시브 투자 체크(레벨 0 ↔ 1). 5개를 채우면 나머지는 켤 수 없다. */
+function HyperPick({
+  on,
+  full,
+  name,
+  onChange,
+  ranker
+}: {
+  on: boolean
+  full: boolean
+  name: string
+  onChange: (on: boolean) => void
+  /** 랭커 중 투자한 인원 「m/n」 */
+  ranker?: string
+}) {
+  return (
+    <label
+      className="inline-flex cursor-pointer items-center gap-1 text-caption"
+      title={!on && full ? '하이퍼 패시브는 최대 5개까지 투자할 수 있습니다.' : undefined}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <input
+        type="checkbox"
+        aria-label={name + ' 투자'}
+        checked={on}
+        disabled={!on && full}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      {on ? 'Lv 1' : 'Lv 0'}
+      {ranker && (
+        <span className="text-app-muted" title="랭커 중 투자한 인원">
+          · {ranker}
+        </span>
+      )}
+    </label>
+  )
+}

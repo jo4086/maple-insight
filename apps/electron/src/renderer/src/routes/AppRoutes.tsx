@@ -1,5 +1,6 @@
 import { Navigate, useRoutes, type RouteObject } from 'react-router'
 
+import { DataTablesView } from '../features/data-tables/DataTablesView'
 import { EquipmentBrowser } from '../features/equipment/browser/EquipmentBrowser'
 import { NewsView } from '../features/news/NewsView'
 import { CharacterSearch, ApiDocs } from '../features/nexon/CharacterSearch'
@@ -53,6 +54,7 @@ const routes: RouteObject[] = [
       { path: 'news', element: <NewsView /> },
       { path: 'nexon/character', element: <CharacterSearch /> },
       { path: 'nexon/docs', element: <ApiDocs /> },
+      { path: 'data-tables', element: <DataTablesView /> },
       { path: '*', element: <DashboardPage /> }
     ]
   }

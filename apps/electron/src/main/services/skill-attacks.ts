@@ -1,4 +1,5 @@
 import type { ActionData, AttackSource } from '../../shared/skill-attack'
+import { combatOrdersBonus } from '../../shared/combat-orders'
 import { cachedSource, type detailSource } from './skill-groups'
 
 const actions = cachedSource(
@@ -22,13 +23,19 @@ export async function listAttacks(
     skillIds.flatMap((id) => {
       const row = index.get(id)
       if (!row) return []
+      const bonus = combatOrdersBonus(
+        id,
+        row.maxLevel,
+        Math.max(0, ...row.levels.map((l) => l.level))
+      )
       return [
         [
           id,
           {
             h: row.h?.h || row.levels.find((l) => l.level === row.maxLevel)?.desc || '',
             formulas: Object.fromEntries(row.common.map((c) => [c.name, c.value])),
-            action: timing?.get(id)
+            action: timing?.get(id),
+            ...(bonus ? { bonus } : {})
           }
         ]
       ]
