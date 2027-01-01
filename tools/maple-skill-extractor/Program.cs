@@ -8,6 +8,8 @@ if (args.Length > 0 && args[0] == "export-skill-tables") return SkillTableExport
 if (args.Length > 0 && args[0] == "export-skill-actions") return SkillActionExporter.Run(args[1..]);
 // 장비 · 펫 · 세트 효과(equipment.json · pets.json · set-items.json). 툴팁 조립용 데이터.
 if (args.Length > 0 && args[0] == "export-equipment") return EquipmentExporter.Run(args[1..]);
+// 조사용: WZ 안의 문자열 찾기
+if (args.Length > 0 && args[0] == "search-text") return TextSearch.Run(args[1..]);
 
 var extractAll = args.Length == 5 && args[4] == "--all";
 if ((args.Length != 6 && !extractAll) || args[0] != "--wz" || args[2] != "--output" ||

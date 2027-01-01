@@ -194,3 +194,9 @@ maple-skill-extractor export-skill-actions --wz <Base.wz> --output <skill-action
 - `lib/`의 DLL은 외부 라이브러리이며 출처와 MIT 고지는 `THIRD_PARTY_NOTICES.md`에 기록했습니다.
 - WZ 원본 및 추출한 이미지는 저작권과 이용 조건을 확인한 후 사용해야 합니다.
 - 외부 DLL의 출처 및 라이선스는 `THIRD_PARTY_NOTICES.md`를 참조합니다. 역컴파일 참고 자료, 게임 원본 및 추출 이미지는 Git에서 제외합니다.
+
+## 문자열 찾기 (search-text, 조사용)
+
+`maple-skill-extractor search-text --wz <Base.wz> --dirs String,Etc,Quest --keywords 하이마운틴,앵글러 --output <파일>`
+
+지정한 최상위 폴더 아래 모든 IMG를 열어 노드 이름이나 문자열 값에 키워드가 들어간 곳을 「경로 = 값」으로 적고, 형제 노드 몇 개를 함께 적는다. 키워드는 대소문자를 구분한다. 에픽 던전 보상 표가 클라이언트에 없는지 확인할 때 썼다(2027-01-01).
