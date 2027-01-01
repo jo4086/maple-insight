@@ -69,6 +69,7 @@ type MapleAdminApi = import('../shared/equipment-browser').EquipmentApi & {
   ) => () => void
   matchEquipment: import('../shared/gear-tooltip').MatchEquipment
   character: import('../shared/character-search').CharacterApi
+  hyperRankers: import('../shared/hyper-rankers').HyperRankerApi
   view: {
     on(
       channel: 'zoom' | 'zoom-reset' | 'escape' | 'fullscreen',

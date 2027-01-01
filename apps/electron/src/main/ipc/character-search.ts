@@ -11,6 +11,7 @@ import {
   matchEquipment
 } from '../services/equipment'
 import { createCharacterService } from '../services/character-search'
+import { createHyperRankerService } from '../services/hyper-rankers'
 
 import type { MainIpcContext } from './register'
 
@@ -43,6 +44,18 @@ export function registerCharacterHandlers(context: MainIpcContext): string[] {
     })
   )
   ipcMain.handle('character:history', () => service.history())
+  const rankers = createHyperRankerService(() => context.resolveManagedDataRoot())
+  ipcMain.handle('hyper-rankers:summary', (_, className: unknown) => rankers.summary(className))
+  ipcMain.handle('hyper-rankers:collect-all', ({ sender }, classNames: unknown, limit: unknown) =>
+    rankers.collectAll(classNames, limit, (text) => {
+      if (!sender.isDestroyed()) sender.send('hyper-rankers:progress', text)
+    })
+  )
+  ipcMain.handle('hyper-rankers:collect', ({ sender }, className: unknown, limit: unknown) =>
+    rankers.collect(className, limit, (text) => {
+      if (!sender.isDestroyed()) sender.send('hyper-rankers:progress', text)
+    })
+  )
   ipcMain.handle('character:read', (_, file: unknown) => service.read(file))
   ipcMain.handle('character:remove', (_, file: unknown) => service.remove(file))
   ipcMain.handle('character:open', (_, url: unknown) => {
@@ -59,6 +72,9 @@ export function registerCharacterHandlers(context: MainIpcContext): string[] {
     'equipment:match',
     'character:search',
     'character:history',
+    'hyper-rankers:summary',
+    'hyper-rankers:collect',
+    'hyper-rankers:collect-all',
     'character:read',
     'character:remove',
     'character:open'

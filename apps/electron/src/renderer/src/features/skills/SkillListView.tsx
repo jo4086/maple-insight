@@ -22,7 +22,9 @@ import { filterSkills, listVisibilityAction, visibility } from './group-model'
 import { stageLabel, stages, transcendentOf } from './skill-stage'
 import { SkillDetailPanel } from './SkillDetailPanel'
 import { SkillJobSidebar } from './SkillJobSidebar'
+import { nameKey, type HyperSummary } from '../../../../shared/hyper-rankers'
 import { useHyperPicks } from './hyper-picks'
+import { HyperRankerBar } from './HyperRankerBar'
 import { SkillTable } from './SkillTable'
 import { useSkillGroups } from './useSkillGroups'
 import { listMemory, statsMemory } from './view-memory'
@@ -317,7 +319,17 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
       invisibleOf: (s) => !!s.invisible || dummySet.has(s.skillId)
     })
   }, [filteredSkills, jobBonds, selectedStage, transcendent, dummySet])
-  const [hyperPicks, toggleHyperPick] = useHyperPicks(selectedGroup?.classKey)
+  const [hyperPicks, toggleHyperPick, replaceHyperPicks] = useHyperPicks(selectedGroup?.classKey)
+  const [rankerSummary, setRankerSummary] = useState<HyperSummary | null>(null)
+  const hyperCounts = useMemo(
+    () =>
+      rankerSummary
+        ? Object.fromEntries(
+            Object.entries(rankerSummary.counts).map(([name, n]) => [nameKey(name), n])
+          )
+        : undefined,
+    [rankerSummary]
+  )
   const picked = filteredSkills.filter((s) => checked.includes(s.skillId))
   function changeVisibility(rows: SkillSummary[], hide: boolean) {
     const action = listVisibilityAction(rows, saved.owners, excluded, hide)
@@ -919,6 +931,20 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
             {loadingSkills && (
               <p className="text-small text-app-muted">스킬을 불러오는 중입니다.</p>
             )}
+            {data &&
+              !loadingSkills &&
+              !skillError &&
+              selectedStage === 'hyper' &&
+              selectedGroup && (
+                <HyperRankerBar
+                  key={selectedGroup.classKey}
+                  group={selectedGroup}
+                  allGroups={jobs?.jobGroups ?? []}
+                  hypers={visibleSkills.filter((s) => s.hyper === 1)}
+                  onSummary={setRankerSummary}
+                  onApply={replaceHyperPicks}
+                />
+              )}
             {data && !loadingSkills && !skillError && (
               <SkillTable
                 version={version}
@@ -953,6 +979,8 @@ export function SkillListView({ version }: { version: string }): React.JSX.Eleme
                 onToggleCore={toggleCore}
                 hyperPicks={hyperPicks}
                 onHyperPick={toggleHyperPick}
+                hyperCounts={hyperCounts}
+                hyperTotal={rankerSummary?.total}
               />
             )}
             {pageCount > 1 && (
