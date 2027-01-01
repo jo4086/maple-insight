@@ -11,6 +11,7 @@ import {
   House,
   Layers3,
   Newspaper,
+  Table2,
   Upload,
   X,
   Zap
@@ -177,7 +178,7 @@ function NotificationCenter({
   )
 }
 
-/** 메뉴 번호(01~09). 작은 테두리 칸에 넣어 메뉴 이름과 구분한다. */
+/** 메뉴 번호(01~10). 작은 테두리 칸에 넣어 메뉴 이름과 구분한다. */
 function NavNumber({
   active,
   children
@@ -249,7 +250,8 @@ export function AppShell({
     Zap,
     Database,
     Newspaper,
-    Globe
+    Globe,
+    Table2
   ]
 
   return (

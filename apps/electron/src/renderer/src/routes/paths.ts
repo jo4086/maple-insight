@@ -21,6 +21,7 @@ export const viewPaths: Record<View, string> = {
   news: '/news',
   'nexon-character': '/nexon/character',
   'nexon-docs': '/nexon/docs',
+  'data-tables': '/data-tables',
   operations: '/operations'
 }
 
