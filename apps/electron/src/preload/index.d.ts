@@ -81,6 +81,7 @@ type MapleAdminApi = import('../shared/equipment-browser').EquipmentApi & {
   getUpdateNoticeDetail: (noticeId: number) => Promise<DetailResult>
   /** 새 패치를 찾아 기록하고 새로 넣은 것을 돌려준다(REQ005) */
   checkClientReleases: () => Promise<ReleaseCheckResult>
+  checkApiDocs: () => Promise<import('../shared/api-docs').ApiDocCheckResult>
   /** 테스트월드 소식(공식 홈페이지 HTML) */
   listTestworldNotices: (options?: UpdateOptions) => Promise<UpdateResult>
   getTestworldNoticeDetail: (noticeId: number) => Promise<DetailResult>

@@ -144,6 +144,8 @@ const api = {
   getUpdateNoticeDetail: (noticeId: number): Promise<DetailResult> =>
     ipcRenderer.invoke('news:get-update-detail', noticeId),
   checkClientReleases: (): Promise<ReleaseCheckResult> => ipcRenderer.invoke('news:check-releases'),
+  checkApiDocs: (): Promise<import('../shared/api-docs').ApiDocCheckResult> =>
+    ipcRenderer.invoke('news:check-api-docs'),
   listTestworldNotices: (options?: UpdateOptions): Promise<UpdateResult> =>
     ipcRenderer.invoke('news:list-testworld', options),
   getTestworldNoticeDetail: (noticeId: number): Promise<DetailResult> =>

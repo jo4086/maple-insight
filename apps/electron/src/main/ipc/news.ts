@@ -3,12 +3,16 @@ import { BrowserWindow } from 'electron'
 import type { UpdateOptions } from '../../shared/news'
 import { openOfficialPage } from '../app/official-page-window'
 import { createClientReleaseWatch } from '../services/news/client-release-watch'
+import { createApiDocsWatch } from '../services/nexon/api-docs'
 import { createNoticeDetailService, createNoticeService } from '../services/news/nexon-notices'
 import { createTestworldService } from '../services/news/testworld-notices'
 
 import type { MainIpcContext } from './register'
 
-export function registerNewsHandlers({ ipcMain }: MainIpcContext): string[] {
+export function registerNewsHandlers({
+  ipcMain,
+  resolveManagedDataRoot
+}: MainIpcContext): string[] {
   const list = createNoticeService()
   const detail = createNoticeDetailService()
   const testworld = createTestworldService()
@@ -18,6 +22,8 @@ export function registerNewsHandlers({ ipcMain }: MainIpcContext): string[] {
     testNotices: () => testworld.list({ refresh: true })
   })
   ipcMain.handle('news:check-releases', () => checkReleases())
+  const checkApiDocs = createApiDocsWatch(() => resolveManagedDataRoot())
+  ipcMain.handle('news:check-api-docs', () => checkApiDocs())
   ipcMain.handle('news:list-updates', (_, options?: UpdateOptions) => list(options))
   ipcMain.handle('news:list-testworld', (_, options?: UpdateOptions) => testworld.list(options))
   ipcMain.handle('news:get-testworld-detail', (_, noticeId: unknown) =>
@@ -38,6 +44,7 @@ export function registerNewsHandlers({ ipcMain }: MainIpcContext): string[] {
     'news:list-testworld',
     'news:get-testworld-detail',
     'news:check-releases',
+    'news:check-api-docs',
     'news:open-official'
   ]
 }
