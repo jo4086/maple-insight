@@ -20,6 +20,7 @@ export type View =
   | 'news'
   | 'nexon-character'
   | 'nexon-docs'
+  | 'nexon-changes'
   | 'data-tables'
 
 export type NavigationItem =
@@ -70,7 +71,8 @@ export const navigation: NavigationItem[] = [
     icon: '09',
     children: [
       { id: 'nexon-character', label: '캐릭터 검색' },
-      { id: 'nexon-docs', label: 'API 문서' }
+      { id: 'nexon-docs', label: 'API 문서' },
+      { id: 'nexon-changes', label: 'API 변경 사항' }
     ]
   },
   // 게임 수치 표(에픽 던전 경험치 등). 표마다 안에서 탭으로 나눈다(사용자 요청 2027-01-01)

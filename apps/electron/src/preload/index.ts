@@ -146,6 +146,10 @@ const api = {
   checkClientReleases: (): Promise<ReleaseCheckResult> => ipcRenderer.invoke('news:check-releases'),
   checkApiDocs: (): Promise<import('../shared/api-docs').ApiDocCheckResult> =>
     ipcRenderer.invoke('news:check-api-docs'),
+  apiDocsLog: (): Promise<import('../shared/api-docs').ApiDocLog> =>
+    ipcRenderer.invoke('news:api-docs-log'),
+  checkApiNotices: (): Promise<import('../shared/api-notices').ApiNoticeCheckResult> =>
+    ipcRenderer.invoke('news:check-api-notices'),
   listTestworldNotices: (options?: UpdateOptions): Promise<UpdateResult> =>
     ipcRenderer.invoke('news:list-testworld', options),
   getTestworldNoticeDetail: (noticeId: number): Promise<DetailResult> =>

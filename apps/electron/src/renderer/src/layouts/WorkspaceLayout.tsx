@@ -29,7 +29,7 @@ export function WorkspaceLayout(): React.JSX.Element {
           : view === 'class' ||
               view === 'class-editor' ||
               view.startsWith('skill-') ||
-              view.startsWith('nexon-') ||
+              (view.startsWith('nexon-') && view !== 'nexon-changes') ||
               view.startsWith('patch-')
             ? 'document'
             : 'default'

@@ -10,6 +10,7 @@ import {
   type ApiDocCategory,
   type ApiDocChange,
   type ApiDocCheckResult,
+  type ApiDocLog,
   type OpenApiDoc
 } from '../../../shared/api-docs'
 import { docsUrl } from '../../../shared/character-search'
@@ -103,4 +104,14 @@ export function createApiDocsWatch(dataRoot: () => string, request: typeof fetch
   }
   // 동시에 여러 번 불러도 한 번만 확인한다.
   return () => (running ??= check().finally(() => (running = null)))
+}
+
+/** 변경 기록(changes.json)과 마지막 확인 시각(index.json). 없으면 빈 기록 */
+export async function readApiDocsLog(dataRoot: string, limit = 100): Promise<ApiDocLog> {
+  const dir = join(dataRoot, 'nexon', 'api-docs')
+  const read = async <T>(name: string): Promise<T | null> =>
+    JSON.parse(await readFile(join(dir, name), 'utf8').catch(() => 'null')) as T | null
+  const index = await read<Index>('index.json')
+  const changes = (await read<ApiDocLog['changes']>('changes.json')) ?? []
+  return { checkedAt: index?.checkedAt ?? null, changes: changes.slice(0, limit) }
 }
