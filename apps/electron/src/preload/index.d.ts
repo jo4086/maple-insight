@@ -82,6 +82,10 @@ type MapleAdminApi = import('../shared/equipment-browser').EquipmentApi & {
   /** 새 패치를 찾아 기록하고 새로 넣은 것을 돌려준다(REQ005) */
   checkClientReleases: () => Promise<ReleaseCheckResult>
   checkApiDocs: () => Promise<import('../shared/api-docs').ApiDocCheckResult>
+  /** 지금까지 감지한 Open API 문서 변경 기록 */
+  apiDocsLog: () => Promise<import('../shared/api-docs').ApiDocLog>
+  /** Open API 공지사항(메이플스토리 분류) 확인. 새 공지 id를 fresh로 돌려준다 */
+  checkApiNotices: () => Promise<import('../shared/api-notices').ApiNoticeCheckResult>
   /** 테스트월드 소식(공식 홈페이지 HTML) */
   listTestworldNotices: (options?: UpdateOptions) => Promise<UpdateResult>
   getTestworldNoticeDetail: (noticeId: number) => Promise<DetailResult>

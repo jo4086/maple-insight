@@ -14,6 +14,12 @@ export type ApiDocCheckResult =
   | { status: 'ok'; baseline: boolean; checkedAt: string; changes: ApiDocChange[] }
   | { status: 'error'; message: string }
 
+/** 지금까지 감지한 문서 변경 기록(최근 것부터)과 마지막 확인 시각 */
+export type ApiDocLog = {
+  checkedAt: string | null
+  changes: (ApiDocChange & { detectedAt: string })[]
+}
+
 export const validDocFile = (name: unknown): name is string =>
   typeof name === 'string' && /^\d+_ko_script\d{14}\.yaml$/.test(name)
 export const docFileBase = 'https://openapi.nexon.com/static/api/maplestory/'

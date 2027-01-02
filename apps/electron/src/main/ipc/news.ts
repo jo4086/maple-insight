@@ -3,7 +3,8 @@ import { BrowserWindow } from 'electron'
 import type { UpdateOptions } from '../../shared/news'
 import { openOfficialPage } from '../app/official-page-window'
 import { createClientReleaseWatch } from '../services/news/client-release-watch'
-import { createApiDocsWatch } from '../services/nexon/api-docs'
+import { createApiDocsWatch, readApiDocsLog } from '../services/nexon/api-docs'
+import { createApiNoticeWatch } from '../services/nexon/api-notices'
 import { createNoticeDetailService, createNoticeService } from '../services/news/nexon-notices'
 import { createTestworldService } from '../services/news/testworld-notices'
 
@@ -24,6 +25,9 @@ export function registerNewsHandlers({
   ipcMain.handle('news:check-releases', () => checkReleases())
   const checkApiDocs = createApiDocsWatch(() => resolveManagedDataRoot())
   ipcMain.handle('news:check-api-docs', () => checkApiDocs())
+  ipcMain.handle('news:api-docs-log', () => readApiDocsLog(resolveManagedDataRoot()))
+  const checkApiNotices = createApiNoticeWatch(() => resolveManagedDataRoot())
+  ipcMain.handle('news:check-api-notices', () => checkApiNotices())
   ipcMain.handle('news:list-updates', (_, options?: UpdateOptions) => list(options))
   ipcMain.handle('news:list-testworld', (_, options?: UpdateOptions) => testworld.list(options))
   ipcMain.handle('news:get-testworld-detail', (_, noticeId: unknown) =>
@@ -45,6 +49,8 @@ export function registerNewsHandlers({
     'news:get-testworld-detail',
     'news:check-releases',
     'news:check-api-docs',
+    'news:api-docs-log',
+    'news:check-api-notices',
     'news:open-official'
   ]
 }
